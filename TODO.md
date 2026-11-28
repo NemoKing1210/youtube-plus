@@ -276,54 +276,12 @@ _None._
   transcript opened after navigation, language switch while searching.
 - **Blocker:** The native transcript button and fixture data passed. YouTube did not return live segments in the sampled session, so the two-language refresh still needs an available transcript.
 
-### YP-T-016 — Live chat capture, search and badges
+### YP-T-017 — Export comments and transcripts
 
 - **Status:** Blocked
 - **Priority:** P3
 - **Area:** commentKit
-- **Depends on:** YP-T-013
-- **Created:** 2026-11-22
-- **Goal:** Capture visible live chat locally, search it and show roles and
-  Super Chats without modifying YouTube's chat.
-- **Plan:**
-  1. Add selectors after live verification: `yt-live-chat-app`,
-     `yt-live-chat-item-list-renderer`,
-     `yt-live-chat-text-message-renderer`,
-     `yt-live-chat-paid-message-renderer` and the author badge renderer.
-  2. Use a dedicated MutationObserver on the chat item list because the
-     shared 350 ms scan loses fast messages; batch additions and document the
-     exception in the module and architecture notes. Keep a bounded ring
-     buffer (2000 messages), support pause/resume/clear and disconnect on
-     navigation/disable.
-  3. Normalize author, text, timestamp, id, badges (owner, moderator, member,
-     verified) and the Super Chat amount; ignore deleted/system events unless
-     they carry useful text.
-  4. Panel tab: search/filter by text, author, badge and minimum amount;
-     auto-follow with pause when the user scrolls; show an unread indicator.
-  5. Read-only: never send chat, click chat actions or modify YouTube's chat.
-     The chat must be visible/loaded; if the Interface feature hides it, show
-     an explanation.
-  6. Tests: normalization, badge classification, ring buffer, dedupe and
-     search.
-- **Acceptance criteria:**
-  - [ ] Messages arrive in order, are capped and deduped; search/filter
-        works; badges and Super Chat amounts render.
-  - [x] Pause/resume/clear work; leaving/disable disconnects the observer and
-        releases memory.
-  - [x] No network and no chat side effects; performance stays stable at high
-        message rates; tests pass.
-- **Verification:** Live stream/premiere plus a harness fixture; fast chat,
-  theme, disable and navigation.
-- **Edge cases:** membership events, deleted messages, emoji-only messages,
-  duplicate mutations, chat replay, very long messages.
-- **Blocker:** The browser harness passed a 2,000-message capture and an appended burst. Live chat markup was confirmed in a signed-in tab. The isolated verification profile did not load a usable chat, so the live burst and real Super Chat checks remain.
-
-### YP-T-017 — Export comments, live chat and transcripts
-
-- **Status:** Blocked
-- **Priority:** P3
-- **Area:** commentKit
-- **Depends on:** YP-T-013, YP-T-015, YP-T-016
+- **Depends on:** YP-T-013, YP-T-015
 - **Created:** 2026-11-22
 - **Goal:** Download normalized data locally in useful formats without a
   server or extension APIs.
@@ -332,8 +290,8 @@ _None._
      order; `toJSON`; `toTXT`; filename sanitizer with video id and date;
      Blob + object URL download, revoked after use.
   2. Wire export for the current filtered set and for all comments: author,
-     text, likes, published time, permalink, reply count. Live chat adds
-     badges/amount; transcripts use start/text.
+     text, likes, published time, permalink, reply count. Transcripts use
+     start and text.
   3. XLSX: true OOXML needs a zip writer or a new dependency. Do not add one
      silently; ship CSV (Excel-compatible) now, document the gap in README
      and leave `.xlsx` to a separate dependency decision.
@@ -356,38 +314,35 @@ _None._
 - **Status:** Blocked
 - **Priority:** P3
 - **Area:** docs
-- **Depends on:** YP-T-011, YP-T-012, YP-T-013, YP-T-014, YP-T-015, YP-T-016,
-  YP-T-017
+- **Depends on:** YP-T-011, YP-T-012, YP-T-013, YP-T-014, YP-T-015, YP-T-017
 - **Created:** 2026-11-22
 - **Goal:** Lock the feature with tests and documentation, and verify
   performance and accessibility before release.
 - **Plan:**
   1. Tests: settings tab/migration, extraction/normalization, search/sort,
-     timestamps, transcript, chat and export. Extend the git-ignored harness
-     with comment, transcript and live-chat fixtures for the manual pass.
+     timestamps, transcript and export. Extend the git-ignored harness
+     with comment and transcript fixtures for the manual pass.
   2. `README.md`: add a **Comment Kit** section with the local-only statement,
      the source tabs and the known limitations. `CHANGELOG.md`: one bullet
      under `[Unreleased] → Added`.
   3. `docs/ARCHITECTURE.md`: add `features/commentKit/` to the tree, the
      feature to the overview, a "Comment Kit" section (extraction, cache,
-     panel, timed comments, transcripts, live chat, export), the new
+     panel, timed comments, transcripts, export), the new
      selectors and `YP-1601`–`YP-1603`.
   4. `docs/DEVELOPMENT.md`: add the manual checklist for watch, channel,
-     transcript, live chat, exports and the cache, at 360 px and in both
+     transcript, exports and the cache, at 360 px and in both
      themes.
   5. `AGENTS.md`: add `commentKit` to the current-features sentence. Note
      that this feature is read-only and adds no grants or hosts.
-  6. Performance: measure 1000 comments and 2000 chat messages; keep
-     pagination, debounce, `DocumentFragment`, passive listeners and the
-     bounded buffer. No `innerHTML`.
+  6. Performance: measure 1000 comments and keep pagination, debounce,
+     `DocumentFragment` and passive listeners. No `innerHTML`.
   7. Accessibility: labels, focus order, keyboard operation, `aria-live`,
      contrast, reduced motion.
   8. Rebuild the committed artifacts with `npm run build`.
 - **Acceptance criteria:**
   - [x] Unit tests cover the pure logic and fail on extraction, search,
-        timestamp, chat or export regressions.
-  - [ ] The manual harness and live passes succeed, including long threads
-        and fast chat.
+        timestamp or export regressions.
+  - [ ] The manual harness and live passes succeed, including long threads.
   - [x] README, CHANGELOG, ARCHITECTURE, DEVELOPMENT and AGENTS describe the
         feature and its limitations accurately.
   - [x] No new `@grant`, `@connect` or `@match` entries; no unused locale
@@ -399,13 +354,461 @@ _None._
 - **Notes:** Do not bump `package.json` here. Out of scope: My Activity
   history, screenshots, AI sentiment, automated authoring actions and true
   `.xlsx`; each needs a separate decision.
-- **Blocker:** The 1,000-comment and 2,000-message harness runs passed, including keyboard navigation and the 360 px layout. The two-language live transcript, live chat burst and LibreOffice import remain open under YP-T-015, YP-T-016 and YP-T-017.
+- **Blocker:** The 1,000-comment harness run passed, including keyboard navigation and the 360 px layout. The two-language live transcript and LibreOffice import remain open under YP-T-015 and YP-T-017.
 
 ## Backlog
 
 _None._
 
+## Superseded
+
+- YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
+
 ## Done
+
+### YP-T-042 — Configure and restyle timed comments in the player
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** commentKit
+- **Depends on:** YP-T-014, YP-T-040
+- **Created:** 2026-11-28
+- **Completed:** 2026-11-28
+- **Goal:** Give viewers one switch for automatic comment cards and control over where and how long the cards appear. Show author avatars, timestamps and like counts in compact cards.
+- **Plan:**
+  1. In `tests/comment-kit.test.js`, cover saved preferences, master and per-mode switches, and playback windows before, at and after a timestamp.
+  2. Add the overlay section to `commentKit/settings.js` and all eight locales. Keep the normal and fullscreen preferences independent beneath the master switch.
+  3. In `timestamps.js` and `player-overlays.js`, match only reached timestamps for the configured number of playback seconds. Refresh immediately after seeking and fullscreen changes. Keep the existing per-video dismiss action.
+  4. Use shared avatars and like counts in a compact card renderer and style its four positions in `panel.css`. Add entry and exit transitions that respect reduced motion and keep hidden cards out of keyboard navigation.
+  5. Update the README, architecture and changelog, bump the minor version and rebuild both userscript artifacts.
+- **Acceptance criteria:**
+  - [x] The master switch disables automatic cards in both modes. Old preferences, Timeline and seekbar markers remain supported.
+  - [x] The position, playback duration, count limit and animation are configurable. Cards show author, avatar, timestamp, text and YouTube like count.
+  - [x] All eight locales, tests and artifact checks pass.
+- **Verification:** Run `npm test` and `npm run ci`. A local Chrome player fixture passed 18 checks both with normal and reduced motion, covering timestamps, settings changes, keyboard focus and cleanup.
+- **Notes:** Avoid a new overlay manager or a write path for YouTube likes. The lower corners need clearance from playback controls. Rollback consists of reverting the overlay-specific diff and rebuilding the artifacts.
+
+### YP-T-041 — Expand replies from a comment in the panel
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-013
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Show a collapsible reply thread inside each parent comment.
+- **Plan:** Verify the native reply opener and continuation. Index replies
+  by parent, keep expansions in the current page, and request only the
+  selected thread through native controls. Group matching replies below
+  their parent in Search and keep reply-only matches discoverable.
+  Localize labels, document the feature and rebuild.
+- **Acceptance criteria:**
+  - [x] Replies open and collapse under the parent, with no scroll jump.
+  - [x] Native batches can load on demand and the controls are keyboard accessible.
+  - [x] Search and Timeline preserve reply associations and locale coverage.
+  - [x] `npm test && npm run ci` passes and install files are current.
+- **Verification:** Check grouping with unit tests and use Chrome to
+  exercise collapsed, loading, expanded, more and search states.
+- **Notes:** Use the existing Include replies setting and native read-only
+  reply pagination. Roll back the controller and UI together and rebuild.
+
+### YP-T-040 — Disable automatic comment overlays in fullscreen by default
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-014
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Control the automatic timed-comment overlay separately in
+  fullscreen, with the fullscreen preference off by default.
+- **Plan:** Reproduce fullscreen entry with an active overlay. Add a
+  localized schema switch, select the overlay preference by player mode,
+  and refresh it on fullscreen changes. Update docs and rebuild.
+- **Acceptance criteria:**
+  - [x] Entering fullscreen hides an active overlay by default.
+  - [x] The opt-in supports fullscreen independently of windowed mode.
+  - [x] `npm test && npm run ci` passes and artifacts are current.
+- **Verification:** Test the default and override, and use Chrome to enter
+  and exit the simulated fullscreen state during a timed comment. Revert the guard and schema
+  additions together and rebuild to roll back.
+
+### YP-T-039 — Show comment likes in seekbar previews
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-032
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Show each comment's like count in its seekbar preview.
+- **Plan:** Reuse the comment row's counter in the preview. Verify two
+  different counts in one marker, then run tests and rebuild.
+- **Acceptance criteria:**
+  - [x] Each preview row displays its own localized like count.
+  - [x] `npm test && npm run ci` passes.
+- **Verification:** Check a grouped marker in the Watch fixture and run both
+  commands. Revert the shared counter change and rebuild to roll back.
+
+### YP-T-038 — Place the Comments button beside YouTube's sort control
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** —
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Place the Comments opener next to the native sort control and
+  match the sizing and surface of that toolbar.
+- **Plan:** Verify the native comment header, then attach the opener beside
+  the sort control with a scoped style and keep the existing fallback
+  placement when the native control is unavailable.
+- **Acceptance criteria:**
+  - [x] The opener shares the native toolbar and its visual style.
+  - [x] Both controls work and the opener can reattach after a header render.
+  - [x] `npm test && npm run ci` passes.
+- **Verification:** Check the native Watch header and fallback placement in
+  Chrome. Revert the placement and style together and rebuild to roll back.
+
+### YP-T-037 — Open the Download options in a popover
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-036
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Use the same animated popover for Download in Search and Transcript.
+- **Plan:** Reuse the shared popover in `exportControls`, keep export controls
+  in place, and verify nesting within Actions. Rebuild to ship the change.
+- **Acceptance criteria:**
+  - [x] Download opens over the panel and exposes CSV, JSON and TXT.
+  - [x] Escape dismisses the submenu and leaves the parent Actions menu open.
+  - [x] `npm test && npm run ci` passes.
+- **Verification:** Check Search and Transcript menus in the local Chrome
+  harness and run the suite. Revert the helper call and styles to roll back.
+
+### YP-T-035 — Align comment markers with the seekbar
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-032
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Put the visible comment markers on the seekbar and animate
+  marker highlighting and comment previews.
+- **Plan:** Confirm the native track geometry. Restyle the marks in
+  `panel.css` as dots centered on the track with the existing broad hit
+  area above it. Apply marker and preview motion under the existing
+  reduced-motion gate. Update the changelog and rebuild.
+- **Acceptance criteria:**
+  - [x] Dots align vertically with the native track and remain clickable.
+  - [x] Native seeking works between dots, and preview and hover motion
+        stop with reduced motion enabled.
+  - [x] `npm test && npm run ci` passes and install assets are current.
+- **Verification:** Check fixture geometry, pointer interaction, keyboard,
+  reduced motion and live YouTube seekbar alignment in Chrome.
+- **Notes:** Reuse the existing marker grouping and preview behavior.
+  Roll back appearance changes together and rebuild.
+
+### YP-T-036 — Open comment controls in animated popovers
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-028
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Open Filters, Actions, and each comment's overflow actions in
+  anchored popovers.
+- **Plan:** Add a shared native popover in `ui.js`, with disclosure fallback
+  for older engines. Use it in search controls and comment rows. Clamp its
+  size and position to the viewport, close it on navigation, and add
+  reduced-motion-aware CSS.
+- **Acceptance criteria:**
+  - [x] All three menus open above the comments without reflow.
+  - [x] Menus can be dismissed by Escape and an outside click.
+  - [x] `npm test && npm run ci` passes and assets are current.
+- **Verification:** Test click and keyboard on desktop and phone-sized
+  Chrome fixtures, including motion preferences and viewport boundaries.
+- **Notes:** Keep existing filter, export, poll, and copy actions. Roll back
+  the helper, styles and callers together and rebuild.
+
+### YP-T-034 — Remove live chat from the Comments panel
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** —
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Remove live chat capture, search, settings and export from the
+  Comments panel.
+- **Plan:** Test that older presets fall back to Search. Remove the chat
+  views, observer, schema, export fields and locale strings. Update docs
+  and retire the related backlog item. Rebuild the userscript.
+- **Acceptance criteria:**
+  - [x] Search, Timeline and Transcript work with old chat preferences.
+  - [x] The Comments panel exposes no live chat controls.
+  - [x] `npm test && npm run ci` passes and both artifacts are current.
+- **Verification:** Run both commands and check the panel and settings in
+  the Watch fixture with an older chat configuration.
+- **Notes:** Scope is the Comments feature. YouTube's chat and the Interface
+  hide rule are outside the change. Roll back the removal and rebuild if needed.
+
+### YP-T-033 — Hide upcoming timeline comments until playback reaches them
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-025
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Hide future comments by default in the Timeline tab and let
+  viewers open any individual comment early.
+- **Plan:** Add a default-on schema switch under Comments. In
+  `timed-view.js`, use the existing playback index to show reached
+  rows and render a localized reveal button for each hidden row. Preserve
+  manually opened comments when switching tabs or pages. Update CSS,
+  locales, and docs, then rebuild.
+- **Acceptance criteria:**
+  - [x] Future text is hidden by default and appears at the matching timestamp.
+  - [x] A click opens one comment without seeking the video.
+  - [x] The setting can show all rows, and rewind hides unopened future rows.
+  - [x] `npm test && npm run ci` passes and the install file is rebuilt.
+- **Verification:** Test the setting default and override. In Chrome, test
+  manual reveal, autofollow off, seeking forward and backward, and disabling
+  the setting.
+- **Notes:** The rule applies to Timeline. Roll back the setting, the
+  placeholder, and its translations together and regenerate artifacts.
+
+### YP-T-032 — Enlarge player markers and preview the comments
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-014
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Make seekbar comment markers easier to target and show the
+  associated comments on hover or keyboard focus.
+- **Plan:** Test bucket contents and exact seek times in `timestamps.js`.
+  Size buckets to the progress bar so markers have separate hit areas.
+  Render one shared preview above the focused or hovered marker, keep it
+  open while it is hovered, and close it on Escape or player teardown.
+  Style the controls and document the change.
+- **Acceptance criteria:**
+  - [x] Markers have larger hit areas without obscuring the native scrubber.
+  - [x] The preview shows the author, timestamp and text on hover and focus.
+  - [x] Clicking a marker still seeks and disabling the feature clears the preview.
+  - [x] `npm test && npm run ci` passes and the install file is rebuilt.
+- **Verification:** Run the automated suite and use Chrome to test dense
+  markers, preview readability, keyboard navigation, click-to-seek and cleanup.
+- **Notes:** Keep the existing opt-in settings and native player controls.
+  Roll back marker logic and styles together and regenerate artifacts.
+
+### YP-T-031 — Show author avatars in Comments
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-028
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Show the actual author avatar in search and timeline rows.
+- **Plan:** Read the native author thumbnail or its already loaded comment
+  data in `extract.js`. Validate HTTPS avatar hosts and keep the optional URL
+  in normalized records. Render lazy images in `comment-row.js` with the
+  existing initial as a fallback. Update docs and rebuild.
+- **Acceptance criteria:**
+  - [x] Search and Timeline display author avatars with a fallback on failure.
+  - [x] Cached comments work with and without an avatar URL.
+  - [x] `npm test && npm run ci` passes and the generated install file is current.
+- **Verification:** Test native extraction, URL filtering and cache reads.
+  Check Search and Timeline images on a public watch page in Chrome.
+- **Notes:** Reuse YouTube's avatar URLs without changing exports or grants.
+  Roll back the extraction and row rendering together and rebuild.
+
+### YP-T-030 — Rename Comment Kit to Comments in the interface
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** —
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Use the localized name “Comments” in the panel, its opener,
+  settings and related messages.
+- **Plan:** Update the eight locale dictionaries and current documentation.
+  Keep the registered feature ID and settings keys for compatibility.
+- **Acceptance criteria:**
+  - [x] Russian shows «Комментарии» and the other locales use their own names.
+  - [x] `npm test && npm run ci` passes and the install file is rebuilt.
+- **Verification:** Check the locale titles and run the full suite and CI.
+- **Notes:** Roll back the locale and documentation text together and rebuild.
+
+### YP-T-029 — Keep the Watch viewport still during comment loading
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** commentKit
+- **Depends on:** YP-T-027
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Fetch native comment batches without scrolling the page or
+  moving the Comment Kit panel.
+- **Plan:** Reproduce the scroll jump while loading several batches. Replace
+  `scrollIntoView` in `page.js` with a temporary, invisible viewport
+  placement for the native continuation. Preserve its layout slot, clear the
+  placement on batch replacement or stop, and keep existing timeout handling.
+  Update the docs and rebuild the userscript.
+- **Acceptance criteria:**
+  - [x] Automatic and manual loading leave the page scroll and panel dock intact.
+  - [x] Several native continuations load to the target, and Stop clears placement.
+  - [x] `npm test && npm run ci` passes.
+- **Verification:** Run the suite and use the local Chrome harness with
+  offscreen native continuations driven by IntersectionObserver.
+- **Notes:** Keep loading within the current native comment DOM. Verify that
+  old continuations and the initial empty section are restored on cancellation
+  or navigation. Roll back the loader and its scoped styling together.
+
+### YP-T-028 — Redesign the Comment Kit panel
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** commentKit
+- **Depends on:** YP-T-027
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Match the visual rhythm of the Watch page using compact
+  controls and clear comment and timeline hierarchies in both themes.
+- **Plan:**
+  1. Add browser assertions for compact controls, accessible names and
+     motion at desktop and phone sizes.
+  2. Update `panel.js`, `ui.js` and the source views with shared search,
+     tool and pager controls. Give comments an avatar column, a compact
+     vote count and a disclosure for row actions.
+  3. Restyle `panel.css` with theme tokens, compact chip tabs and a
+     playback accent on the timeline. Add transitions for entry,
+     disclosures, press feedback and playback highlighting.
+  4. Check keyboard access, sizing, both themes and reduced motion in
+     Chrome, then update docs and rebuild.
+- **Acceptance criteria:**
+  - [x] Search, Timeline, Transcript and Live chat share compact controls.
+  - [x] Row actions, navigation and resize work by keyboard and pointer.
+  - [x] Themes and reduced motion work at desktop and phone widths.
+  - [x] `npm test && npm run ci` passes and the install artifacts are current.
+- **Verification:** Run the automated suite, then exercise search tools,
+  row actions, tabs and seek in the local Watch fixture at 1440 and 360 px
+  with normal and reduced motion.
+- **Notes:** Preserve loading, player fit, timing and source preferences.
+  Roll back the view and style changes together and regenerate artifacts.
+
+### YP-T-027 — Fit Comment Kit to the player and load comments in batches
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** commentKit
+- **Depends on:** YP-T-025
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Let the panel follow the player by default, remember a manual
+  height and opening tab, and collect up to 1,000 comments on open.
+- **Plan:**
+  1. Test legacy settings defaults, tab fallback and the batch loader's
+     progress, exhaustion, timeout, and cancellation with a controlled clock.
+  2. Add height, opening tab and load target to the Comment Kit schema.
+     Use a player ResizeObserver and an accessible resize handle. Keep
+     the panel body scrollable and respect reduced-motion preferences.
+  3. Replace single-batch scrolling with a cancellable loader that reveals
+     native YouTube continuations in sequence. Use the live item count when
+     a cache is present, restore the viewport after completion, and allow
+     retry after a stalled request.
+  4. Translate the new controls, update docs, and rebuild the install file.
+- **Acceptance criteria:**
+  - [x] Panel height tracks the player and a manual height persists.
+  - [x] A selected startup tab opens where available, with Search as fallback.
+  - [x] Comment batches continue to the target or an end condition, with stop and retry.
+  - [x] Motion, localization, and generated artifacts are verified.
+- **Verification:** Run `npm test && npm run ci`. Use the local Chrome
+  harness to simulate several continuations and verify resize, startup
+  selection, loading, and reduced motion.
+- **Notes:** Retain the native continuation path to avoid a new endpoint
+  or privileges. Never reload replies automatically. On rollback, revert
+  the feature and rebuild; older builds ignore the added settings.
+
+### YP-T-026 — Show a replay countdown after Shorts finish
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** shorts
+- **Depends on:** YP-T-003
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Show a circular replay button over the finished Short while
+  auto-scroll waits to advance. Pressing it restarts the same Short.
+- **Plan:**
+  1. Update `tests/shorts.test.js` and `tests/migration.test.js` to cover the
+     3-second default, replay, expiry, loop detection and countdown cleanup.
+  2. In `shorts/engine.js`, bind the countdown to the existing advance
+     request. Observe the native end or the rollover of a looping Short,
+     cancel the old timer on replay, and keep skip-long on the shared timer.
+  3. Add a localized native button in `shorts/countdown.js` with a CSS ring
+     and visible focus. Update `shorts/settings.js` and the eight locales.
+  4. Update README, architecture and changelog, bump the minor version,
+     and regenerate the install artifacts through the build.
+- **Acceptance criteria:**
+  - [x] A completed Short shows one countdown. Replay cancels that advance
+        and starts playback from the beginning. Expiry advances once.
+  - [x] Navigation or disabling auto-scroll clears the countdown. A zero
+        delay advances directly, and long-video skipping shows no button.
+  - [x] New defaults use 3 seconds and saved delays are retained.
+  - [x] All locale keys resolve and the bundled artifacts pass CI.
+- **Verification:** Run focused Shorts and migration tests, then
+  `npm test` and `npm run ci`. Exercise the countdown and replay in the
+  local Shorts fixture.
+- **Notes:** The active reel may be reused, so validate it before replay or
+  advance. Keep the existing next control and avoid router or loop changes.
+  To roll back, revert this entry's source, docs and version and rebuild.
+- **Result:** All 163 tests and CI passed. On the local fixture in Chrome,
+  the ring animated for 3 seconds, mouse and keyboard replay canceled the
+  pending transition, and expiry opened the next Short.
+
+### YP-T-025 — Add a playback timeline to Comment Kit
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** commentKit
+- **Depends on:** YP-T-013, YP-T-014
+- **Created:** 2026-11-27
+- **Completed:** 2026-11-27
+- **Goal:** Give comment search and playback-synced comments their own tabs
+  in a compact panel with clear data and row actions.
+- **Plan:**
+  1. Add regression tests for grouping equal timestamps, ignoring invalid
+     timestamps, and following playback after forward and backward seeks.
+     Reuse the index in `timestamps.js` for the timeline.
+  2. Add `timed-view.js` with clickable timestamp groups, pagination and
+     optional playback following. Share comment rows with `comments-view.js`
+     and scope the video listener to the active timeline tab.
+  3. Update `panel.js`, `page.js` and `panel.css` for keyboard-accessible
+     tabs, source actions, a loaded count, settings and a scrollable body.
+     Extend the current shell so transcript, chat, filters and exports stay
+     available through their established paths.
+  4. Localize new labels, document controls and regenerate the userscript.
+- **Acceptance criteria:**
+  - [x] Search and the timeline switch independently and preserve search state.
+  - [x] Timed rows seek the player and optional follow tracks playback within the panel.
+  - [x] The panel fits light, dark and narrow layouts with usable keyboard controls.
+  - [x] Locales, docs, tests and generated artifacts are current.
+- **Verification:** Run `npm test && npm run ci`. In the local browser
+  harness, switch tabs with arrow keys, seek and toggle follow, then check
+  light and dark themes at desktop and phone sizes.
+- **Notes:** Duplicate timestamps group together. Comments come from YouTube's
+  loaded DOM or the existing local cache. External fetching, engagement
+  actions and promotional items are out of scope. Roll back the source and
+  documentation changes together and rebuild the artifacts.
 
 ### YP-T-024 — Fit dislike estimates into Watch and Shorts ratings
 

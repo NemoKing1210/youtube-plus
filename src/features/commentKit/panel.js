@@ -1,38 +1,55 @@
 import { THEME_ATTR } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
+import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
-import { button } from './ui.js';
+import { createHeightControl } from './panel-height.js';
+import { COMMENT_TABS } from './settings.js';
+import { button, iconButton } from './ui.js';
 
-const SOURCES = [
-  { id: 'comments', key: 'commentKit.comments' },
-  { id: 'transcript', key: 'commentKit.transcript' },
-  { id: 'chat', key: 'commentKit.chat' },
-];
 const PANEL_ID = 'yp-comment-kit';
 
 export function createToggle(onToggle) {
   const node = button('commentKit.title', onToggle, 'yp-ck-toggle');
+  node.prepend(iconNode('chat', 16));
   node.setAttribute('aria-controls', PANEL_ID);
   return node;
 }
 
-export function createPanel({ close, makeView }) {
+export function createPanel({ close, makeView, refresh, loadMore, openSettings, setHeight }) {
   const node = el('section', 'yp-comment-kit');
   node.id = PANEL_ID;
   node.setAttribute('aria-labelledby', 'yp-ck-title');
   const header = el('header', 'yp-ck-header');
+  const identity = el('div', 'yp-ck-identity');
   const title = el('h2', '', t('commentKit.title'));
   title.id = 'yp-ck-title';
-  const closeButton = button('commentKit.close', close);
-  header.append(title, closeButton);
+  const loaded = el('span', 'yp-ck-loaded');
+  loaded.setAttribute('role', 'status');
+  identity.append(title, loaded);
+  const actions = el('div', 'yp-ck-header-actions');
+  const refreshButton = iconButton('commentKit.refresh', 'refresh', refresh);
+  refreshButton.classList.add('yp-ck-refresh');
+  const settingsButton = iconButton('menu.settings', 'settings', openSettings);
+  const closeButton = iconButton('commentKit.close', 'close', close);
+  actions.append(refreshButton, settingsButton, closeButton);
+  header.append(identity, actions);
   const tabs = el('div', 'yp-ck-tabs');
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute('aria-label', t('commentKit.sources'));
   const content = el('div', 'yp-ck-content');
-  const count = el('footer', 'yp-ck-count');
+  content.id = 'yp-ck-content';
+  const footer = el('footer', 'yp-ck-footer');
+  const loadButton = button('commentKit.loadMore', loadMore);
+  const progress = el('progress', 'yp-ck-progress');
+  progress.setAttribute('aria-label', t('commentKit.loading'));
+  const loadStatus = el('span', 'yp-ck-load-status');
+  loadStatus.setAttribute('role', 'status');
+  const count = el('span', 'yp-ck-count');
   count.setAttribute('aria-live', 'polite');
   count.setAttribute('aria-atomic', 'true');
-  node.append(header, tabs, content, count);
+  footer.append(progress, loadStatus, count, loadButton);
+  const height = createHeightControl(node, setHeight);
+  node.append(header, tabs, content, footer, height.handle);
 
   const tabButtons = new Map();
   const views = new Map();
@@ -40,12 +57,35 @@ export function createPanel({ close, makeView }) {
   let options = [];
   let data;
 
+  function closePopover(event) {
+    if (typeof HTMLElement.prototype.showPopover !== 'function') return;
+    const open = node.querySelector('.yp-ck-popover:popover-open');
+    if (open && !(event?.target instanceof Node && open.contains(event.target))) open.hidePopover();
+  }
+
+  content.addEventListener('scroll', closePopover, { passive: true, capture: true });
+  window.addEventListener('scroll', closePopover, { passive: true });
+  window.addEventListener('resize', closePopover, { passive: true });
+
+  function updateFooter() {
+    const relevant = source === 'comments' || source === 'timed';
+    loadButton.hidden = !relevant && !data.loading && !data.loadStalled;
+    footer.hidden = source === 'timed' && !data.canLoadComments && !data.loading && !data.loadStalled;
+  }
+
   function announce(total) {
     const text = total === null ? '' : t('commentKit.count', { count: total });
     if (count.textContent !== text) count.textContent = text;
   }
 
   function select(id, focus = false) {
+    const previous = views.get(source);
+    if (previous && id === source) {
+      if (focus) tabButtons.get(id)?.focus();
+      return;
+    }
+    closePopover();
+    previous?.setActive?.(false);
     source = id;
     for (const [key, tab] of tabButtons) {
       tab.setAttribute('aria-selected', String(key === source));
@@ -60,13 +100,23 @@ export function createPanel({ close, makeView }) {
       views.set(source, view);
     }
     for (const [key, view] of views) view.node.hidden = key !== source;
+    content.classList.toggle('yp-ck-content-timeline', source === 'timed');
+    updateFooter();
+    content.scrollTop = 0;
     announce(null);
-    views.get(source).update(data);
-    if (focus) tabButtons.get(id)?.focus();
+    const view = views.get(source);
+    view.update(data);
+    view.setActive?.(true);
+    const selected = tabButtons.get(id);
+    const viewport = tabs.getBoundingClientRect();
+    const chip = selected.getBoundingClientRect();
+    if (chip.left < viewport.left) tabs.scrollLeft += chip.left - viewport.left - 8;
+    else if (chip.right > viewport.right) tabs.scrollLeft += chip.right - viewport.right + 8;
+    if (focus) selected.focus();
   }
 
-  for (const { id, key } of SOURCES) {
-    const tab = button(key, () => select(id));
+  for (const { id, labelKey } of COMMENT_TABS) {
+    const tab = button(labelKey, () => select(id));
     tab.id = `yp-ck-tab-${id}`;
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-controls', `yp-ck-view-${id}`);
@@ -89,19 +139,41 @@ export function createPanel({ close, makeView }) {
 
   return {
     node,
-    focus() { closeButton.focus(); },
+    focus() { tabButtons.get(source)?.focus(); },
+    setHeight: height.update,
     update(next) {
       data = next;
+      node.classList.toggle('yp-ck-loading', next.loading);
       if (next.settings.theme === 'auto') node.removeAttribute(THEME_ATTR);
       else if (node.getAttribute(THEME_ATTR) !== next.settings.theme) node.setAttribute(THEME_ATTR, next.settings.theme);
-      options = SOURCES.filter(({ id }) => id === 'comments'
-        || next.watch && (id === 'transcript' ? next.settings.transcripts : next.settings.liveChat))
+      options = COMMENT_TABS.filter(({ id }) => id === 'comments'
+        || next.watch && (id !== 'transcript' || next.settings.transcripts))
         .map(({ id }) => id);
+      const label = t('commentKit.loadedCount', { count: next.comments.length });
+      if (loaded.textContent !== label) loaded.textContent = label;
+      refreshButton.disabled = next.loading || !next.commentsAvailable;
+      loadButton.disabled = !next.loading && !next.canLoadComments;
+      const action = t(next.loading ? 'commentKit.stopLoading' : 'commentKit.loadMore');
+      if (loadButton.textContent !== action) loadButton.textContent = action;
+      progress.hidden = !next.loading;
+      if (next.loading) {
+        progress.max = next.loadingTarget;
+        progress.value = next.loadingCount;
+      }
+      const status = next.loading
+        ? t('commentKit.loadingProgress', { count: next.loadingCount, total: next.loadingTarget })
+        : next.loadStalled ? t('commentKit.loadStalled') : '';
+      if (loadStatus.textContent !== status) loadStatus.textContent = status;
       for (const [id, tab] of tabButtons) tab.hidden = !options.includes(id);
-      if (!options.includes(source) || !views.has(source)) select('comments');
+      if (!views.size) select(options.includes(next.settings.defaultTab) ? next.settings.defaultTab : 'comments');
+      else if (!options.includes(source)) select('comments');
       else views.get(source).update(data);
+      updateFooter();
     },
     destroy() {
+      window.removeEventListener('scroll', closePopover);
+      window.removeEventListener('resize', closePopover);
+      closePopover();
       for (const view of views.values()) view.destroy?.();
       node.remove();
     },

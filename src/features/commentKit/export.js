@@ -5,12 +5,10 @@ import { timeLabel } from './parse.js';
 const FIELDS = {
   comments: ['author', 'text', 'likeCount', 'publishedText', 'permalink', 'replyCount'],
   transcript: ['start', 'text'],
-  chat: ['author', 'text', 'timestamp', 'badges', 'amount'],
 };
 const FORMATS = new Set(['csv', 'json', 'txt']);
 
 function csvCell(value) {
-  if (Array.isArray(value)) value = value.join(', ');
   let cell = String(value ?? '');
   if (typeof value === 'string' && /^[\t\r\n]|^\s*[=+\-@]/u.test(cell)) cell = `'${cell}`;
   return /[",\r\n]/u.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell;
@@ -31,7 +29,7 @@ export function toJSON(items, source) {
 export function toTXT(items, source) {
   if (source === 'transcript') return items.map(({ start, text }) => `${timeLabel(start)} ${text}`).join('\n');
   return items.map((item) => {
-    const details = [item.author, item.publishedText || item.timestamp, item.amount, item.badges?.join(', ')].filter(Boolean);
+    const details = [item.author, item.publishedText].filter(Boolean);
     if (source === 'comments') {
       details.push(t('commentKit.likeCount', { count: item.likeCount }), t('commentKit.replyCount', { count: item.replyCount }));
     }

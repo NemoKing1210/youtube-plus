@@ -4,6 +4,7 @@ import './styles/settings.css';
 import './styles/interface.css';
 import './styles/player.css';
 import './styles/dislikes.css';
+import './features/shorts/countdown.css';
 import './features/commentKit/panel.css';
 
 import { emit, on } from './core/bus.js';

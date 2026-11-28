@@ -1,13 +1,14 @@
 import { SEL } from '../../core/constants.js';
 import { logInfo } from '../../core/debug.js';
 import { isOwnNode } from '../../utils/dom.js';
+import { showCountdown } from './countdown.js';
 
 const SHORTS_PLAYER = '#shorts-player, #movie_player';
 const REEL = 'ytd-reel-video-renderer, ytd-reel-video-renderer-cow';
 const REEL_SLOT = '.reel-video-in-sequence-new';
 const EDITABLE = 'input, select, textarea, [contenteditable]:not([contenteditable="false"])';
 const NAVIGATION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
-const LOOP_END_WINDOW = 0.25;
+const LOOP_END_WINDOW = 0.75;
 
 export function isShortsPath(pathname) {
   return /^\/shorts(?:\/[^/]+)?\/?$/.test(pathname);
@@ -25,19 +26,23 @@ export function canArmAdvance({ enabled, current, handled, pending }) {
 function nextShort({ root, reel }) {
   const button = root.querySelector(SEL.shortsNext);
   if (button) {
-    if (!button.disabled && button.getAttribute('aria-disabled') !== 'true') button.click();
-    return;
+    if (button.disabled || button.getAttribute('aria-disabled') === 'true') return false;
+    button.click();
+    return true;
   }
 
   const slot = reel.closest(REEL_SLOT);
   if (slot) {
     const next = slot.nextElementSibling;
-    if (next?.querySelector(REEL)) next.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    return;
+    if (!next?.querySelector(REEL)) return false;
+    next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return true;
   }
   let next = reel.nextElementSibling;
   while (next && !next.matches(REEL)) next = next.nextElementSibling;
-  next?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!next) return false;
+  next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return true;
 }
 
 export function createShortsEngine(onError) {
@@ -46,11 +51,11 @@ export function createShortsEngine(onError) {
   let pending = null;
   let watching = false;
 
-  const protect = (operation, advancing = false) => (...args) => {
+  const protect = (operation, action) => (...args) => {
     try {
       operation(...args);
     } catch (error) {
-      onError(error, advancing);
+      onError(error, action);
     }
   };
 
@@ -82,8 +87,10 @@ export function createShortsEngine(onError) {
 
   function cancelPending() {
     if (!pending) return;
-    clearTimeout(pending.timer);
+    const { timer, countdown } = pending;
     pending = null;
+    clearTimeout(timer);
+    countdown?.remove();
   }
 
   function behaviorEnabled(reason) {
@@ -106,9 +113,26 @@ export function createShortsEngine(onError) {
     return shouldSkip(duration, config.maxDuration);
   }
 
+  function playVideo(video) {
+    video.play().catch((error) => onError(error, 'replay'));
+  }
+
+  function resumeVideo(video) {
+    if (video?.paused && !video.ended) playVideo(video);
+  }
+
+  const replay = protect((request) => {
+    if (pending !== request) return;
+    cancelPending();
+    if (!current() || !config.autoScroll) return;
+    item.lastTime = undefined;
+    item.video.currentTime = 0;
+    playVideo(item.video);
+  }, 'replay');
+
   const fire = protect((request) => {
     if (pending !== request) return;
-    pending = null;
+    cancelPending();
     const active = current();
     if (!active || item !== request.item || !behaviorEnabled(request.reason)) return;
 
@@ -119,15 +143,15 @@ export function createShortsEngine(onError) {
         item.waitingToPlay = true;
         return;
       }
-    } else if (video.paused && !video.ended) {
+    } else if (video.paused && !video.ended && !request.pausedForCountdown) {
       return;
     }
 
     item.handled = true;
-    nextShort(active);
-  }, true);
+    if (!nextShort(active) && request.pausedForCountdown) resumeVideo(video);
+  }, 'advance');
 
-  function arm(reason, active = current()) {
+  function arm(reason, active = current(), rolledOver = false) {
     if (!canArmAdvance({
       enabled: Boolean(config && behaviorEnabled(reason)),
       current: Boolean(active),
@@ -135,9 +159,23 @@ export function createShortsEngine(onError) {
       pending,
     })) return;
 
+    const delay = config.scrollDelay * 1000;
     const request = { item, reason, timer: 0 };
-    request.timer = setTimeout(() => fire(request), config.scrollDelay * 1000);
+    if (reason === 'end' && delay > 0) {
+      request.countdown = showCountdown(active.player ?? active.reel, delay, () => replay(request));
+    }
+    request.timer = setTimeout(() => fire(request), delay);
     pending = request;
+    if (rolledOver && delay > 0 && !item.video.paused) {
+      request.pausedForCountdown = true;
+      item.video.pause();
+    }
+  }
+
+  function finish(active, rolledOver = false) {
+    if (!active) return;
+    if (pending?.reason === 'skip') cancelPending();
+    arm('end', active, rolledOver);
   }
 
   function checkSkip() {
@@ -154,20 +192,24 @@ export function createShortsEngine(onError) {
   const mediaListeners = {
     ended: protect(() => {
       if (!config?.autoScroll || !item?.video.ended) return;
-      const active = current();
-      if (!active) return;
-      if (pending?.reason === 'skip') cancelPending();
-      arm('end', active);
+      finish(current());
     }),
     timeupdate: protect(() => {
       const video = item?.video;
-      if (!config?.autoScroll || item?.handled || pending || !video || video.paused || video.seeking) return;
-      if (Number.isFinite(video.duration) && video.duration > 0 &&
-          video.currentTime >= video.duration - LOOP_END_WINDOW) arm('end');
+      if (!config?.autoScroll || item?.handled || pending?.reason === 'end' ||
+          !video?.loop || video.paused || video.seeking) return;
+      const { currentTime, duration } = video;
+      const lastTime = item.lastTime;
+      item.lastTime = currentTime;
+      // A looping video wraps to its start without dispatching ended.
+      const edge = Math.min(LOOP_END_WINDOW, duration / 2);
+      if (Number.isFinite(duration) && duration > 0 &&
+          lastTime >= duration - edge && currentTime < edge) finish(current(), true);
     }),
     loadedmetadata: protect(() => {
       if (!item) return;
       item.waitingForMetadata = false;
+      item.lastTime = undefined;
       checkSkip();
     }),
     durationchange: protect(checkSkip),
@@ -182,8 +224,10 @@ export function createShortsEngine(onError) {
     if (!item || item.handled || item.url !== location.href || isOwnNode(event.target)) return;
     if (event.type === 'keydown' &&
         (!NAVIGATION_KEYS.has(event.key) || event.target?.closest?.(EDITABLE))) return;
+    const resume = pending?.pausedForCountdown && current()?.video;
     cancelPending();
     item.handled = true;
+    resumeVideo(resume);
   });
   const manualEvents = ['wheel', 'touchmove', 'keydown'];
 
@@ -249,10 +293,16 @@ export function createShortsEngine(onError) {
 
   return {
     applyShortsSettings: protect((next) => {
+      const resume = pending?.pausedForCountdown && (!next?.enabled || !next.autoScroll) &&
+        current()?.video;
       config = next;
-      if (pending?.reason === 'end' && !config?.autoScroll) cancelPending();
+      if (!config?.autoScroll) {
+        if (item) item.lastTime = undefined;
+        if (pending?.reason === 'end') cancelPending();
+      }
       bindActive();
       checkSkip();
+      resumeVideo(resume);
     }),
     shortsScan,
     shortsNavigate: shortsScan,

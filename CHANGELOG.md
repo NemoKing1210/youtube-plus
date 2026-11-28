@@ -9,12 +9,24 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - Opt-in Shorts auto-scroll with a configurable delay and a duration limit.
+- A circular countdown over finished Shorts with a button to replay the video.
 - Opt-in dislike estimates from Return YouTube Dislike for watch pages and Shorts.
-- Opt-in Comment Kit for searching loaded YouTube comments, transcripts and live chat, with timestamp navigation and local exports.
+- An opt-in Comments panel for searching loaded YouTube comments and transcripts, with timestamp navigation and local exports.
 - Download settings as a JSON file and restore them from a local file in Backup.
+- Show YouTube author avatars in Comments search and timeline results.
+- Expand replies below their parent comment and load more replies on demand.
+- Control automatic comment cards in the player, including their position,
+  display duration, count limit and animations.
+- Hide future timeline comments by default, with an option to show a comment
+  early or show all comments in settings.
 
 ### Fixed
 
+- Keep automatic comment overlays off in fullscreen unless enabled in
+  Comments settings.
+
+- The Comments panel loads comment batches without scrolling the page or moving the
+  panel.
 - Keep dislike estimates inside the Watch rating button and near Like in Shorts.
 - Hide the desktop Shorts guide entry when YouTube omits its link destination.
 - Recognize watched videos with YouTube's newer thumbnail progress component.
@@ -23,6 +35,22 @@ All notable changes to this project are documented here. The format follows
   button in the expanded YouTube sidebar.
 
 ### Changed
+
+- Automatic comment cards appear at the timestamp and show author avatars and
+  YouTube like counts. Entry and exit animations respect reduced-motion settings.
+- Restyled comment markers directly on the seekbar, with animated previews
+  and per-comment like counts on hover and keyboard focus.
+- Filters, Actions, Download, and comment overflow menus open in animated popovers.
+- The Comments button sits beside YouTube's native comment sort control.
+- The default Shorts advance delay is now three seconds.
+- The Comments panel has dedicated Search and Timeline tabs, playback-following
+  timestamp groups, and a compact toolbar with the loaded comment count.
+- The Comments panel follows the player height, supports a saved custom height and
+  opening tab, and loads up to 1,000 comments by default with progress and
+  cancellation. Panel transitions respect the system motion preference.
+- Restyled the Comments panel with compact tab chips and controls, avatar-led
+  comment rows, and a timeline that marks the active playback position.
+- Renamed Comment Kit to Comments in the interface.
 - Notifications have themed cards with status icons and a close button, plus
   motion that follows the system preference. They can appear at the top or
   bottom center, with bottom center as the default.
@@ -31,6 +59,10 @@ All notable changes to this project are documented here. The format follows
 - Added quick transitions for sections, search and reset confirmation, plus
   press feedback on tabs and switches. The effects follow the system
   reduced-motion preference.
+
+### Removed
+
+- Removed the Live chat tab and message capture from the Comments panel.
 
 ## [0.2.0] - 2026-11-12
 

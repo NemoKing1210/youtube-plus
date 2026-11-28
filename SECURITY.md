@@ -15,8 +15,10 @@ manager, which updates it from `main`. Only the latest release is supported.
 Dislikes is disabled by default. When enabled, it sends the active YouTube
 video ID to `https://returnyoutubedislikeapi.com/votes` in an anonymous GET
 request. The request carries no cookies or YouTube credentials. Results are
-cached in memory for the current browser session. Comment Kit processes
+cached in memory for the current browser session. The Comments feature processes
 content YouTube has already loaded and stores its optional cache locally.
+The browser may load author avatar images from YouTube's image hosts
+`yt3.ggpht.com` and `yt3.googleusercontent.com` without a referrer.
 
 ## Reporting a vulnerability
 

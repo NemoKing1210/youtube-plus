@@ -14,7 +14,7 @@ test('Shorts defaults opt out of both behaviors with the master switch', () => {
   assert.deepEqual(defaultsOf(shortsFields()), {
     enabled: false,
     autoScroll: true,
-    scrollDelay: 1,
+    scrollDelay: 3,
     skipLong: true,
     maxDuration: 60,
   });
@@ -74,17 +74,43 @@ function makeVideo(duration = 30) {
     duration,
     currentTime: 0,
     currentSrc: 'blob:short',
+    pause() { this.paused = true; },
+    play() {
+      this.paused = false;
+      this.ended = false;
+      this.dispatchEvent(new Event('play'));
+      return Promise.resolve();
+    },
+  });
+}
+
+function makeElement() {
+  const attributes = new Map();
+  return Object.assign(new EventTarget(), {
+    children: [],
+    style: { setProperty() {} },
+    setAttribute(name, value) { attributes.set(name, value); },
+    getAttribute(name) { return attributes.get(name); },
+    append(child) {
+      this.children.push(child);
+      child.parentElement = this;
+    },
+    remove() {
+      this.parentElement.children = this.parentElement.children.filter((child) => child !== this);
+    },
+    click() { this.dispatchEvent(new Event('click')); },
   });
 }
 
 function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let video = makeVideo(duration);
+  const player = Object.assign(makeElement(), { getDuration: () => playerDuration });
   let reel = {
     closest: () => null,
     querySelector: (selector) => {
       if (selector === SEL.shortsVideo) return video;
-      return playerDuration === undefined ? null : { getDuration: () => playerDuration };
+      return player;
     },
   };
   let advances = 0;
@@ -109,6 +135,8 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
     location,
     window,
     document: {
+      createElement: makeElement,
+      createElementNS: makeElement,
       querySelector: (selector) => {
         if (selector === SEL.pageManager) return scope;
         return selector === SEL.shortsRoot ? hiddenRoot || root : null;
@@ -117,7 +145,7 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
   });
   const shorts = createShortsEngine((error) => { throw error; });
   const apply = (overrides) => shorts.applyShortsSettings({
-    ...defaultsOf(shortsFields()), enabled: true, ...config, ...overrides,
+    ...defaultsOf(shortsFields()), enabled: true, scrollDelay: 1, ...config, ...overrides,
   });
   t.after(() => {
     apply({ enabled: false });
@@ -129,6 +157,7 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
     location,
     window,
     nextButton,
+    get countdown() { return player.children.find((child) => child.className === 'yp-shorts-countdown'); },
     get video() { return video; },
     get advances() { return advances; },
     removeNextButton(nextReel) {
@@ -152,19 +181,80 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
   };
 }
 
-test('the looping fallback and ended event share a single delayed advance', (t) => {
+function rollOver(page) {
+  page.video.loop = true;
+  page.video.currentTime = page.video.duration - 0.24;
+  page.video.dispatchEvent(new Event('timeupdate'));
+  page.video.currentTime = 0.08;
+  page.video.dispatchEvent(new Event('timeupdate'));
+}
+
+test('the looping fallback waits for rollover and shares one delayed advance with ended', (t) => {
   const page = harness(t, { config: { scrollDelay: 2 } });
   page.apply();
+  page.video.loop = true;
   page.video.currentTime = 29.76;
   page.video.dispatchEvent(new Event('timeupdate'));
+  page.tick(300);
+  assert.equal(page.countdown, undefined);
+  page.video.currentTime = 0.08;
+  page.video.dispatchEvent(new Event('timeupdate'));
+  const countdown = page.countdown;
+  assert.ok(countdown);
+  assert.equal(page.video.paused, true);
   page.shortsScan();
   page.end();
+  assert.equal(page.countdown, countdown);
   page.tick(1999);
   assert.equal(page.advances, 0);
   page.tick(1);
   assert.equal(page.advances, 1);
+  assert.equal(page.countdown, undefined);
   page.end();
   page.tick(2000);
+  assert.equal(page.advances, 1);
+});
+
+test('a rewind near the end of a non-looping Short does not arm a countdown', (t) => {
+  const page = harness(t);
+  page.apply();
+  page.video.currentTime = 29.76;
+  page.video.dispatchEvent(new Event('timeupdate'));
+  page.video.currentTime = 0.08;
+  page.video.dispatchEvent(new Event('timeupdate'));
+  assert.equal(page.countdown, undefined);
+});
+
+test('canceling a loop countdown restores playback when the current Short remains open', (t) => {
+  const page = harness(t);
+  page.apply();
+  rollOver(page);
+  assert.equal(page.video.paused, true);
+  page.window.dispatchEvent(new Event('wheel'));
+  assert.equal(page.countdown, undefined);
+  assert.equal(page.video.paused, false);
+  page.tick(1000);
+  assert.equal(page.advances, 0);
+});
+
+test('replay cancels the countdown and the next end can still advance', (t) => {
+  const page = harness(t, { config: { scrollDelay: 3 } });
+  page.apply();
+  page.video.currentTime = 30;
+  page.end();
+  assert.equal(page.countdown.type, 'button');
+  assert.ok(page.countdown.getAttribute('aria-label'));
+  page.tick(2500);
+  page.countdown.click();
+  assert.equal(page.countdown, undefined);
+  assert.equal(page.video.currentTime, 0);
+  assert.equal(page.video.paused, false);
+  page.tick(500);
+  assert.equal(page.advances, 0);
+
+  page.end();
+  assert.ok(page.countdown);
+  page.tick(3000);
   assert.equal(page.advances, 1);
 });
 
@@ -182,6 +272,7 @@ test('manual wheel navigation cancels the pending advance until a new reel is ac
   page.apply();
   page.end();
   page.window.dispatchEvent(new Event('wheel'));
+  assert.equal(page.countdown, undefined);
   page.end();
   page.tick(1000);
   assert.equal(page.advances, 0);
@@ -198,6 +289,8 @@ test('a URL change invalidates the pending advance before the navigation hook', 
   page.apply();
   page.end();
   page.changeShort('second', { reuse: true });
+  page.countdown?.click();
+  assert.equal(page.video.paused, true);
   page.tick(1000);
   assert.equal(page.advances, 0);
 
@@ -213,6 +306,7 @@ test('master and end switches cancel an armed advance', (t) => {
   page.apply();
   page.end();
   page.apply({ autoScroll: false });
+  assert.equal(page.countdown, undefined);
   page.tick(1000);
   assert.equal(page.advances, 0);
 
@@ -228,6 +322,7 @@ test('a long paused video is skipped once after playback starts and the delay el
   const page = harness(t, { duration: 90, config: { scrollDelay: 2, autoScroll: false } });
   page.video.paused = true;
   page.apply();
+  assert.equal(page.countdown, undefined);
   page.tick(2000);
   page.video.dispatchEvent(new Event('durationchange'));
   assert.equal(page.advances, 0);
@@ -279,6 +374,7 @@ test('if a next button is absent, the next reel scrolls into view', (t) => {
   });
   page.apply();
   page.end();
+  assert.equal(page.countdown, undefined);
   page.tick();
   assert.deepEqual(scrolls, [{ behavior: 'smooth', block: 'start' }]);
   assert.equal(page.advances, 0);

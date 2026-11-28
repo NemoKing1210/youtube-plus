@@ -59,7 +59,6 @@ export const SEL = Object.freeze({
   secondaryInner: '#secondary-inner',
   related: '#secondary-inner #related',
   comments: 'ytd-comments#comments',
-  chat: '#chat-container',
   player: '#movie_player',
   video: '#movie_player video',
   rightControls: '.ytp-right-controls',

@@ -90,9 +90,11 @@ until the next video.
 ### Shorts
 
 Enable **Shorts** in Settings to move to the next Short automatically.
-**Auto-scroll** advances when a Short ends. **Skip long videos** advances when
-the current Short exceeds the configured duration. Both switches share an
-advance delay from 0 to 10 seconds. The feature starts disabled.
+**Auto-scroll** shows a circular countdown over a finished Short. Press the
+button to replay the Short from the beginning, or wait for the next Short.
+**Skip long videos** advances when the current Short exceeds the configured
+duration. Both switches share a delay from 0 to 10 seconds, with a default of
+3 seconds. A delay of 0 advances immediately. The feature starts disabled.
 
 ### Dislikes
 
@@ -104,19 +106,50 @@ Like when YouTube does not provide one.
 The feature starts disabled. When enabled, it sends the ID of the current
 video to `returnyoutubedislikeapi.com` and caches results for the current session.
 
-### Comment Kit
+### Comments
 
-Enable **Comment Kit** in Settings to open a panel alongside YouTube comments.
-Search and filter loaded comments, jump to timestamps and use the optional
-seekbar heatmap. The Transcript and Live chat tabs work with content YouTube
-has loaded on the page. Export available results as CSV, JSON or TXT. Import
-CSV as UTF-8 with a comma separator in Excel or LibreOffice. Native `.xlsx`
-export is outside this feature.
+Enable **Comments** in Settings, then open the panel from the button next
+to YouTube's comment sort control when the header is available.
+Use **Search** to filter and sort loaded comments. On a video page,
+**Timeline** groups comments by timestamp. Select a timestamp to jump there,
+or use **Auto-scroll** to follow playback. Paging through the timeline manually
+turns Auto-scroll off. By default, a timeline comment opens when playback
+reaches its timestamp. Select **Show comment** to reveal it early, or turn
+off this behavior in **Settings → Comments**. Search puts **Filters** and **Actions** under the search
+field. Filters, Actions, Download, and the three-dot button open menus over
+the list. Search and Timeline show the author's YouTube avatar when available.
+Use the reply count under a comment to expand its thread and load more answers.
+The header shows the loaded comment count and provides refresh and settings
+controls. **Load more** asks YouTube for more comments.
 
-Comment Kit starts disabled. It processes content locally and keeps an
-optional short-lived comment cache. You can open replies with YouTube's own
-controls and include them in the panel. YouTube controls which transcripts,
-messages and comments are available to the panel.
+The panel follows the player height by default. Drag its resize handle or
+choose a height in **Settings → Comments**. Double-click the handle or
+press Enter while it is focused to return to automatic sizing. The same
+settings let you choose the opening tab.
+
+On open, the panel loads comments in batches until it reaches 1,000 or
+YouTube has no more to offer. Loading keeps the page and panel in place.
+You can stop loading from the panel and change the target in settings.
+Set it to 0 for manual loading.
+
+In **Settings → Comments → Comments in the player**, turn automatic comment
+cards on or off or set their position, display duration, maximum count and
+animation. Cards appear when playback reaches a comment's timestamp and show
+the author's avatar and YouTube like count. By default, up to two cards can
+appear in the top-right corner, each for five seconds of video time.
+Fullscreen cards have a separate switch and are off by default.
+
+The seekbar heatmap is optional. Its markers sit on the video progress bar.
+Hover over a marker or focus it with the
+keyboard to preview the comments. Select it to jump to its first timestamp.
+The **Transcript** tab works with content YouTube has loaded on the page.
+Export available results as CSV,
+JSON or TXT. Import CSV as UTF-8 with a comma separator in Excel or LibreOffice.
+
+The Comments feature starts disabled. It processes content locally and keeps an
+optional short-lived comment cache. The reply controls use YouTube's own
+pagination. YouTube controls which transcripts
+and comments are available to the panel.
 
 ### Advanced custom selectors
 

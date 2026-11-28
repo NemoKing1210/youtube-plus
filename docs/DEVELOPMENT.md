@@ -108,10 +108,10 @@ check that the new effects are skipped and visibility stays correct.
     Check that the existing controls stay available when no count is shown.
     The harness substitutes a local response for the real API. Use live
     YouTube to verify the userscript manager's actual request.
-12. Enable Comment Kit and open it on the watch and channel
+12. Enable Comments and open the panel on the watch and channel
     fixtures. Test searching, filtering, replies, pagination, seeking, the
-    heatmap, transcript and chat tabs, and CSV/JSON/TXT export. Use
-    `?comments=1000&chat=2000` to exercise the fixture limits. Reload in the
+    heatmap, transcript tab, and CSV/JSON/TXT export. Use
+    `?comments=1000` to exercise a long comment list. Reload in the
     same tab to check open-state and cache restoration. Repeat at 360 px and
     in both themes using only the keyboard, including the focus order and
     announced result count.
@@ -186,10 +186,9 @@ manual pass with the built script on `www.youtube.com`:
    `returnyoutubedislikeapi.com`. Confirm one request per uncached video ID,
    no requests with the feature disabled, no stale counts after navigation and
    the native rating controls still working. Check the layout in both themes.
-7. On a watch page with a long thread, verify that Comment Kit picks up native
+7. On a watch page with a long thread, verify that the Comments panel picks up native
    replies after they are opened and adds results after scrolling to load
    more. Open a native transcript with multiple languages and check the panel
-   follows the selected language. On a stream or premiere, test live chat
-   search and pause/resume during a burst. Disable the feature mid-playback
+   follows the selected language. Disable the feature mid-playback
    and confirm the panel, overlay and heatmap are removed. Check exported CSV
    in Excel and LibreOffice with non-Latin text.

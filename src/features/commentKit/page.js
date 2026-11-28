@@ -1,25 +1,31 @@
 import { SEL } from '../../core/constants.js';
 import { Codes, logError } from '../../core/debug.js';
+import { updateFeatureSettings } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
 import { debounce, isOwnNode } from '../../utils/dom.js';
-import { createChatCapture } from './chat.js';
-import { createChatView } from './chat-view.js';
+import { openSettings } from '../settings/panel.js';
 import { createCommentsView } from './comments-view.js';
-import { commentSection, extractComments, scrollForComments } from './extract.js';
+import { commentLoadNode, commentSection, extractComments, nativeReplyTarget } from './extract.js';
+import { createCommentLoader, createCommentLoadPlacement } from './load-comments.js';
 import { createPanel, createToggle } from './panel.js';
 import { createPlayerOverlays } from './player-overlays.js';
+import { createReplyThreads } from './reply-threads.js';
+import { indexReplies } from './results.js';
+import { DEFAULT_LOAD_TARGET } from './settings.js';
+import { createTimedView } from './timed-view.js';
 import { createTranscriptView } from './transcript-view.js';
 import { nativeTranscriptButton, readTranscript, transcriptRoot } from './transcript.js';
 
 const WATCH = 'ytd-watch-flexy, ytd-watch-grid';
 const CHANNEL = 'ytd-browse[page-subtype="channels"], ytd-browse';
 const CHANNEL_PATH = /^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)(?:\/|$)/u;
-const COMMENT_HEADER = 'ytd-comments-header-renderer, #header';
+const COMMENT_HEADER = 'ytd-comments-header-renderer, yt-comments-header-renderer';
+const COMMENT_SORT = '#sort-menu, ytd-sort-filter-sub-menu-renderer, yt-sort-filter-sub-menu-renderer';
 const CHANNEL_HEADER = '#page-header, #header';
 const WATCH_HEADER = 'ytd-watch-metadata, #above-the-fold';
 
-const VIEWS = { comments: createCommentsView, transcript: createTranscriptView, chat: createChatView };
+const VIEWS = { comments: createCommentsView, timed: createTimedView, transcript: createTranscriptView };
 
 function visible(node) {
   return node && !node.closest('[hidden]') && node.getClientRects().length > 0
@@ -56,28 +62,60 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
   let settings;
   let comments = [];
   let commentNodes = new Map();
+  let repliesByParent = new Map();
+  let replyRevision = 0;
   let section;
   let sectionVisible = false;
   let commentsObserver;
+  let commentChangesPending = false;
   let transcript;
   let transcriptObserver;
   let segments = [];
   let canOpenTranscript = false;
-  let chat;
-  let messages = [];
-  let chatSequence = 0;
   let duration = Infinity;
   let overlays;
   let toggle;
   let panel;
-  let loadTimer;
-  let loading = false;
+  let loadingTarget = 0;
+  let loadStalled = false;
+  let autoAttempted = false;
+  let measuredPlayer;
+  let playerObserver;
   let commentError = false;
   let transcriptError = false;
   let cacheError = false;
   let snapshotPending = false;
-  let exhausted = false;
   let seeded = false;
+
+  function loadState() {
+    const ready = sectionVisible;
+    const count = commentNodes.size;
+    return { ready, count, targetNode: ready ? commentLoadNode(section, count > 0) : null };
+  }
+
+  function flushCommentChanges() {
+    if (!commentChangesPending) return;
+    scanComments.cancel();
+    refreshComments();
+  }
+
+  const replyThreads = createReplyThreads((parentId) => {
+    flushCommentChanges();
+    return {
+      count: repliesByParent.get(parentId)?.length || 0,
+      targetNode: nativeReplyTarget(commentNodes.get(parentId)),
+    };
+  }, () => {
+    replyRevision++;
+    syncPanel();
+  });
+
+  const placeLoadNode = createCommentLoadPlacement();
+  const loader = createCommentLoader(() => {
+    // Native pagination can replace its continuation before the debounced snapshot is ready.
+    flushCommentChanges();
+    return loadState();
+  }, placeLoadNode, finishLoading);
 
   function cacheReport(error) {
     if (cacheError) return;
@@ -90,8 +128,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     if (!panel) return;
     panel.update({
       settings, watch, comments, commentNodes, duration, segments, canOpenTranscript,
-      messages, chatSequence, chatAvailable: chat?.available, chatPaused: chat?.paused,
-      canLoadComments: sectionVisible && !exhausted, loading, commentError,
+      repliesByParent, replyRevision,
+      video: watch ? page.querySelector(SEL.player)?.querySelector('video') : null,
+      commentsAvailable: Boolean(section), canLoadComments: Boolean(loadState().targetNode),
+      loading: loadingTarget > 0, loadingTarget, loadingCount: commentNodes.size, loadStalled, commentError,
     });
   }
 
@@ -109,6 +149,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   function refreshComments(force = false) {
     if (!section) return;
+    commentChangesPending = false;
     try {
       const previousError = commentError;
       const { comments: next, nodes } = extractComments(section, watch ? id : null, settings.includeReplies);
@@ -118,6 +159,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
         seeded = false;
         if (changed) {
           comments = next;
+          repliesByParent = indexReplies(comments);
           if (settings.cache && watch) {
             snapshotPending = true;
             saveSnapshot();
@@ -127,8 +169,8 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
         if (changed || commentNodes.size !== nodes.size
             || [...nodes].some(([key, node]) => commentNodes.get(key) !== node)) commentNodes = nodes;
       }
-      if (changed && next.length) exhausted = false;
       if (changed || previousError || panel) syncPanel();
+      queueMicrotask(maybeAutoLoad);
     } catch (error) {
       if (!commentError) {
         logError(Codes.COMMENTKIT_EXTRACT, 'comment collection failed', { error });
@@ -139,29 +181,32 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     }
   }
 
-  function endLoading() {
-    clearTimeout(loadTimer);
-    loading = false;
+  function finishLoading(reason) {
+    placeLoadNode(null);
+    loadingTarget = 0;
+    loadStalled = reason === 'stalled';
     syncPanel();
   }
 
-  function loadComments() {
-    if (!section || loading) return;
-    loading = true;
+  function startLoading(target, state) {
+    if (loadingTarget || !state.targetNode || state.count >= target) return;
+    autoAttempted = true;
+    loadStalled = false;
+    loadingTarget = target;
     syncPanel();
-    const before = comments.length;
-    scrollForComments(section);
-    let attempts = 0;
-    function poll() {
-      refreshComments();
-      if (comments.length > before) return endLoading();
-      if (++attempts < 5) loadTimer = setTimeout(poll, 450);
-      else {
-        exhausted = true;
-        endLoading();
-      }
-    }
-    loadTimer = setTimeout(poll, 450);
+    if (!loader.start(target)) finishLoading('target');
+  }
+
+  function maybeAutoLoad() {
+    if (!panel || autoAttempted || !settings.loadTarget) return;
+    startLoading(settings.loadTarget, loadState());
+  }
+
+  function loadComments() {
+    if (loadingTarget) return loader.stop();
+    const state = loadState();
+    const batch = settings.loadTarget || DEFAULT_LOAD_TARGET;
+    startLoading(state.count < batch ? batch : state.count + batch, state);
   }
 
   function getTranscript() {
@@ -192,15 +237,19 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     if (next === section) return;
     commentsObserver?.disconnect();
     scanComments.cancel();
+    commentChangesPending = false;
     section = next;
-    exhausted = false;
     if (!section) {
       if (commentNodes.size) commentNodes = new Map();
       return;
     }
-    commentsObserver = new MutationObserver((records) => { if (nativeChanges(records)) scanComments(); });
+    commentsObserver = new MutationObserver((records) => {
+      if (!nativeChanges(records)) return;
+      commentChangesPending = true;
+      scanComments();
+    });
     commentsObserver.observe(section, { childList: true, subtree: true, characterData: true,
-      attributes: true, attributeFilter: ['hidden', 'href', 'src'] });
+      attributes: true, attributeFilter: ['hidden', 'href', 'src', 'srcset'] });
     if (!seeded) refreshComments();
   }
 
@@ -230,21 +279,6 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     else showToast(t('commentKit.noTranscript'), { type: 'info' });
   }
 
-  function syncChat() {
-    if (watch && settings.liveChat) {
-      chat ||= createChatCapture(page, (added) => {
-        chatSequence += added;
-        messages = chat.items();
-        syncPanel();
-      }, id);
-      chat.scan();
-    } else if (chat) {
-      chat.destroy();
-      chat = null;
-      messages = [];
-    }
-  }
-
   function syncOverlays() {
     if (!watch) return;
     overlays ||= createPlayerOverlays(page, (value) => {
@@ -256,45 +290,87 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   function openChanged(open, restoreFocus = true) {
     panelState.setOpen(open);
+    if (open) autoAttempted = false;
     syncChrome();
     if (open && restoreFocus) panel?.focus();
     else if (restoreFocus) toggle?.focus();
   }
 
   const context = {
-    page, id, openTranscript,
-    refreshComments: () => { exhausted = false; refreshComments(true); },
-    loadComments,
-    setChatPaused(paused) { chat?.setPaused(paused); syncPanel(); },
-    clearChat() { chat?.clear(); },
+    page, id, openTranscript, replyThreads,
+    commentNode: (id) => commentNodes.get(id),
   };
 
+  function updateHeight() {
+    if (!panel) return;
+    const height = measuredPlayer?.getBoundingClientRect().height;
+    panel.setHeight(settings.heightMode === 'manual' ? settings.panelHeight : height);
+  }
+
+  function bindPlayerHeight(player) {
+    if (player === measuredPlayer) return;
+    playerObserver?.disconnect();
+    measuredPlayer = player;
+    if (player && typeof ResizeObserver === 'function') {
+      playerObserver ||= new ResizeObserver(updateHeight);
+      playerObserver.observe(player);
+    }
+  }
+
+  function dockPanel() {
+    if (!panel) return;
+    const column = watch && page.querySelector(SEL.secondaryInner);
+    const dock = visible(column) && window.innerWidth > 760;
+    const host = dock ? column : page;
+    panel.node.classList.toggle('yp-ck-fixed', !dock);
+    if (panel.node.parentElement !== host) {
+      const active = document.activeElement;
+      const hadFocus = panel.node.contains(active);
+      host.prepend(panel.node);
+      if (hadFocus) active.focus({ preventScroll: true });
+    }
+  }
+
   function syncChrome() {
-    const nativeHeader = section?.querySelector(COMMENT_HEADER) || section;
-    const anchor = sectionVisible && visible(nativeHeader) ? nativeHeader
-      : [...page.querySelectorAll(watch ? WATCH_HEADER : CHANNEL_HEADER)].find(visible) || page;
+    const nativeHeader = section?.querySelector(COMMENT_HEADER) || section?.querySelector('#header') || section;
+    const headerVisible = sectionVisible && visible(nativeHeader);
+    const sort = headerVisible && [...nativeHeader.querySelectorAll(COMMENT_SORT)].find(visible);
     toggle ||= createToggle(() => openChanged(!panelState.open));
-    if (toggle.parentElement !== anchor) {
-      if (anchor === page) anchor.prepend(toggle);
-      else anchor.append(toggle);
+    toggle.classList.toggle('yp-ck-toggle-sort', Boolean(sort));
+    if (sort) {
+      if (sort.nextElementSibling !== toggle) sort.after(toggle);
+    } else {
+      const anchor = headerVisible ? nativeHeader
+        : [...page.querySelectorAll(watch ? WATCH_HEADER : CHANNEL_HEADER)].find(visible) || page;
+      if (toggle.parentElement !== anchor) {
+        if (anchor === page) anchor.prepend(toggle);
+        else anchor.append(toggle);
+      }
     }
     const expanded = String(panelState.open);
     if (toggle.getAttribute('aria-expanded') !== expanded) toggle.setAttribute('aria-expanded', expanded);
     if (!panelState.open) {
+      loader.stop();
+      bindPlayerHeight(null);
       panel?.destroy();
       panel = null;
+      replyThreads.cancel();
       return;
     }
     panel ||= createPanel({
       close: () => openChanged(false),
       makeView: (source, announce) => VIEWS[source](context, announce),
+      refresh() { loadStalled = false; refreshComments(true); },
+      loadMore: loadComments,
+      openSettings: () => openSettings('commentKit'),
+      setHeight: (height) => updateFeatureSettings('commentKit', height === null
+        ? { heightMode: 'auto' } : { heightMode: 'manual', panelHeight: height }),
     });
-    const column = watch && page.querySelector(SEL.secondaryInner);
-    const dock = visible(column) && window.innerWidth > 760;
-    const host = dock ? column : page;
-    panel.node.classList.toggle('yp-ck-fixed', !dock);
-    if (panel.node.parentElement !== host) host.prepend(panel.node);
+    dockPanel();
+    bindPlayerHeight(watch ? page.querySelector(SEL.player) : null);
+    updateHeight();
     syncPanel();
+    queueMicrotask(maybeAutoLoad);
   }
 
   const resize = debounce(syncChrome, 150);
@@ -308,6 +384,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
           const cached = cache.get(id);
           if (cached) {
             comments = next.includeReplies ? cached : cached.filter((comment) => !comment.isReply);
+            repliesByParent = indexReplies(comments);
             seeded = true;
           }
         } catch (error) {
@@ -315,10 +392,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
         }
       }
       settings = next;
+      if (repliesChanged && !next.includeReplies) replyThreads.cancel();
       bindComments();
       if (repliesChanged) refreshComments(true);
       bindTranscript();
-      syncChat();
       syncOverlays();
       syncChrome();
     },
@@ -330,7 +407,8 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       syncChrome();
     },
     destroy(persist = false) {
-      clearTimeout(loadTimer);
+      loader.stop();
+      bindPlayerHeight(null);
       window.removeEventListener('resize', resize);
       resize.cancel();
       scanComments.cancel();
@@ -340,9 +418,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       commentsObserver?.disconnect();
       transcriptObserver?.disconnect();
       transcript?.removeEventListener('change', scanTranscript);
-      chat?.destroy();
       overlays?.destroy();
       panel?.destroy();
+      panel = null;
+      replyThreads.cancel();
       toggle?.remove();
     },
   };

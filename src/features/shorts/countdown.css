@@ -1,0 +1,57 @@
+@property --yp-shorts-countdown-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 1turn;
+}
+
+:where(:is(#shorts-player, #movie_player, ytd-reel-video-renderer, ytd-reel-video-renderer-cow):has(> .yp-shorts-countdown)) {
+  position: relative;
+}
+
+.yp-shorts-countdown {
+  position: absolute;
+  z-index: 70;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yp-surface);
+  color: var(--yp-fg);
+  box-shadow: var(--yp-toast-shadow);
+  cursor: pointer;
+}
+
+.yp-shorts-countdown::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(var(--yp-brand) var(--yp-shorts-countdown-angle, 1turn), var(--yp-border) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), currentColor calc(100% - 3px));
+  animation: yp-shorts-countdown var(--yp-shorts-countdown-delay) linear forwards;
+  pointer-events: none;
+}
+
+.yp-shorts-countdown:is(:hover, :focus-visible) {
+  background: var(--yp-surface-3);
+}
+
+.yp-shorts-countdown:focus-visible {
+  outline: 2px solid var(--yp-fg);
+  outline-offset: 3px;
+}
+
+@keyframes yp-shorts-countdown {
+  to { --yp-shorts-countdown-angle: 0turn; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yp-shorts-countdown::before {
+    animation-timing-function: steps(3, end);
+  }
+}

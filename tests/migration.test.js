@@ -68,10 +68,17 @@ test('saved settings from before Shorts gain the opt-in defaults', () => {
   assert.deepEqual(shorts, {
     enabled: false,
     autoScroll: true,
-    scrollDelay: 1,
+    scrollDelay: 3,
     skipLong: true,
     maxDuration: 60,
   });
+});
+
+test('saved Shorts settings keep a previously chosen delay', () => {
+  const { shorts } = normalizeFields({
+    shorts: field.record(shortsFields()),
+  }, { shorts: { scrollDelay: 1 } });
+  assert.equal(shorts.scrollDelay, 1);
 });
 
 test('old backups keep the network and local comment features disabled', () => {

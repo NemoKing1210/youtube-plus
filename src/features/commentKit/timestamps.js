@@ -22,17 +22,41 @@ export function buildTimedIndex(comments, duration) {
     .map(({ seconds }) => ({ comment, seconds }))).sort((a, b) => a.seconds - b.seconds);
 }
 
-export function findTimedComments(index, at, radius = 2) {
+export function groupTimedComments(index, start = 0, end = index.length) {
+  const groups = [];
+  for (let offset = start; offset < Math.min(end, index.length); offset++) {
+    const { comment, seconds } = index[offset];
+    const last = groups.at(-1);
+    if (last?.seconds === seconds) last.comments.push(comment);
+    else groups.push({ seconds, offset, comments: [comment] });
+  }
+  return groups;
+}
+
+export function timedGroupAt(groups, at) {
+  if (!Number.isFinite(at)) return -1;
+  let low = 0;
+  let high = groups.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (groups[middle].seconds <= at) low = middle + 1;
+    else high = middle;
+  }
+  return low - 1;
+}
+
+export function findTimedComments(index, at, lookBehind = 2, lookAhead = lookBehind) {
+  if (!Number.isFinite(at)) return [];
   let low = 0;
   let high = index.length;
   while (low < high) {
     const middle = Math.floor((low + high) / 2);
-    if (index[middle].seconds < at - radius) low = middle + 1;
+    if (index[middle].seconds < at - lookBehind) low = middle + 1;
     else high = middle;
   }
   const matches = [];
   const added = new Set();
-  for (let i = low; i < index.length && index[i].seconds <= at + radius; i++) {
+  for (let i = low; i < index.length && index[i].seconds <= at + lookAhead; i++) {
     const match = index[i];
     if (added.has(match.comment.id)) continue;
     matches.push(match);
@@ -42,15 +66,19 @@ export function findTimedComments(index, at, radius = 2) {
 }
 
 export function heatmapBuckets(index, duration, count = 100) {
-  if (!Number.isFinite(duration) || duration <= 0) return [];
-  const buckets = Array(count).fill(0);
-  for (const { seconds } of index) {
+  if (!Number.isFinite(duration) || duration <= 0 || !Number.isInteger(count) || count <= 0) return [];
+  const buckets = Array.from({ length: count }, () => new Map());
+  for (const entry of index) {
+    const { comment, seconds } = entry;
     if (seconds < 0 || seconds > duration) continue;
-    buckets[Math.min(count - 1, Math.floor(seconds / duration * count))]++;
+    const bucket = buckets[Math.min(count - 1, Math.floor(seconds / duration * count))];
+    if (!bucket.has(comment.id)) bucket.set(comment.id, entry);
   }
-  return buckets.flatMap((hits, index) => hits
-    ? [{ start: index / count * duration, percent: index / count * 100, count: hits }]
-    : []);
+  return buckets.flatMap((bucket, slot) => {
+    if (!bucket.size) return [];
+    const entries = [...bucket.values()];
+    return [{ start: entries[0].seconds, percent: (slot + .5) / count * 100, entries }];
+  });
 }
 
 export function seekTo(page, seconds) {

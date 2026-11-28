@@ -32,7 +32,7 @@ src/
 │   ├── dislikes/            # votes, session cache and rating presentation
 │   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, hotkeys
 │   ├── shorts/              # active reel, advance timer and settings
-│   ├── commentKit/          # local comment, transcript and live chat tools
+│   ├── commentKit/          # local comment and transcript tools
 │   └── settings/            # dialog, renderer, controls, search, guide row, tabs
 ├── ui/                      # icons, toast, scroll lock
 ├── utils/                   # dom, format, keys
@@ -262,10 +262,13 @@ unbinds hotkeys, and resets `playbackRate = 1` and `loop = false`.
 The Shorts settings tab exposes independent end-of-video and long-video rules
 behind one opt-in switch. The engine binds to the video in the active reel on
 scan and navigation. Both rules use one timer per item. Manual scrolling,
-navigation and disabling the feature clear pending work. When YouTube loops the
-native video, the engine observes the final quarter-second as well as the
-normal `ended` event. An advance uses YouTube's next button or scrolls to the
-next reel when the button is missing.
+navigation and disabling the feature clear pending work. The engine detects
+`ended` or a time update that wraps from the end to the start of a looping
+video. For a delayed advance after playback, it mounts the replay button
+from `countdown.js` and uses the same delay for the timer and the ring.
+Replaying clears both and seeks the active video to the beginning.
+An advance uses YouTube's next button or scrolls to the next reel when the
+button is missing.
 
 ## Dislikes feature
 
@@ -278,19 +281,38 @@ optional ratio bar. Shorts display the estimate below the native dislike
 control or add a read-only icon and count below Like in the active action bar.
 Rates and counts are estimates from the service.
 
-## Comment Kit
+## Comments
 
-The opt-in panel reads comments, transcripts and live chat rendered by
+The opt-in panel reads comments and transcripts rendered by
 YouTube. Comment extraction normalizes records and can cache them per video
 for 24 hours. The panel filters the current source and paginates results.
+Comment avatars use HTTPS image URLs from YouTube's renderer or comment data.
+The same URL can be retained in the local cache. Rows lazy-load the image
+and fall back to the author's initial when it is unavailable.
+Reply rows are associated with their enclosing comment thread and can be
+expanded in Search and Timeline. Additional batches use YouTube's native
+reply controls and continuation elements.
 Clickable comment and transcript timestamps seek through the native player.
-The timed overlay and optional progress-bar heatmap update while a watch video
-is active. CSV, JSON and TXT exports are generated locally.
+On watch pages, the Timeline tab groups comments by timestamp and can scroll
+to the latest timestamp reached by playback. It attaches video listeners only
+while the tab is active and rebinds them when YouTube replaces the video.
+The Timeline uses the playback position independently of scrolling to decide
+when to show upcoming comments. Manually revealed comments stay open while
+the panel is open.
+The timed overlay and optional progress-bar heatmap share a timestamp index
+while a watch video is active. The overlay reads a configurable playback window
+ending at the current time and renders cards with the shared avatar and like count.
+Its master switch gates the normal and fullscreen preferences independently of
+the heatmap. The heatmap groups nearby timestamps according to the progress bar
+width and opens a shared preview with up to five comments for the active
+marker. CSV, JSON and TXT exports are generated locally.
 
-The live chat item list uses a dedicated observer because chat bursts arrive
-faster than the shared scan interval. The observer is detached when the
-feature is disabled or the page or active chat root changes. The buffer holds
-up to 2,000 messages. Comments and transcripts use the shared lifecycle.
+The panel measures the active player through a ResizeObserver while open.
+A manual height and opening tab are saved with the feature settings.
+The comment loader brings offscreen native continuations into the viewport
+using an invisible CSS translation that preserves their layout position.
+It measures progress from live comment nodes and removes the temporary
+placement when the batch changes, loading stops, or the route changes.
 
 ## Verified selectors and platform facts
 
@@ -312,7 +334,7 @@ and account-specific content. Repeat the checks when adding selectors
 | Watch page | `ytd-watch-metadata`, `#secondary-inner #related`, `yt-lockup-view-model` |
 | Comments | `ytd-comments#comments`, `ytd-comment-thread-renderer`, `ytd-comment-view-model` and its author, content, vote, publishing and replies IDs |
 | Transcript entry point | `ytd-video-description-transcript-section-renderer button` in expanded watch metadata |
-| Live chat | `yt-live-chat-app`, `yt-live-chat-item-list-renderer`, `yt-live-chat-text-message-renderer` and `yt-live-chat-author-badge-renderer` inside YouTube's chat frame |
+| Live chat container | `#chat-container` on Watch pages |
 | Shorts playback | `ytd-shorts`, `#shorts-player video`, `#navigation-button-down button`. The mounted player identified the active reel in both `ytd-reel-video-renderer` and `ytd-reel-video-renderer-cow` layouts. |
 | Ratings | Watch metadata contained `like-button-view-model` and `dislike-button-view-model` inside a segmented control. Shorts used `reel-action-bar-view-model` with a native Like button. |
 | Player | `#movie_player`, `getVideoData`, `getPlaybackQuality`, `setPlaybackQualityRange`, `seekTo`, `setPlaybackRate`, `getDuration` |
@@ -338,9 +360,9 @@ harmless there; JS `find` passes are scoped to the active `#page-manager`.
 | `YP-1401` | Shorts auto-scroll failed |
 | `YP-1501` | dislike count request failed |
 | `YP-1502` | dislike count rendering failed |
-| `YP-1601` | Comment Kit could not read page content |
-| `YP-1602` | Comment Kit cache operation failed |
-| `YP-1603` | Comment Kit panel could not render |
+| `YP-1601` | Comments feature could not read page content |
+| `YP-1602` | Comments cache operation failed |
+| `YP-1603` | Comments panel could not render |
 
 Verbose traces: `localStorage.setItem('yp_debug', '1')`.
 

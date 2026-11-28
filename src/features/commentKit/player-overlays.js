@@ -1,11 +1,14 @@
-import { SEL, THEME_ATTR } from '../../core/constants.js';
+import { SEL } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
 import { debounce, el } from '../../utils/dom.js';
+import { createMarkerPreview } from './marker-preview.js';
 import { timeLabel } from './parse.js';
+import { timedOverlayEnabled } from './settings.js';
+import { createTimedOverlay } from './timed-overlay.js';
 import { buildTimedIndex, findTimedComments, heatmapBuckets, seekTo } from './timestamps.js';
-import { button } from './ui.js';
 
 const PROGRESS = '.ytp-progress-bar-container';
+const MARKER_SIZE = 24;
 
 export function createPlayerOverlays(page, onDuration) {
   let video;
@@ -17,66 +20,75 @@ export function createPlayerOverlays(page, onDuration) {
   let duration = NaN;
   let overlay;
   let heatmap;
-  let shown = '';
+  let heatmapWidth = 0;
+  let shown = [];
   let dismissed = false;
   let last = -Infinity;
+  const preview = createMarkerPreview();
 
   function hideTimed() {
+    overlay?.hide();
+    shown = [];
+  }
+
+  function removeTimed() {
     overlay?.remove();
     overlay = null;
-    shown = '';
+    shown = [];
+  }
+
+  function isFullscreen() {
+    const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+    const fullscreenPlayer = video.webkitDisplayingFullscreen
+      || fullscreen && (fullscreen.contains(player) || player.contains(fullscreen));
+    return !!fullscreenPlayer;
   }
 
   function updateTimed(force = false) {
-    if (dismissed || !settings?.timedComments || !video || video.paused || !Number.isFinite(duration)) {
+    if (!video || !Number.isFinite(duration) || !timedOverlayEnabled(settings, isFullscreen())) {
+      removeTimed();
+      return;
+    }
+    if (dismissed || video.paused || video.ended || video.seeking) {
       hideTimed();
       return;
     }
     const now = performance.now();
     if (!force && now - last < 250) return;
     last = now;
-    const matches = findTimedComments(index, video.currentTime).slice(0, 4);
+    const matches = findTimedComments(index, video.currentTime, settings.timedDuration, 0)
+      .slice(0, settings.timedLimit);
     if (!matches.length) {
       hideTimed();
       return;
     }
-    const key = matches.map(({ comment }) => comment.id).join('\n');
-    if (key === shown) return;
-    shown = key;
-    if (!overlay) {
-      overlay = el('aside', 'yp-comment-kit yp-ck-timed');
-      overlay.setAttribute('aria-label', t('commentKit.timedComments'));
-      player.append(overlay);
-    }
-    if (settings.theme !== 'auto') overlay.setAttribute(THEME_ATTR, settings.theme);
-    else overlay.removeAttribute(THEME_ATTR);
-    const heading = el('div', 'yp-ck-header');
-    heading.append(el('strong', '', t('commentKit.timedComments')), button('commentKit.dismiss', () => {
+    const same = matches.length === shown.length && matches.every(({ comment, seconds }, i) =>
+      comment === shown[i].comment && seconds === shown[i].seconds);
+    if (same && !force) return;
+    overlay ||= createTimedOverlay(player, () => {
       dismissed = true;
       hideTimed();
-    }));
-    const list = el('ul', 'yp-ck-timed-list');
-    for (const { comment } of matches) {
-      const row = el('li');
-      row.append(el('strong', '', comment.author), el('p', 'yp-ck-text', comment.text));
-      list.append(row);
-    }
-    overlay.replaceChildren(heading, list);
+    });
+    overlay.show(same ? null : matches, settings);
+    shown = matches;
+  }
+
+  function hideHeatmap() {
+    preview.hide();
+    heatmap?.remove();
+    heatmap = null;
   }
 
   function renderHeatmap() {
-    if (!settings?.heatmap || !progress || !index.length) {
-      heatmap?.remove();
-      heatmap = null;
-      return;
-    }
-    const buckets = heatmapBuckets(index, duration);
-    if (!buckets.length) {
-      heatmap?.remove();
-      heatmap = null;
-      return;
-    }
-    const focused = heatmap?.contains(document.activeElement) ? document.activeElement.dataset.ypBucket : '';
+    const width = progress?.clientWidth || 0;
+    heatmapWidth = width;
+    if (!settings?.heatmap || !width || !index.length) return hideHeatmap();
+    const slots = Math.max(1, Math.min(100, Math.floor(width / MARKER_SIZE)));
+    const buckets = heatmapBuckets(index, duration, slots);
+    if (!buckets.length) return hideHeatmap();
+    const focused = heatmap?.contains(document.activeElement) ? Number(document.activeElement.dataset.ypTime) : NaN;
+    const focusIndex = Math.max(0, buckets.findLastIndex(({ start }) => start <= focused));
+    preview.hide();
     if (!heatmap) {
       heatmap = el('div', 'yp-ck-heatmap');
       heatmap.setAttribute('role', 'group');
@@ -93,22 +105,26 @@ export function createPlayerOverlays(page, onDuration) {
         }
       });
     }
-    const maxCount = Math.max(...buckets.map(({ count }) => count));
-    const markers = buckets.map(({ start, percent, count }, markerIndex) => {
+    const maxCount = Math.max(...buckets.map(({ entries }) => entries.length));
+    const markers = buckets.map(({ start, percent, entries }, markerIndex) => {
       const marker = el('button', 'yp-ck-marker');
       marker.type = 'button';
-      marker.dataset.ypBucket = String(markerIndex);
-      marker.tabIndex = String(markerIndex) === (focused || '0') ? 0 : -1;
-      marker.title = t('commentKit.marker', { count, time: timeLabel(start) });
-      marker.setAttribute('aria-label', marker.title);
+      marker.dataset.ypTime = String(start);
+      marker.tabIndex = markerIndex === focusIndex ? 0 : -1;
+      marker.setAttribute('aria-label', t('commentKit.marker', { count: entries.length, time: timeLabel(start) }));
       marker.style.left = `${percent}%`;
-      marker.style.setProperty('--yp-marker-height', `${4 + 10 * count / maxCount}px`);
+      marker.style.setProperty('--yp-marker-dot', `${8 + 3 * entries.length / maxCount}px`);
+      const show = () => preview.show(player, marker, entries, settings.theme);
+      marker.addEventListener('pointerenter', show);
+      marker.addEventListener('pointerleave', preview.scheduleHide);
+      marker.addEventListener('focus', show);
+      marker.addEventListener('blur', preview.scheduleHide);
       marker.addEventListener('click', () => seekTo(page, start));
       return marker;
     });
     heatmap.replaceChildren(...markers);
     if (heatmap.parentElement !== progress) progress.append(heatmap);
-    if (focused) markers[Number(focused)]?.focus({ preventScroll: true });
+    if (Number.isFinite(focused)) markers[focusIndex].focus({ preventScroll: true });
   }
 
   const timeUpdate = () => updateTimed();
@@ -118,21 +134,30 @@ export function createPlayerOverlays(page, onDuration) {
     const changed = !Object.is(duration, next);
     if (!force && !changed) return;
     duration = next;
-    index = Number.isFinite(duration) && (settings?.timedComments || settings?.heatmap)
+    index = Number.isFinite(duration) && (settings.heatmap
+      || timedOverlayEnabled(settings, false) || timedOverlayEnabled(settings, true))
       ? buildTimedIndex(comments || [], duration) : [];
-    hideTimed();
     renderHeatmap();
     updateTimed(true);
     if (changed) onDuration(duration);
   }
 
   const durationChange = () => refresh();
+  const fullscreenChange = () => updateTimed(true);
   const binding = [
-    ['timeupdate', timeUpdate], ['pause', hideTimed], ['play', timeUpdate],
+    ['timeupdate', timeUpdate], ['pause', hideTimed], ['play', fullscreenChange], ['ended', hideTimed],
+    ['seeking', hideTimed], ['seeked', fullscreenChange],
     ['loadedmetadata', durationChange], ['durationchange', durationChange], ['emptied', durationChange],
+    ['webkitbeginfullscreen', fullscreenChange], ['webkitendfullscreen', fullscreenChange],
   ];
-  const onResize = debounce(renderHeatmap, 150);
+  const onResize = debounce(() => {
+    if (progress?.clientWidth !== heatmapWidth) renderHeatmap();
+    else preview.position();
+  }, 150);
+  const sizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
   window.addEventListener('resize', onResize, { passive: true });
+  document.addEventListener('fullscreenchange', fullscreenChange);
+  document.addEventListener('webkitfullscreenchange', fullscreenChange);
 
   return {
     update(nextComments, nextSettings) {
@@ -144,7 +169,12 @@ export function createPlayerOverlays(page, onDuration) {
       comments = nextComments;
       settings = nextSettings;
       if (bindingsChanged) {
+        if (player !== nextPlayer || video !== nextVideo) removeTimed();
         for (const [event, listener] of binding) video?.removeEventListener(event, listener);
+        if (progress !== nextProgress) {
+          sizeObserver?.disconnect();
+          if (nextProgress) sizeObserver?.observe(nextProgress);
+        }
         video = nextVideo;
         player = nextPlayer;
         progress = nextProgress;
@@ -155,9 +185,12 @@ export function createPlayerOverlays(page, onDuration) {
     destroy() {
       for (const [event, listener] of binding) video?.removeEventListener(event, listener);
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('fullscreenchange', fullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', fullscreenChange);
       onResize.cancel();
-      hideTimed();
-      heatmap?.remove();
+      sizeObserver?.disconnect();
+      removeTimed();
+      hideHeatmap();
     },
   };
 }

@@ -4,17 +4,20 @@ import { parseCount, parseReplyCount } from './parse.js';
 const THREAD = 'ytd-comment-thread-renderer';
 const COMMENT = 'ytd-comment-view-model, ytd-comment-renderer';
 const AUTHOR = '#author-text, #author-text a, #author-endpoint';
+const AVATAR = '#author-thumbnail img, #author-thumbnail-button img';
 const BODY = '#content-text, #comment-content';
 const VOTES = '#vote-count-middle, #vote-count-left';
 const PUBLISHED = '#published-time-text';
 const REPLIES = '#replies, ytd-comment-replies-renderer';
 const REPLY_COUNT = '#more-replies, #less-replies, #replies #button';
+const REPLY_OPEN = '#collapsed-threads button, #collapsed-threads [role="button"], #more-replies button, #more-replies [role="button"]';
 const GIF = 'img[src*=".gif"], img[src*="giphy"], img[src*="tenor"], yt-gif-view-model';
 const TRANSLATE = '#translate-button';
 const ACTION = 'button, [role="button"]';
 const CONTINUATION = 'ytd-continuation-item-renderer';
 
 const ORIGIN = 'https://www.youtube.com';
+const AVATAR_HOSTS = new Set(['yt3.ggpht.com', 'yt3.googleusercontent.com']);
 
 export function youtubeUrl(raw) {
   if (typeof raw !== 'string' || !raw.trim()) return '';
@@ -25,6 +28,26 @@ export function youtubeUrl(raw) {
   } catch {
     return '';
   }
+}
+
+function youtubeAvatarUrl(raw) {
+  if (typeof raw !== 'string' || !raw) return '';
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'https:' && AVATAR_HOSTS.has(url.hostname)
+      && !url.username && !url.password && !url.port ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function nativeAvatar(node) {
+  const image = node.querySelector(AVATAR);
+  // The comment model can have the URL before YouTube mounts a lazy image source.
+  return youtubeAvatarUrl(image?.getAttribute('src'))
+    || youtubeAvatarUrl(image?.currentSrc)
+    || youtubeAvatarUrl(node.commentEntity?.author?.avatarThumbnailUrl)
+    || youtubeAvatarUrl(node.authorThumbnail?.thumbnails?.[0]?.url);
 }
 
 function cleanText(value) {
@@ -56,6 +79,7 @@ export function normalizeComment(raw) {
     id: nativeId || cleanText(raw.id) || `local-${hash(`${author}\n${text}`)}-${order}`,
     author,
     authorUrl: youtubeUrl(raw.authorUrl),
+    avatarUrl: youtubeAvatarUrl(raw.avatarUrl),
     text,
     likeCount: parseCount(raw.likeText),
     likeText: cleanText(raw.likeText),
@@ -91,11 +115,12 @@ export function extractComments(section, videoId, includeReplies = true) {
 
   for (const node of section.querySelectorAll(COMMENT)) {
     if (node.closest('[hidden]') || node.parentElement?.closest(COMMENT)) continue;
-    const isReply = Boolean(node.closest(REPLIES));
+    const replyRoot = node.closest(REPLIES);
+    const isReply = Boolean(replyRoot);
     if (isReply && !includeReplies) continue;
     const body = node.querySelector(BODY);
     if (!body) continue;
-    const thread = node.closest(THREAD);
+    const thread = (replyRoot || node).closest(THREAD);
     const published = node.querySelector(PUBLISHED);
     const permalink = hrefOf(published);
     const linkedVideo = youtubeUrl(permalink) && new URL(permalink, ORIGIN).searchParams.get('v');
@@ -105,6 +130,7 @@ export function extractComments(section, videoId, includeReplies = true) {
     const item = normalizeComment({
       author: textOf(node, AUTHOR),
       authorUrl: hrefOf(node.querySelector(AUTHOR)),
+      avatarUrl: nativeAvatar(node),
       text: body.textContent,
       likeText: textOf(node, VOTES),
       publishedText: published?.textContent,
@@ -130,8 +156,20 @@ export function nativeTranslate(node) {
   return action && !action.closest('[hidden], [aria-disabled="true"]') && !action.disabled ? action : null;
 }
 
-export function scrollForComments(section) {
-  const continuations = section?.querySelectorAll(CONTINUATION);
-  const continuation = Array.from(continuations || []).find((node) => !node.closest(REPLIES));
-  (continuation || section?.lastElementChild || section)?.scrollIntoView({ block: 'end' });
+export function nativeReplyTarget(node) {
+  const thread = node?.isConnected && node.closest(THREAD);
+  const root = thread && thread.querySelector(REPLIES);
+  if (!root) return null;
+  const usable = (item) => item.closest(THREAD) === thread && item.getClientRects().length && !item.disabled
+    && !item.closest('[hidden], [aria-disabled="true"]');
+  const open = [...root.querySelectorAll(REPLY_OPEN)].find(usable);
+  if (open) return open;
+  const continuation = [...root.querySelectorAll(CONTINUATION)].find(usable);
+  return continuation && ([...continuation.querySelectorAll(ACTION)].find(usable) || continuation);
+}
+
+export function commentLoadNode(section, hasComments) {
+  const continuation = Array.from(section.querySelectorAll(CONTINUATION))
+    .findLast((node) => !node.closest(REPLIES) && !node.closest('[hidden]'));
+  return continuation || (hasComments ? null : section);
 }

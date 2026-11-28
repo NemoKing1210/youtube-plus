@@ -28,8 +28,9 @@ theme, storage, http, debug) runs independent **features**
 UI, `tabs` are rendered by the shared spec renderer. The current features are
 `general` (language, guide row, hotkey), `interface` (hiding rules),
 `layout` (rich-grid columns and cards), `dislikes`, `player`, `shorts`,
-`commentKit` and `settings`. Comment Kit reads content loaded by YouTube
-locally and adds no grants or hosts. Dislikes is opt-in and uses only
+`commentKit` and `settings`. The Comments feature reads content loaded by YouTube
+locally and displays avatars from YouTube's image hosts without extra grants
+or `@connect` entries. Dislikes is opt-in and uses only
 `returnyoutubedislikeapi.com` for its anonymous requests. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -135,7 +136,13 @@ aligned with the product description.
 
 ## Releases
 
-1. Bump `version` in `package.json` **once per release**, not per edit.
+1. Bump `version` in `package.json` for **every change**, including
+   documentation-only and maintenance changes. Choose the SemVer increment
+   based on the impact:
+   - `PATCH` for small fixes, documentation, and maintenance.
+   - `MINOR` for backward-compatible features or enhancements.
+   - `MAJOR` for breaking changes.
+   When a change spans multiple categories, use the highest applicable increment.
 2. `npm test && npm run ci` (i18n + build + artifact verification).
 3. Add / update the `CHANGELOG.md` entry — notable user-facing changes only.
 4. Update `README.md` wherever the change is user-visible, and

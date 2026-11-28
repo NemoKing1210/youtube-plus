@@ -4,11 +4,11 @@ import { highlightText } from './highlight.js';
 import { paginate } from './results.js';
 import { filterText } from './search.js';
 import { toTXT } from './export.js';
-import { button, copyText, exportControls, input, pager, seekButton } from './ui.js';
+import { button, copyText, exportControls, pager, searchBox, seekButton } from './ui.js';
 
 export function createTranscriptView(context, announce) {
   const node = el('div', 'yp-ck-view');
-  const search = input('commentKit.search', 'search');
+  const search = searchBox();
   const actions = el('div', 'yp-ck-controls');
   const open = button('commentKit.openTranscript', () => context.openTranscript());
   const copy = button('commentKit.copyTranscript', () => copyText(toTXT(data.segments, 'transcript')));

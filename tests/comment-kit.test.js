@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { defaultsOf, normalizeFields } from '../src/core/schema.js';
-import { commentKitFields, commentKitTab } from '../src/features/commentKit/settings.js';
+import { commentKitFields, commentKitTab, timedOverlayEnabled } from '../src/features/commentKit/settings.js';
+import { createCommentLoader } from '../src/features/commentKit/load-comments.js';
 import { createPanelState } from '../src/features/commentKit/panel-state.js';
 import { parseCount, parseReplyCount, parseTimestamp } from '../src/features/commentKit/parse.js';
 import { normalizeComment, dedupeComments, extractComments, nativeTranslate } from '../src/features/commentKit/extract.js';
 import { createCommentCache } from '../src/features/commentKit/cache.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from '../src/features/commentKit/search.js';
 import { highlightSegments } from '../src/features/commentKit/highlight.js';
-import { actionsFor, paginate } from '../src/features/commentKit/results.js';
-import { buildTimedIndex, findTimedComments, heatmapBuckets, parseTimestamps } from '../src/features/commentKit/timestamps.js';
+import { actionsFor, indexReplies, paginate, threadResults } from '../src/features/commentKit/results.js';
+import {
+  buildTimedIndex, findTimedComments, groupTimedComments, heatmapBuckets, parseTimestamps, timedGroupAt,
+} from '../src/features/commentKit/timestamps.js';
 import { createTranscriptCache, normalizeSegment } from '../src/features/commentKit/transcript.js';
-import { createChatBuffer, createChatCapture, filterChat, normalizeChat } from '../src/features/commentKit/chat.js';
 import { exportFilename, toCSV, toJSON, toTXT } from '../src/features/commentKit/export.js';
 
 const fresh = { author: '林', text: 'Sunrise at 0:05', order: 0 };
@@ -19,12 +21,136 @@ const reply = { author: 'Jo', text: 'Sunrise', order: 1, isReply: true, parentId
 const popular = { author: 'Amina', text: 'SUNSET', order: 2, likeText: '2.4K', replyCount: 6, hasLink: true };
 const comments = [fresh, reply, popular].map(normalizeComment);
 
+test('thread results group replies under matching parents and keep standalone reply matches', () => {
+  const parent = { id: 'parent', isReply: false };
+  const nested = { id: 'nested', isReply: true, parentId: 'parent' };
+  const standalone = { id: 'standalone', isReply: true, parentId: 'other' };
+  const items = [nested, standalone, parent];
+  assert.deepEqual(threadResults(items), [standalone, parent]);
+  assert.deepEqual(indexReplies(items).get('parent'), [nested]);
+});
+
+test('the timeline groups comments at the same timestamp and excludes out-of-range mentions', () => {
+  const groups = groupTimedComments(buildTimedIndex([
+    { id: 'first', text: '0:20, 0:05, 0:05' },
+    { id: 'second', text: '0:05 and 2:30' },
+  ], 60));
+  assert.deepEqual(groups.map(({ seconds, comments }) => [seconds, comments.map(({ id }) => id)]), [
+    [5, ['first', 'second']], [20, ['first']],
+  ]);
+});
+
+test('the timeline can paginate a long run of comments at one timestamp without losing that timestamp', () => {
+  const index = buildTimedIndex([
+    { id: 'a', text: '0:05' }, { id: 'b', text: '0:05' }, { id: 'c', text: '0:05' }, { id: 'd', text: '0:07' },
+  ], 60);
+  const groups = groupTimedComments(index, 2, 4);
+  assert.deepEqual(groups.map(({ seconds, offset, comments }) => [seconds, offset, comments.map(({ id }) => id)]), [
+    [5, 2, ['c']], [7, 3, ['d']],
+  ]);
+});
+
+test('playback follows the latest reached group across gaps and backwards seeks', () => {
+  const groups = [{ seconds: 5 }, { seconds: 20 }, { seconds: 45 }];
+  assert.deepEqual([4.9, 5, 19, 20, 59, 7, 0, NaN].map((at) => timedGroupAt(groups, at)),
+    [-1, 0, 0, 1, 2, 0, -1, -1]);
+});
+
 test('old settings opt out of Comment Kit and valid preferences survive normalization', () => {
   assert.equal(defaultsOf(commentKitFields()).enabled, false);
   assert.equal(defaultsOf(commentKitFields()).pageSize, 50);
   assert.equal(normalizeFields(commentKitFields(), { pageSize: 999 }).pageSize, 200);
   assert.equal(normalizeFields(commentKitFields(), { theme: 'dark' }).theme, 'dark');
   assert.equal(commentKitTab().sections[1].showIf({ enabled: false }), false);
+  assert.equal(defaultsOf(commentKitFields()).loadTarget, 1000);
+  assert.equal(defaultsOf(commentKitFields()).heightMode, 'auto');
+  assert.equal(defaultsOf(commentKitFields()).defaultTab, 'comments');
+  assert.equal(defaultsOf(commentKitFields()).hideFutureTimedComments, true);
+  assert.equal(normalizeFields(commentKitFields(), { hideFutureTimedComments: false }).hideFutureTimedComments, false);
+  assert.equal(defaultsOf(commentKitFields()).fullscreenTimedComments, false);
+  assert.equal(normalizeFields(commentKitFields(), { fullscreenTimedComments: true }).fullscreenTimedComments, true);
+  const custom = normalizeFields(commentKitFields(), {
+    loadTarget: 0, heightMode: 'manual', panelHeight: 4000, defaultTab: 'timed',
+  });
+  assert.equal(custom.loadTarget, 0);
+  assert.equal(custom.heightMode, 'manual');
+  assert.equal(custom.panelHeight, 1200);
+  assert.equal(custom.defaultTab, 'timed');
+});
+
+test('older chat preferences fall back to Search while preserving other Comments settings', () => {
+  const preferences = normalizeFields(commentKitFields(), { defaultTab: 'chat', liveChat: true, pageSize: 80 });
+  assert.equal(preferences.defaultTab, 'comments');
+  assert.equal(Object.hasOwn(preferences, 'liveChat'), false);
+  assert.equal(preferences.pageSize, 80);
+});
+
+test('player comment preferences preserve old playback modes and add a master switch', () => {
+  const fields = commentKitFields();
+  const defaults = defaultsOf(fields);
+  assert.equal(timedOverlayEnabled(defaults, false), true);
+  assert.equal(timedOverlayEnabled(defaults, true), false);
+  const fullscreenOnly = normalizeFields(fields, { timedComments: false, fullscreenTimedComments: true });
+  assert.equal(timedOverlayEnabled(fullscreenOnly, false), false);
+  assert.equal(timedOverlayEnabled(fullscreenOnly, true), true);
+  assert.equal(timedOverlayEnabled({ ...fullscreenOnly, timedOverlay: false }, true), false);
+  assert.equal(timedOverlayEnabled({ ...defaults, timedOverlay: false }, false), false);
+  const custom = normalizeFields(fields, {
+    timedPosition: 'bottom-left', timedDuration: 500, timedLimit: -3, timedAnimation: false,
+  });
+  assert.equal(custom.timedPosition, 'bottom-left');
+  assert.equal(custom.timedDuration, 20);
+  assert.equal(custom.timedLimit, 1);
+  assert.equal(custom.timedAnimation, false);
+  assert.equal(normalizeFields(fields, { timedPosition: 'center' }).timedPosition, 'top-right');
+});
+
+test('player cards use a past-only playback window across expiry and backwards seeks', () => {
+  const index = buildTimedIndex([
+    { id: 'first', text: '0:05 and 0:06' }, { id: 'second', text: '0:13' },
+  ], 60);
+  const displayed = (at) => findTimedComments(index, at, 5, 0).map(({ comment }) => comment.id);
+  assert.deepEqual([4.9, 5, 6, 11.1, 13, 18.1, 6, NaN].map(displayed),
+    [[], ['first'], ['first'], [], ['second'], [], ['first'], []]);
+});
+
+test('batch loading requests each native continuation and stops at its target', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let state = { count: 20, targetNode: 'first' };
+  const requests = [];
+  const outcomes = [];
+  const loader = createCommentLoader(() => state, (node) => requests.push(node), (end) => outcomes.push(end));
+  assert.equal(loader.start(1000), true);
+  assert.equal(loader.start(1000), false);
+  state = { count: 500, targetNode: 'second' };
+  t.mock.timers.tick(400);
+  state = { count: 1001, targetNode: 'third' };
+  t.mock.timers.tick(400);
+  assert.deepEqual(requests, ['first', 'second']);
+  assert.deepEqual(outcomes, ['target']);
+});
+
+test('batch loading distinguishes exhaustion from a retryable stall and cancels pending work', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let state = { count: 20, targetNode: 'first' };
+  const requests = [];
+  const outcomes = [];
+  const loader = createCommentLoader(() => state, (node) => requests.push(node), (end) => outcomes.push(end));
+  const poll = (steps) => { for (let i = 0; i < steps; i++) t.mock.timers.tick(400); };
+  loader.start(1000);
+  poll(30);
+  assert.deepEqual(outcomes, ['stalled']);
+  loader.start(1000);
+  state = { count: 40, targetNode: null };
+  poll(30);
+  assert.deepEqual(outcomes, ['stalled', 'end']);
+  state = { count: 40, targetNode: 'second' };
+  loader.start(1000);
+  loader.stop();
+  state = { count: 60, targetNode: 'third' };
+  poll(30);
+  assert.deepEqual(outcomes, ['stalled', 'end', 'cancelled']);
+  assert.deepEqual(requests, ['first', 'first', 'second']);
 });
 
 test('panel open state persists across controller recreation and ignores malformed stored state', () => {
@@ -63,15 +189,27 @@ test('comments preserve Unicode and normalize the YouTube permalink identity', (
   assert.equal(dedupeComments([item, item, null, comments[1]]).length, 2);
 });
 
+test('comment avatars accept YouTube image hosts and reject other or malformed locations', () => {
+  const url = 'https://yt3.ggpht.com/avatar=s48';
+  assert.equal(normalizeComment({ ...fresh, avatarUrl: url }).avatarUrl, url);
+  for (const avatarUrl of [undefined, 'data:image/png;base64,AA', 'http://yt3.ggpht.com/avatar',
+    'https://yt3.ggpht.com.example.net/avatar', 'https://user@yt3.ggpht.com/avatar', 'https://yt3.ggpht.com:444/avatar']) {
+    assert.equal(normalizeComment({ ...fresh, avatarUrl }).avatarUrl, '');
+  }
+});
+
 test('extraction associates loaded replies and discards nodes left by a previous watch page', () => {
   function nativeComment(id, video, body, thread, reply = false) {
     return {
       closest(selector) {
-        if (selector === 'ytd-comment-thread-renderer') return thread;
-        if (selector.startsWith('#replies')) return reply ? thread : null;
+        if (selector === 'ytd-comment-thread-renderer') return reply ? thread.subThread : thread;
+        if (selector.startsWith('#replies')) return reply ? thread.repliesRoot : null;
         return null;
       },
       querySelector(selector) {
+        if (selector.includes('#author-thumbnail img') && id === 'top') {
+          return { currentSrc: 'https://yt3.ggpht.com/top=s48', getAttribute: () => null };
+        }
         if (selector.startsWith('#content-text')) return { textContent: body, querySelector: () => null };
         if (selector === '#published-time-text') {
           return {
@@ -84,8 +222,11 @@ test('extraction associates loaded replies and discards nodes left by a previous
     };
   }
   const thread = { querySelector: () => ({ textContent: '1.2K replies' }), querySelectorAll: () => [loaded] };
+  thread.subThread = {};
+  thread.repliesRoot = { closest: () => thread };
   const top = nativeComment('top', 'video', 'A visible comment', thread);
   const loaded = nativeComment('reply', 'video', 'A loaded reply', thread, true);
+  loaded.commentEntity = { author: { avatarThumbnailUrl: 'https://yt3.googleusercontent.com/reply=s48' } };
   const stale = nativeComment('wrong', 'old', 'A stale comment', thread);
   const root = { querySelectorAll: () => [top, loaded, stale, loaded] };
 
@@ -94,9 +235,20 @@ test('extraction associates loaded replies and discards nodes left by a previous
     ['top', false, '', 1200], ['reply', true, 'top', 0],
   ]);
   assert.equal(result.nodes.get('reply'), loaded);
+  assert.deepEqual(result.comments.map(({ avatarUrl }) => avatarUrl),
+    ['https://yt3.ggpht.com/top=s48', 'https://yt3.googleusercontent.com/reply=s48']);
   const topLevel = extractComments(root, 'video', false);
   assert.deepEqual(topLevel.comments.map(({ id, replyCount }) => [id, replyCount]), [['top', 1200]]);
   assert.equal(topLevel.nodes.has('reply'), false);
+});
+
+test('existing comment cache entries can restore both present and missing avatars', () => {
+  const avatarUrl = 'https://yt3.ggpht.com/avatar=s48';
+  let stored;
+  const cache = createCommentCache(() => stored, (value) => { stored = structuredClone(value); }, () => 10);
+  cache.put('video', [{ ...fresh, avatarUrl }, reply]);
+  delete stored.videos.video.comments[1].avatarUrl;
+  assert.deepEqual(cache.get('video').map((item) => item.avatarUrl), [avatarUrl, '']);
 });
 
 test('native translation uses the actual enabled button inside the renderer', () => {
@@ -194,9 +346,13 @@ test('the timed index finds nearby comments once and buckets the duration endpoi
   assert.deepEqual(findTimedComments(index, 5).map(({ comment, seconds }) => [comment.id, seconds]),
     [[other.id, 4], [comments[0].id, 5]]);
   assert.deepEqual(heatmapBuckets(index, 10, 2), [
-    { start: 0, percent: 0, count: 1 }, { start: 5, percent: 50, count: 3 },
+    { start: 4, percent: 25, entries: [{ comment: other, seconds: 4 }] },
+    { start: 5, percent: 75, entries: [{ comment: comments[0], seconds: 5 }, { comment: other, seconds: 6 }] },
   ]);
   assert.deepEqual(heatmapBuckets(index, Infinity), []);
+  const [end] = heatmapBuckets([{ comment: other, seconds: 10 }], 10, 2);
+  assert.equal(end.start, 10);
+  assert.equal(end.percent, 75);
 });
 
 test('transcript normalization and cache respect video, language and duplicate text', () => {
@@ -209,81 +365,6 @@ test('transcript normalization and cache respect video, language and duplicate t
   assert.deepEqual(cache.get('v', 'ja'), [one, two]);
   assert.equal(cache.get('v', 'en'), null);
   assert.equal(cache.get('other', 'ja'), null);
-});
-
-test('live chat normalizes badges and paid amounts, dedupes and stays bounded', () => {
-  const paid = normalizeChat({ id: 'x', author: 'Ana', text: '🎉', amount: '€1,50', timestamp: '12:00',
-    badges: ['moderator', 'unknown', 'moderator', 'verified'] });
-  const free = normalizeChat({ id: 'y', author: 'Bo', text: 'hello', timestamp: '12:01' });
-  assert.equal(paid.amountValue, 1.5);
-  assert.deepEqual(paid.badges, ['moderator', 'verified']);
-  assert.equal(normalizeChat({ id: 'ignored', text: '[deleted]', deleted: true }), null);
-  const ring = createChatBuffer(2);
-  ring.add([paid, free, paid]);
-  assert.deepEqual(ring.items(), [paid, free]);
-  assert.deepEqual(filterChat(ring.items(), { badge: 'moderator', minAmount: 1.5 }).items, [paid]);
-  const newest = normalizeChat({ id: 'z', author: 'Cy', text: 'new' });
-  ring.add([newest]);
-  assert.deepEqual(ring.items(), [free, newest]);
-  ring.clear();
-  assert.deepEqual(ring.items(), []);
-});
-
-test('chat removes a message deleted by YouTube without losing subsequent arrivals', () => {
-  const messages = ['first', 'deleted', 'last', 'new'].map((id) => normalizeChat({ id, text: id }));
-  const ring = createChatBuffer(3);
-  ring.add(messages.slice(0, 3));
-  ring.remove('deleted');
-  ring.add(messages.slice(3));
-  assert.deepEqual(ring.items().map(({ id }) => id), ['first', 'last', 'new']);
-});
-
-test('same-frame chat list replacement rebinds capture without a parent-page scan', async (t) => {
-  const observers = new Set();
-  const previousObserver = globalThis.MutationObserver;
-  globalThis.MutationObserver = class {
-    constructor(callback) { this.callback = callback; }
-    observe(target) { this.target = target; observers.add(this); }
-    disconnect() { observers.delete(this); }
-  };
-  t.after(() => { globalThis.MutationObserver = previousObserver; });
-
-  function makeList(id) {
-    const message = {
-      id,
-      getAttribute: () => null,
-      hasAttribute: () => false,
-      querySelectorAll: () => [],
-      querySelector: (selector) => selector.startsWith('#message')
-        ? { childNodes: [{ nodeType: 3, textContent: id }] }
-        : null,
-    };
-    return { isConnected: true, nodeType: 1, closest: () => null, querySelectorAll: () => [message] };
-  }
-  const original = makeList('first');
-  let list = original;
-  const frameRoot = {};
-  const frame = {
-    addEventListener() {},
-    removeEventListener() {},
-    contentDocument: { URL: 'https://www.youtube.com/live_chat?v=old', documentElement: frameRoot, querySelector: () => list },
-  };
-  const page = { querySelector: (selector) => selector.startsWith('iframe') ? frame : null };
-  const chat = createChatCapture(page, () => {}, 'current');
-  t.after(() => chat.destroy());
-  chat.scan();
-  assert.equal(chat.available, false, 'the previous video’s chat is excluded');
-  frame.contentDocument.URL = 'https://www.youtube.com/live_chat?v=current';
-  chat.scan();
-  assert.ok([...observers].some(({ target }) => target === original), 'the initial list is observed');
-  original.isConnected = false;
-  list = makeList('replacement');
-  for (const observer of [...observers]) {
-    if (observer.target === frameRoot) observer.callback([{ addedNodes: [list], removedNodes: [original] }]);
-  }
-  await new Promise((resolve) => setTimeout(resolve, 120));
-  assert.deepEqual(chat.items().map(({ id }) => id), ['first', 'replacement']);
-  assert.ok(![...observers].some(({ target }) => target === original), 'old list detached');
 });
 
 test('exports preserve the same ordered records, quote CSV and use safe filenames', () => {
