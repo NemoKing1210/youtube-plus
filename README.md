@@ -90,19 +90,20 @@ until the next video.
 ### Shorts
 
 Enable **Shorts** in Settings to move to the next Short automatically.
-**Auto-scroll** shows a circular countdown over a finished Short. Press the
-button to replay the Short from the beginning, or wait for the next Short.
+**Auto-scroll** pauses a finished Short and shows a red countdown ring around
+the replay button. Press the button to start over, or wait for the next Short.
 **Skip long videos** advances when the current Short exceeds the configured
 duration. Both switches share a delay from 0 to 10 seconds, with a default of
-3 seconds. A delay of 0 advances immediately. The feature starts disabled.
+5 seconds. A delay of 0 advances immediately. The feature starts disabled.
 
 ### Dislikes
 
 Enable **Dislikes** in Settings to display estimates from [Return YouTube
 Dislike](https://returnyoutubedislike.com) on watch pages and Shorts. You can
 choose a number format and customize the ratio bar and tooltip on watch pages.
-On Shorts, the estimate appears below the native dislike control or below
-Like when YouTube does not provide one.
+On Shorts, the estimate appears below the native dislike control. When that
+control is absent, a read-only icon and count occupy their own slot below Like
+and inherit the appearance of the adjacent Shorts controls.
 The feature starts disabled. When enabled, it sends the ID of the current
 video to `returnyoutubedislikeapi.com` and caches results for the current session.
 
@@ -112,8 +113,9 @@ Enable **Comments** in Settings, then open the panel from the button next
 to YouTube's comment sort control when the header is available.
 Use **Search** to filter and sort loaded comments. On a video page,
 **Timeline** groups comments by timestamp. Select a timestamp to jump there,
-or use **Auto-scroll** to follow playback. Paging through the timeline manually
-turns Auto-scroll off. By default, a timeline comment opens when playback
+or use **Auto-scroll** to follow playback. Manual scrolling or paging pauses
+following until you turn Auto-scroll back on. By default, a timeline comment
+opens when playback
 reaches its timestamp. Select **Show comment** to reveal it early, or turn
 off this behavior in **Settings → Comments**. Search puts **Filters** and **Actions** under the search
 field. Filters, Actions, Download, and the three-dot button open menus over

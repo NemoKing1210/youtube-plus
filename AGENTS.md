@@ -40,6 +40,11 @@ or `@connect` entries. Dislikes is opt-in and uses only
   (`vite-plugin-monkey/dist/client`).
 - Prefix DOM / storage keys with `yp-` / `data-yp-` / `yp_`. Create UI through
   `el()` (it tags elements with `data-yp-ui`, which scans ignore).
+- For YouTube Plus UI embedded alongside native YouTube controls, reuse the
+  adjacent controls' markup structure and CSS classes when they provide the
+  closest visual and theme match. Create new nodes through `el()` and copy
+  presentation only. Preserve the feature's own semantics and behavior, and
+  provide a fallback when the native markup is unavailable.
 - Settings live in the schema; never read or write `GM_getValue` directly —
   use `getFeatureSettings` / `updateFeatureSettings` / `saveSettings`. Use the
   `field.*` builders (`core/schema.js`): `bool`, `enum`, `int`, `string`

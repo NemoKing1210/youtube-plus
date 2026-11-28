@@ -18,6 +18,7 @@ const PATHS = {
   grid: 'M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z',
   play: 'M8 5v14l11-7z',
   thumbDown: 'M2 4h4v11H2zm6 0h10a2 2 0 0 1 2 2v1l-3 8a2 2 0 0 1-2 1h-2l1 4-1 1-5-6z',
+  thumbDownOutline: 'M7 4h11a3 3 0 0 1 2.9 3.75l-1.8 6.7A2 2 0 0 1 17.2 16H14l.6 3.2A1.5 1.5 0 0 1 12 20.5L7 15M7 4v11H3V4h4Z',
   download: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
   chevronDown: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
   chevronLeft: 'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z',

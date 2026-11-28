@@ -3,6 +3,7 @@ import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
 import { createRatingBar } from './bar.js';
 import { formatCount } from './format.js';
+import { appendShortsButton, findShortsButtonTemplate } from './shorts-appearance.js';
 import { createLikeTextOverride } from './watch.js';
 
 export function createDislikesRenderer() {
@@ -11,8 +12,11 @@ export function createDislikesRenderer() {
   let count = null;
 
   function updateCount(placement, votes, cfg, locale) {
+    const template = placement?.readOnly && votes
+      ? findShortsButtonTemplate(placement.host, placement.after)
+      : null;
     if (!placement || !votes || count?.node.parentElement !== placement.host ||
-        count.readOnly !== placement.readOnly || count.shorts !== placement.shorts) {
+        count.readOnly !== placement.readOnly || count.shorts !== placement.shorts || count.template !== template) {
       count?.node.remove();
       count = null;
     }
@@ -20,10 +24,23 @@ export function createDislikesRenderer() {
 
     if (!count) {
       const { readOnly, shorts } = placement;
-      const node = el('span', shorts ? 'yp-shorts-dislike' : 'yp-dislike-count');
+      const node = el(readOnly ? 'div' : 'span', shorts ? 'yp-shorts-dislike' : 'yp-dislike-count');
       const text = readOnly ? el('span') : node;
-      if (readOnly) node.append(iconNode('thumbDown', 14), text);
-      count = { node, text, readOnly, shorts };
+      if (readOnly) {
+        const icon = iconNode('thumbDownOutline', 24);
+        icon.classList.add('yp-shorts-dislike__glyph');
+        node.setAttribute('role', 'img');
+        if (template) {
+          node.classList.add('yp-shorts-dislike--native-style');
+          appendShortsButton(node, icon, text, template);
+        } else {
+          const frame = el('span', 'yp-shorts-dislike__icon');
+          frame.append(icon);
+          node.classList.add('yp-shorts-dislike--standalone');
+          node.append(frame, text);
+        }
+      }
+      count = { node, text, readOnly, shorts, template };
     }
 
     const { host, prepend, after } = placement;

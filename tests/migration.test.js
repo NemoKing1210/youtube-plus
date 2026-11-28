@@ -68,7 +68,7 @@ test('saved settings from before Shorts gain the opt-in defaults', () => {
   assert.deepEqual(shorts, {
     enabled: false,
     autoScroll: true,
-    scrollDelay: 3,
+    scrollDelay: 5,
     skipLong: true,
     maxDuration: 60,
   });

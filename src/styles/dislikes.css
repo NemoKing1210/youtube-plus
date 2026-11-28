@@ -23,17 +23,16 @@ button > .yp-dislike-count {
   white-space: nowrap;
 }
 
-reel-action-bar-view-model :is(like-button-view-model, dislike-button-view-model, #like-button, #dislike-button):has(> .yp-shorts-dislike) {
+reel-action-bar-view-model :is(dislike-button-view-model, #dislike-button):has(> .yp-shorts-dislike) {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.yp-shorts-dislike {
+.yp-shorts-dislike:not(.yp-shorts-dislike--native-style) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   margin-block-start: 2px;
   font-size: 1.2rem;
   font-weight: 500;
@@ -44,8 +43,32 @@ reel-action-bar-view-model :is(like-button-view-model, dislike-button-view-model
   color: var(--yp-fg);
 }
 
-.yp-shorts-dislike svg {
+.yp-shorts-dislike.yp-shorts-dislike--standalone {
+  flex-direction: column;
+  align-self: center;
   flex: none;
+  gap: 4px;
+  margin-block-start: 0;
+  font: 400 12px / 18px var(--yp-font);
+  color: var(--yt-sys-color-baseline--text-primary, var(--yp-fg));
+}
+
+.yp-shorts-dislike__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 24px;
+  background: var(--yt-sys-color-baseline--tonal-background, var(--yp-hover));
+  box-shadow: inset 0 0 0 1px var(--yt-sys-color-baseline--tonal-rim, var(--yp-hover));
+}
+
+.yp-shorts-dislike__glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 segmented-like-dislike-button-view-model:has(> .yp-rating-bar),

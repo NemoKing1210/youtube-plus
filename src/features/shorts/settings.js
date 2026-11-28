@@ -4,7 +4,7 @@ export function shortsFields() {
   return {
     enabled: field.bool(false),
     autoScroll: field.bool(true),
-    scrollDelay: field.int(3, { min: 0, max: 10 }),
+    scrollDelay: field.int(5, { min: 0, max: 10 }),
     skipLong: field.bool(true),
     maxDuration: field.int(60, { min: 5, max: 600 }),
   };

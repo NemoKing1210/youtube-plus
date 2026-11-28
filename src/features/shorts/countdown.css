@@ -9,41 +9,46 @@
 }
 
 .yp-shorts-countdown {
+  --yp-shorts-countdown-size: clamp(80px, 20vmin, 108px);
+  --yp-shorts-countdown-track: color-mix(in srgb, var(--yp-on-brand) 24%, transparent);
   position: absolute;
   z-index: 70;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  width: 68px;
-  height: 68px;
+  width: var(--yp-shorts-countdown-size);
+  height: var(--yp-shorts-countdown-size);
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--yp-surface);
-  color: var(--yp-fg);
-  box-shadow: var(--yp-toast-shadow);
+  background: var(--yp-media-scrim);
+  color: var(--yp-on-brand);
   cursor: pointer;
 }
 
 .yp-shorts-countdown::before {
+  --yp-shorts-countdown-progress: var(--yp-shorts-countdown-angle, 1turn);
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 6px;
   border-radius: inherit;
-  background: conic-gradient(var(--yp-brand) var(--yp-shorts-countdown-angle, 1turn), var(--yp-border) 0);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), currentColor calc(100% - 3px));
+  background: conic-gradient(
+    var(--yp-brand) var(--yp-shorts-countdown-progress),
+    var(--yp-shorts-countdown-track) 0
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), currentColor calc(100% - 4px));
   animation: yp-shorts-countdown var(--yp-shorts-countdown-delay) linear forwards;
   pointer-events: none;
 }
 
 .yp-shorts-countdown:is(:hover, :focus-visible) {
-  background: var(--yp-surface-3);
+  background: var(--yp-media-scrim-hover);
 }
 
 .yp-shorts-countdown:focus-visible {
-  outline: 2px solid var(--yp-fg);
-  outline-offset: 3px;
+  outline: 2px solid var(--yp-on-brand);
+  outline-offset: 4px;
 }
 
 @keyframes yp-shorts-countdown {
@@ -53,5 +58,16 @@
 @media (prefers-reduced-motion: reduce) {
   .yp-shorts-countdown::before {
     animation-timing-function: steps(3, end);
+  }
+}
+
+@media (forced-colors: active) {
+  .yp-shorts-countdown {
+    border: 1px solid ButtonText;
+  }
+
+  .yp-shorts-countdown::before {
+    forced-color-adjust: none;
+    background: conic-gradient(Highlight var(--yp-shorts-countdown-progress), GrayText 0);
   }
 }

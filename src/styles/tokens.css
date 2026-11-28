@@ -3,6 +3,8 @@
   --yp-accent-soft: rgba(255, 0, 51, 0.14);
   --yp-brand: #ff0033;
   --yp-on-brand: #fff;
+  --yp-media-scrim: rgb(15 15 15 / 84%);
+  --yp-media-scrim-hover: rgb(15 15 15 / 94%);
   --yp-radius: 10px;
   --yp-radius-sm: 6px;
   --yp-radius-card: 12px;

@@ -14,7 +14,7 @@ test('Shorts defaults opt out of both behaviors with the master switch', () => {
   assert.deepEqual(defaultsOf(shortsFields()), {
     enabled: false,
     autoScroll: true,
-    scrollDelay: 3,
+    scrollDelay: 5,
     skipLong: true,
     maxDuration: 60,
   });
@@ -71,6 +71,7 @@ function makeVideo(duration = 30) {
     paused: false,
     ended: false,
     seeking: false,
+    loop: false,
     duration,
     currentTime: 0,
     currentSrc: 'blob:short',
@@ -114,6 +115,7 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
     },
   };
   let advances = 0;
+  let scrolls = 0;
   let showNextButton = true;
   const nextButton = { click: () => { advances += 1; }, getAttribute: () => null };
   const root = {
@@ -134,6 +136,10 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
   Object.assign(globalThis, {
     location,
     window,
+    MutationObserver: class {
+      observe() {}
+      disconnect() {}
+    },
     document: {
       createElement: makeElement,
       createElementNS: makeElement,
@@ -149,7 +155,7 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
   });
   t.after(() => {
     apply({ enabled: false });
-    for (const key of ['location', 'window', 'document']) delete globalThis[key];
+    for (const key of ['location', 'window', 'document', 'MutationObserver']) delete globalThis[key];
   });
   return {
     ...shorts,
@@ -160,6 +166,13 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
     get countdown() { return player.children.find((child) => child.className === 'yp-shorts-countdown'); },
     get video() { return video; },
     get advances() { return advances; },
+    get scrolls() { return scrolls; },
+    mountNextReel() {
+      reel.nextElementSibling = {
+        matches: () => true,
+        scrollIntoView: () => { scrolls += 1; },
+      };
+    },
     removeNextButton(nextReel) {
       showNextButton = false;
       reel.nextElementSibling = nextReel;
@@ -181,24 +194,16 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
   };
 }
 
-function rollOver(page) {
-  page.video.loop = true;
-  page.video.currentTime = page.video.duration - 0.24;
-  page.video.dispatchEvent(new Event('timeupdate'));
-  page.video.currentTime = 0.08;
-  page.video.dispatchEvent(new Event('timeupdate'));
-}
-
-test('the looping fallback waits for rollover and shares one delayed advance with ended', (t) => {
+test('auto-scroll lets a looping video end and restores its loop when disabled', (t) => {
   const page = harness(t, { config: { scrollDelay: 2 } });
-  page.apply();
   page.video.loop = true;
+  page.apply();
+  assert.equal(page.video.loop, false);
   page.video.currentTime = 29.76;
   page.video.dispatchEvent(new Event('timeupdate'));
   page.tick(300);
   assert.equal(page.countdown, undefined);
-  page.video.currentTime = 0.08;
-  page.video.dispatchEvent(new Event('timeupdate'));
+  page.end();
   const countdown = page.countdown;
   assert.ok(countdown);
   assert.equal(page.video.paused, true);
@@ -213,6 +218,8 @@ test('the looping fallback waits for rollover and shares one delayed advance wit
   page.end();
   page.tick(2000);
   assert.equal(page.advances, 1);
+  page.apply({ autoScroll: false });
+  assert.equal(page.video.loop, true);
 });
 
 test('a rewind near the end of a non-looping Short does not arm a countdown', (t) => {
@@ -225,16 +232,36 @@ test('a rewind near the end of a non-looping Short does not arm a countdown', (t
   assert.equal(page.countdown, undefined);
 });
 
-test('canceling a loop countdown restores playback when the current Short remains open', (t) => {
+test('the countdown holds the same video paused even when the player restarts it', async (t) => {
   const page = harness(t);
   page.apply();
-  rollOver(page);
+  page.video.dispatchEvent(new Event('ended'));
+  assert.ok(page.countdown);
   assert.equal(page.video.paused, true);
+  await page.video.play();
+  assert.equal(page.video.paused, true);
+  page.tick(1000);
+  assert.equal(page.advances, 1);
+});
+
+test('canceling a countdown resumes playback if the countdown paused it', (t) => {
+  const page = harness(t);
+  page.apply();
+  page.video.dispatchEvent(new Event('ended'));
   page.window.dispatchEvent(new Event('wheel'));
   assert.equal(page.countdown, undefined);
   assert.equal(page.video.paused, false);
   page.tick(1000);
   assert.equal(page.advances, 0);
+});
+
+test('wheel input before the countdown still lets the current Short advance', (t) => {
+  const page = harness(t);
+  page.apply();
+  page.window.dispatchEvent(new Event('wheel'));
+  page.end();
+  page.tick(1000);
+  assert.equal(page.advances, 1);
 });
 
 test('replay cancels the countdown and the next end can still advance', (t) => {
@@ -387,6 +414,7 @@ test('a disabled next button and a missing next reel leave the last Short in pla
   page.end();
   page.tick();
   assert.equal(page.advances, 0);
+  assert.equal(page.video.paused, true);
 
   page.changeShort('second');
   page.removeNextButton();
@@ -394,4 +422,41 @@ test('a disabled next button and a missing next reel leave the last Short in pla
   page.end();
   page.tick();
   assert.equal(page.advances, 0);
+});
+
+test('a disabled next button falls back to the mounted following reel', (t) => {
+  const page = harness(t);
+  page.mountNextReel();
+  page.nextButton.disabled = true;
+  page.apply();
+  page.end();
+  page.tick(1000);
+  assert.equal(page.advances, 0);
+  assert.equal(page.scrolls, 1);
+});
+
+test('a native next click that leaves the current reel in place falls back once', (t) => {
+  const page = harness(t);
+  page.mountNextReel();
+  page.apply();
+  page.end();
+  page.tick(1000);
+  assert.equal(page.advances, 1);
+  assert.equal(page.scrolls, 0);
+  page.tick(1000);
+  assert.equal(page.scrolls, 1);
+  page.tick(1000);
+  assert.equal(page.scrolls, 1);
+});
+
+test('a successful native next click never scrolls the old or new reel again', (t) => {
+  const page = harness(t);
+  page.mountNextReel();
+  page.nextButton.click = () => page.changeShort('second');
+  page.apply();
+  page.end();
+  page.tick(1000);
+  page.shortsNavigate();
+  page.tick(1000);
+  assert.equal(page.scrolls, 0);
 });

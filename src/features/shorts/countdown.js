@@ -9,7 +9,7 @@ export function showCountdown(container, delay, replay) {
   button.title = label;
   button.setAttribute('aria-label', label);
   button.style.setProperty('--yp-shorts-countdown-delay', `${delay}ms`);
-  button.append(iconNode('refresh', 30));
+  button.append(iconNode('refresh', 40));
   button.addEventListener('click', replay);
   container.append(button);
   return button;

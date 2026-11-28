@@ -22,12 +22,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Keep finished Shorts paused during the countdown and recover when YouTube's
+  next button cannot advance to a following Short.
+- Smooth comment timeline following and pause it during manual scrolling.
+
 - Keep automatic comment overlays off in fullscreen unless enabled in
   Comments settings.
 
 - The Comments panel loads comment batches without scrolling the page or moving the
   panel.
-- Keep dislike estimates inside the Watch rating button and near Like in Shorts.
+- Keep dislike estimates inside the Watch rating button.
+- Give Shorts dislike estimates their own slot below Like when the native
+  dislike button is absent, using the adjacent controls' native markup and styles.
 - Hide the desktop Shorts guide entry when YouTube omits its link destination.
 - Recognize watched videos with YouTube's newer thumbnail progress component.
 - Keep settings tabs and footer actions visible while long sections scroll.
@@ -42,7 +48,9 @@ All notable changes to this project are documented here. The format follows
   and per-comment like counts on hover and keyboard focus.
 - Filters, Actions, Download, and comment overflow menus open in animated popovers.
 - The Comments button sits beside YouTube's native comment sort control.
-- The default Shorts advance delay is now three seconds.
+- The Shorts replay countdown has a larger button and clearer progress ring.
+  It uses a dark translucent background, a white replay icon and a red ring.
+  The default advance delay is now five seconds.
 - The Comments panel has dedicated Search and Timeline tabs, playback-following
   timestamp groups, and a compact toolbar with the loaded comment count.
 - The Comments panel follows the player height, supports a saved custom height and

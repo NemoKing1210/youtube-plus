@@ -19,13 +19,19 @@ export function findShortsTarget(page, url) {
   const actionBar = reel.querySelector(SEL.shortsActionBar);
   const dislike = actionBar?.querySelector(SHORTS_DISLIKE);
   const button = ratingButton(dislike);
-  const like = actionBar?.querySelector(SHORTS_LIKE);
   const native = button && dislike;
-  const placement = countPlacement(native, like ?? actionBar);
+  const placement = countPlacement(native, actionBar);
   if (placement) {
     placement.shorts = true;
-    placement.prepend = !native && !like;
-    if (native === button && button) {
+    placement.prepend = false;
+    if (placement.readOnly) {
+      let likeItem = actionBar.querySelector(SHORTS_LIKE);
+      while (likeItem && likeItem.parentElement !== actionBar) {
+        likeItem = likeItem.parentElement;
+      }
+      if (likeItem) placement.after = likeItem;
+      else placement.prepend = true;
+    } else if (native === button) {
       placement.host = button.parentElement;
       placement.after = button;
     }

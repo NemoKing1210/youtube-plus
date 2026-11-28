@@ -262,13 +262,14 @@ unbinds hotkeys, and resets `playbackRate = 1` and `loop = false`.
 The Shorts settings tab exposes independent end-of-video and long-video rules
 behind one opt-in switch. The engine binds to the video in the active reel on
 scan and navigation. Both rules use one timer per item. Manual scrolling,
-navigation and disabling the feature clear pending work. The engine detects
-`ended` or a time update that wraps from the end to the start of a looping
-video. For a delayed advance after playback, it mounts the replay button
+navigation and disabling the feature clear pending work. While auto-scroll
+is enabled, the engine suppresses the active video's native loop so it can
+receive `ended`, then restores the loop when releasing the video. For a
+delayed advance after playback, it holds the video paused and mounts the replay button
 from `countdown.js` and uses the same delay for the timer and the ring.
 Replaying clears both and seeks the active video to the beginning.
-An advance uses YouTube's next button or scrolls to the next reel when the
-button is missing.
+An advance uses YouTube's next button. If the button is unavailable or the
+same reel remains active after the click, the engine scrolls to the next reel.
 
 ## Dislikes feature
 
@@ -278,7 +279,11 @@ positive results after 24 hours. Missing results expire sooner. Navigation and
 disabling the feature cancel obsolete requests, and HTTP 429 applies a client
 cooldown. Watch pages display the estimate in YouTube's rating group, with an
 optional ratio bar. Shorts display the estimate below the native dislike
-control or add a read-only icon and count below Like in the active action bar.
+control. The fallback inserts a read-only icon and count as a sibling of
+the top-level Like item in the active action bar. When a compatible neighboring
+action is present, the renderer recreates its presentation with an inert button
+and a localized estimate label. Local CSS supplies the indicator while that
+markup is unavailable.
 Rates and counts are estimates from the service.
 
 ## Comments

@@ -6,6 +6,8 @@ import { paginate } from './results.js';
 import { buildTimedIndex, groupTimedComments, timedGroupAt } from './timestamps.js';
 import { button, input, pager, seekButton } from './ui.js';
 
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
+
 export function createTimedView(context) {
   const node = el('div', 'yp-ck-view yp-ck-timeline');
   const toolbar = el('div', 'yp-ck-timeline-bar');
@@ -21,8 +23,9 @@ export function createTimedView(context) {
   notice.setAttribute('role', 'status');
   const list = el('ol', 'yp-ck-list yp-ck-timeline-list');
   list.setAttribute('aria-label', t('commentKit.timedComments'));
+  list.tabIndex = 0;
   const pagination = pager((page) => {
-    follow.node.checked = false;
+    pauseFollowing();
     activePage = page;
     render();
     list.scrollTop = 0;
@@ -42,6 +45,7 @@ export function createTimedView(context) {
   let revealed;
   let active = false;
   let video;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function visibilityLimit(at) {
     if (!data.settings.hideFutureTimedComments) return Infinity;
@@ -67,6 +71,7 @@ export function createTimedView(context) {
   }
 
   function render() {
+    cancelScroll();
     const size = data.settings.pageSize;
     const page = paginate(entries, size, activePage);
     activePage = page.page;
@@ -106,12 +111,13 @@ export function createTimedView(context) {
     const index = timedGroupAt(groups, video?.currentTime);
     const group = groups[index];
     const page = group ? Math.floor(group.offset / data.settings.pageSize) : 0;
-    const scroll = follow.node.checked && !follow.node.disabled && !list.contains(document.activeElement);
-    // Keep the focused comment available to keyboard users during playback.
-    if (scroll && !pagination.node.contains(document.activeElement) && activePage !== page) {
+    const focus = document.activeElement;
+    const scroll = follow.node.checked && !follow.node.disabled
+      && !list.contains(focus) && !pagination.node.contains(focus);
+    const pageChanged = scroll && activePage !== page;
+    if (pageChanged) {
       activePage = page;
       render();
-      list.scrollTop = 0;
     }
     updateVisibility(visibilityLimit(group?.seconds));
     const next = markers.get(group?.seconds) || null;
@@ -121,19 +127,48 @@ export function createTimedView(context) {
       marked?.setAttribute('aria-current', 'time');
       revealed = undefined;
     }
-    if (!scroll || revealed === marked) return;
+    if (!scroll || !list.clientHeight || revealed === marked) return;
     revealed = marked;
     if (!marked) {
-      if (index < 0) list.scrollTop = 0;
+      if (index < 0) list.scrollTo({ top: 0, behavior: reducedMotion.matches || pageChanged ? 'instant' : 'smooth' });
       return;
     }
-    const bounds = list.getBoundingClientRect();
-    const top = marked.getBoundingClientRect().top;
-    if (top < bounds.top || top >= bounds.bottom - 48) list.scrollTop += top - bounds.top;
+    const offset = marked.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    const inset = Math.min(24, list.clientHeight * 0.12);
+    if (pageChanged || offset < 0 || offset > list.clientHeight * 0.65) {
+      const top = Math.max(0, Math.min(list.scrollTop + offset - inset, list.scrollHeight - list.clientHeight));
+      list.scrollTo({ top, behavior: reducedMotion.matches || pageChanged ? 'instant' : 'smooth' });
+    }
   }
 
+  function cancelScroll() {
+    list.scrollTo({ top: list.scrollTop, behavior: 'instant' });
+  }
+
+  function pauseFollowing() {
+    if (!follow.node.checked) return;
+    follow.node.checked = false;
+    cancelScroll();
+  }
+
+  for (const event of ['wheel', 'touchmove']) {
+    list.addEventListener(event, () => {
+      if (list.scrollHeight > list.clientHeight) pauseFollowing();
+    }, { passive: true });
+  }
+  list.addEventListener('pointerdown', (event) => {
+    if (event.target === list && event.clientX >= list.getBoundingClientRect().left + list.clientWidth) pauseFollowing();
+  }, { passive: true });
+  list.addEventListener('keydown', (event) => {
+    if (SCROLL_KEYS.has(event.key) && list.scrollHeight > list.clientHeight) pauseFollowing();
+  });
+  list.addEventListener('focusin', cancelScroll);
+  node.addEventListener('focusout', () => queueMicrotask(() => {
+    if (active) markCurrent();
+  }));
   const onTime = () => markCurrent();
   follow.node.addEventListener('change', () => {
+    if (!follow.node.checked) cancelScroll();
     revealed = undefined;
     markCurrent();
   });
@@ -153,10 +188,12 @@ export function createTimedView(context) {
       active = value;
       bindVideo();
       if (active) markCurrent();
+      else cancelScroll();
     },
     destroy() {
       active = false;
       bindVideo();
+      cancelScroll();
     },
     update(next) {
       const previous = data;

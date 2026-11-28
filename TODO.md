@@ -58,7 +58,7 @@ _None._
 
 ## In progress
 
-— None —
+_None._
 
 ## Blocked
 
@@ -365,6 +365,223 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-049 — Reuse native Shorts button markup for dislike estimates
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** dislikes
+- **Depends on:** YP-T-048
+- **Created:** 2026-11-28
+- **Completed:** 2026-11-28
+- **Goal:** Use the same structure and classes as adjacent Shorts controls.
+  The custom CSS approximation still looks different when YouTube applies
+  effects such as its rim light.
+- **Plan:**
+  1. Capture the native action structure and reproduce the mismatch by placing
+     the current estimate alongside it in a browser check.
+  2. In the Shorts renderer, construct the estimate through `el()` using the
+     adjacent action's classes for the icon, effects and label. Use its native
+     button shape in an inert state. Keep the CSS fallback until a compatible
+     action is present and refresh when YouTube replaces the action.
+  3. In `AGENTS.md`, document when embedded features can reuse YouTube's
+     markup and classes. Update the user docs and changelog, bump the patch
+     version and rebuild with `npm run ci`.
+- **Acceptance criteria:**
+  - [x] The live estimate uses the adjacent action's button and label classes.
+  - [x] It exposes a read-only estimate and falls back if the template is absent.
+  - [x] `AGENTS.md` documents the convention, and tests and CI pass.
+- **Verification:** Check DOM and computed styles beside an original Shorts
+  action. Simulate a missing and returning template and rerun `npm test` and CI.
+- **Risks and rollback:** YouTube may change its structure. Keep template
+  matching narrow and retain the fallback. Revert the renderer changes and
+  rebuild to roll back. Vote fetching and native actions are out of scope.
+- **Result:** The live Shorts check matched adjacent button and label classes,
+  computed styles and decorative effects. The estimate recovered after
+  removing and restoring the template. All 174 tests and CI passed.
+
+### YP-T-048 — Match the Shorts dislike indicator to adjacent controls
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** dislikes
+- **Depends on:** YP-T-047
+- **Created:** 2026-11-28
+- **Completed:** 2026-11-28
+- **Goal:** Match the Shorts action column's circular surface, outline icon
+  and count typography. The fallback currently uses an opaque settings token
+  and a filled icon with different proportions.
+- **Plan:**
+  1. Inspect the Shorts buttons and record the dimensions, colors and spacing.
+  2. Reproduce the visual mismatch in a browser fixture. Update
+     `dislikes.css`, `render.js` and the shared icon catalog to match the
+     circular action style, keeping the indicator read-only.
+  3. Verify the resulting styles and label in light and dark themes, document
+     the user-visible fix, bump the patch version and run `npm test` and CI.
+- **Acceptance criteria:**
+  - [x] The fallback matches the adjacent controls' visual treatment.
+  - [x] Placement and read-only semantics survive the styling change.
+  - [x] Tests and artifact verification pass.
+- **Risks and rollback:** YouTube can change action styles. Keep fallback
+  metrics local to Shorts and use theme-aware colors. Revert the visual
+  changes and rebuild to roll back. Vote fetching and placement are out of scope.
+- **Result:** Measured the adjacent controls on a live Short. The browser
+  fixture verified the fallback dimensions, colors, count typography and
+  read-only semantics in both themes. All 174 tests and CI passed.
+
+### YP-T-047 — Give Shorts dislike estimates their own slot
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** dislikes
+- **Depends on:** YP-T-024
+- **Created:** 2026-11-28
+- **Completed:** 2026-11-28
+- **Goal:** Keep the dislike estimate visually distinct from the native Like
+  count. The current fallback puts a small icon and count inside the Like control.
+- **Plan:**
+  1. In `tests/dislikes.test.js`, cover placement after a nested Like control,
+     placement with a native dislike control, and the action-bar fallback.
+  2. In `shorts.js`, insert the read-only estimate after the top-level Like
+     item. Use the native dislike control when available.
+  3. In `render.js` and `dislikes.css`, stack a standalone icon and count and
+     center them in the action column using the existing theme tokens.
+  4. Update `README.md`, `docs/ARCHITECTURE.md` and `CHANGELOG.md`, bump the
+     patch version, and run `npm test` and `npm run ci`.
+- **Acceptance criteria:**
+  - [x] The estimate has its own slot between Like and subsequent actions.
+  - [x] Native dislike controls still show one estimate below the button.
+  - [x] Tests and artifact verification pass.
+- **Verification:** Reproduce placement with the focused unit test and inspect
+  the action bar in a browser fixture using stub votes and both themes.
+- **Risks and rollback:** YouTube can wrap its buttons or replace the action
+  bar while scrolling. Anchor the fallback at the action-bar level and reuse
+  renderer cleanup. Revert the display changes and rebuild to roll back.
+  Vote fetching and settings behavior are out of scope.
+- **Result:** The browser fixture verified both themes, transfer to a native
+  dislike control, and cleanup on navigation. All 174 tests and CI passed.
+
+### YP-T-046 — Match the Shorts countdown to YouTube player controls
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** shorts
+- **Depends on:** YP-T-045
+- **Created:** 2026-11-28
+- **Completed:** 2026-11-28
+- **Goal:** Give the Shorts replay control the dark, translucent treatment
+  of controls placed over video, with a white icon and a clean red ring.
+- **Plan:**
+  1. Add video overlay colors to `src/styles/tokens.css` and simplify the
+     plate and ring in `src/features/shorts/countdown.css`. Keep the button
+     dimensions, visible focus, reduced motion and forced-colors styles.
+  2. Update README and changelog, bump the patch version and rebuild.
+- **Acceptance criteria:**
+  - [x] The large replay button and red countdown stay legible over video
+        in both themes and preserve the keyboard focus state.
+  - [x] The countdown, replay and auto-advance pass existing tests and CI.
+- **Verification:** Run `npm test && npm run ci`. Inspect both themes in
+  the local Chrome fixture.
+- **Notes:** Use a dark plate in both themes so the media control has
+  consistent contrast. This is a styling change. Reverting the styles and
+  version and rebuilding restores the previous appearance.
+- **Result:** All 174 tests and CI passed. Chrome confirmed the countdown
+  colors in both themes, visible keyboard focus, reduced motion, replay
+  and five-second advance on the local fixture.
+
+### YP-T-045 — Keep finished Shorts paused and recover missed advances
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** shorts
+- **Depends on:** YP-T-044
+- **Created:** 2026-11-28
+- **Completed:** 2026-11-28
+- **Goal:** Pause the finished Short throughout the replay countdown and
+  advance even when YouTube's next button fails to move the feed.
+- **Plan:**
+  1. Add regressions in `tests/shorts.test.js` for native looping, player
+     restarts, unavailable next buttons and successful navigation.
+  2. In `shorts/engine.js`, suppress the active video's native loop while
+     auto-scroll owns it, then restore it on release. Use the native end
+     event and keep the same media paused while the countdown is visible.
+  3. If the native next button is unavailable, scroll to the next reel.
+     After a click, check once that the same reel is still current before
+     using that fallback. Cancel the check on navigation and teardown.
+  4. Update README, architecture and changelog, bump the patch version,
+     then rebuild and verify the generated userscript.
+- **Acceptance criteria:**
+  - [x] End, replay and expiry work on a looped video with real media events.
+  - [x] A restart during countdown is paused and does not prevent advance.
+  - [x] Disabled or ineffective next buttons use a mounted following reel.
+  - [x] Navigation, manual input and settings teardown avoid duplicate
+        advances, and a finished last Short stays paused.
+  - [x] All tests and CI checks pass.
+- **Verification:** Run the focused Shorts tests, then `npm test && npm run ci`.
+  Exercise the built feature with a short video in local Chrome.
+- **Notes:** Loop observation stays scoped to the active video because
+  the shared scan only observes inserted nodes. Keep the native controls
+  and router. To roll back, revert this task and rebuild.
+- **Result:** All 174 tests and CI passed. Chrome played a real MP4 in
+  the Shorts fixture and confirmed native end, pause, replay, loop
+  restoration, and one fallback advance after an ineffective Next click.
+
+### YP-T-044 — Enlarge the Shorts countdown and use a five-second default
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** shorts
+- **Depends on:** YP-T-026
+- **Created:** 2026-11-28
+- **Completed:** 2026-11-28
+- **Goal:** Give the existing 68 px replay control a larger, clearer design
+  over video and increase the three-second default to five seconds.
+- **Plan:**
+  1. Update `tests/shorts.test.js` and `tests/migration.test.js` to expect
+     five seconds for new settings and keep explicitly saved delays.
+  2. Set the new default in `shorts/settings.js`. In `countdown.css` and
+     `countdown.js`, enlarge the circular button and replay glyph, and
+     give the ring a clear track, stronger stroke, and highlighted tip.
+     Use existing theme tokens and keep keyboard focus and reduced motion.
+  3. Update README and changelog. Bump the minor version and rebuild.
+- **Acceptance criteria:**
+  - [x] The default delay is five seconds and saved delays stay intact.
+  - [x] The button is larger at desktop and mobile sizes, and the ring,
+        replay glyph and focus remain visible in both themes.
+  - [x] Replay and expiry still follow the existing countdown lifecycle.
+  - [x] All tests and bundled artifact checks pass.
+- **Verification:** Run the focused Shorts and migration tests, then
+  `npm test && npm run ci`. Check the built control in the Chrome fixture.
+- **Notes:** Keep the existing button and animation rather than adding a
+  second timer or text overlay. Navigation and replay logic stay in scope
+  only for verification. Roll back by reverting the scoped files and
+  version and rebuilding the userscript.
+- **Result:** All 169 tests and CI passed. The Chrome fixture verified the
+  larger countdown in a dark desktop and light mobile layout, keyboard
+  focus and replay, reduced motion, and five-second advance.
+
+### YP-T-043 — Smooth playback following on the comment timeline
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-025
+- **Created:** 2026-11-28
+- **Completed:** 2026-11-28
+- **Goal:** Keep the active timestamp readable while playback advances and
+  allow manual browsing without the timeline pulling back.
+- **Plan:** Replace the immediate scroll in `timed-view.js` with bounded
+  smooth scrolling for the current page. Align directly on page changes,
+  respect reduced motion, and pause following on manual scroll input.
+  Test seeking in both directions, pagination, focus and resuming.
+- **Acceptance criteria:**
+  - [x] Following scrolls smoothly within a page and follows cross-page seeks.
+  - [x] Manual scrolling pauses following, and the switch can resume it.
+  - [x] Reduced motion and keyboard focus are respected.
+  - [x] `npm test && npm run ci` passes with updated install files.
+- **Verification:** Exercise the Timeline fixture in muted Chrome and run CI.
+- **Notes:** Scope is the comment timeline. Revert the view, documentation,
+  and version changes together and rebuild if needed.
 
 ### YP-T-042 — Configure and restyle timed comments in the player
 

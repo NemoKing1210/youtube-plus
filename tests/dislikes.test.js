@@ -236,11 +236,13 @@ test('count placement prefers the native control and only Shorts gets a read-onl
 });
 
 test('Shorts places its estimate with the native dislike or Like control', () => {
-  const like = {};
+  const likeItem = {};
+  const like = { parentElement: likeItem };
   const button = { matches: (selector) => selector === 'button' };
   const dislike = { matches: () => false, querySelector: () => button };
   const controls = new Map([['like-button-view-model, #like-button', like]]);
   const actionBar = { querySelector: (selector) => controls.get(selector) };
+  likeItem.parentElement = actionBar;
   const reel = {
     querySelector: (selector) => selector === SEL.shortsActionBar ? actionBar : null,
     getAttribute: () => firstId,
@@ -249,7 +251,7 @@ test('Shorts places its estimate with the native dislike or Like control', () =>
   const url = new URL(`https://www.youtube.com/shorts/${firstId}`);
 
   assert.deepEqual(findShortsTarget(page, url).placement, {
-    host: like, readOnly: true, shorts: true, prepend: false,
+    host: actionBar, readOnly: true, shorts: true, prepend: false, after: likeItem,
   });
   controls.set('dislike-button-view-model, #dislike-button', dislike);
   assert.deepEqual(findShortsTarget(page, url).placement, {
