@@ -22,7 +22,6 @@ const CHANNEL = 'ytd-browse[page-subtype="channels"], ytd-browse';
 const CHANNEL_PATH = /^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)(?:\/|$)/u;
 const COMMENT_HEADER = 'ytd-comments-header-renderer, yt-comments-header-renderer';
 const COMMENT_SORT = '#sort-menu, ytd-sort-filter-sub-menu-renderer, yt-sort-filter-sub-menu-renderer';
-const CHANNEL_HEADER = '#page-header, #header';
 const WATCH_HEADER = 'ytd-watch-metadata, #above-the-fold';
 
 const VIEWS = { comments: createCommentsView, timed: createTimedView, transcript: createTranscriptView };
@@ -335,21 +334,27 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     const nativeHeader = section?.querySelector(COMMENT_HEADER) || section?.querySelector('#header') || section;
     const headerVisible = sectionVisible && visible(nativeHeader);
     const sort = headerVisible && [...nativeHeader.querySelectorAll(COMMENT_SORT)].find(visible);
-    toggle ||= createToggle(() => openChanged(!panelState.open));
-    toggle.classList.toggle('yp-ck-toggle-sort', Boolean(sort));
-    if (sort) {
-      if (sort.nextElementSibling !== toggle) sort.after(toggle);
+    // Outside watch pages the toggle only lives next to a visible comments
+    // section: a channel page without one has nothing for the panel to read.
+    const anchor = headerVisible ? nativeHeader
+      : watch ? [...page.querySelectorAll(WATCH_HEADER)].find(visible) || page : null;
+    const placeable = Boolean(sort || anchor);
+    if (!placeable) {
+      toggle?.remove();
+      toggle = null;
     } else {
-      const anchor = headerVisible ? nativeHeader
-        : [...page.querySelectorAll(watch ? WATCH_HEADER : CHANNEL_HEADER)].find(visible) || page;
-      if (toggle.parentElement !== anchor) {
+      toggle ||= createToggle(() => openChanged(!panelState.open));
+      toggle.classList.toggle('yp-ck-toggle-sort', Boolean(sort));
+      if (sort) {
+        if (sort.nextElementSibling !== toggle) sort.after(toggle);
+      } else if (toggle.parentElement !== anchor) {
         if (anchor === page) anchor.prepend(toggle);
         else anchor.append(toggle);
       }
     }
     const expanded = String(panelState.open);
-    if (toggle.getAttribute('aria-expanded') !== expanded) toggle.setAttribute('aria-expanded', expanded);
-    if (!panelState.open) {
+    if (toggle && toggle.getAttribute('aria-expanded') !== expanded) toggle.setAttribute('aria-expanded', expanded);
+    if (!panelState.open || !placeable) {
       loader.stop();
       bindPlayerHeight(null);
       panel?.destroy();

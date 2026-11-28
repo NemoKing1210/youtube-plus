@@ -1,6 +1,6 @@
 import { t } from '../../i18n/index.js';
 import { debounce, el } from '../../utils/dom.js';
-import { commentRow, replaceCommentRows } from './comment-row.js';
+import { updateCommentRows } from './comment-row.js';
 import { paginate, threadResults } from './results.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from './search.js';
 import { actionPopover, button, disclosure, exportControls, input, pager, searchBox, select } from './ui.js';
@@ -88,14 +88,7 @@ export function createCommentsView(context, announce) {
     }
     const page = paginate(displayResults, data.settings.pageSize, activePage);
     activePage = page.page;
-    const fragment = document.createDocumentFragment();
-    rows = new Map();
-    for (const item of page.items) {
-      const row = commentRow(context, data, item, query);
-      rows.set(item.id, row);
-      fragment.append(row);
-    }
-    replaceCommentRows(list, fragment);
+    rows = updateCommentRows(list, page.items, context, data, query);
     pagination.update(page.page, page.pages);
     random.disabled = !page.total;
     if (!table.hidden) renderPoll();

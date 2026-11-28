@@ -13,6 +13,24 @@ export function el(tag, className = '', text = '') {
   return node;
 }
 
+/**
+ * Reorder `parent`'s children to match `nodes`, reusing the nodes themselves.
+ * Existing children that are not listed are removed. Idempotent: when the
+ * order already matches, no DOM operation is performed.
+ */
+export function reconcileChildren(parent, nodes) {
+  let ref = parent.firstChild;
+  for (const node of nodes) {
+    if (node === ref) ref = ref.nextSibling;
+    else parent.insertBefore(node, ref);
+  }
+  while (ref) {
+    const next = ref.nextSibling;
+    parent.removeChild(ref);
+    ref = next;
+  }
+}
+
 /** True for nodes that are (or live inside) our own UI. */
 export function isOwnNode(node) {
   const element = node?.nodeType === 1 ? node : node?.parentElement;

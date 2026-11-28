@@ -32,7 +32,12 @@ function scan(root = document) {
   try {
     const next = resolvePage(root, location.href);
     if (!next || next.page !== identity?.page || next.id !== identity?.id) {
+      // SPA navigation away from the page the panel was opened on closes it:
+      // the same open preference must not carry to another video or channel.
+      // A reload has no previous session, so its stored open state still wins.
+      const navigating = Boolean(session);
       release(true);
+      if (navigating) panelState?.setOpen(false);
       if (next) {
         panelState ||= createPanelState(() => getValue(OPEN_KEY, false), (open) => setValue(OPEN_KEY, open));
         session = createCommentPage(next, panelState, cache, transcripts);

@@ -1,10 +1,13 @@
 import { t } from '../../i18n/index.js';
-import { debounce, el } from '../../utils/dom.js';
+import { debounce, el, reconcileChildren } from '../../utils/dom.js';
 import { highlightText } from './highlight.js';
 import { paginate } from './results.js';
 import { filterText } from './search.js';
 import { toTXT } from './export.js';
 import { button, copyText, exportControls, pager, searchBox, seekButton } from './ui.js';
+
+/** Segment and query a row was built for; compared before every re-render. */
+const ROW_INPUTS = new WeakMap();
 
 export function createTranscriptView(context, announce) {
   const node = el('div', 'yp-ck-view');
@@ -28,15 +31,28 @@ export function createTranscriptView(context, announce) {
   function render() {
     const page = paginate(results, data.settings.pageSize, activePage);
     activePage = page.page;
-    const fragment = document.createDocumentFragment();
-    for (const segment of page.items) {
-      const row = el('li', 'yp-ck-row yp-ck-segment');
-      const text = el('p', 'yp-ck-text');
-      highlightText(text, segment.text, search.node.value);
-      row.append(seekButton(context.page, segment.start), text);
-      fragment.append(row);
+    const query = search.node.value;
+    const previous = new Map();
+    for (const child of list.children) {
+      if (child.dataset.ypKey) previous.set(child.dataset.ypKey, child);
     }
-    list.replaceChildren(fragment);
+    const ordered = [];
+    for (const segment of page.items) {
+      const key = String(segment.order);
+      const cached = previous.get(key);
+      const inputs = cached && ROW_INPUTS.get(cached);
+      let row = cached;
+      if (!inputs || inputs.segment !== segment || inputs.query !== query) {
+        row = el('li', 'yp-ck-row yp-ck-segment');
+        const text = el('p', 'yp-ck-text');
+        highlightText(text, segment.text, query);
+        row.append(seekButton(context.page, segment.start), text);
+        row.dataset.ypKey = key;
+        ROW_INPUTS.set(row, { segment, query });
+      }
+      ordered.push(row);
+    }
+    reconcileChildren(list, ordered);
     pagination.update(page.page, page.pages);
     const key = !data.segments.length ? 'commentKit.noTranscript' : !page.total ? 'commentKit.noResults' : '';
     notice.textContent = key ? t(key) : '';

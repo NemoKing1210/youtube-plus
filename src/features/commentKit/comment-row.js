@@ -1,15 +1,20 @@
 import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { showToast } from '../../ui/toast.js';
-import { el } from '../../utils/dom.js';
+import { el, reconcileChildren } from '../../utils/dom.js';
 import { nativeReplyTarget, nativeTranslate } from './extract.js';
 import { highlightText } from './highlight.js';
 import { actionsFor } from './results.js';
+import { rowInputsMatch, snapshotRowInputs } from './row-state.js';
 import { parseTimestamps } from './timestamps.js';
 import { actionPopover, authorAvatar, button, commentLikes, copyText, seekButton } from './ui.js';
 
 let nextReplyPanelId = 0;
 
+/** Inputs captured when a row was built; compared before every re-render. */
+const ROW_INPUTS = new WeakMap();
+
+/** Full rebuild, for grouped lists (the timeline) that keep their own ordering. */
 export function replaceCommentRows(list, fragment) {
   const active = document.activeElement;
   const threadId = list.contains(active) && active.dataset.ypReplyThread;
@@ -18,6 +23,53 @@ export function replaceCommentRows(list, fragment) {
     [...list.querySelectorAll('[data-yp-reply-thread]')]
       .find((control) => control.dataset.ypReplyThread === threadId)?.focus({ preventScroll: true });
   }
+}
+
+/**
+ * Reconcile a flat comment list in place. Rows whose rendering inputs did not
+ * change keep their DOM node — and with it focus, scroll position and open
+ * popovers — while stale rows are rebuilt and removed rows are detached.
+ * Returns the visible rows keyed by comment id.
+ */
+export function updateCommentRows(list, items, context, data, query) {
+  const previous = new Map();
+  for (const child of list.children) {
+    if (child.dataset.ypKey) previous.set(child.dataset.ypKey, child);
+  }
+
+  const active = document.activeElement;
+  const owned = active !== null && list.contains(active);
+  const focusedKey = owned ? active.closest('[data-yp-key]')?.dataset.ypKey : null;
+  const focusedThread = owned ? active.dataset.ypReplyThread : null;
+
+  const rows = new Map();
+  const ordered = [];
+  for (const item of items) {
+    const key = item.id;
+    if (rows.has(key)) continue;
+    const thread = context.replyThreads.peek(item.id);
+    const cached = previous.get(key);
+    const inputs = cached && ROW_INPUTS.get(cached);
+    const fresh = inputs && rowInputsMatch(inputs, item, data, query, thread);
+    const row = fresh ? cached : commentRow(context, data, item, query);
+    if (!fresh) {
+      row.dataset.ypKey = key;
+      ROW_INPUTS.set(row, snapshotRowInputs(item, data, query, thread));
+    }
+    rows.set(key, row);
+    ordered.push(row);
+  }
+
+  reconcileChildren(list, ordered);
+
+  if (focusedKey && document.activeElement !== active) {
+    const row = rows.get(focusedKey);
+    const target = focusedThread && row
+      ? row.querySelector(`[data-yp-reply-thread="${CSS.escape(focusedThread)}"]`)
+      : (active.isConnected ? active : row);
+    target?.focus({ preventScroll: true });
+  }
+  return rows;
 }
 
 function replyBranch(context, data, item, query) {

@@ -90,6 +90,13 @@ or `@connect` entries. Dislikes is opt-in and uses only
   problems also get a toast.
 - Do not cancel YouTube's events, patch its router, or imply affiliation with
   YouTube or Google.
+- Comment Kit lists that re-render often (search results, transcript) are
+  reconciled in place through `reconcileChildren`. Each row carries
+  `data-yp-key` and a snapshot of the inputs that affect its markup
+  (`commentKit/row-state.js`); rebuild a row only when that snapshot says its
+  inputs changed, and never replace the whole list for a reorder. Grouped
+  views (the timeline) keep their full rebuild until they get their own
+  reconcile step.
 
 ## Tasks
 
@@ -182,3 +189,7 @@ npm test             # node:test unit tests
 npm run build        # production bundle → dist/ + copied to the repo root
 npm run ci           # check:i18n + build + verify artifacts
 ```
+
+Run every browser or YouTube check **without sound**: pass `--mute-audio` to
+Chrome (headed or headless), or mute the tab/video before playback. Automated
+tests must never play audio.

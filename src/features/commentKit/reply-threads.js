@@ -34,6 +34,7 @@ export function createReplyThreads(read, notify) {
 
   return {
     state(id) { return states.get(id); },
+    peek(id) { return states.get(id); },
     load,
     toggle(id) {
       const thread = state(id);
