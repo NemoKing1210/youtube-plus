@@ -1,6 +1,6 @@
 import { registerFeature } from '../../core/features.js';
 import { applyLayout, layoutNavigate, layoutScan } from './engine.js';
-import { layoutFields, layoutTab } from './settings.js';
+import { layoutFields } from './settings.js';
 
 /**
  * Layout: configurable rich-grid column count and compact card options,
@@ -10,7 +10,6 @@ registerFeature({
   id: 'layout',
   order: 25,
   fields: layoutFields(),
-  tabs: [layoutTab()],
   apply: applyLayout,
   scan: layoutScan,
   navigate: layoutNavigate,

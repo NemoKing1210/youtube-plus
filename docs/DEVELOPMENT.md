@@ -44,13 +44,16 @@ Manual checklist:
 Open settings from the **YouTube Plus** row in the expanded guide. Check the
 gear and label in both themes, and activate the row with a mouse, Enter and
 Space. Replace the guide or load it late with `?late-guide=1` and verify
-only one button renders. Toggle the guide button and shortcut hint in General.
+only one button renders. Toggle the guide button in **Interface → Sidebar**
+and the shortcut hint in **General**.
 
 For settings, open **Interface** in both themes at 1280×900, 360×740 and
 640×300. Scroll to the last setting while the tabs and buttons stay visible.
-Use arrow keys and Home/End to switch tabs, then use search to jump to a
-setting. At phone widths, scroll across to Backup and verify that both text
-areas fit. Toggle conditional controls, check that Cancel discards edits,
+Use arrow keys and Home/End to switch tabs. Open a page group with Enter or
+Space, then search for a control in a closed group and verify it opens and
+focuses the control. Disable element hiding and confirm Layout and Shorts
+can still be configured. At phone widths, scroll across to Backup and verify
+that both text areas fit. Toggle conditional controls, check that Cancel discards edits,
 then confirm Reset and Save to persist the defaults.
 
 In Backup, download the JSON, change and save a setting, then select the
@@ -76,7 +79,7 @@ check that the new effects are skipped and visibility stays correct.
    upcoming items hide.
 5. `?page=watch`: playlist panel, description, actions, transcript and the
    player pause overlay hide.
-6. Layout: pick 3/4/6/auto columns and inspect
+6. Layout: pick 3/4/6/auto columns in the Home group and inspect
    `--ytd-rich-grid-items-per-row` on `ytd-rich-grid-renderer` in DevTools;
    resize to 360/768/1280/1920/3440 px and confirm auto columns follow. With
    the default `targetWidth` 320 and item gap 8 the harness yields auto

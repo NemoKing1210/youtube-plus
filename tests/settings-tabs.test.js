@@ -2,16 +2,61 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generalTab } from '../src/features/general/settings.js';
 import { interfaceTab } from '../src/features/interface/settings.js';
-import { layoutTab } from '../src/features/layout/settings.js';
 import { playerTab } from '../src/features/player/settings.js';
 import { dislikesTab } from '../src/features/dislikes/settings.js';
-import { shortsTab } from '../src/features/shorts/settings.js';
 import { commentKitTab } from '../src/features/commentKit/settings.js';
 import { aboutTab } from '../src/features/settings/tabs/about.js';
 import { ICON_NAMES } from '../src/ui/icons.js';
+import { buildIndex } from '../src/features/settings/search.js';
+import { RULES, ruleId } from '../src/features/interface/rules.js';
 import en from '../src/i18n/locales/en.js';
 
-const tabs = [generalTab(), interfaceTab(), layoutTab(), dislikesTab(), playerTab(), shortsTab(), commentKitTab(), aboutTab];
+const tabs = [generalTab(), interfaceTab(), dislikesTab(), playerTab(), commentKitTab(), aboutTab];
+
+test('Interface places page settings together and exposes every hide rule once', () => {
+  const sections = interfaceTab().sections;
+  for (const [titleKey, paths] of [
+    ['interface.group.nav', ['nav.home', 'navButton']],
+    ['interface.group.feed', ['feed.watched', 'grid.home']],
+    ['interface.group.watch', ['watch.comments', 'chrome.endCards']],
+    ['shorts.title', ['autoScroll', 'scrollDelay', 'skipLong', 'maxDuration']],
+    ['interface.group.channel', ['channel.trailer', 'grid.channel']],
+    ['interface.group.subscriptions', ['subscriptions.mixes', 'grid.subscriptions']],
+    ['interface.group.search', ['search.shelves']],
+    ['layout.title', ['grid.targetWidth', 'compact.fullTitles']],
+  ]) {
+    const section = sections.find((item) => item.titleKey === titleKey);
+    assert.equal(section?.collapsible, true, titleKey);
+    for (const path of paths) assert.ok(section.controls.some((control) => control.path === path), path);
+  }
+  const ruleIds = sections.flatMap(({ controls }) => controls.map((control) => control.ruleId).filter(Boolean));
+  assert.deepEqual(ruleIds.sort(), RULES.map(ruleId).sort());
+});
+
+test('Interface search distinguishes the three feature switches and their groups', () => {
+  const index = buildIndex([interfaceTab()]);
+  for (const [id, sectionId] of [
+    ['enabled', 'interface:interface.section'],
+    ['layout:enabled', 'interface:layout.title'],
+    ['shorts:enabled', 'interface:shorts.title'],
+    ['layout:grid.home', 'interface:interface.group.feed'],
+  ]) {
+    const hits = index.filter((entry) => entry.id === id);
+    assert.equal(hits.length, 1, id);
+    assert.equal(hits[0].sectionId, sectionId);
+  }
+});
+
+test('Home can show layout controls even when Interface hiding is disabled', () => {
+  const home = interfaceTab().sections.find(({ titleKey }) => titleKey === 'interface.group.feed');
+  const draft = { interface: { enabled: false }, layout: { enabled: true } };
+  const columns = home.controls.find(({ path }) => path === 'grid.home');
+  const hideWatched = home.controls.find(({ path }) => path === 'feed.watched');
+  assert.equal(home.showIf(draft.interface, draft), true);
+  assert.equal(columns.featureId, 'layout');
+  assert.equal(columns.showIf(draft.layout, draft), true);
+  assert.equal(hideWatched.showIf(draft.interface, draft), false);
+});
 
 test('tab ids, titles and icons', () => {
   const ids = tabs.map((tab) => tab.id);
@@ -31,7 +76,7 @@ test('spec tabs have titled sections and unique control paths', () => {
       if (section.descKey) assert.ok(section.descKey in en, `${tab.id} ${section.descKey}`);
       for (const control of section.controls || []) {
         if (control.hintKey) assert.ok(control.hintKey in en, control.hintKey);
-        if (control.path) paths.push(control.path);
+        if (control.path) paths.push(`${control.featureId ?? tab.id}:${control.path}`);
       }
     }
     assert.equal(new Set(paths).size, paths.length, `${tab.id} duplicate path`);

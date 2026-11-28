@@ -17,7 +17,7 @@ function languageOptions() {
   ];
 }
 
-/** General tab: language and menu, shortcuts, notifications. */
+/** General tab: language, shortcuts, notifications. */
 export function generalTab() {
   return {
     id: 'general',
@@ -26,7 +26,6 @@ export function generalTab() {
     sections: [
       {
         titleKey: 'general.section',
-        descKey: 'general.sectionDesc',
         controls: [
           {
             type: 'select',
@@ -34,12 +33,6 @@ export function generalTab() {
             labelKey: 'general.language',
             hintKey: 'general.languageHint',
             options: () => languageOptions(),
-          },
-          {
-            type: 'switch',
-            path: 'navButton',
-            labelKey: 'general.navButton',
-            hintKey: 'general.navButtonHint',
           },
         ],
       },

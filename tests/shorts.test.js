@@ -8,7 +8,7 @@ import {
   isShortsPath,
   shouldSkip,
 } from '../src/features/shorts/engine.js';
-import { shortsFields, shortsTab } from '../src/features/shorts/settings.js';
+import { shortsFields, shortsSection } from '../src/features/shorts/settings.js';
 
 test('Shorts defaults opt out of both behaviors with the master switch', () => {
   assert.deepEqual(defaultsOf(shortsFields()), {
@@ -31,9 +31,9 @@ test('Shorts settings clamp delay and duration', () => {
 });
 
 test('Shorts settings show the delay for either behavior', () => {
-  const [autoScroll, longVideos] = shortsTab().sections;
-  const delay = autoScroll.controls.find(({ path }) => path === 'scrollDelay');
-  const limit = longVideos.controls.find(({ path }) => path === 'maxDuration');
+  const { controls } = shortsSection();
+  const delay = controls.find(({ path }) => path === 'scrollDelay');
+  const limit = controls.find(({ path }) => path === 'maxDuration');
   assert.equal(delay.showIf({ enabled: false, autoScroll: true, skipLong: true }), false);
   assert.equal(delay.showIf({ enabled: true, autoScroll: false, skipLong: false }), false);
   assert.equal(delay.showIf({ enabled: true, autoScroll: true, skipLong: false }), true);

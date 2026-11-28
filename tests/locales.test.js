@@ -19,7 +19,7 @@ test('all locales define the same keys', () => {
 });
 
 test('card descriptions exist for every interface group', () => {
-  for (const group of ['feed', 'nav', 'subscriptions', 'search', 'watch', 'channel', 'chrome']) {
+  for (const group of ['feed', 'nav', 'subscriptions', 'search', 'watch', 'channel']) {
     assert.ok(`interface.group.${group}Desc` in en, group);
   }
 });

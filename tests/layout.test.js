@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { columnsFor, resolveColumns, computeColumns, buildLayoutCss } from '../src/features/layout/grid.js';
-import { layoutFields, layoutTab } from '../src/features/layout/settings.js';
+import { layoutFields, layoutSection } from '../src/features/layout/settings.js';
 import { normalizeFields } from '../src/core/schema.js';
 
 test('columnsFor targets a thumbnail width and clamps', () => {
@@ -60,10 +60,9 @@ test('layout grid values are normalized and clamped', () => {
   assert.equal(next.grid.itemGap, 32);
 });
 
-test('layout tab exposes grid and compact controls', () => {
-  const tab = layoutTab();
-  const paths = tab.sections.flatMap((section) => section.controls.map((control) => control.path));
-  assert.ok(paths.includes('grid.home'));
-  assert.ok(paths.includes('grid.targetWidth'));
-  assert.ok(paths.includes('compact.fullTitles'));
+test('target card width is only available with layout enabled and an automatic grid', () => {
+  const targetWidth = layoutSection().controls.find(({ path }) => path === 'grid.targetWidth');
+  assert.equal(targetWidth.showIf({ enabled: true, grid: { channel: 'auto' } }), true);
+  assert.equal(targetWidth.showIf({ enabled: true, grid: { home: '4', subscriptions: '5', channel: '6' } }), false);
+  assert.equal(targetWidth.showIf({ enabled: false, grid: { channel: 'auto' } }), false);
 });

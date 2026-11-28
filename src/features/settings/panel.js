@@ -238,6 +238,8 @@ function jumpTo(entry) {
   };
   let node = pick(entry.id);
   if (node && visible(node)) {
+    const group = node.closest('details.yp-card');
+    if (group) group.open = true;
     node.querySelector('input, select, textarea, button, a[href]')?.focus({ preventScroll: true });
   } else {
     const section = entry.sectionId ? pick(entry.sectionId) : null;

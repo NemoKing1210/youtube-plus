@@ -26,6 +26,11 @@ function controlText(control, section) {
   };
 }
 
+export function controlId(control) {
+  const id = control.path || control.labelKey || control.textKey || '';
+  return control.featureId ? `${control.featureId}:${id}` : id;
+}
+
 /**
  * Flatten tab specs into searchable entries. Built from the specs, so a
  * control is searchable as soon as it declares a label — no extra metadata.
@@ -55,7 +60,7 @@ export function buildIndex(tabs) {
         if (!label) continue;
         index.push({
           kind: 'control',
-          id: control.path || control.labelKey || control.textKey || '',
+          id: controlId(control),
           tabId: tab.id,
           tabTitle,
           sectionId,

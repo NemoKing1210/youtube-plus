@@ -31,18 +31,6 @@ test('experimental rules are off by default', () => {
   }
 });
 
-test('GROUPS lists the catalogue sections in display order', () => {
-  assert.deepEqual(GROUPS, [
-    'nav',
-    'feed',
-    'subscriptions',
-    'search',
-    'watch',
-    'channel',
-    'chrome',
-  ]);
-});
-
 test('interfaceTab adds the custom section after the rule groups', () => {
   const tab = interfaceTab();
   const index = tab.sections.findIndex((section) => section.titleKey === 'interface.custom.title');

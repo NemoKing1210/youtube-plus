@@ -265,6 +265,10 @@
   min-width: 0;
 }
 
+.yp-tab:has(> details.yp-card) {
+  gap: 8px;
+}
+
 .yp-card {
   position: relative;
   min-width: 0;
@@ -278,6 +282,34 @@
   margin: 2px 0 0;
   font-size: 16px;
   font-weight: 700;
+}
+
+.yp-card__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.yp-card__summary::-webkit-details-marker {
+  display: none;
+}
+
+.yp-card__summary .yp-card__title {
+  margin: 0;
+}
+
+.yp-card__summary svg {
+  flex: none;
+  color: var(--yp-muted);
+}
+
+.yp-card[open] > .yp-card__summary svg {
+  transform: rotate(180deg);
 }
 
 .yp-card__desc {

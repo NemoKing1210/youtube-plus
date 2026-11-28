@@ -133,8 +133,8 @@ with `updateFeatureSettings(id, patch)`.
 3. Add every user-facing string to **all** locales (`npm run check:i18n`
    fails otherwise).
 
-That is all: the section is persisted, normalized, exported/imported, reset,
-and gets its tab in the settings dialog.
+That is all: the section is persisted, normalized, exported/imported and reset.
+Declared tabs appear in the settings dialog.
 
 ## Settings UI
 
@@ -150,11 +150,13 @@ and gets its tab in the settings dialog.
   (`sections` → `controls`) or fully custom (`render(ctx)`).
 - Each section renders as a `.yp-card` with an optional `titleKey`, a
   `descKey` sentence shown under the title, and its controls. Search indexes
-  the section description together with the control labels.
+  the section description together with the control labels. Sections marked
+  `collapsible` render as native `details` elements, closed initially.
 - Controls: `switch`, `select`, `number`, `textarea`, `group`, `hint`,
   `button`, `custom`. `path` is relative to the feature's section and may be
-  dotted. `hintKey` renders the secondary line under a control. Any control or
-  section accepts `showIf(section, root)`.
+  dotted. An explicit control `featureId` selects a different draft section,
+  which is also passed to its `showIf(section, root)` predicate. `hintKey`
+  renders the secondary line under a control. Sections also accept `showIf`.
 - `settings/reveal.js` shows and hides conditional rows with a short fade and
   rise. Its per-node timers are cancelled on rapid toggles, so a row can never
   stick. Repeating the same visibility leaves the current animation alone.
@@ -166,8 +168,9 @@ and gets its tab in the settings dialog.
   keyboard activation and prefers-reduced-motion.
 - Search (`settings/search.js`) builds its index from the tab specs, so a
   control is searchable as soon as it has a `labelKey`. Selecting a result
-  opens its tab, focuses the matching control if it is visible, and highlights
-  the destination. Escape clears the query before closing the dialog.
+  opens its tab and any collapsed group containing an available control,
+  focuses the control, and highlights the destination. Escape clears the
+  query before closing the dialog.
 - Backup exports the saved settings as text or a local JSON download. File
   and text imports share schema normalization and apply immediately. A file
   read can finish only while its dialog and Backup view are still current.
@@ -190,6 +193,11 @@ boolean per rule (`interface[group][key]`), plus the groups and the custom
 selector fields, and the tab from the same list; `css.js` builds one
 stylesheet for the enabled rules. Rules run only when `interface.enabled` is
 true.
+
+The tab groups controls by page and includes settings owned by `layout`,
+`shorts` and `general`. Each control writes to its owning feature's original
+draft section. For example, Watch includes the player overlay rules stored
+under `interface.chrome`.
 
 - `css` is a selector or a list, hidden with `display: none !important`.
 - `find(root)` handles targets that cannot be expressed as CSS selectors
@@ -259,7 +267,7 @@ unbinds hotkeys, and resets `playbackRate = 1` and `loop = false`.
 
 ## Shorts feature
 
-The Shorts settings tab exposes independent end-of-video and long-video rules
+The Shorts group in Interface exposes independent end-of-video and long-video rules
 behind one opt-in switch. The engine binds to the video in the active reel on
 scan and navigation. Both rules use one timer per item. Manual scrolling,
 navigation and disabling the feature clear pending work. While auto-scroll

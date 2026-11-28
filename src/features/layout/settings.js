@@ -35,103 +35,79 @@ export function layoutFields() {
   };
 }
 
-export function layoutTab() {
-  const showGrid = (section) => section.enabled === true;
+const showGrid = (section) => section.enabled === true;
 
+export function layoutColumnsControl(page, labelKey) {
   return {
-    id: 'layout',
+    type: 'select',
+    featureId: 'layout',
+    path: `grid.${page}`,
+    labelKey,
+    options: columnOptions,
+    showIf: showGrid,
+  };
+}
+
+export function layoutSection() {
+  return {
     titleKey: 'layout.title',
-    icon: 'grid',
-    sections: [
+    descKey: 'layout.section.gridDesc',
+    collapsible: true,
+    controls: [
       {
-        titleKey: 'layout.section.grid',
-        descKey: 'layout.section.gridDesc',
-        controls: [
-          {
-            type: 'switch',
-            path: 'enabled',
-            labelKey: 'layout.enabled',
-            hintKey: 'layout.enabledHint',
-          },
-          {
-            type: 'number',
-            path: 'grid.targetWidth',
-            labelKey: 'layout.targetWidth',
-            hintKey: 'layout.targetWidthHint',
-            min: 220,
-            max: 480,
-            showIf: (section) => showGrid(section) && hasAutoPage(section),
-          },
-          {
-            type: 'number',
-            path: 'grid.gutter',
-            labelKey: 'layout.gutter',
-            hintKey: 'layout.gutterHint',
-            min: 0,
-            max: 64,
-            showIf: showGrid,
-          },
-          {
-            type: 'number',
-            path: 'grid.itemGap',
-            labelKey: 'layout.itemGap',
-            hintKey: 'layout.itemGapHint',
-            min: 0,
-            max: 32,
-            showIf: showGrid,
-          },
-        ],
+        type: 'switch',
+        path: 'enabled',
+        labelKey: 'layout.enabled',
+        hintKey: 'layout.enabledHint',
       },
       {
-        titleKey: 'layout.section.columns',
-        descKey: 'layout.section.columnsDesc',
+        type: 'number',
+        path: 'grid.targetWidth',
+        labelKey: 'layout.targetWidth',
+        hintKey: 'layout.targetWidthHint',
+        min: 220,
+        max: 480,
+        showIf: (section) => showGrid(section) && hasAutoPage(section),
+      },
+      {
+        type: 'number',
+        path: 'grid.gutter',
+        labelKey: 'layout.gutter',
+        hintKey: 'layout.gutterHint',
+        min: 0,
+        max: 64,
         showIf: showGrid,
-        controls: [
-          {
-            type: 'select',
-            path: 'grid.home',
-            labelKey: 'layout.home',
-            options: columnOptions,
-          },
-          {
-            type: 'select',
-            path: 'grid.subscriptions',
-            labelKey: 'layout.subscriptions',
-            options: columnOptions,
-          },
-          {
-            type: 'select',
-            path: 'grid.channel',
-            labelKey: 'layout.channel',
-            options: columnOptions,
-          },
-        ],
       },
       {
-        titleKey: 'layout.section.cards',
-        descKey: 'layout.section.cardsDesc',
+        type: 'number',
+        path: 'grid.itemGap',
+        labelKey: 'layout.itemGap',
+        hintKey: 'layout.itemGapHint',
+        min: 0,
+        max: 32,
         showIf: showGrid,
-        controls: [
-          {
-            type: 'switch',
-            path: 'compact.hideAvatars',
-            labelKey: 'layout.hideAvatars',
-            hintKey: 'layout.hideAvatarsHint',
-          },
-          {
-            type: 'switch',
-            path: 'compact.hideMetadata',
-            labelKey: 'layout.hideMetadata',
-            hintKey: 'layout.hideMetadataHint',
-          },
-          {
-            type: 'switch',
-            path: 'compact.fullTitles',
-            labelKey: 'layout.fullTitles',
-            hintKey: 'layout.fullTitlesHint',
-          },
-        ],
       },
-    ],
+      {
+        type: 'switch',
+        path: 'compact.hideAvatars',
+        labelKey: 'layout.hideAvatars',
+        hintKey: 'layout.hideAvatarsHint',
+        showIf: showGrid,
+      },
+      {
+        type: 'switch',
+        path: 'compact.hideMetadata',
+        labelKey: 'layout.hideMetadata',
+        hintKey: 'layout.hideMetadataHint',
+        showIf: showGrid,
+      },
+      {
+        type: 'switch',
+        path: 'compact.fullTitles',
+        labelKey: 'layout.fullTitles',
+        hintKey: 'layout.fullTitlesHint',
+        showIf: showGrid,
+      },
+    ].map((control) => ({ ...control, featureId: 'layout' })),
   };
 }

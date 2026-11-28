@@ -36,15 +36,15 @@ status icon, title, message and close button. Set the duration to `0` to keep
 notifications visible until dismissed. Animations follow the system's
 reduced-motion preference.
 
-### Interface clean-up
+### Interface
 
-One switch per rule, applied instantly and reversibly. The rules are grouped
-by the page they affect:
+Open a group in **Settings → Interface** to choose which elements to hide.
+Changes apply when you save.
 
-- **Guide**: Shorts, Premium / Music / Kids / Storefront, Home,
+- **Sidebar**: Shorts, Premium / Music / Kids / Storefront, Home,
   Subscriptions, History, Playlists, Watch Later, Liked videos, Downloads,
   Explore (including Trending, Music and Shopping), the "More from YouTube"
-  section and the footer.
+  section and the footer. The YouTube Plus settings button has its own toggle.
 - **Home**: Shorts shelves and Shorts cards (on by default; this rule is
   global, so it also hides Shorts results in Search), posts, live, upcoming,
   watched videos, mixes and the filter chips.
@@ -52,23 +52,26 @@ by the page they affect:
   videos, live, upcoming and mixes.
 - **Search**: shelves, watched videos, live and upcoming results.
 - **Watch**: related videos, comments, live chat, merch and products, the
-  playlist panel, description, actions and transcript.
+  playlist panel, description, actions, transcript, end-screen suggestions,
+  info cards and the pause overlay.
 - **Channel**: the Shorts tab (experimental), posts, the trailer and live or
   upcoming items.
-- **Player**: end-screen suggestions, info cards and the pause overlay.
 
 Hover a switch to preview its effect: the rule is lifted and its targets are
 outlined on the page behind the dialog.
 
-### Layout
+#### Layout
 
 - **Columns per page** for Home, Subscriptions and Channel: `auto`, or a fixed
   3–8 columns. `auto` picks 2–8 columns from the available width and follows
-  window resizes.
+  window resizes. Set the column count in each page's group.
 - **Target card width** for `auto` mode (220–480 px, default 320 px), the
   grid **gutter** (0–64 px) and the **item gap** (0–32 px).
 - **Compact cards**: hide channel avatars, hide view/date metadata, or show
   video titles in full instead of truncating them.
+
+Use **Interface → Layout** for shared grid and card settings. The layout has
+its own switch, independent of the element hiding switch.
 
 ### Player
 
@@ -89,7 +92,8 @@ until the next video.
 
 ### Shorts
 
-Enable **Shorts** in Settings to move to the next Short automatically.
+Enable the feature in **Settings → Interface → Shorts** to move to the next
+Short automatically.
 **Auto-scroll** pauses a finished Short and shows a red countdown ring around
 the replay button. Press the button to start over, or wait for the next Short.
 **Skip long videos** advances when the current Short exceeds the configured

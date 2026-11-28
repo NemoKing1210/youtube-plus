@@ -42,6 +42,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Group Interface settings by YouTube page in collapsible sections. Find grid
+  columns in the relevant page group, and shared layout and Shorts settings
+  in the Interface tab.
 - Automatic comment cards appear at the timestamp and show author avatars and
   YouTube like counts. Entry and exit animations respect reduced-motion settings.
 - Restyled comment markers directly on the seekbar, with animated previews

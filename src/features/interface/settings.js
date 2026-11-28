@@ -1,5 +1,7 @@
 import { field } from '../../core/schema.js';
-import { GROUPS, RULES, ruleLabelKey } from './rules.js';
+import { layoutColumnsControl, layoutSection } from '../layout/settings.js';
+import { shortsSection } from '../shorts/settings.js';
+import { RULES, ruleId, ruleLabelKey } from './rules.js';
 
 /** Derive the settings fields from the rule list. */
 export function interfaceFields(rules = RULES) {
@@ -23,8 +25,34 @@ export function interfaceFields(rules = RULES) {
   return fields;
 }
 
-/** Derive the Interface tab from the rule list. */
+const showRules = (section) => section.enabled === true;
+const showRulesOrColumns = (section, draft) => showRules(section) || draft.layout?.enabled === true;
+
+/** Group existing settings by where they apply on YouTube. */
 export function interfaceTab(rules = RULES) {
+  function page(group, { controls = [], groups = [group], showIf = showRules } = {}) {
+    const hideControls = rules.filter((rule) => groups.includes(rule.group)).map((rule) => ({
+      type: 'switch',
+      path: ruleId(rule),
+      labelKey: ruleLabelKey(rule),
+      hintKey: rule.hint
+        ? `${ruleLabelKey(rule)}Hint`
+        : rule.experimental
+          ? 'interface.experimentalHint'
+          : undefined,
+      ruleId: ruleId(rule),
+      showIf: showRules,
+    }));
+    if (!hideControls.length && !controls.length) return null;
+    return {
+      titleKey: `interface.group.${group}`,
+      descKey: `interface.group.${group}Desc`,
+      collapsible: true,
+      showIf,
+      controls: [...controls, ...hideControls],
+    };
+  }
+
   const sections = [
     {
       titleKey: 'interface.section',
@@ -34,47 +62,52 @@ export function interfaceTab(rules = RULES) {
         { type: 'hint', textKey: 'interface.hint' },
       ],
     },
-  ];
-
-  for (const group of GROUPS) {
-    const groupRules = rules.filter((rule) => rule.group === group);
-    if (!groupRules.length) continue;
-    sections.push({
-      titleKey: `interface.group.${group}`,
-      descKey: `interface.group.${group}Desc`,
-      showIf: (section) => section.enabled === true,
-      controls: groupRules.map((rule) => ({
+    page('nav', {
+      showIf: null,
+      controls: [{
         type: 'switch',
-        path: `${group}.${rule.key}`,
-        labelKey: ruleLabelKey(rule),
-        hintKey: rule.hint
-          ? `${ruleLabelKey(rule)}Hint`
-          : rule.experimental
-            ? 'interface.experimentalHint'
-            : undefined,
-        ruleId: `${group}.${rule.key}`,
-      })),
-    });
-  }
-
-  sections.push({
-    titleKey: 'interface.custom.title',
-    descKey: 'interface.custom.desc',
-    showIf: (section) => section.enabled === true,
-    controls: [
-      { type: 'switch', path: 'custom.enabled', labelKey: 'interface.custom.enabled' },
-      {
-        type: 'textarea',
-        path: 'custom.selectors',
-        labelKey: 'interface.custom.selectors',
-        hintKey: 'interface.custom.selectorsHint',
-        rows: 5,
-        parse: 'list',
-        showIf: (section) => section.custom?.enabled === true,
-      },
-      { type: 'hint', textKey: 'interface.custom.warning' },
-    ],
-  });
+        featureId: 'general',
+        path: 'navButton',
+        labelKey: 'general.navButton',
+        hintKey: 'general.navButtonHint',
+      }],
+    }),
+    page('feed', {
+      showIf: showRulesOrColumns,
+      controls: [layoutColumnsControl('home', 'layout.home')],
+    }),
+    page('watch', { groups: ['watch', 'chrome'] }),
+    shortsSection(),
+    page('channel', {
+      showIf: showRulesOrColumns,
+      controls: [layoutColumnsControl('channel', 'layout.channel')],
+    }),
+    page('subscriptions', {
+      showIf: showRulesOrColumns,
+      controls: [layoutColumnsControl('subscriptions', 'layout.subscriptions')],
+    }),
+    page('search'),
+    layoutSection(),
+    {
+      titleKey: 'interface.custom.title',
+      descKey: 'interface.custom.desc',
+      collapsible: true,
+      showIf: showRules,
+      controls: [
+        { type: 'switch', path: 'custom.enabled', labelKey: 'interface.custom.enabled' },
+        {
+          type: 'textarea',
+          path: 'custom.selectors',
+          labelKey: 'interface.custom.selectors',
+          hintKey: 'interface.custom.selectorsHint',
+          rows: 5,
+          parse: 'list',
+          showIf: (section) => section.custom?.enabled === true,
+        },
+        { type: 'hint', textKey: 'interface.custom.warning' },
+      ],
+    },
+  ].filter(Boolean);
 
   return { id: 'interface', titleKey: 'interface.title', icon: 'eyeOff', sections };
 }

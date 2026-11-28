@@ -1,5 +1,6 @@
 import { getPath, setPath } from '../../core/schema.js';
 import { t } from '../../i18n/index.js';
+import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
 import {
   createButton,
@@ -12,6 +13,7 @@ import {
   createTextarea,
 } from './controls.js';
 import { setRevealed } from './reveal.js';
+import { controlId } from './search.js';
 
 const label = (key) => (key ? t(key) : '');
 
@@ -21,10 +23,6 @@ function resolveOptions(spec) {
     value: option.value,
     label: option.label ?? t(option.labelKey),
   }));
-}
-
-function findId(spec) {
-  return spec.path || spec.labelKey || spec.textKey || '';
 }
 
 /**
@@ -42,8 +40,10 @@ function findId(spec) {
  *   { type: 'button', labelKey, variant?, onClick(ctx) }
  *   { type: 'group', controls: ControlSpec[] }
  *   { type: 'custom', render(ctx) → Node }
- * `showIf(section, root)` hides a control or a section. A control may carry
- * `ruleId`, which is sent through `ctx.onPreview` on hover/focus.
+ * A section may set `collapsible` to render as a closed disclosure.
+ * A control may specify `featureId` to bind to a different draft section.
+ * `showIf(section, root)` uses the same draft section as the control's path.
+ * A `ruleId` is sent through `ctx.onPreview` on hover/focus.
  */
 export function renderTab(tab, ctx) {
   if (typeof tab.render === 'function') {
@@ -51,18 +51,18 @@ export function renderTab(tab, ctx) {
   }
   const root = el('div', 'yp-tab');
 
-  const section = ctx.draft[ctx.featureId] ?? {};
+  const sectionFor = (spec) => ctx.draft[spec.featureId ?? ctx.featureId] ?? {};
   const visibility = [];
-  const get = (spec) => getPath(section, spec.path);
+  const get = (spec) => getPath(sectionFor(spec), spec.path);
   const set = (spec, value) => {
-    setPath(section, spec.path, value);
+    setPath(sectionFor(spec), spec.path, value);
     refresh();
     ctx.onChange?.();
   };
 
   function refresh() {
-    for (const { node, showIf } of visibility) {
-      setRevealed(node, Boolean(showIf(section, ctx.draft)));
+    for (const { node, spec } of visibility) {
+      setRevealed(node, Boolean(spec.showIf(sectionFor(spec), ctx.draft)));
     }
   }
 
@@ -130,8 +130,8 @@ export function renderTab(tab, ctx) {
   function append(parent, spec) {
     const node = build(spec);
     if (!node) return;
-    node.dataset.ypFind = findId(spec);
-    if (spec.showIf) visibility.push({ node, showIf: spec.showIf });
+    node.dataset.ypFind = controlId(spec);
+    if (spec.showIf) visibility.push({ node, spec });
     if (spec.ruleId) {
       node.addEventListener('pointerenter', () => ctx.onPreview?.(spec.ruleId));
       node.addEventListener('pointerleave', () => ctx.onPreview?.(null));
@@ -143,14 +143,19 @@ export function renderTab(tab, ctx) {
 
   const sections = tab.sections || [];
   sections.forEach((sectionSpec) => {
-    const box = el('section', 'yp-card');
+    const box = el(sectionSpec.collapsible ? 'details' : 'section', 'yp-card');
     box.dataset.ypFind = `${tab.id}:${sectionSpec.titleKey ?? ''}`;
-    if (sectionSpec.titleKey) {
+    if (sectionSpec.collapsible) {
+      const summary = el('summary', 'yp-card__summary');
+      summary.append(el('span', 'yp-card__title', label(sectionSpec.titleKey)));
+      summary.append(iconNode('chevronDown', 20));
+      box.append(summary);
+    } else if (sectionSpec.titleKey) {
       box.append(el('h4', 'yp-card__title', t(sectionSpec.titleKey)));
     }
     if (sectionSpec.descKey) box.append(el('p', 'yp-card__desc', t(sectionSpec.descKey)));
     for (const spec of sectionSpec.controls || []) append(box, spec);
-    if (sectionSpec.showIf) visibility.push({ node: box, showIf: sectionSpec.showIf });
+    if (sectionSpec.showIf) visibility.push({ node: box, spec: sectionSpec });
     root.append(box);
   });
 

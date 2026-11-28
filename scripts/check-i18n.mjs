@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TOAST_POSITIONS } from '../src/core/constants.js';
+import { interfaceTab } from '../src/features/interface/settings.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
@@ -79,8 +80,10 @@ async function dynamicKeys() {
   const rulesPath = join(src, 'features', 'interface', 'rules.js');
   if (existsSync(rulesPath)) {
     const rules = await import(pathToFileURL(rulesPath).href);
-    for (const group of rules.GROUPS) keys.add(`interface.group.${group}`);
-    for (const group of rules.GROUPS) keys.add(`interface.group.${group}Desc`);
+    for (const { titleKey, descKey } of interfaceTab().sections) {
+      keys.add(titleKey);
+      if (descKey) keys.add(descKey);
+    }
     for (const rule of rules.RULES) {
       const key = rules.ruleLabelKey(rule);
       keys.add(key);

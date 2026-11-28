@@ -366,6 +366,49 @@ _None._
 
 ## Done
 
+### YP-T-050 — Group Interface settings by YouTube page
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** interface, layout, shorts, settings
+- **Depends on:** —
+- **Created:** 2026-11-28
+- **Completed:** 2026-11-28
+- **Goal:** Replace the long list of open cards and separate Layout and Shorts
+  tabs with collapsible groups in Interface. Put per-page column counts next
+  to the corresponding hide rules and group shared grid and card options.
+- **Plan:**
+  1. Extend `tests/settings-tabs.test.js` to pin page placement, unique
+     search targets and the independent Settings drafts. Preserve the existing
+     rule hint and Shorts dependency coverage.
+  2. Compose page groups in `interface/settings.js` using controls from
+     `layout/settings.js` and `shorts/settings.js`. Place player overlays
+     under Watch and the settings guide button under Sidebar. Remove the
+     separate Layout and Shorts tab registrations. Keep the existing storage
+     sections, defaults, selectors and feature lifecycle hooks.
+  3. In `settings/renderer.js`, bind controls to their owning draft section
+     and support native disclosures. Share target IDs with `settings/search.js`
+     and open collapsed groups when navigating from search in `settings/panel.js`.
+     Style the summaries with existing tokens and keep keyboard focus visible.
+  4. Localize the headings, update README, ARCHITECTURE and CHANGELOG, bump
+     the minor version and rebuild both install artifacts.
+- **Acceptance criteria:**
+  - [x] Interface has collapsible page groups, the Layout and Shorts tabs
+        are gone, and every existing control still has an appropriate home.
+  - [x] Search opens the correct group and focuses an available matching
+        field. Disabling hiding leaves Layout and Shorts independently usable.
+  - [x] Saving uses the original settings keys and reload restores the values.
+  - [x] All eight locales and the documentation reflect the new structure.
+  - [x] `npm test && npm run ci` passes.
+- **Verification:** Run focused settings, layout, Shorts and search tests,
+  then the full suite and CI. In the local browser harness, check compact and
+  wide layouts, keyboard disclosures, search and save/reopen with prior data.
+- **Notes:** Use native disclosures so a compact overview fits on a narrow
+  screen. Revert the presentation changes to roll back with the same saved
+  data. New hide rules and changes to YouTube playback are outside scope.
+- **Result:** Chrome verified keyboard disclosure, search and focus, and
+  saving and reloading existing data at 1280 px and 360 px.
+
 ### YP-T-049 — Reuse native Shorts button markup for dislike estimates
 
 - **Status:** Done
