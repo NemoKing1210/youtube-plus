@@ -4,7 +4,9 @@ import { filteredCount, visibleComments } from '../commentFilter/filter.js';
 import { updateCommentRows } from './comment-row.js';
 import { paginate, threadResults } from './results.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from './search.js';
-import { actionPopover, button, disclosure, exportControls, input, pager, searchBox, select } from './ui.js';
+import {
+  actionPopover, button, disclosure, exportControls, input, pager, searchBox, select, skeletonRows,
+} from './ui.js';
 
 export function createCommentsView(context, announce) {
   const node = el('div', 'yp-ck-view');
@@ -39,20 +41,8 @@ export function createCommentsView(context, announce) {
   filterNote.hidden = true;
   const list = el('ol', 'yp-ck-list yp-ck-results');
   list.setAttribute('aria-label', t('commentKit.comments'));
-  const skeletons = el('div', 'yp-ck-skeletons');
-  skeletons.setAttribute('aria-hidden', 'true');
+  const skeletons = skeletonRows(4);
   skeletons.hidden = true;
-  for (let index = 0; index < 4; index += 1) {
-    const skeleton = el('div', 'yp-ck-skeleton');
-    const body = el('span', 'yp-ck-skeleton-body');
-    body.append(
-      el('span', 'yp-ck-skeleton-line yp-ck-skeleton-meta'),
-      el('span', 'yp-ck-skeleton-line'),
-      el('span', 'yp-ck-skeleton-line yp-ck-skeleton-short'),
-    );
-    skeleton.append(el('span', 'yp-ck-skeleton-avatar'), body);
-    skeletons.append(skeleton);
-  }
   const pagination = pager((page) => { activePage = page; render(); });
   tools.append(random, disclosure('commentKit.poll', poll),
     exportControls('comments', context.id, (all) => all ? allComments() : results));

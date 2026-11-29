@@ -29,6 +29,8 @@ const TIMED_POSITIONS = [
 ];
 const TIMED_DURATION = { min: 2, max: 20 };
 const TIMED_LIMIT = { min: 1, max: 4 };
+const HEATMAP_LIMIT = { min: 0, max: 100 };
+export const TIMED_OPACITY = { min: 20, max: 100, step: 5 };
 
 /**
  * Timed comment cards follow the same switches in windowed and fullscreen
@@ -36,6 +38,24 @@ const TIMED_LIMIT = { min: 1, max: 4 };
  */
 export function timedOverlayEnabled(settings) {
   return settings.timedOverlay === true;
+}
+
+/** Rest opacity of a player card as a 0–1 number; hover/focus raises it to 1. */
+export function timedOpacityFor(settings) {
+  const value = Number(settings?.timedOpacity);
+  if (!Number.isFinite(value)) return 1;
+  return Math.min(TIMED_OPACITY.max, Math.max(TIMED_OPACITY.min, value)) / 100;
+}
+
+/** Whether a hovered or focused card should stay instead of following playback. */
+export function timedCardHeld(settings) {
+  return timedOverlayEnabled(settings) && settings.timedKeepOnHover === true;
+}
+
+/** Whether the player cards should render in the current fullscreen state. */
+export function timedCardsVisible(settings, fullscreen = false) {
+  return timedOverlayEnabled(settings)
+    && !(fullscreen && settings.timedHideFullscreen === true);
 }
 
 export function commentKitFields() {
@@ -55,9 +75,13 @@ export function commentKitFields() {
     timedPosition: field.enum(TIMED_POSITIONS.map(({ value }) => value), 'top-right'),
     timedDuration: field.int(5, TIMED_DURATION),
     timedLimit: field.int(2, TIMED_LIMIT),
+    timedOpacity: field.int(100, { min: TIMED_OPACITY.min, max: TIMED_OPACITY.max }),
+    timedKeepOnHover: field.bool(true),
+    timedHideFullscreen: field.bool(false),
     timedAnimation: field.bool(true),
     hideFutureTimedComments: field.bool(true),
     heatmap: field.bool(true),
+    heatmapLimit: field.int(0, HEATMAP_LIMIT),
     transcripts: field.bool(true),
   };
 }
@@ -118,6 +142,9 @@ export function commentKitTab() {
             hintKey: 'commentKit.hideFutureTimedCommentsHint', sampleId: 'hideFutureTimedComments' },
           { type: 'switch', path: 'heatmap', labelKey: 'commentKit.heatmap',
             hintKey: 'commentKit.heatmapHint', sampleId: 'heatmap' },
+          { type: 'number', path: 'heatmapLimit', labelKey: 'commentKit.heatmapLimit',
+            hintKey: 'commentKit.heatmapLimitHint', sampleId: 'heatmapLimit',
+            showIf: (section) => section.heatmap === true, ...HEATMAP_LIMIT },
         ],
       },
       {
@@ -136,8 +163,15 @@ export function commentKitTab() {
           { type: 'number', path: 'timedLimit', labelKey: 'commentKit.timedLimit',
             hintKey: 'commentKit.timedLimitHint', sampleId: 'timedLimit',
             showIf: overlayEnabled, ...TIMED_LIMIT },
+          { type: 'number', path: 'timedOpacity', labelKey: 'commentKit.timedOpacity',
+            hintKey: 'commentKit.timedOpacityHint', sampleId: 'timedOpacity',
+            showIf: overlayEnabled, min: TIMED_OPACITY.min, max: TIMED_OPACITY.max, step: TIMED_OPACITY.step },
+          { type: 'switch', path: 'timedKeepOnHover', labelKey: 'commentKit.timedKeepOnHover',
+            hintKey: 'commentKit.timedKeepOnHoverHint', sampleId: 'timedKeepOnHover', showIf: overlayEnabled },
           { type: 'switch', path: 'timedAnimation', labelKey: 'commentKit.timedAnimation',
             hintKey: 'commentKit.timedAnimationHint', sampleId: 'timedAnimation', showIf: overlayEnabled },
+          { type: 'switch', path: 'timedHideFullscreen', labelKey: 'commentKit.timedHideFullscreen',
+            hintKey: 'commentKit.timedHideFullscreenHint', sampleId: 'timedHideFullscreen', showIf: overlayEnabled },
         ],
       },
       {

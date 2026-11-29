@@ -44,6 +44,27 @@ export function authorAvatar(item) {
   return avatar;
 }
 
+/**
+ * Shimmering placeholder rows for a list that is still loading. Decorative:
+ * callers pair them with a status message for assistive technology.
+ */
+export function skeletonRows(count = 4, variant = '') {
+  const root = el('div', variant ? `yp-ck-skeletons ${variant}` : 'yp-ck-skeletons');
+  root.setAttribute('aria-hidden', 'true');
+  for (let index = 0; index < count; index += 1) {
+    const skeleton = el('div', 'yp-ck-skeleton');
+    const body = el('span', 'yp-ck-skeleton-body');
+    body.append(
+      el('span', 'yp-ck-skeleton-line yp-ck-skeleton-meta'),
+      el('span', 'yp-ck-skeleton-line'),
+      el('span', 'yp-ck-skeleton-line yp-ck-skeleton-short'),
+    );
+    skeleton.append(el('span', 'yp-ck-skeleton-avatar'), body);
+    root.append(skeleton);
+  }
+  return root;
+}
+
 export function commentLikes({ likeText, likeCount }) {
   const value = likeText || String(likeCount ?? 0);
   const likes = el('span', 'yp-ck-likes');
@@ -135,13 +156,31 @@ export function labeled(key, node) {
   return label;
 }
 
+/**
+ * A labelled switch using the shared `yp-switch` markup, so panel toggles look
+ * and behave like the switches in the settings dialog. The input stays a
+ * checkbox for native keyboard and form semantics, but reads as `switch`.
+ */
+export function switchInput(key, options = {}) {
+  const node = el('input', 'yp-switch__input');
+  node.type = 'checkbox';
+  for (const [name, value] of Object.entries(options)) node[name] = value;
+  node.setAttribute('role', 'switch');
+  const track = el('span', 'yp-switch__track');
+  track.setAttribute('aria-hidden', 'true');
+  const control = el('span', 'yp-switch');
+  control.append(node, track);
+  const label = el('label', 'yp-ck-field yp-ck-switch');
+  label.append(el('span', '', t(key)), control);
+  return { label, node };
+}
+
 export function input(key, type, options = {}) {
+  if (type === 'checkbox') return switchInput(key, options);
   const node = el('input');
   node.type = type;
   for (const [name, value] of Object.entries(options)) node[name] = value;
-  const label = labeled(key, node);
-  if (type === 'checkbox') label.classList.add('yp-ck-check');
-  return { label, node };
+  return { label: labeled(key, node), node };
 }
 
 export function select(key, options) {

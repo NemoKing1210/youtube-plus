@@ -194,6 +194,9 @@ off this behavior in **Settings → Comments**. Search puts **Filters** and **Ac
 field. Filters, Actions, Download, and the three-dot button open menus over
 the list. Search and Timeline show the author's YouTube avatar when available.
 Use the reply count under a comment to expand its thread and load more answers.
+While replies load, the thread shows one shimmering placeholder row per reply
+still on its way (up to eight), and once a thread is fully loaded the count
+matches the replies it actually shows.
 The header shows the loaded comment count and provides refresh and settings
 controls. **Load more** asks YouTube for more comments.
 
@@ -221,11 +224,16 @@ keep both the button and the panel off the page because their discussion
 lives in chat.
 
 In **Settings → Comments → Comments in the player**, turn automatic comment
-cards on or off or set their position, display duration, maximum count and
-animation. Cards appear when playback reaches a comment's timestamp and show
-the author's avatar and YouTube like count. By default, up to two cards can
-appear in the top-right corner, each for five seconds of video time. One
-switch controls the cards in both windowed and fullscreen playback.
+cards on or off or set their position, display duration, maximum count,
+opacity and animation. Cards appear when playback reaches a comment's timestamp
+and show the author's avatar and YouTube like count. By default, up to two
+cards can appear in the top-right corner, each for five seconds of video time.
+One switch controls the cards in both windowed and fullscreen playback;
+**Hide cards in fullscreen** turns them off there only and is off by default.
+The opacity applies while you are not pointing at the cards; hovering or focusing
+a card makes it fully opaque. **Keep cards while hovering** leaves a card on
+screen while the pointer or keyboard focus rests on it, even after its time has
+passed, so you can finish reading it.
 
 Every control in the Comments tab carries a one-line description of its
 effect. A live preview at the top of the tab shows the panel and the player
@@ -233,7 +241,9 @@ cards as they will look; hovering or focusing a setting highlights the part of
 the preview it changes, and the preview follows every value as you edit it.
 
 The seekbar heatmap is optional. Its markers sit on the video progress bar.
-Hover over a marker or focus it with the
+**Maximum markers on the seekbar** caps how many appear and merges nearby
+comments into the remaining markers; 0 fits them to the bar width. Hover over a
+marker or focus it with the
 keyboard to preview the comments. Select it to jump to its first timestamp.
 The **Transcript** tab works with content YouTube has loaded on the page.
 Export available results as CSV,

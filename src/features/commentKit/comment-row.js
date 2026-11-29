@@ -6,10 +6,12 @@ import { allowAuthor } from '../commentFilter/allow.js';
 import { classifyComment, filterMode } from '../commentFilter/filter.js';
 import { nativeReplyTarget, nativeTranslate } from './extract.js';
 import { highlightText } from './highlight.js';
-import { actionsFor } from './results.js';
+import { actionsFor, replySkeletonCount, replyTotal } from './results.js';
 import { rowInputsMatch, snapshotRowInputs } from './row-state.js';
 import { parseTimestamps } from './timestamps.js';
-import { actionPopover, authorAvatar, button, commentLikes, copyText, seekButton } from './ui.js';
+import {
+  actionPopover, authorAvatar, button, commentLikes, copyText, seekButton, skeletonRows,
+} from './ui.js';
 
 let nextReplyPanelId = 0;
 
@@ -84,11 +86,17 @@ export function updateCommentRows(list, items, context, data, query) {
 function replyBranch(context, data, item, query) {
   if (item.isReply || !data.settings.includeReplies) return null;
   const replies = data.repliesByParent.get(item.id) || [];
-  const total = Math.max(item.replyCount, replies.length);
-  if (!total) return null;
-
   const thread = context.replyThreads.state(item.id);
   const open = thread?.open === true;
+  // YouTube's label can count replies that are gone; once the thread is fully
+  // open with nothing left to request, the loaded list is the real total.
+  const target = open && !thread.loader && !thread.failed
+    ? nativeReplyTarget(data.commentNodes.get(item.id))
+    : null;
+  const complete = open && !thread.loader && !thread.failed && !target;
+  const total = replyTotal({ reported: item.replyCount, loaded: replies.length, complete });
+  if (!total) return null;
+
   const branch = el('div', 'yp-ck-reply-branch');
   const toggle = button('commentKit.replyCount', () => context.replyThreads.toggle(item.id), 'yp-ck-reply-toggle');
   toggle.replaceChildren(iconNode('chevronDown', 17), t('commentKit.replyCount', { count: total }));
@@ -117,12 +125,17 @@ function replyBranch(context, data, item, query) {
       content.append(el('p', 'yp-ck-reply-status', t('commentFilter.panelHiddenReplies', { count: hidden })));
     }
   }
-  if (thread.loader || thread.failed && replies.length < total) {
-    const status = el('p', 'yp-ck-reply-status', t(thread.loader ? 'commentKit.loadingReplies' : 'commentKit.replyLoadFailed'));
+  if (thread.loader) {
+    content.append(skeletonRows(replySkeletonCount(total, replies.length), 'yp-ck-reply-skeletons'));
+    const status = el('p', 'yp-ck-reply-status yp-ck-visually-hidden', t('commentKit.loadingReplies'));
+    status.setAttribute('role', 'status');
+    content.append(status);
+  } else if (thread.failed && replies.length < total) {
+    const status = el('p', 'yp-ck-reply-status', t('commentKit.replyLoadFailed'));
     status.setAttribute('role', 'status');
     content.append(status);
   }
-  if (!thread.loader && replies.length < total && (thread.failed || nativeReplyTarget(data.commentNodes.get(item.id)))) {
+  if (!thread.loader && replies.length < total && (thread.failed || target)) {
     const more = button(thread.failed ? 'commentKit.retryReplies' : 'commentKit.loadMoreReplies',
       () => context.replyThreads.load(item.id), 'yp-ck-reply-toggle');
     more.dataset.ypReplyThread = item.id;

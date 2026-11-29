@@ -24,7 +24,10 @@ export function createReplyThreads(read, notify) {
     }, (reason) => {
       place(null);
       thread.loader = null;
-      thread.failed = reason === 'stalled' || reason === 'end';
+      // "end" means YouTube has nothing more to offer, not that the request
+      // broke: the loaded replies are the whole thread even when the native
+      // label counted more.
+      thread.failed = reason === 'stalled';
       notify();
     });
     thread.loader = loader;

@@ -1,14 +1,14 @@
 import { SEL } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
 import { debounce, el } from '../../utils/dom.js';
+import { isPlayerFullscreen } from './fullscreen.js';
 import { createMarkerPreview } from './marker-preview.js';
 import { timeLabel } from './parse.js';
-import { timedOverlayEnabled } from './settings.js';
+import { timedCardHeld, timedCardsVisible, timedOverlayEnabled } from './settings.js';
 import { createTimedOverlay } from './timed-overlay.js';
-import { buildTimedIndex, findTimedComments, heatmapBuckets, seekTo } from './timestamps.js';
+import { buildTimedIndex, findTimedComments, heatmapBuckets, heatmapSlots, seekTo } from './timestamps.js';
 
 const PROGRESS = '.ytp-progress-bar-container';
-const MARKER_SIZE = 24;
 
 export function createPlayerOverlays(page, onDuration) {
   let video;
@@ -38,10 +38,14 @@ export function createPlayerOverlays(page, onDuration) {
   }
 
   function updateTimed(force = false) {
-    if (!video || !Number.isFinite(duration) || !timedOverlayEnabled(settings)) {
+    const fullscreen = settings?.timedHideFullscreen === true && isPlayerFullscreen({ player, video });
+    if (!video || !Number.isFinite(duration) || !timedCardsVisible(settings, fullscreen)) {
       removeTimed();
       return;
     }
+    // A card under the pointer or keyboard focus stays put while the viewer
+    // reads it, even when playback pauses or moves past its timestamp.
+    if (!force && shown.length && timedCardHeld(settings) && overlay?.isHeld()) return;
     if (dismissed || video.paused || video.ended || video.seeking) {
       hideTimed();
       return;
@@ -61,7 +65,7 @@ export function createPlayerOverlays(page, onDuration) {
     overlay ||= createTimedOverlay(player, () => {
       dismissed = true;
       hideTimed();
-    });
+    }, () => updateTimed(true));
     overlay.show(same ? null : matches, settings);
     shown = matches;
   }
@@ -76,7 +80,7 @@ export function createPlayerOverlays(page, onDuration) {
     const width = progress?.clientWidth || 0;
     heatmapWidth = width;
     if (!settings?.heatmap || !width || !index.length) return hideHeatmap();
-    const slots = Math.max(1, Math.min(100, Math.floor(width / MARKER_SIZE)));
+    const slots = heatmapSlots(width, settings.heatmapLimit);
     const buckets = heatmapBuckets(index, duration, slots);
     if (!buckets.length) return hideHeatmap();
     const focused = heatmap?.contains(document.activeElement) ? Number(document.activeElement.dataset.ypTime) : NaN;
@@ -137,12 +141,15 @@ export function createPlayerOverlays(page, onDuration) {
   const durationChange = () => refresh();
   const fullscreenChange = () => updateTimed(true);
   const binding = [
-    ['timeupdate', timeUpdate], ['pause', hideTimed], ['play', fullscreenChange], ['ended', hideTimed],
-    ['seeking', hideTimed], ['seeked', fullscreenChange],
+    ['timeupdate', timeUpdate], ['pause', timeUpdate], ['play', fullscreenChange], ['ended', timeUpdate],
+    ['seeking', timeUpdate], ['seeked', fullscreenChange],
     ['loadedmetadata', durationChange], ['durationchange', durationChange], ['emptied', durationChange],
     ['webkitbeginfullscreen', fullscreenChange], ['webkitendfullscreen', fullscreenChange],
   ];
   const onResize = debounce(() => {
+    // Window fullscreen (F11) has no fullscreenchange event; a resize is the
+    // signal that the fullscreen opt-out may need to hide or restore the cards.
+    updateTimed(true);
     if (progress?.clientWidth !== heatmapWidth) renderHeatmap();
     else preview.position();
   }, 150);

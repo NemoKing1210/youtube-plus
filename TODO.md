@@ -366,6 +366,220 @@ _None._
 
 ## Done
 
+### YP-T-068 — Show player comment cards in fullscreen and add a fullscreen opt-out
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** commentKit
+- **Depends on:** YP-T-042
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** The timed comment cards disappear when the video enters fullscreen.
+  The panel's fullscreen rule hides every `.yp-comment-kit` surface, and the
+  timed overlay (and the marker preview) share that class with the panel. Scope
+  the rule to the panel, then add a setting that hides the cards in fullscreen
+  for viewers who want an unobstructed picture. The setting defaults to off.
+- **Plan:**
+  1. `commentKit/panel.css`: change the fullscreen hide rule from
+     `.yp-comment-kit` to `#yp-comment-kit` (the panel node's id), keeping
+     `.yp-ck-toggle` as is. The timed cards and the marker preview stay
+     visible; only the panel and its opener leave fullscreen.
+  2. `commentKit/settings.js`: add `timedHideFullscreen: field.bool(false)` and
+     the pure `timedCardsVisible(settings, fullscreen)` helper; add a switch to
+     the **Comments in the player** section under the overlay switch with a
+     hint and a `sampleId`.
+  3. `commentKit/player-overlays.js`: import `isPlayerFullscreen`; when
+     `timedHideFullscreen` is on and the player is fullscreen, remove the timed
+     overlay. The existing `fullscreenchange` / `webkitfullscreenchange`
+     listeners already force an update, so leaving fullscreen restores it.
+  4. Locales: add `commentKit.timedHideFullscreen` and
+     `commentKit.timedHideFullscreenHint` to all eight files.
+  5. Tests: `timedCardsVisible` cases (default on in fullscreen, opt-out,
+     overlay off), the field default and control visibility/sample, and update
+     the fullscreen CSS assertion to the scoped selector plus a new assertion
+     that the player card class is not hidden.
+  6. Docs: README, `docs/ARCHITECTURE.md`, `CHANGELOG.md` (Added + Fixed),
+     version bump, rebuild the artifacts.
+- **Acceptance criteria:**
+  - [x] Timed comment cards and the marker preview are visible in fullscreen
+        with the default settings; the Comments panel and opener stay hidden.
+  - [x] Turning on **Hide cards in fullscreen** removes the cards in
+        fullscreen and restores them when fullscreen ends; it is off by default.
+  - [x] The switch only appears while the cards are on, with all eight locales.
+  - [x] `npm test && npm run ci` passes and the artifacts are rebuilt.
+- **Verification:** `npm test` (364 passing) and `npm run ci` (i18n 8/8, build,
+  artifact check) pass. A headless Chrome harness run with `--mute-audio` and
+  an 800×600 window marked the watch page fullscreen: with defaults the cards
+  stayed rendered, and with the opt-out on they were removed and returned after
+  leaving fullscreen.
+- **Notes:** The fullscreen detection is the shared `isPlayerFullscreen`, so
+  the Fullscreen API, YouTube's own markers and F11 all count; a resize also
+  refreshes the cards so window fullscreen reacts without a fullscreenchange
+  event. The opt-out removes (not merely hides) the cards, so it is reversible
+  without a page reload.
+
+### YP-T-066 — Show skeleton loading for replies and trust the loaded count
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-041
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Make the loading state inside an expanded reply thread look like
+  the rest of the panel (shimmering placeholder rows instead of a sentence) and
+  stop the toggle from claiming more replies than the thread can show. YouTube's
+  native label can count replies that are no longer rendered, so a comment
+  labelled "3 replies" could open to only two.
+- **Plan:**
+  1. `commentKit/ui.js`: extract the list skeleton markup into `skeletonRows(count,
+     variant)`, keep `aria-hidden` and reuse it from `comments-view.js`.
+  2. `commentKit/comment-row.js`: while `thread.loader` is active, append one
+     skeleton row per reply still on its way (`replySkeletonCount`, capped at
+     eight) plus a visually hidden `commentKit.loadingReplies` status for
+     screen readers. Keep the plain failure message for `thread.failed`.
+  3. `commentKit/results.js`: add `replyTotal({ reported, loaded, complete })`.
+     While a thread can still load, show `max(reported, loaded)`; once it is
+     open, idle, unfailed and has no native target, show the loaded count.
+  4. `commentKit/reply-threads.js`: treat the loader's `end` reason as exhausted
+     instead of failed, so a stale label does not produce a retry loop.
+  5. `panel.css`: size the reply skeletons down (24px avatar, thinner lines) and
+     keep the existing shimmer; reduced motion already disables it.
+  6. Tests: `replyTotal` and `replySkeletonCount` cases in
+     `comment-kit.test.js` and a source/CSS check in `comment-kit-css.test.js`.
+     Update the README and changelog, bump the minor version, rebuild artifacts.
+- **Acceptance criteria:**
+  - [x] An opening reply thread shows one shimmering skeleton per pending
+        reply (capped at eight), not only text.
+  - [x] A thread with a stale native count shows its real reply count once fully
+        loaded, and exhausted threads show no failure/retry state.
+  - [x] Threads with more replies behind "Load more" keep the reported count.
+  - [x] `npm test && npm run ci` passes and the install artifacts match `src/`.
+- **Verification:** `npm test` (364 passing) and `npm run ci` (i18n 8/8, build,
+  artifact check) pass. `node dev/comment-reply-expand-headless.mjs` passes its
+  keyboard, loading, more, collapse, thread-state and search checks with
+  `--mute-audio`. A fixture with a stale "3 replies" label and only two native
+  replies showed three skeleton rows while loading, then "Replies: 2" with no
+  failure or retry state.
+- **Notes:** The count helper is pure and DOM-free so Node tests it. The
+  headless harness now matches Chrome's 800x600 headless screen, because a
+  larger window was misread as F11 fullscreen and hid the panel. Roll back by
+  restoring the inline skeleton, the `Math.max` count and the `stalled || end`
+  failure mapping, then rebuilding.
+
+### YP-T-067 — Limit the comment markers on the seekbar
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** —
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** The seekbar heatmap currently derives its marker count from the
+  progress bar width (one bucket per 24 px, capped at 100), so a video with
+  comments everywhere fills the bar. Add a setting that caps how many markers
+  appear; nearby comments merge into fewer buckets instead of being dropped.
+- **Plan:**
+  1. `commentKit/timestamps.js`: move the 24 px marker spacing here as
+     `HEATMAP_MARKER_SIZE`, add the pure `heatmapSlots(width, limit)` helper
+     (width-derived count, capped by a positive limit, 0/absent = automatic).
+  2. `commentKit/settings.js`: add `heatmapLimit: field.int(0, { min: 0,
+     max: 100 })` with a `HEATMAP_LIMIT` range, and a number control in the
+     **Comments** section right below the **heatmap** switch, shown only while
+     the heatmap is on, with a hint and a `sampleId`.
+  3. `commentKit/player-overlays.js`: use `heatmapSlots(width,
+     settings.heatmapLimit)` and drop the local `MARKER_SIZE`.
+  4. `commentKit/settings-preview.js`: hide demo markers beyond the configured
+     limit and point the preview sample at the marker strip.
+  5. Locales: add `commentKit.heatmapLimit` and `commentKit.heatmapLimitHint`
+     to all eight files.
+  6. Tests: `heatmapSlots` (width, cap, 0 = automatic, invalid input), the field
+     default/clamp, and the control's visibility/hint/sample in
+     `tests/comment-kit.test.js`.
+  7. Docs: README (seekbar heatmap paragraph), `docs/ARCHITECTURE.md`,
+     `CHANGELOG.md`, version bump, rebuild the artifacts.
+- **Acceptance criteria:**
+  - [x] A positive limit never creates more markers than the width would, and
+        merges nearby comments into the remaining buckets.
+  - [x] 0 keeps the current automatic behaviour; the control only appears while
+        the heatmap is on and is covered by tests and all eight locales.
+  - [x] `npm test && npm run ci` passes and the artifacts are rebuilt.
+- **Verification:** `npm test` (360 passing) and `npm run ci` (i18n 8/8, build,
+  artifact check) pass. A headless Chrome harness run with `--mute-audio` and
+  comments at eight distinct timestamps counted 8 markers by default, 3 with
+  the limit at 3, and 8 again with the limit at 50.
+- **Notes:** Default 0 preserves the current look on upgrade. The limit caps
+  buckets, not the comments inside a marker: the marker preview still lists
+  every comment in its bucket. Out of scope: marker preview size and the
+  timeline tab.
+
+### YP-T-065 — Fade player comment cards and keep them while hovered
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-042
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Let viewers make the automatic comment cards over the player
+  translucent while they watch, turn a card fully opaque on hover or keyboard
+  focus, and (optionally) keep the cards on screen while the pointer rests on
+  them instead of hiding them when their playback window passes.
+- **Plan:**
+  1. `commentKit/settings.js`: add `timedOpacity` (`field.int`, default `100`,
+     range 20–100) and `timedKeepOnHover` (`field.bool`, default `true`).
+     Export `TIMED_OPACITY`, `timedOpacityFor(settings)` and
+     `timedCardHeld(settings)` for the overlay and tests. Add both controls to
+     the **Comments in the player** section with `showIf: overlayEnabled`, a
+     hint and a `sampleId` (the existing test requires every control in that
+     section to carry both).
+  2. `commentKit/timed-overlay.js`: write the configured rest opacity to
+     `--yp-ck-timed-rest-opacity` on the aside; track pointer and focus inside
+     the card (`pointerenter`/`pointerleave`, `focusin`/`focusout`) and expose
+     `isHeld()`. `hide()` clears the held flag without notifying. Call an
+     `onRelease` callback when the pointer or focus leaves so playback
+     resynchronises.
+  3. `commentKit/player-overlays.js`: pass the release callback
+     (`updateTimed(true)`), and skip the non-forced update while the overlay is
+     held with content. Route the `pause`, `ended` and `seeking` listeners
+     through the non-forced `updateTimed()` instead of unconditional
+     `hideTimed()`, so the hold gate applies to them; leaving the card then
+     runs a forced refresh. Explicit dismiss, disabling the overlay and
+     removing the player still hide it.
+  4. `commentKit/panel.css`: rest opacity defaults to 1; `:hover`/`:focus-within`
+     raise the variable to 1; the enter/exit keyframes resolve the variable so
+     animation fill does not defeat the hover state.
+  5. `styles/settings.css` and `commentKit/settings-preview.js`: show the
+     configured opacity on the miniature cards (`filter: opacity(...)` so the
+     demo's own stack dimming still applies) and add preview samples.
+  6. Locales: add `commentKit.timedOpacity`, `commentKit.timedOpacityHint`,
+     `commentKit.timedKeepOnHover` and `commentKit.timedKeepOnHoverHint` to all
+     eight files.
+  7. Tests: schema defaults/clamping, `timedOpacityFor`, `timedCardHeld`,
+     control visibility and samples in `tests/comment-kit.test.js`; the
+     variable, hover rule and keyframes in `tests/comment-kit-css.test.js`.
+  8. Docs: README (Comments in the player), `docs/ARCHITECTURE.md` (timed
+     overlay paragraph), `CHANGELOG.md`, bump `package.json` (minor), rebuild
+     the artifacts.
+- **Acceptance criteria:**
+  - [x] Cards use the stored opacity and become fully opaque while hovered or
+        focused.
+  - [x] With **Keep cards while hovering** on, a hovered card stays visible
+        through pause and after its playback window; leaving the card restores
+        the normal hide/refresh behaviour.
+  - [x] Both controls appear in the player section only while cards are on and
+        are covered by tests and all eight locales.
+  - [x] `npm test && npm run ci` passes and the artifacts are rebuilt.
+- **Verification:** `npm test` (356 passing) and `npm run ci` (i18n 8/8, build,
+  artifact check) pass. A headless Chrome harness run with `--mute-audio`
+  passed: 40 % rest opacity, full opacity on hover, a hovered card survives
+  `pause`, leaving the card hides it, and with the hold switch off a pause
+  hides the card as before.
+- **Notes:** Rest opacity defaults to 100 so the current look is unchanged on
+  upgrade. Hold-on-hover applies to pointer and keyboard focus; the dismiss
+  button, the switch off state and navigation always win. Out of scope: the
+  seekbar marker preview and the Comments panel rows.
+
 ### YP-T-063 — Add an Appearance tab with themes, accent, fonts and effects
 
 - **Status:** Done

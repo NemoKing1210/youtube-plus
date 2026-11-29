@@ -509,7 +509,10 @@ The same URL can be retained in the local cache. Rows lazy-load the image
 and fall back to the author's initial when it is unavailable.
 Reply rows are associated with their enclosing comment thread and can be
 expanded in Search and Timeline. Additional batches use YouTube's native
-reply controls and continuation elements.
+reply controls and continuation elements. While a batch is on its way the
+branch shows the list's shimmer placeholders. Once a thread is fully expanded
+with nothing left to request, the toggle shows the loaded reply count, because
+YouTube's label can count replies that are no longer rendered.
 Clickable comment and transcript timestamps seek through the native player.
 On watch pages, the Timeline tab groups comments by timestamp and can scroll
 to the latest timestamp reached by playback. It attaches video listeners only
@@ -520,11 +523,16 @@ the panel is open.
 The timed overlay and optional progress-bar heatmap share a timestamp index
 while a watch video is active. The overlay reads a configurable playback window
 ending at the current time and renders cards with the shared avatar and like count.
-Its single **Show comments** switch gates the cards in windowed and fullscreen
-playback alike, independently of the heatmap. Fullscreen is recognised through the Fullscreen API, YouTube's own
+Its rest opacity is stored in settings and raised to 1 while a card is hovered
+or focused; with **Keep cards while hovering** on, a card under the pointer or
+keyboard focus is left untouched by time updates and playback events until it
+is released. Its **Show comments** switch gates the cards everywhere, while
+**Hide cards in fullscreen** (off by default) removes them from fullscreen only;
+the fullscreen hide rule targets `#yp-comment-kit`, so the panel leaves
+fullscreen without taking the player overlays that share its class. Fullscreen is recognised through the Fullscreen API, YouTube's own
 `fullscreen` / `ytp-fullscreen` markers and a viewport that fills the screen
 with no browser chrome (F11). The heatmap groups nearby timestamps according to the progress bar
-width and opens a shared preview with up to five comments for the active
+width, capped by the configurable marker limit, and opens a shared preview with up to five comments for the active
 marker. CSV, JSON and TXT exports are generated locally.
 
 The panel measures the active player through a ResizeObserver while open.

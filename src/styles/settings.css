@@ -1915,6 +1915,7 @@ html.yp-settings-docked ytd-miniplayer {
   flex-direction: column;
   gap: 5px;
   pointer-events: none;
+  filter: opacity(var(--yp-ck-demo-opacity, 1));
 }
 
 .yp-ck-demo__cards[data-pos^='top'] { justify-content: flex-start; }

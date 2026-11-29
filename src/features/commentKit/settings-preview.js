@@ -214,6 +214,9 @@ export function createCommentsPreview(ctx) {
     // shows where the cards would appear.
     cards.dataset.pos = settings.timedPosition || 'top-right';
     cards.classList.toggle('is-dim', settings.timedOverlay !== true);
+    // Rest opacity is a filter so the demo's own stack dimming still compounds.
+    const opacity = clamp(Number(settings.timedOpacity) || 100, 20, 100);
+    cards.style.setProperty('--yp-ck-demo-opacity', String(opacity / 100));
     // Four full cards do not fit a miniature player, so three or more show
     // their header only: the stack depth is what the setting is about.
     cards.classList.toggle('is-compact', limit >= 3);
@@ -222,6 +225,10 @@ export function createCommentsPreview(ctx) {
     if (settings.timedAnimation === true && enabled) cards.dataset.animate = '';
     else delete cards.dataset.animate;
     markers.classList.toggle('is-dim', settings.heatmap !== true);
+    const markerLimit = clamp(Math.trunc(Number(settings.heatmapLimit)) || 0, 0, 100);
+    [...markers.children].forEach((marker, index) => {
+      marker.hidden = markerLimit > 0 && index >= markerLimit;
+    });
 
     // Panel state.
     const height = settings.heightMode === 'manual' && settings.pinned !== true
@@ -263,11 +270,15 @@ export function createCommentsPreview(ctx) {
     includeReplies: [list],
     hideFutureTimedComments: [list],
     heatmap: [markers],
+    heatmapLimit: [markers],
     timedOverlay: [cards],
     timedPosition: [cards],
     timedDuration: [cards],
     timedLimit: [cards],
+    timedOpacity: [cards],
+    timedKeepOnHover: [cards],
     timedAnimation: [cards],
+    timedHideFullscreen: [cards],
     transcripts: [tabs],
   };
 

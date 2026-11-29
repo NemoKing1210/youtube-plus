@@ -4,6 +4,60 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.25.0] - 2026-11-29
+
+### Added
+
+- **Hide cards in fullscreen** (off by default) keeps the player comment cards
+  off the picture in fullscreen only; they still appear in the normal player.
+
+### Fixed
+
+- Comment cards over the player no longer disappear in fullscreen. The rule
+  that keeps the Comments panel out of fullscreen matched every element with
+  the shared `yp-comment-kit` class, including the cards and the seekbar marker
+  preview.
+
+## [0.24.0] - 2026-11-29
+
+### Added
+
+- A **Maximum markers on the seekbar** setting caps how many comment markers
+  the optional heatmap draws on the progress bar; nearby comments merge into
+  the remaining markers, and 0 keeps the width-based layout.
+
+## [0.23.0] - 2026-11-29
+
+### Added
+
+- Reply threads in the Comments panel show one shimmering placeholder row per
+  reply still on its way while YouTube loads them instead of a plain loading
+  sentence.
+
+### Fixed
+
+- The reply count under a comment now matches the replies its thread shows once
+  everything has loaded. YouTube's own label can count replies that are no
+  longer rendered; the toggle now uses the real list in that case and no longer
+  reports a load failure when a thread simply has nothing more to offer.
+
+## [0.22.0] - 2026-11-29
+
+### Added
+
+- **Comments in the player** can rest at a chosen opacity and become fully
+  opaque while hovered or focused. A new **Keep cards while hovering** switch
+  leaves a card on screen while the pointer or keyboard focus is on it, even
+  after its playback window has passed.
+
+## [0.21.0] - 2026-11-29
+
+### Changed
+
+- The Comments panel's filters, the timeline follow toggle, the "Show filtered"
+  controls and the export-all option now use the same switches as the settings
+  dialog instead of native checkboxes.
+
 ## [0.20.0] - 2026-11-29
 
 ### Added

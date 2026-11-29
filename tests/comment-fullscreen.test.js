@@ -84,10 +84,24 @@ test('a zoomed-out window is not mistaken for fullscreen', () => {
 
 test('the comments panel and its opener are hidden in fullscreen', () => {
   const css = readFileSync(new URL('../src/features/commentKit/panel.css', import.meta.url), 'utf8');
+  assert.match(css, /ytd-watch-flexy\[fullscreen\] #yp-comment-kit,/);
   assert.match(
     css,
-    /\.yp-comment-kit\.yp-ck-fullscreen,[\s\S]*?\.yp-ck-toggle\.yp-ck-fullscreen\s*\{[^}]*display:\s*none !important/,
+    /#yp-comment-kit\.yp-ck-fullscreen,[\s\S]*?\.yp-ck-toggle\.yp-ck-fullscreen\s*\{[^}]*display:\s*none !important/,
   );
+});
+
+test('the player comment cards are not caught by the fullscreen hide rule', () => {
+  const css = readFileSync(new URL('../src/features/commentKit/panel.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /:fullscreen \.yp-comment-kit/);
+  assert.doesNotMatch(css, /\[fullscreen\] \.yp-comment-kit/);
+  assert.doesNotMatch(css, /\.yp-comment-kit\.yp-ck-fullscreen/);
+});
+
+test('the fullscreen opt-out gates the player cards', () => {
+  const source = readFileSync(new URL('../src/features/commentKit/player-overlays.js', import.meta.url), 'utf8');
+  assert.match(source, /isPlayerFullscreen\(\{\s*player,\s*video\s*\}\)/);
+  assert.match(source, /timedCardsVisible\(settings, fullscreen\)/);
 });
 
 test('the Comments page follows fullscreen changes', () => {

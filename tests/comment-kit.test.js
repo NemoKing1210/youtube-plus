@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { defaultsOf, normalizeFields } from '../src/core/schema.js';
-import { commentKitFields, commentKitTab, timedOverlayEnabled } from '../src/features/commentKit/settings.js';
+import { commentKitFields, commentKitTab, timedCardHeld, timedCardsVisible, timedOpacityFor, timedOverlayEnabled } from '../src/features/commentKit/settings.js';
 import { createCommentLoader, loadTargetFor } from '../src/features/commentKit/load-comments.js';
 import { createPanelState } from '../src/features/commentKit/panel-state.js';
 import { panelHeightFor } from '../src/features/commentKit/panel-height.js';
@@ -10,9 +10,11 @@ import { normalizeComment, dedupeComments, extractComments, commentTotal, native
 import { createCommentCache } from '../src/features/commentKit/cache.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from '../src/features/commentKit/search.js';
 import { highlightSegments } from '../src/features/commentKit/highlight.js';
-import { actionsFor, indexReplies, paginate, threadResults } from '../src/features/commentKit/results.js';
 import {
-  buildTimedIndex, findTimedComments, groupTimedComments, heatmapBuckets, parseTimestamps, timedGroupAt,
+  actionsFor, indexReplies, paginate, replySkeletonCount, replyTotal, threadResults,
+} from '../src/features/commentKit/results.js';
+import {
+  buildTimedIndex, findTimedComments, groupTimedComments, heatmapBuckets, heatmapSlots, parseTimestamps, timedGroupAt,
 } from '../src/features/commentKit/timestamps.js';
 import { createTranscriptCache, normalizeSegment } from '../src/features/commentKit/transcript.js';
 import { exportFilename, toCSV, toJSON, toTXT } from '../src/features/commentKit/export.js';
@@ -29,6 +31,29 @@ test('thread results group replies under matching parents and keep standalone re
   const items = [nested, standalone, parent];
   assert.deepEqual(threadResults(items), [standalone, parent]);
   assert.deepEqual(indexReplies(items).get('parent'), [nested]);
+});
+
+test('the reply toggle count matches the thread once nothing is left to load', () => {
+  // YouTube can report three replies where only two still exist: once the
+  // thread is fully open, the loaded replies are the honest number.
+  assert.equal(replyTotal({ reported: 3, loaded: 2, complete: true }), 2);
+  assert.equal(replyTotal({ reported: 3, loaded: 2 }), 3);
+  assert.equal(replyTotal({ reported: 3, loaded: 1 }), 3);
+  assert.equal(replyTotal({ reported: 3, loaded: 0 }), 3);
+  assert.equal(replyTotal({ reported: 0, loaded: 2, complete: true }), 2);
+  assert.equal(replyTotal({ reported: 1, loaded: 4, complete: true }), 4);
+});
+
+test('reply skeletons follow the replies still on their way', () => {
+  assert.equal(replySkeletonCount(3, 0), 3);
+  assert.equal(replySkeletonCount(3, 1), 2);
+  assert.equal(replySkeletonCount(1, 0), 1);
+  // An active request always keeps one placeholder visible, even when the
+  // native label undercounts what is already loaded.
+  assert.equal(replySkeletonCount(3, 3), 1);
+  assert.equal(replySkeletonCount(50, 0), 8, 'long threads cap the placeholder wall');
+  assert.equal(replySkeletonCount(50, 45), 5);
+  assert.equal(replySkeletonCount(50, 60), 1);
 });
 
 test('the timeline groups comments at the same timestamp and excludes out-of-range mentions', () => {
@@ -140,6 +165,81 @@ test('the player comments section has a single switch for the cards', () => {  c
   assert.equal(custom.timedLimit, 1);
   assert.equal(custom.timedAnimation, false);
   assert.equal(normalizeFields(fields, { timedPosition: 'center' }).timedPosition, 'top-right');
+});
+
+test('player cards can rest translucent and stay while hovered', () => {
+  const fields = commentKitFields();
+  const defaults = defaultsOf(fields);
+  assert.equal(defaults.timedOpacity, 100, 'the default look stays fully opaque');
+  assert.equal(defaults.timedKeepOnHover, true);
+  assert.equal(timedOpacityFor({ timedOpacity: 40 }), 0.4);
+  assert.equal(timedOpacityFor({ timedOpacity: 5 }), 0.2);
+  assert.equal(timedOpacityFor({ timedOpacity: 500 }), 1);
+  assert.equal(timedOpacityFor({}), 1);
+  assert.equal(normalizeFields(fields, { timedOpacity: 12 }).timedOpacity, 20);
+  assert.equal(normalizeFields(fields, { timedOpacity: 250 }).timedOpacity, 100);
+  assert.equal(timedCardHeld({ timedOverlay: true, timedKeepOnHover: true }), true);
+  assert.equal(timedCardHeld({ timedOverlay: false, timedKeepOnHover: true }), false);
+  assert.equal(timedCardHeld({ timedOverlay: true, timedKeepOnHover: false }), false);
+  const section = commentKitTab().sections
+    .find(({ titleKey }) => titleKey === 'commentKit.playerComments');
+  const opacity = section.controls.find(({ path }) => path === 'timedOpacity');
+  assert.ok(opacity, 'the player section exposes the opacity control');
+  assert.equal(opacity.type, 'number');
+  assert.deepEqual([opacity.min, opacity.max, opacity.step], [20, 100, 5]);
+  assert.equal(opacity.showIf({ timedOverlay: false }), false);
+  assert.equal(opacity.showIf({ timedOverlay: true }), true);
+  const hold = section.controls.find(({ path }) => path === 'timedKeepOnHover');
+  assert.ok(hold, 'the player section exposes the hover hold switch');
+  assert.equal(hold.type, 'switch');
+  assert.equal(hold.showIf({ timedOverlay: false }), false);
+  assert.equal(hold.showIf({ timedOverlay: true }), true);
+});
+
+test('the seekbar marker count follows the width and an optional limit', () => {
+  assert.equal(heatmapSlots(720), 30);
+  assert.equal(heatmapSlots(720, 0), 30, '0 keeps the automatic width-based count');
+  assert.equal(heatmapSlots(720, 12), 12);
+  assert.equal(heatmapSlots(720, 80), 30, 'a limit above the width count changes nothing');
+  assert.equal(heatmapSlots(10), 1);
+  assert.equal(heatmapSlots(0), 1);
+  assert.equal(heatmapSlots(4000), 100);
+  assert.equal(heatmapSlots(720, -5), 30);
+  assert.equal(heatmapSlots(720, 'abc'), 30);
+  assert.equal(heatmapSlots(720, 7.9), 7);
+});
+
+test('the seekbar marker limit is optional and only shown with the heatmap', () => {
+  const fields = commentKitFields();
+  assert.equal(defaultsOf(fields).heatmapLimit, 0);
+  assert.equal(normalizeFields(fields, { heatmapLimit: 150 }).heatmapLimit, 100);
+  assert.equal(normalizeFields(fields, { heatmapLimit: -4 }).heatmapLimit, 0);
+  const section = commentKitTab().sections
+    .find(({ titleKey }) => titleKey === 'commentKit.comments');
+  const control = section.controls.find(({ path }) => path === 'heatmapLimit');
+  assert.ok(control, 'the Comments section exposes the marker limit');
+  assert.equal(control.type, 'number');
+  assert.equal(control.showIf({ heatmap: false }), false);
+  assert.equal(control.showIf({ heatmap: true }), true);
+  assert.deepEqual([control.min, control.max], [0, 100]);
+});
+
+test('the fullscreen opt-out keeps cards in fullscreen by default', () => {
+  const fields = commentKitFields();
+  assert.equal(defaultsOf(fields).timedHideFullscreen, false);
+  assert.equal(normalizeFields(fields, { timedHideFullscreen: true }).timedHideFullscreen, true);
+  assert.equal(timedCardsVisible({ timedOverlay: true }, true), true);
+  assert.equal(timedCardsVisible({ timedOverlay: true, timedHideFullscreen: false }, true), true);
+  assert.equal(timedCardsVisible({ timedOverlay: true, timedHideFullscreen: true }, false), true);
+  assert.equal(timedCardsVisible({ timedOverlay: true, timedHideFullscreen: true }, true), false);
+  assert.equal(timedCardsVisible({ timedOverlay: false, timedHideFullscreen: false }, false), false);
+  const section = commentKitTab().sections
+    .find(({ titleKey }) => titleKey === 'commentKit.playerComments');
+  const control = section.controls.find(({ path }) => path === 'timedHideFullscreen');
+  assert.ok(control, 'the player section exposes the fullscreen opt-out');
+  assert.equal(control.type, 'switch');
+  assert.equal(control.showIf({ timedOverlay: false }), false);
+  assert.equal(control.showIf({ timedOverlay: true }), true);
 });
 
 test('player cards use a past-only playback window across expiry and backwards seeks', () => {

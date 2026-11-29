@@ -2,9 +2,10 @@ import { THEME_ATTR } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
 import { el } from '../../utils/dom.js';
 import { timeLabel } from './parse.js';
+import { timedOpacityFor } from './settings.js';
 import { authorAvatar, commentLikes, iconButton } from './ui.js';
 
-export function createTimedOverlay(player, dismiss) {
+export function createTimedOverlay(player, dismiss, onRelease) {
   const node = el('aside', 'yp-comment-kit yp-ck-timed');
   node.setAttribute('aria-label', t('commentKit.playerComments'));
   const header = el('div', 'yp-ck-timed-header');
@@ -12,7 +13,28 @@ export function createTimedOverlay(player, dismiss) {
   const list = el('ul', 'yp-ck-timed-list');
   node.append(header, list);
 
+  let held = false;
+
+  function hold() {
+    held = true;
+  }
+
+  function release() {
+    if (!held) return;
+    held = false;
+    onRelease?.();
+  }
+
+  node.addEventListener('pointerenter', hold);
+  node.addEventListener('pointerleave', release);
+  node.addEventListener('focusin', hold);
+  node.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && node.contains(event.relatedTarget)) return;
+    release();
+  });
+
   function hide() {
+    held = false;
     if (node.contains(document.activeElement)) player.focus({ preventScroll: true });
     node.inert = true;
     node.removeAttribute('data-yp-visible');
@@ -20,6 +42,7 @@ export function createTimedOverlay(player, dismiss) {
 
   return {
     show(entries, settings) {
+      node.style.setProperty('--yp-ck-timed-rest-opacity', String(timedOpacityFor(settings)));
       if (settings.theme === 'auto') node.removeAttribute(THEME_ATTR);
       else node.setAttribute(THEME_ATTR, settings.theme);
       node.dataset.ypPosition = settings.timedPosition;
@@ -44,6 +67,7 @@ export function createTimedOverlay(player, dismiss) {
       if (!node.isConnected) player.append(node);
     },
     hide,
+    isHeld: () => held,
     remove() {
       hide();
       node.remove();

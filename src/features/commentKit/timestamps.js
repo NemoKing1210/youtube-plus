@@ -3,6 +3,7 @@ import { parseTimestamp } from './parse.js';
 
 const TOKENS = /(?:https?:\/\/|www\.)[^\s]+|[\p{Nd}０-９]+(?::[\p{Nd}０-９]+){1,}/giu;
 const INVALID_NEIGHBOR = /[\p{L}\p{N}_:/=]/u;
+export const HEATMAP_MARKER_SIZE = 24;
 
 export function parseTimestamps(text, duration = Infinity) {
   const times = new Map();
@@ -63,6 +64,17 @@ export function findTimedComments(index, at, lookBehind = 2, lookAhead = lookBeh
     added.add(match.comment.id);
   }
   return matches;
+}
+
+/**
+ * Number of seekbar buckets: the widest count that keeps markers from
+ * overlapping, optionally capped by the `heatmapLimit` setting (0 = automatic).
+ */
+export function heatmapSlots(width, limit = 0) {
+  const spacing = Math.floor(Number(width) / HEATMAP_MARKER_SIZE);
+  const automatic = Math.max(1, Math.min(100, Number.isFinite(spacing) ? spacing : 1));
+  const capped = Math.trunc(Number(limit));
+  return Number.isFinite(capped) && capped > 0 ? Math.min(automatic, capped) : automatic;
 }
 
 export function heatmapBuckets(index, duration, count = 100) {

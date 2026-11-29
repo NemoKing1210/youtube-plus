@@ -18,6 +18,23 @@ export function indexReplies(items) {
   return threads;
 }
 
+/**
+ * The number shown next to a reply toggle. YouTube's own label can count
+ * replies that are no longer rendered, so once a thread finished loading and
+ * has no more native pages, the replies we actually have are the truth.
+ */
+export function replyTotal({ reported = 0, loaded = 0, complete = false }) {
+  return complete && loaded > 0 ? loaded : Math.max(reported, loaded);
+}
+
+/** Long threads still get a readable loading state instead of a wall of rows. */
+export const REPLY_SKELETON_LIMIT = 8;
+
+/** Placeholder rows for the replies that are still on their way. */
+export function replySkeletonCount(total, loaded) {
+  return Math.min(Math.max(1, total - loaded), REPLY_SKELETON_LIMIT);
+}
+
 export function threadResults(items) {
   const parents = new Set(items.filter(({ isReply }) => !isReply).map(({ id }) => id));
   return items.filter((item) => !item.isReply || !parents.has(item.parentId));

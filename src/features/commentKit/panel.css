@@ -52,16 +52,18 @@ html.yp-settings-docked .yp-comment-kit.yp-ck-fixed {
 
 /* Fullscreen belongs to the video: never float the panel or its opener over it.
    The attribute selectors fire on the same paint YouTube enters fullscreen,
-   before any resize handler runs; the class covers F11 window fullscreen. */
-:fullscreen .yp-comment-kit,
+   before any resize handler runs; the class covers F11 window fullscreen.
+   Only the panel is targeted: the timed comment cards and the marker preview
+   share `.yp-comment-kit` but are player overlays and stay visible. */
+:fullscreen #yp-comment-kit,
 :fullscreen .yp-ck-toggle,
-ytd-app[fullscreen] .yp-comment-kit,
+ytd-app[fullscreen] #yp-comment-kit,
 ytd-app[fullscreen] .yp-ck-toggle,
-ytd-watch-flexy[fullscreen] .yp-comment-kit,
+ytd-watch-flexy[fullscreen] #yp-comment-kit,
 ytd-watch-flexy[fullscreen] .yp-ck-toggle,
-ytd-watch-grid[fullscreen] .yp-comment-kit,
+ytd-watch-grid[fullscreen] #yp-comment-kit,
 ytd-watch-grid[fullscreen] .yp-ck-toggle,
-.yp-comment-kit.yp-ck-fullscreen,
+#yp-comment-kit.yp-ck-fullscreen,
 .yp-ck-toggle.yp-ck-fullscreen {
   display: none !important;
 }
@@ -318,6 +320,7 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 
 .yp-ck-poll-options .yp-ck-field { justify-self: stretch; }
 .yp-ck-controls > .yp-ck-field { flex: 1 1 120px; }
+.yp-ck-controls > .yp-ck-field.yp-ck-switch { flex: 1 1 100%; }
 
 .yp-ck-field {
   display: flex;
@@ -328,7 +331,7 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   font-size: 12px;
 }
 
-.yp-ck-field :where(input, select) {
+.yp-ck-field :where(input:not(.yp-switch__input), select) {
   box-sizing: border-box;
   min-inline-size: 0;
   min-block-size: 32px;
@@ -340,23 +343,21 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   font: inherit;
 }
 
-.yp-ck-field.yp-ck-check {
-  min-block-size: 32px;
-  flex-direction: row-reverse;
+.yp-ck-field.yp-ck-switch {
+  flex-direction: row;
   align-items: center;
-  justify-content: start;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 32px;
   cursor: pointer;
 }
 
-.yp-ck-check input {
-  flex: none;
-  min-block-size: 0;
-  inline-size: 16px;
-  block-size: 16px;
-  margin: 0;
-  accent-color: var(--yp-primary);
+.yp-ck-switch .yp-switch__input:disabled + .yp-switch__track {
+  opacity: .5;
+  cursor: default;
 }
+
+.yp-ck-switch:has(.yp-switch__input:disabled) { cursor: default; }
 
 .yp-ck-poll { border-collapse: collapse; }
 .yp-ck-poll :where(th, td) {
@@ -422,6 +423,21 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 
 .yp-ck-skeleton-meta { inline-size: 32%; block-size: 8px; }
 .yp-ck-skeleton-short { inline-size: 58%; }
+
+/* Reply threads reuse the list skeleton at a slightly smaller scale. */
+.yp-ck-reply-skeletons { margin-block: 2px 4px; }
+.yp-ck-reply-skeletons .yp-ck-skeleton {
+  grid-template-columns: 24px minmax(0, 1fr);
+  padding-block: 8px 4px;
+  border-block-end: 0;
+}
+
+.yp-ck-reply-skeletons .yp-ck-skeleton-avatar {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.yp-ck-reply-skeletons .yp-ck-skeleton-line { block-size: 9px; }
 
 .yp-ck-row {
   min-inline-size: 0;
@@ -587,31 +603,6 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 .yp-comment-kit .yp-ck-timeline-tools .yp-ck-filter-note { margin-block: 0; padding: 2px 8px; }
 
 .yp-ck-follow { color: var(--yp-fg); font-weight: 600; }
-.yp-ck-follow input {
-  position: relative;
-  appearance: none;
-  inline-size: 28px;
-  block-size: 16px;
-  padding: 0;
-  border-radius: 999px;
-  background: var(--yp-surface-3);
-  cursor: pointer;
-}
-
-.yp-ck-follow input::before {
-  position: absolute;
-  content: '';
-  inset-block-start: 2px;
-  inset-inline-start: 2px;
-  inline-size: 10px;
-  block-size: 10px;
-  border-radius: 50%;
-  background: var(--yp-muted);
-}
-
-.yp-ck-follow input:checked { background: var(--yp-fg); }
-.yp-ck-follow input:checked::before { inset-inline-start: 14px; background: var(--yp-bg); }
-.yp-ck-follow input:disabled { opacity: .5; cursor: default; }
 
 .yp-ck-timeline-list {
   min-block-size: 0;
@@ -768,8 +759,13 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   background: var(--yp-bg);
   box-shadow: var(--yp-toast-shadow);
   visibility: hidden;
+  opacity: var(--yp-ck-timed-opacity);
+  --yp-ck-timed-opacity: var(--yp-ck-timed-rest-opacity, 1);
   --yp-ck-timed-offset: -6px;
 }
+
+/* Reading a card makes it solid even while it rests at the chosen opacity. */
+.yp-comment-kit.yp-ck-timed:is(:hover, :focus-within) { --yp-ck-timed-opacity: 1; }
 
 .yp-comment-kit.yp-ck-timed:is([data-yp-position='top-left'], [data-yp-position='bottom-left']) {
   right: auto;
@@ -846,11 +842,11 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 
 @keyframes yp-ck-timed-enter {
   from { opacity: 0; translate: 0 var(--yp-ck-timed-offset); }
-  to { opacity: 1; translate: 0 0; }
+  to { opacity: var(--yp-ck-timed-opacity); translate: 0 0; }
 }
 
 @keyframes yp-ck-timed-exit {
-  from { visibility: visible; opacity: 1; translate: 0 0; }
+  from { visibility: visible; opacity: var(--yp-ck-timed-opacity); translate: 0 0; }
   to { visibility: visible; opacity: 0; translate: 0 var(--yp-ck-timed-offset); }
 }
 
@@ -959,13 +955,12 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   }
   .yp-comment-kit :where(button, .yp-ck-action, summary),
   .yp-ck-toggle,
-  .yp-ck-time-group, .yp-ck-time-group::before, .yp-ck-resize::before, .yp-ck-follow input, .yp-ck-search-box {
+  .yp-ck-time-group, .yp-ck-time-group::before, .yp-ck-resize::before, .yp-ck-search-box {
     transition: background-color var(--yp-transition), color var(--yp-transition),
       border-color var(--yp-transition), scale var(--yp-duration-fast) var(--yp-ease);
   }
   .yp-ck-disclosure > summary svg:last-child,
   .yp-ck-popover-trigger.yp-ck-chip svg:last-child { transition: rotate var(--yp-transition); }
-  .yp-ck-follow input::before { transition: inset-inline-start var(--yp-transition), background-color var(--yp-transition); }
   .yp-comment-kit :where(button:enabled, summary):active, .yp-ck-toggle:active { scale: .96; }
 }
 
@@ -1015,8 +1010,8 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 @media (forced-colors: active) {
   .yp-ck-tabs { scrollbar-width: thin; }
   .yp-ck-tabs button[aria-selected='true'] { outline: 1px solid Highlight; outline-offset: -2px; }
-  .yp-ck-follow input { appearance: auto; inline-size: 16px; }
-  .yp-ck-follow input::before { content: none; }
+  .yp-ck-switch .yp-switch__track { border: 1px solid CanvasText; }
+  .yp-ck-switch .yp-switch__input:checked + .yp-switch__track { background: Highlight; }
   .yp-ck-progress { border: 1px solid CanvasText; }
   .yp-ck-progress-fill { background-image: none; background-color: Highlight; }
 }
