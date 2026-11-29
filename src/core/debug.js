@@ -36,6 +36,12 @@ export const Codes = {
   COMMENTKIT_RENDER: 'YP-1603',
   /** A comment-filter rule threw while classifying a comment. */
   COMMENT_FILTER: 'YP-1701',
+  /** A translation provider request failed or returned no text. */
+  TRANSLATE_API: 'YP-1801',
+  /** Reading, pruning or persisting the translation cache failed. */
+  TRANSLATE_CACHE: 'YP-1802',
+  /** Injecting or updating translation UI failed. */
+  TRANSLATE_RENDER: 'YP-1803',
 };
 
 const BADGE_STYLE =

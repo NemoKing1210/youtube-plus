@@ -285,3 +285,16 @@ manual pass with the built script on `www.youtube.com`:
    follows the selected language. Disable the feature mid-playback
    and confirm the panel, overlay and heatmap are removed. Check exported CSV
    in Excel and LibreOffice with non-Latin text.
+8. On a watch page in a language other than the interface, enable Translation
+   and check the button sits next to a comment's three-dot menu and under
+   the description. Translate both surfaces and a Comment Kit row; confirm the
+   result, **Hide translation**, copy and that the source returns. Switch **Show
+   translation** to **Instead of the original** and confirm the original is
+   hidden, not removed, and comes back with **Show original**. Reload and
+   scroll away and back: the stored translation reopens without a new request,
+   including at the same place after a panel rebuild. Run **Automatically**
+   with a throttled network and confirm at most two requests at a time. Check
+   both themes, a 360 px wide window and the panel in a channel's Community
+   tab when it is available. Provider failures must stay inline, and **Hide
+   error messages** must silence them. Then disable the feature and confirm
+   every button, block and hidden original is gone.

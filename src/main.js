@@ -8,6 +8,7 @@ import './styles/appearance.css';
 import './features/shorts/countdown.css';
 import './features/commentKit/panel.css';
 import './features/commentFilter/filter.css';
+import './features/translate/translate.css';
 
 import { emit, on } from './core/bus.js';
 import { ROOT_ATTR } from './core/constants.js';
@@ -33,6 +34,7 @@ import './features/player/index.js';
 import './features/shorts/index.js';
 import './features/commentKit/index.js';
 import './features/commentFilter/index.js';
+import './features/translate/index.js';
 import './features/settings/index.js';
 
 function boot() {

@@ -523,6 +523,13 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   padding-inline-end: 32px;
 }
 
+/* The row's ⋮ menu takes the last 32 px; keep the translate button at the end
+   of the flow so it always sits immediately beside it. */
+.yp-ck-row-actions > .yp-ck-translate-slot {
+  order: 10;
+  margin-inline-start: auto;
+}
+
 .yp-ck-likes {
   position: relative;
   display: inline-flex;

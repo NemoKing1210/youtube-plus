@@ -4,6 +4,7 @@ import { showToast } from '../../ui/toast.js';
 import { el, reconcileChildren } from '../../utils/dom.js';
 import { allowAuthor } from '../commentFilter/allow.js';
 import { classifyComment, filterMode } from '../commentFilter/filter.js';
+import { createKitTranslation } from '../translate/comment-kit.js';
 import { nativeReplyTarget, nativeTranslate } from './extract.js';
 import { highlightText } from './highlight.js';
 import { actionsFor, replySkeletonCount, replyTotal } from './results.js';
@@ -17,6 +18,20 @@ let nextReplyPanelId = 0;
 
 /** Inputs captured when a row was built; compared before every re-render. */
 const ROW_INPUTS = new WeakMap();
+
+/**
+ * Dispose the translation target owned by a Comment Kit row (and by any reply
+ * rows nested inside it). The row node itself stays untouched.
+ */
+export function releaseRowTranslation(root) {
+  if (!root) return;
+  const rows = root.querySelectorAll ? [root, ...root.querySelectorAll('li')] : [];
+  for (const row of rows) {
+    if (!row.__ypTranslate) continue;
+    row.__ypTranslate.dispose();
+    row.__ypTranslate = null;
+  }
+}
 
 /** Full rebuild, for grouped lists (the timeline) that keep their own ordering. */
 export function replaceCommentRows(list, fragment) {
@@ -58,6 +73,7 @@ export function updateCommentRows(list, items, context, data, query) {
     const inputs = cached && ROW_INPUTS.get(cached);
     const fresh = inputs && rowInputsMatch(inputs, item, data, query, thread, mode);
     const row = fresh ? cached : commentRow(context, data, item, query, mode);
+    if (!fresh && cached) releaseRowTranslation(cached);
     if (!fresh) {
       row.dataset.ypKey = key;
       ROW_INPUTS.set(row, snapshotRowInputs(item, data, query, thread, mode));
@@ -71,6 +87,10 @@ export function updateCommentRows(list, items, context, data, query) {
     ordered.push(row);
   }
 
+  const kept = new Set(ordered);
+  for (const row of previous.values()) {
+    if (!kept.has(row)) releaseRowTranslation(row);
+  }
   reconcileChildren(list, ordered);
 
   if (focusedKey && document.activeElement !== active) {
@@ -201,11 +221,23 @@ export function commentRow(context, data, item, query, mode = 'normal') {
   const toolbar = el('div', 'yp-ck-controls yp-ck-row-actions');
   toolbar.append(commentLikes(item));
   const available = actionsFor(item, nativeTranslate(data.commentNodes.get(item.id)));
-  if (available.translate) toolbar.append(button('commentKit.translate', () => {
-    const control = nativeTranslate(context.commentNode(item.id));
-    if (control) control.click();
-    else showToast(t('commentKit.unavailable'), { type: 'info' });
-  }, 'yp-ck-quiet'));
+  const translation = createKitTranslation({
+    key: item.id,
+    text: item.text,
+    anchor: text,
+    buttonHost: toolbar,
+  });
+  if (translation) {
+    row.__ypTranslate = translation.target;
+    translation.button.classList.add('yp-ck-translate-slot');
+  } else if (available.translate) {
+    const fallback = button('commentKit.translate', () => {
+      const control = nativeTranslate(context.commentNode(item.id));
+      if (control) control.click();
+      else showToast(t('commentKit.unavailable'), { type: 'info' });
+    }, 'yp-ck-quiet yp-ck-translate-slot');
+    toolbar.append(fallback);
+  }
   const actions = el('div', 'yp-ck-controls yp-ck-menu-actions');
   if (available.copy) actions.append(button('commentKit.copyText', () => copyText(item.text)));
   if (available.permalink) actions.append(button('commentKit.copyLink', () => copyText(item.permalink)));

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { register } from 'node:module';
 import { generalTab } from '../src/features/general/settings.js';
 import { interfaceTab } from '../src/features/interface/settings.js';
 import { playerTab } from '../src/features/player/settings.js';
@@ -13,7 +14,10 @@ import { closeOpenSiblings } from '../src/features/settings/renderer.js';
 import { NAV_GROUPS, RULES, navGroupTitleKey, ruleId } from '../src/features/interface/rules.js';
 import en from '../src/i18n/locales/en.js';
 
-const tabs = [generalTab(), interfaceTab(), dislikesTab(), playerTab(), commentKitTab(), commentFilterTab(), aboutTab];
+register('./stubs/gm-loader.mjs', import.meta.url);
+const { translateTabs } = await import('../src/features/translate/settings.js');
+
+const tabs = [generalTab(), interfaceTab(), dislikesTab(), playerTab(), commentKitTab(), commentFilterTab(), ...translateTabs(), aboutTab];
 
 /** Flatten nested `group` controls into the switches and fields they contain. */
 const flatten = (controls) =>

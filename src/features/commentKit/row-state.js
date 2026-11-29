@@ -45,6 +45,7 @@ export function snapshotRowInputs(item, data, query, thread, mode = 'normal') {
     failed: Boolean(thread?.failed),
     loading: Boolean(thread?.loader),
     filterRevision: data.filterRevision ?? 0,
+    translateRevision: data.translateRevision ?? 0,
     showFiltered: Boolean(data.showFiltered),
     mode,
   };
@@ -67,6 +68,7 @@ export function rowInputsMatch(snapshot, item, data, query, thread, mode = 'norm
     && snapshot.failed === Boolean(thread?.failed)
     && snapshot.loading === Boolean(thread?.loader)
     && snapshot.filterRevision === (data.filterRevision ?? 0)
+    && snapshot.translateRevision === (data.translateRevision ?? 0)
     // Reply rows are filtered inside their parent's branch, so a parent that is
     // itself unaffected still has to rebuild when "Show filtered" flips.
     && snapshot.showFiltered === Boolean(data.showFiltered)

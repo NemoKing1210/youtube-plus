@@ -1,0 +1,604 @@
+/* ==================================================================
+   Translation
+   Native YouTube comments + video description, Comment Kit rows and
+   the settings tab all share these pieces.
+   ================================================================== */
+
+/* Replace mode: the native text stays in the DOM, only hidden. */
+[data-yp-tr-original] {
+  display: none !important;
+}
+
+/* Hiding YouTube's own translate action while ours is mounted. */
+[data-yp-tr-native] {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------
+   Action button
+   ------------------------------------------------------------------ */
+
+.yp-tr-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 28px;
+  max-inline-size: 100%;
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: transparent;
+  color: var(--yt-spec-text-secondary, var(--yp-muted));
+  font: 500 12px/1.3 var(--yp-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--yp-transition), color var(--yp-transition);
+}
+
+.yp-tr-button:hover {
+  background: var(--yt-spec-badge-chip-background, var(--yp-hover));
+  color: var(--yt-spec-text-primary, var(--yp-fg));
+}
+
+.yp-tr-button.is-open {
+  color: var(--yt-spec-call-to-action, var(--yp-primary));
+}
+
+.yp-tr-button.is-error {
+  color: var(--yp-danger);
+}
+
+.yp-tr-button:focus-visible {
+  outline: 2px solid var(--yt-spec-call-to-action, var(--yp-primary));
+  outline-offset: 2px;
+}
+
+.yp-tr-button svg {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+}
+
+.yp-tr-button.is-loading svg {
+  display: none;
+}
+
+.yp-tr-button.is-loading::before {
+  content: '';
+  inline-size: 13px;
+  block-size: 13px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: yp-tr-spin 700ms linear infinite;
+}
+
+.yp-tr-button--desc {
+  font-size: 13px;
+  font-weight: 600;
+  padding-inline: 11px;
+}
+
+.yp-tr-button--kit {
+  min-block-size: 26px;
+  padding: 2px 8px;
+  font-size: 12px;
+  background: var(--yp-hover);
+}
+
+.yp-tr-button--kit:hover {
+  background: var(--yp-surface-3);
+}
+
+/* Comments: sit just left of the three-dot menu in the comment header. */
+ytd-comment-view-model #action-menu > .yp-tr-button--comment {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: calc(100% + 2px);
+  /* The shared rule caps buttons at their host's width, which is the menu's
+     40 px; this one must be as wide as its label. */
+  max-inline-size: none;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------
+   Description bar
+   ------------------------------------------------------------------ */
+
+.yp-tr-desc-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 6px 2px;
+  color: var(--yt-spec-text-secondary, var(--yp-muted));
+}
+
+/* ------------------------------------------------------------------
+   Result block
+   ------------------------------------------------------------------ */
+
+.yp-tr-result {
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-block: 8px;
+  padding: 9px 12px 11px;
+  border: 1px solid var(--yp-border);
+  border-radius: 12px;
+  background: var(--yt-spec-badge-chip-background, var(--yp-surface-3));
+  color: var(--yt-spec-text-primary, var(--yp-fg));
+  font: 400 14px/1.5 var(--yp-font);
+  text-align: start;
+  overflow-wrap: anywhere;
+  animation: yp-tr-in var(--yp-duration) var(--yp-ease) both;
+}
+
+.yp-tr-result--replace {
+  margin-block: 8px;
+  background: var(--yt-spec-badge-chip-background, var(--yp-surface-3));
+}
+
+.yp-tr-result--error {
+  border-color: color-mix(in srgb, var(--yp-danger) 46%, var(--yp-border));
+  background: color-mix(in srgb, var(--yp-danger) 9%, transparent);
+}
+
+.yp-tr-result--notice {
+  border-style: dashed;
+}
+
+.yp-tr-result__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-block-size: 24px;
+  color: var(--yt-spec-text-secondary, var(--yp-muted));
+  font: 500 11px/1.3 var(--yp-font);
+  letter-spacing: .01em;
+}
+
+.yp-tr-result__head.is-dim {
+  opacity: .9;
+}
+
+.yp-tr-result__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--yt-spec-call-to-action, var(--yp-primary));
+  text-transform: uppercase;
+}
+
+.yp-tr-result__badge svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.yp-tr-result__lang,
+.yp-tr-result__cache {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 1px 7px;
+  background: var(--yt-spec-badge-chip-background, var(--yp-hover));
+  color: var(--yt-spec-text-secondary, var(--yp-muted));
+  font-weight: 500;
+}
+
+.yp-tr-result__spacer {
+  flex: 1 1 auto;
+}
+
+.yp-tr-result__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: var(--yt-spec-text-secondary, var(--yp-muted));
+  cursor: pointer;
+  transition: background var(--yp-transition), color var(--yp-transition);
+}
+
+.yp-tr-result__action:hover {
+  background: var(--yt-spec-badge-chip-background, var(--yp-hover));
+  color: var(--yt-spec-text-primary, var(--yp-fg));
+}
+
+.yp-tr-result__action:focus-visible {
+  outline: 2px solid var(--yt-spec-call-to-action, var(--yp-primary));
+  outline-offset: 1px;
+}
+
+.yp-tr-result__action svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.yp-tr-result__text {
+  margin-block-start: 5px;
+  color: var(--yt-spec-text-primary, var(--yp-fg));
+  font: 400 14px/1.55 var(--yp-font);
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+}
+
+.yp-tr-result__message {
+  margin-block-start: 4px;
+  color: var(--yt-spec-text-primary, var(--yp-fg));
+  font: 400 13px/1.5 var(--yp-font);
+}
+
+.yp-tr-result--error .yp-tr-result__message {
+  color: var(--yp-danger);
+}
+
+.yp-tr-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 9px;
+}
+
+.yp-tr-result__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 28px;
+  border: 1px solid var(--yp-border);
+  border-radius: 999px;
+  padding: 3px 11px;
+  background: transparent;
+  color: var(--yt-spec-text-primary, var(--yp-fg));
+  font: 500 12px/1.3 var(--yp-font);
+  cursor: pointer;
+  transition: background var(--yp-transition);
+}
+
+.yp-tr-result__button:hover {
+  background: var(--yt-spec-badge-chip-background, var(--yp-hover));
+}
+
+.yp-tr-result__button svg {
+  inline-size: 15px;
+  block-size: 15px;
+}
+
+/* Comment Kit rows already sit on a tinted surface. */
+.yp-comment-kit .yp-tr-result,
+.yp-comment-kit .yp-tr-button--kit {
+  --yp-border: var(--yp-border);
+}
+
+.yp-comment-kit .yp-tr-result {
+  font-size: 13px;
+}
+
+.yp-comment-kit .yp-tr-result__text {
+  font-size: 13px;
+}
+
+.yp-comment-kit .yp-tr-button--kit {
+  color: var(--yp-muted);
+}
+
+.yp-comment-kit .yp-tr-button--kit:hover {
+  color: var(--yp-fg);
+}
+
+/* ------------------------------------------------------------------
+   Settings: preview
+   ------------------------------------------------------------------ */
+
+.yp-tr-demo {
+  position: relative;
+  display: grid;
+  gap: 0;
+  padding: 16px;
+  border-radius: var(--yp-radius-card);
+  background:
+    radial-gradient(120% 150% at 0% 0%, var(--yp-primary-soft) 0%, transparent 58%),
+    var(--yp-surface-2);
+  border: 1px solid var(--yp-border);
+}
+
+.yp-tr-demo__card {
+  display: grid;
+  gap: 8px;
+  max-inline-size: 540px;
+  padding: 13px 15px;
+  border-radius: var(--yp-radius);
+  background: var(--yp-surface);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 12%);
+}
+
+.yp-tr-demo__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--yp-fg);
+  font: 400 13px/1.3 var(--yp-font);
+}
+
+.yp-tr-demo__head strong {
+  font-weight: 600;
+}
+
+.yp-tr-demo__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--yp-primary-soft);
+  color: var(--yp-primary);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.yp-tr-demo__time {
+  color: var(--yp-muted);
+  font-size: 12px;
+}
+
+.yp-tr-demo__original,
+.yp-tr-demo__translated {
+  margin: 0;
+  color: var(--yp-fg);
+  font: 400 13px/1.55 var(--yp-font);
+}
+
+.yp-tr-demo__result {
+  display: grid;
+  gap: 5px;
+  padding: 9px 11px;
+  border: 1px solid var(--yp-border);
+  border-radius: 10px;
+  background: var(--yp-surface-3);
+}
+
+.yp-tr-demo__result-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--yp-muted);
+  font: 500 10px/1.3 var(--yp-font);
+  text-transform: uppercase;
+}
+
+.yp-tr-demo__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--yp-primary);
+}
+
+.yp-tr-demo__badge svg {
+  inline-size: 13px;
+  block-size: 13px;
+}
+
+.yp-tr-demo__lang {
+  border-radius: 999px;
+  padding: 1px 7px;
+  background: var(--yp-hover);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.yp-tr-demo__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--yp-muted);
+  font: 500 12px/1.3 var(--yp-font);
+}
+
+.yp-tr-demo__actions span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.yp-tr-demo__actions svg {
+  inline-size: 13px;
+  block-size: 13px;
+}
+
+.yp-tr-demo__button {
+  margin-inline-start: auto;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: var(--yp-hover);
+  color: var(--yp-primary);
+}
+
+.yp-tr-demo__off {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--yp-radius-card);
+  background: color-mix(in srgb, var(--yp-surface-2) 72%, transparent);
+  color: var(--yp-muted);
+  font: 500 12px/1.3 var(--yp-font);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.yp-tr-demo.is-off .yp-tr-demo__off {
+  display: flex;
+}
+
+.yp-tr-demo.is-off .yp-tr-demo__card {
+  opacity: .55;
+}
+
+/* ------------------------------------------------------------------
+   Settings: provider credentials
+   ------------------------------------------------------------------ */
+
+.yp-tr-provider {
+  display: grid;
+}
+
+/* ------------------------------------------------------------------
+   Settings: language chips
+   ------------------------------------------------------------------ */
+
+.yp-tr-lang {
+  display: grid;
+  gap: 7px;
+  padding-block: 10px;
+}
+
+.yp-tr-lang + .yp-tr-lang {
+  border-block-start: 1px solid var(--yp-border);
+}
+
+.yp-tr-lang__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-block-size: 26px;
+}
+
+.yp-tr-lang__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--yp-border);
+  border-radius: 999px;
+  padding: 3px 4px 3px 10px;
+  background: var(--yp-surface-3);
+  color: var(--yp-fg);
+  font: 500 12px/1.3 var(--yp-font);
+}
+
+.yp-tr-lang__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: var(--yp-muted);
+  cursor: pointer;
+}
+
+.yp-tr-lang__remove:hover {
+  background: var(--yp-hover);
+  color: var(--yp-fg);
+}
+
+.yp-tr-lang__remove:focus-visible {
+  outline: 2px solid var(--yp-primary);
+  outline-offset: 1px;
+}
+
+.yp-tr-lang__remove svg {
+  inline-size: 13px;
+  block-size: 13px;
+}
+
+.yp-tr-lang__empty {
+  color: var(--yp-muted);
+  font: 400 12px/1.4 var(--yp-font);
+}
+
+.yp-tr-lang__controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.yp-tr-lang__controls .yp-select__input {
+  min-inline-size: 190px;
+}
+
+/* ------------------------------------------------------------------
+   Settings: cache meter
+   ------------------------------------------------------------------ */
+
+.yp-tr-cache {
+  display: grid;
+  gap: 8px;
+  padding-block: 10px;
+}
+
+.yp-tr-cache__label {
+  margin: 0;
+  color: var(--yp-muted);
+  font: 400 12px/1.45 var(--yp-font);
+}
+
+.yp-tr-cache__track {
+  overflow: hidden;
+  block-size: 8px;
+  border-radius: 999px;
+  background: var(--yp-surface-3);
+}
+
+.yp-tr-cache__fill {
+  display: block;
+  block-size: 100%;
+  inline-size: 0;
+  border-radius: inherit;
+  background: var(--yp-primary);
+  transition: inline-size var(--yp-duration) var(--yp-ease), background var(--yp-transition);
+}
+
+.yp-tr-cache[data-level='warn'] .yp-tr-cache__fill {
+  background: var(--yp-warning);
+}
+
+.yp-tr-cache[data-level='high'] .yp-tr-cache__fill {
+  background: var(--yp-danger);
+}
+
+.yp-tr-cache[data-level='off'] .yp-tr-cache__fill {
+  background: var(--yp-muted);
+}
+
+/* ------------------------------------------------------------------
+   Motion
+   ------------------------------------------------------------------ */
+
+@keyframes yp-tr-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes yp-tr-in {
+  from {
+    opacity: 0;
+    translate: 0 -3px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yp-tr-result,
+  .yp-tr-button.is-loading::before {
+    animation: none;
+  }
+
+  .yp-tr-cache__fill {
+    transition: none;
+  }
+}

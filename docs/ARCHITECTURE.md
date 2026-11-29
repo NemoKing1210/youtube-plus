@@ -36,6 +36,7 @@ src/
 │   ├── shorts/              # active reel, advance timer and settings
 │   ├── commentKit/          # local comment and transcript tools
 │   ├── commentFilter/       # weighted rules, detector, native marks and settings
+│   ├── translate/           # shared button/result controller, providers, cache, filters
 │   └── settings/            # docked panel + geometry, renderer, controls, search, tabs
 ├── ui/                      # icons, toast
 ├── utils/                   # dom, format, keys
@@ -590,6 +591,62 @@ leaves. Styles come from one generated stylesheet (`#yp-comment-filter-style`),
 cleared when the feature or the surface is disabled. Rule evaluation is wrapped
 per rule and a throwing rule is logged once (`YP-1701`) and treated as
 non-matching.
+
+## Translation
+
+`features/translate/` decorates three surfaces — YouTube comments, the video
+description and Comment Kit rows — with one shared controller. `controller.js`
+owns the lifecycle: `createTarget({ key, text, anchor, buttonHost, hideRoot,
+kind })` builds the button and inserts the result block. Targets are addressed
+by a stable key (`lc:<id>`, `h:<hash>`, `desc:<videoId>`, `ck:<commentId>`) in a
+session `Map`, so a YouTube re-render or a panel rebuild reopens the stored
+translation instead of requesting it again. `stateFor(key)` keeps the LRU order
+and prunes beyond `SESSION_LIMIT`; `disposeTargetsWithin(root)` and
+`relabelTargets()` handle panel teardown and locale or display changes.
+
+`native.js` scans every visible `ytd-comments` (so channel-post threads get
+buttons too) and the description expander. It only adds nodes: the original
+markup stays YouTube's, `hideRoot` is hidden with `data-yp-tr-original` in
+replace mode, and `destroy()` removes everything it mounted. A comment's
+button lives in `#action-menu`, the top-right container that holds the
+three-dot menu, and CSS places it just left of the dots; older markup falls
+back to the like / dislike / Reply row, resolved with separate
+`querySelector` calls in priority order — `#action-buttons #toolbar`, then
+`#toolbar`, then `#action-buttons` — because a selector list returns the first
+node in document order and `#action-buttons` is the parent of the toolbar. If
+YouTube re-renders the host, the next scan rebuilds the target and the session
+restores the open translation. YouTube's own `.translate-button` is marked
+with `data-yp-tr-native` and hidden by `translate.css`.
+
+`comment-kit.js` is the bridge into the panel: `createKitTranslation` wraps
+`createTarget` under the `ck:` prefix and returns `null` unless the feature,
+the panel switch and the settings are all on. The row marks the control with
+`yp-ck-translate-slot`, which `panel.css` keeps at the end of the action row
+so it always sits beside the row's ⋮ menu. `commentKit/comment-row.js` stores
+the target on `row.__ypTranslate` and releases it when a row is recycled;
+`timed-view.js` and `page.js` release the rest when entries are rebuilt or the
+panel is destroyed, so sessions outlive rows but nodes do not leak.
+
+`api.js` is the only network path: language-filter check, cache lookup,
+in-flight dedupe, `splitTextForTranslation` (paragraph → sentence → CJK
+boundary, no character loss, `MAX_CHUNK_CHARS`), provider dispatch, result
+merge and `setCached`. `providers/registry.js` declares the six providers and
+their credential schema; each client module maps the shared request to its
+endpoint. `cache.js` persists into GM storage behind a soft 1.5 MB budget with
+a sliding TTL (`cacheHours`, 0 turns it off) and `persistCacheNow` on
+`pagehide`; `filters.js` applies the allow/block lists to the detected source
+language (a block always wins); `languages.js` maps locale codes to provider
+codes.
+
+`settings.js` renders the Translation tab (provider fields rebuilt on provider
+change, language chip editors, cache meter with a confirm-clear) and the Cache
+tab; `settings-preview.js` is the live miniature at the top of the tab. The
+feature registers at order 50. `apply()` resets sessions only when the target
+language, the provider or its config, or the language filters change, stops the
+automatic queue when leaving automatic mode, and rescans the page. Automatic
+mode uses one `IntersectionObserver` and a queue capped at
+`AUTO_MAX_INFLIGHT` (2) requests, with `AUTO_RETRY_MS` (60 s) before a failed
+target is retried.
 
 ## Verified selectors and platform facts
 

@@ -1,11 +1,13 @@
 import { SEL } from '../../core/constants.js';
 import { Codes, logError } from '../../core/debug.js';
+import { on } from '../../core/bus.js';
 import { updateFeatureSettings } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
 import { debounce, isOwnNode } from '../../utils/dom.js';
 import { getFilterAction, getFilterRevision, isFilterActive } from '../commentFilter/filter.js';
 import { openSettings } from '../settings/panel.js';
+import { disposeTargetsWithin } from '../translate/controller.js';
 import { createCommentsView } from './comments-view.js';
 import { commentLoadNode, commentSection, commentTotal, extractComments, nativeReplyTarget } from './extract.js';
 import { createCommentLoader, createCommentLoadPlacement, loadTargetFor } from './load-comments.js';
@@ -90,6 +92,14 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
   let cacheError = false;
   let snapshotPending = false;
   let seeded = false;
+  let translateRevision = 0;
+
+  // Translation settings change the row action itself, so every row has to be
+  // rebuilt: open translations are re-created from their session entry.
+  const offTranslate = on('settings:translate', () => {
+    translateRevision += 1;
+    if (settings) syncPanel();
+  });
 
   function loadState() {
     const ready = sectionVisible;
@@ -139,6 +149,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       repliesByParent, replyRevision,
       filterAction: getFilterAction(), filterRevision: getFilterRevision(),
       filterActive: isFilterActive('panel'),
+      translateRevision,
       video: watch ? page.querySelector(SEL.player)?.querySelector('video') : null,
       commentsAvailable: Boolean(section), canLoadComments: Boolean(loadState().targetNode),
       loading: loadingTarget > 0, loadingTarget: target, loadingCount: count, loadStalled, commentError,
@@ -341,6 +352,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     }
   }
 
+  function dropPanelTranslations() {
+    if (panel) disposeTargetsWithin(panel.node);
+  }
+
   function syncChrome() {
     const player = watch ? page.querySelector(SEL.player) : null;
     const video = player?.querySelector('video');
@@ -378,6 +393,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     if (!panelState.open || !placeable) {
       loader.stop();
       bindPlayerHeight(null);
+      dropPanelTranslations();
       panel?.destroy();
       panel = null;
       replyThreads.cancel();
@@ -432,6 +448,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     relocalize() {
       toggle?.remove();
       toggle = null;
+      dropPanelTranslations();
       panel?.destroy();
       panel = null;
       syncChrome();
@@ -451,6 +468,8 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       transcriptObserver?.disconnect();
       transcript?.removeEventListener('change', scanTranscript);
       overlays?.destroy();
+      offTranslate();
+      dropPanelTranslations();
       panel?.destroy();
       panel = null;
       replyThreads.cancel();

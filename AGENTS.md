@@ -29,11 +29,15 @@ UI, `tabs` are rendered by the shared spec renderer. The current features are
 `general` (language, guide row, hotkey), `interface` (hiding rules),
 `layout` (rich-grid columns), `cards` (video-card appearance and watched
 marks), `appearance` (theme, accent, background, font and effects for the
-script's own UI), `dislikes`, `player`, `shorts`, `commentKit`, `commentFilter`
-and `settings`. The Comments feature reads content
+script's own UI), `dislikes`, `player`, `shorts`, `commentKit`, `commentFilter`,
+`translate` and `settings`. The Comments feature reads content
 loaded by YouTube locally and displays avatars from YouTube's image hosts
 without extra grants or `@connect` entries. Dislikes is opt-in and uses only
-`returnyoutubedislikeapi.com` for its anonymous requests. See
+`returnyoutubedislikeapi.com` for its anonymous requests. Translation sends
+comment and description text to the selected provider — Google Translate by
+default, or DeepL, Microsoft Translator, OpenAI, Yandex Translate or a
+LibreTranslate server with the user's own credentials — and never sends
+settings, cache or browsing data. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Conventions
@@ -86,6 +90,13 @@ without extra grants or `@connect` entries. Dislikes is opt-in and uses only
   (`data-yp-cf-rule` on editor rows, `data-yp-author` on hide notices). Read
   comments through `core/comment-dom.js` and the shared `SEL.comment*`
   selectors; never duplicate them in a feature.
+- Translation goes through `features/translate/controller.js` only: use
+  `createTarget` (or `createKitTranslation` inside Comment Kit) so every
+  surface shares the button, result block, session key and cache behaviour.
+  Add providers to `providers/registry.js` with the shared credential schema;
+  never call a translation endpoint from a feature. New surfaces must add a
+  stable key prefix in `controller.js` and dispose their targets when they
+  rebuild or tear down (`disposeTargetsWithin`, `releaseRowTranslation`).
 - The layout feature writes `#yp-layout-style` from `layout/engine.js`
   (`grid.js` only builds the CSS); `auto` derives 2–8 columns from the page
   width, `targetWidth` and `itemGap`. It must re-render on apply, scan,

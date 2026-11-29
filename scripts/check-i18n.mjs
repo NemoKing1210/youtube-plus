@@ -44,6 +44,7 @@ const NAMESPACES = [
   'dislikes',
   'commentKit',
   'commentFilter',
+  'translate',
 ];
 
 function* walk(dir) {
@@ -76,9 +77,16 @@ function usedKeys(en) {
     `['"\`]((?:${NAMESPACES.join('|')})(?:\\.[A-Za-z0-9-]+)+)['"\`]`,
     'g',
   );
+  // The translate feature wraps its own keys in `tr('short')`, so a bare
+  // second argument there means `translate.<key>`.
+  const shortTranslate = /\btr\(\s*['"`]([A-Za-z0-9-]+)['"`]/g;
+  const translateDir = join('features', 'translate');
   for (const file of walk(src)) {
     const text = readFileSync(file, 'utf8');
     for (const match of text.matchAll(full)) keys.add(match[1]);
+    if (file.includes(translateDir)) {
+      for (const match of text.matchAll(shortTranslate)) keys.add(`translate.${match[1]}`);
+    }
   }
   for (const key of [...keys]) if (key.endsWith('.')) keys.delete(key);
   return keys;
@@ -117,6 +125,10 @@ async function dynamicKeys() {
   for (const rule of COMMENT_FILTER_RULES) {
     keys.add(commentFilterLabelKey(rule));
     keys.add(commentFilterHintKey(rule));
+  }
+  // The Translate button label is chosen from state at runtime.
+  for (const key of ['button', 'translating', 'hide', 'showOriginal', 'retry']) {
+    keys.add(`translate.${key}`);
   }
   return keys;
 }

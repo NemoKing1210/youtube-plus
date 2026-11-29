@@ -13,8 +13,8 @@ in [AGENTS.md](AGENTS.md#tasks).
 - **Priorities:** `P0` release blocker, `P1` next, `P2` normal, `P3` nice to
   have. Work tasks by priority, then by ID.
 - **Areas** match feature ids and shared code: `core`, `general`, `interface`,
-  `layout`, `cards`, `player`, `shorts`, `dislikes`, `commentKit`, `settings`,
-  `i18n`, `ui`, `build`, `docs`.
+  `layout`, `cards`, `player`, `shorts`, `dislikes`, `commentKit`,
+  `commentFilter`, `translate`, `settings`, `i18n`, `ui`, `build`, `docs`.
 - One task per change. Keep unrelated refactors out and file them separately.
 - Use ISO dates (`YYYY-MM-DD`).
 - A task is complete only when every acceptance criterion is checked and
@@ -365,6 +365,73 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-069 — Add translation for comments, the description and Comment Kit
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** translate
+- **Depends on:** YP-T-011 (Comment Kit panel)
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Translate the video description, YouTube comments (including the
+  comments under channel posts) and Comment Kit rows, with a polished button
+  and result block shared by every surface. The module follows the sibling
+  `x-plus` translate feature: provider registry, persistent cache, manual and
+  automatic modes, language filters and a settings tab.
+- **Plan:**
+  1. `translate/providers/` — a registry plus one client per provider (Google
+     without a key, DeepL, Microsoft, OpenAI, Yandex, LibreTranslate) with a
+     shared credential schema.
+  2. `translate/api.js` — language-filter check, cache lookup, in-flight
+     dedupe, chunking on paragraph/sentence/CJK boundaries, provider dispatch
+     and result merge. `cache.js` — GM-storage cache with a sliding TTL
+     (`cacheHours`, 0 turns it off), a 1.5 MB soft budget and a `pagehide`
+     flush. `filters.js` / `languages.js` — allow and block lists against the
+     detected source language and locale-to-provider code mapping.
+  3. `translate/controller.js` — one `createTarget` per surface: button in the
+     host, result block after the anchor, a session `Map` keyed by
+     `lc:<id>`, `h:<hash>`, `desc:<videoId>` or `ck:<commentId>`, an
+     `IntersectionObserver`-driven automatic queue capped at two requests and
+     a 60 s retry, and `disposeTargetsWithin` / `relabelTargets` for teardown
+     and locale changes.
+  4. `translate/native.js` — scan every visible `ytd-comments` and the
+     description expander; mount the comment button in `#action-menu` so it
+     sits next to the three-dot menu, hide YouTube's own `.translate-button`,
+     and never rebuild native markup. `comment-kit.js` bridges the panel;
+     `commentKit` rows, timed-view entries and the panel release their targets
+     when they rebuild or close.
+  5. `translate/settings.js` + `settings-preview.js` — the Translation and
+     Cache tabs (provider fields, language chip editors, cache meter with a
+     confirm-clear) and the live miniature.
+  6. Locales: 88 keys in all eight files. Docs: README, ARCHITECTURE,
+     DEVELOPMENT, SECURITY, CHANGELOG, version bump, rebuilt artifacts.
+- **Acceptance criteria:**
+  - [x] A Translate button appears next to a comment's three-dot menu, under
+        the description and at the right end of every Comments-panel row
+        beside the row's menu; the result opens below the original and closes
+        with the same button.
+  - [x] Replace mode hides the original without removing it, and the original
+        returns when the translation is closed.
+  - [x] Translations survive re-renders, panel rebuilds and reopening a video
+        through the persistent cache and the session map.
+  - [x] Automatic mode observes visible targets, runs two requests at a time
+        and backs off for a minute after a failure.
+  - [x] Language allow and block lists, provider credentials and the cache
+        meter work; 0 hours turns the cache off.
+  - [x] Every user-facing string exists in all eight locales, the docs are
+        updated and `npm test && npm run ci` passes with rebuilt artifacts.
+- **Verification:** `npm test` and `npm run ci` pass. A headless Chrome run
+  with `--mute-audio` on a live watch page verified the description, native
+  comment and Comment Kit translations in a fresh profile (three provider
+  calls), the inline and replace display modes, the hidden native translate
+  control and no page errors. The comment button was measured inside
+  `#action-menu` at 2 px from the three-dot menu.
+- **Notes:** Google Translate is the default and needs no key; the other
+  providers use the user's own credentials, stored only in this browser.
+  Sessions are dropped when the target language, provider or language filters
+  change, but not for unrelated settings. The description reads YouTube's
+  `expander.text.content`, so text behind “Show more” is translated too.
 
 ### YP-T-068 — Show player comment cards in fullscreen and add a fullscreen opt-out
 

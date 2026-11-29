@@ -20,6 +20,22 @@ content YouTube has already loaded and stores its optional cache locally.
 The browser may load author avatar images from YouTube's image hosts
 `yt3.ggpht.com` and `yt3.googleusercontent.com` without a referrer.
 
+Translation is enabled by default and sends only the text being translated —
+a comment or the video description — to the selected provider:
+
+- Google Translate (`translate.googleapis.com`) — no account or key; the
+  default provider.
+- DeepL (`api-free.deepl.com` or `api.deepl.com`), Microsoft Translator
+  (`api.cognitive.microsofttranslator.com`), OpenAI (`api.openai.com`) and
+  Yandex Translate (`translate.api.cloud.yandex.net`) — only with the user's
+  own API key, which is stored in this browser and sent only to that provider.
+- LibreTranslate (`libretranslate.com` by default, or any server URL the user
+  enters) — with an optional API key.
+
+Requests carry no cookies, YouTube credentials or browsing history. Translations
+are cached locally for 24 hours by default and can be cleared from the settings
+or turned off by setting the cache lifetime to 0.
+
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities **privately**. Do not open a public

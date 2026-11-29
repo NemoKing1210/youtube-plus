@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name               YouTube Plus
 // @namespace          https://github.com/NemoKing1210/youtube-plus
-// @version            0.25.0
+// @version            0.26.0
 // @author             NemoKing1210
 // @description        Interface clean-up, layout controls and player improvements for YouTube
 // @description:ru     Чистка интерфейса, настройка сетки и улучшения плеера для YouTube
@@ -26,6 +26,13 @@
 // @tag                cleanup
 // @tag                player
 // @connect            returnyoutubedislikeapi.com
+// @connect            translate.googleapis.com
+// @connect            api-free.deepl.com
+// @connect            api.deepl.com
+// @connect            api.cognitive.microsofttranslator.com
+// @connect            api.openai.com
+// @connect            translate.api.cloud.yandex.net
+// @connect            libretranslate.com
 // @grant              GM_getValue
 // @grant              GM_registerMenuCommand
 // @grant              GM_setValue

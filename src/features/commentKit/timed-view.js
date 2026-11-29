@@ -2,7 +2,7 @@ import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
 import { filterMode, filteredCount, visibleComments } from '../commentFilter/filter.js';
-import { commentRow, replaceCommentRows } from './comment-row.js';
+import { commentRow, releaseRowTranslation, replaceCommentRows } from './comment-row.js';
 import { paginate } from './results.js';
 import { buildTimedIndex, groupTimedComments, timedGroupAt } from './timestamps.js';
 import { button, input, pager, seekButton } from './ui.js';
@@ -52,6 +52,15 @@ export function createTimedView(context) {
   let active = false;
   let video;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /** Drop cached rows (and their translation targets) that a rebuild replaces. */
+  function releaseEntries(list) {
+    for (const entry of list) {
+      if (!entry.content) continue;
+      releaseRowTranslation(entry.content);
+      entry.content = null;
+    }
+  }
 
   function visibilityLimit(at) {
     if (!data.settings.hideFutureTimedComments) return Infinity;
@@ -208,6 +217,10 @@ export function createTimedView(context) {
       active = false;
       bindVideo();
       cancelScroll();
+      releaseEntries(entries);
+      entries = [];
+      timedRows = [];
+      markers.clear();
     },
     update(next) {
       const previous = data;
@@ -218,6 +231,7 @@ export function createTimedView(context) {
       const changed = previous?.comments !== next.comments || previous?.duration !== next.duration
         || filterChanged;
       if (changed) {
+        releaseEntries(entries);
         entries = buildTimedIndex(visibleComments(next.comments, { showFiltered: next.showFiltered }), next.duration);
         groups = groupTimedComments(entries);
         count.textContent = t('commentKit.timedCount', { count: groups.length });

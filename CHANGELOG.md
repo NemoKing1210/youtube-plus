@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.26.0] - 2026-11-29
+
+### Added
+
+- **Translation** for YouTube comments — including the comments on channel
+  posts — the video description, including text behind “Show more”, and rows
+  in the Comments panel. The Translate button sits next to a comment's
+  three-dot menu, at the right end of a Comments-panel row and under the
+  description, and the result appears below the original or in place of it;
+  the original text is never removed.
+- A Translation tab with a provider choice (Google Translate without a key,
+  plus DeepL, Microsoft Translator, OpenAI, Yandex Translate and a self-hosted
+  LibreTranslate), the target language, on-click or automatic translation,
+  inline or replace display, the three surfaces, allow and block language
+  lists, and a cache meter.
+- Translations are cached for 24 hours by default, survive re-renders and
+  panel rebuilds, and are requested two at a time in automatic mode with a
+  one-minute retry after a failure.
+- A live preview in the Translation tab shows the current display mode and
+  language as you edit. Every new string is available in all eight locales.
+
 ## [0.25.0] - 2026-11-29
 
 ### Added

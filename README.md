@@ -297,6 +297,42 @@ replies under a visible parent are counted in the thread. Panel filtering
 happens at render time, so rule edits apply to comments already loaded and never
 rewrite the local cache.
 
+### Translation
+
+Enable **Translation** in Settings to get a **Translate** button on the video
+description, on YouTube's comments and on rows in the Comments panel. On
+YouTube the button sits at the top-right of a comment, next to its three-dot
+menu, and under the description beside YouTube's own controls; in the Comments
+panel each row shows it at the right end, beside the row's menu. YouTube's
+translate control is hidden while ours is available. The feature starts
+enabled and uses Google Translate, which needs no account or key.
+
+A click shows the translation below the original text. Press the button again
+to hide it, use the copy icon to copy the result, or **Try again** when the
+provider fails. Choose **Instead of the original** under **Show translation**
+to hide the source text while the translation is open — it is only hidden,
+never removed, and comes back when you close the translation. With **When to
+translate → Automatically**, visible comments and the description translate
+without a click, two requests at a time, and a failed automatic request is
+retried after a minute.
+
+**Translate into** follows the interface language by default and applies to
+every surface. **Translate only these languages** and **Never translate these
+languages** skip work by the language the provider detects; a comment already
+in the target language stays as it is and gets no translation. A comment in a
+skipped language shows a short notice instead of a translation. **Hide error
+messages** keeps provider failures silent; the Translate button stays available
+for a retry.
+
+Translations are cached for 24 hours by default, so returning to a video or
+scrolling back to a comment is instant. The **Cache** section of the
+Translation tab shows how much space the cache uses and clears it; 0 hours
+turns the cache off. Google Translate is used without a key; DeepL, Microsoft
+Translator, OpenAI, Yandex Translate and a self-hosted LibreTranslate are
+available with your own credentials, which stay in this browser. Text is sent
+to the selected provider only when you translate or automatic mode runs;
+settings, the cache and the language filters stay local.
+
 ### Advanced custom selectors
 
 Add your own CSS selectors in the Interface tab to hide extra elements. Each
@@ -334,6 +370,9 @@ rejected, as are empty and duplicate entries.
   drafted language, so you can see the interface language before saving.
 - The Appearance tab styles the panel itself: theme, accent, background, font
   and effects, previewed on a miniature as you edit.
+- The Translation tab sets the provider, the target language, manual or
+  automatic translation, where the result appears and which surfaces get a
+  button; it also previews a translated comment and measures the cache.
 - Backup tab: download or copy the **saved** settings as JSON — never the
   previewed draft — then restore from a file or pasted text
 - Updates tab: the highlights of each release, newest first, with the full

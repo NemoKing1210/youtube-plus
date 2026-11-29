@@ -26,7 +26,16 @@ for (const name of ARTIFACT_FILES) {
 }
 
 const EXPECTED_GRANTS = ['GM_getValue', 'GM_registerMenuCommand', 'GM_setValue', 'GM_xmlhttpRequest'];
-const EXPECTED_CONNECT = ['returnyoutubedislikeapi.com'];
+const EXPECTED_CONNECT = [
+  'api-free.deepl.com',
+  'api.cognitive.microsofttranslator.com',
+  'api.deepl.com',
+  'api.openai.com',
+  'libretranslate.com',
+  'returnyoutubedislikeapi.com',
+  'translate.api.cloud.yandex.net',
+  'translate.googleapis.com',
+];
 const meta = readFileSync(join(root, 'youtube-plus.meta.js'), 'utf8');
 
 for (const [key, expected] of [['grant', EXPECTED_GRANTS], ['connect', EXPECTED_CONNECT]]) {
