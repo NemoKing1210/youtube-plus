@@ -70,7 +70,7 @@ export function createFilterTest(ctx) {
       author: authorValue,
       text: textValue,
       privileged: privileged.input.checked,
-    });
+    }, { allowMissingAuthor: true });
     const threshold = Number(ctx.section?.threshold) || 0;
     const score = Number(result.score) || 0;
     const filtered = result.filtered === true;

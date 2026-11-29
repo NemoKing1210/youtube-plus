@@ -59,9 +59,9 @@ export function classifyNativeComment(item) {
 }
 
 /** Evaluate arbitrary input against a draft config (the settings test box). */
-export function previewClassification(cfg, comment) {
+export function previewClassification(cfg, comment, options) {
   const preview = createDetector(cfg);
-  return { result: preview.classify(comment), customErrors: preview.customErrors };
+  return { result: preview.classify(comment, options), customErrors: preview.customErrors };
 }
 
 export function filterMode(item, { action = getFilterAction(), showFiltered = false } = {}) {

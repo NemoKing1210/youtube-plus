@@ -98,10 +98,12 @@ export function createDetector(config = {}) {
     }
   };
 
-  function classify(comment = {}) {
+  function classify(comment = {}, options = {}) {
     const { author, text, privileged = false } = comment;
     const authorInput = normalizeAuthor(author);
-    if (!authorInput.raw) return { ready: false };
+    // A native/panel comment shell without an author is never classified. Only
+    // the settings preview opts in to classify text-only input.
+    if (!authorInput.raw && options.allowMissingAuthor !== true) return { ready: false };
     const textInput = { raw: cleanText(text), normalized: normalizeText(text) };
 
     const key = `${privileged ? 1 : 0}\u0000${authorInput.raw}\u0000${textInput.normalized}`;

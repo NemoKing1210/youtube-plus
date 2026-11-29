@@ -108,3 +108,12 @@ test('a custom rule contributes its weight and can cross the threshold alone', (
   const weak = [{ ...custom[0], weight: 3 }];
   assert.equal(createDetector(config({ custom: weak })).classify({ author: 'Zzz', text: '' }).filtered, false);
 });
+
+test('text-only preview classification opts in to a missing author', () => {
+  const detector = createDetector(config());
+  const comment = { author: '', text: 'join t.me/x' };
+  assert.deepEqual(detector.classify(comment), { ready: false });
+  const result = detector.classify(comment, { allowMissingAuthor: true });
+  assert.equal(result.ready, true);
+  assert.ok(result.matches.some((match) => match.id === 'builtin:offsiteInviteLink'));
+});
