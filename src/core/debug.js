@@ -32,6 +32,8 @@ export const Codes = {
   COMMENTKIT_EXTRACT: 'YP-1601',
   COMMENTKIT_CACHE: 'YP-1602',
   COMMENTKIT_RENDER: 'YP-1603',
+  /** A comment-filter rule threw while classifying a comment. */
+  COMMENT_FILTER: 'YP-1701',
 };
 
 const BADGE_STYLE =
