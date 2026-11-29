@@ -3075,3 +3075,146 @@ html.yp-settings-docked ytd-miniplayer {
     inline-size: 40%;
   }
 }
+
+/* Comment filter: the live test box and the custom-rule editor. */
+.yp-cf-test,
+.yp-cf-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.yp-cf-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-card);
+  background: var(--yp-surface-2);
+  color: var(--yp-fg);
+  font: inherit;
+}
+
+textarea.yp-cf-input {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.yp-cf-select {
+  cursor: pointer;
+}
+
+.yp-cf-input:focus-visible {
+  outline: 2px solid var(--yp-primary);
+  outline-offset: 1px;
+}
+
+.yp-cf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.yp-cf-field__label {
+  color: var(--yp-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.yp-cf-checkbox {
+  min-height: 0;
+}
+
+.yp-cf-test__result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.yp-cf-test__verdict,
+.yp-cf-test__heading,
+.yp-cf-test__note,
+.yp-cf-test__list,
+.yp-cf-rule__error,
+.yp-cf-editor__limit,
+.yp-cf-editor__empty {
+  margin: 0;
+}
+
+.yp-cf-test__verdict {
+  font-weight: 600;
+}
+
+.yp-cf-test__verdict.is-filtered {
+  color: var(--yp-danger);
+}
+
+.yp-cf-test__heading {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.yp-cf-test__note,
+.yp-cf-editor__limit,
+.yp-cf-editor__empty {
+  color: var(--yp-muted);
+  font-size: 13px;
+}
+
+.yp-cf-test__list {
+  padding-inline-start: 20px;
+}
+
+.yp-cf-test__match {
+  font-size: 13px;
+}
+
+.yp-cf-editor__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.yp-cf-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.yp-cf-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-card);
+  background: var(--yp-surface-2);
+}
+
+.yp-cf-rule__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.yp-cf-rule__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.yp-cf-rule__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.yp-cf-rule__error {
+  color: var(--yp-danger);
+  font-size: 13px;
+}

@@ -28,6 +28,7 @@ import './features/dislikes/index.js';
 import './features/player/index.js';
 import './features/shorts/index.js';
 import './features/commentKit/index.js';
+import './features/commentFilter/index.js';
 import './features/settings/index.js';
 
 function boot() {

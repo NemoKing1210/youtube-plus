@@ -10,6 +10,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TOAST_POSITIONS } from '../src/core/constants.js';
 import { interfaceTab } from '../src/features/interface/settings.js';
+import {
+  RULES as COMMENT_FILTER_RULES,
+  ruleHintKey as commentFilterHintKey,
+  ruleLabelKey as commentFilterLabelKey,
+} from '../src/features/commentFilter/rules.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
@@ -29,6 +34,7 @@ const NAMESPACES = [
   'shorts',
   'dislikes',
   'commentKit',
+  'commentFilter',
 ];
 
 function* walk(dir) {
@@ -89,6 +95,10 @@ async function dynamicKeys() {
       keys.add(key);
       if (rule.hint) keys.add(`${key}Hint`);
     }
+  }
+  for (const rule of COMMENT_FILTER_RULES) {
+    keys.add(commentFilterLabelKey(rule));
+    keys.add(commentFilterHintKey(rule));
   }
   return keys;
 }

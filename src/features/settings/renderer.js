@@ -89,6 +89,16 @@ export function renderTab(tab, ctx) {
     for (const fn of draftWatchers) fn(ctx.draft);
   }
 
+  // Custom controls edit the draft through the same path the declarative
+  // controls use, so a change refreshes visibility and every draft watcher.
+  ctx.section = sectionFor({});
+  ctx.setPath = (path, value) => {
+    setPath(ctx.section, path, value);
+    refresh();
+    ctx.onChange?.();
+  };
+  ctx.refresh = refresh;
+
   function build(spec) {
     switch (spec.type) {
       case 'switch':
