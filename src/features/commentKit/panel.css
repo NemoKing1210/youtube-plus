@@ -640,7 +640,6 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 .yp-ck-bottom .yp-ck-resize { flex: 1; }
 
 .yp-comment-kit .yp-ck-pin[aria-pressed='true'] {
-  background: var(--yp-primary-soft);
   color: var(--yp-primary);
 }
 
