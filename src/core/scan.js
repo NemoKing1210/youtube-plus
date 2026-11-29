@@ -75,11 +75,18 @@ export function startNavigationWatch() {
   navigationHooked = true;
   lastUrl = location.href;
 
+  // One emitter for every navigation signal: YouTube fires `yt-navigate-finish`
+  // *and* patches history for a single page change, so separate handlers would
+  // run the navigate hooks twice.
   const notify = debounce(() => {
     lastUrl = location.href;
     emit('navigate', lastUrl);
     emit('scan', document);
   }, 80);
+  // Late content (the guide, the player) is rendered after navigation ends.
+  // Scan only: this fires on non-navigation player updates too, and those must
+  // not run the navigate hooks.
+  const pageData = debounce(() => emit('scan', document), 80);
 
   const check = () => {
     if (location.href === lastUrl) return;
@@ -87,8 +94,7 @@ export function startNavigationWatch() {
   };
 
   window.addEventListener('yt-navigate-finish', notify);
-  // Late content (the guide, the player) is rendered after navigation ends.
-  window.addEventListener('yt-page-data-updated', debounce(() => emit('scan', document), 80));
+  window.addEventListener('yt-page-data-updated', pageData);
   window.addEventListener('popstate', notify, true);
   patchHistory('pushState', notify);
   patchHistory('replaceState', notify);

@@ -37,14 +37,15 @@ export function detectTheme() {
 
 let forcedTheme = null;
 let lastTheme = null;
-let themeListener = null;
+/** @type {Set<(theme: 'light'|'dark') => void>} */
+const themeListeners = new Set();
 
 /** @param {unknown} theme @returns {'light'|'dark'|null} */
 function normalizeTheme(theme) {
   return theme === 'light' || theme === 'dark' ? theme : null;
 }
 
-/** Write the effective theme and notify the listener only when it changed. */
+/** Write the effective theme and notify listeners only when it changed. */
 function commit(theme) {
   const next = forcedTheme || normalizeTheme(theme) || 'light';
   const root = document.documentElement;
@@ -53,7 +54,10 @@ function commit(theme) {
   }
   const changed = next !== lastTheme;
   lastTheme = next;
-  if (changed) themeListener?.(next);
+  if (changed) {
+    // Copy first: a listener may unsubscribe while being notified.
+    for (const listener of [...themeListeners]) listener(next);
+  }
   return next;
 }
 
@@ -80,8 +84,9 @@ export function getForcedTheme() {
 /** Watch theme flips on <html>. Returns a disconnect function. */
 export function observeTheme(onChange) {
   const initial = applyTheme();
-  themeListener = typeof onChange === 'function' ? onChange : null;
-  onChange?.(initial);
+  const listener = typeof onChange === 'function' ? onChange : null;
+  if (listener) themeListeners.add(listener);
+  listener?.(initial);
 
   const run = () => {
     // While a theme is forced, YouTube's flips cannot change the effective
@@ -97,6 +102,6 @@ export function observeTheme(onChange) {
 
   return () => {
     observer.disconnect();
-    if (themeListener === onChange) themeListener = null;
+    if (listener) themeListeners.delete(listener);
   };
 }

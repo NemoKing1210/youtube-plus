@@ -11,6 +11,15 @@ const RESUME_SELECTOR =
   'ytd-thumbnail-overlay-resume-playback-renderer, yt-thumbnail-overlay-progress-bar-view-model';
 
 /**
+ * YouTube keeps the previous page's elements in `#page-manager` and hides them.
+ * A finder that marks them keeps whole hidden pages alive in the scan pass and
+ * can report duplicate matches, so hidden subtrees are skipped.
+ */
+function hidden(node) {
+  return Boolean(node?.closest?.('[hidden]'));
+}
+
+/**
  * Videos YouTube remembers a playback position for show a resume overlay on
  * their thumbnail.
  *
@@ -18,8 +27,8 @@ const RESUME_SELECTOR =
  * @returns {Element[]}
  */
 export function findWatched(root) {
-  return [...root.querySelectorAll(ITEM_SELECTOR)].filter((item) =>
-    item.querySelector(RESUME_SELECTOR),
+  return [...root.querySelectorAll(ITEM_SELECTOR)].filter(
+    (item) => !hidden(item) && item.querySelector(RESUME_SELECTOR),
   );
 }
 
@@ -36,7 +45,9 @@ const SHELF_TITLE_SELECTOR =
  */
 export function findMostRelevant(root) {
   const sections = [...root.querySelectorAll('ytd-rich-shelf-renderer')]
-    .filter((shelf) => isMostRelevantTitle(shelf.querySelector(SHELF_TITLE_SELECTOR)?.textContent))
+    .filter((shelf) => !hidden(shelf) && isMostRelevantTitle(
+      shelf.querySelector(SHELF_TITLE_SELECTOR)?.textContent,
+    ))
     .map((shelf) => shelf.closest('ytd-rich-section-renderer') || shelf);
   return [...new Set(sections)];
 }

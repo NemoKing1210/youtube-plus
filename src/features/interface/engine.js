@@ -20,6 +20,8 @@ export const PREVIEW_ATTR = 'data-yp-preview';
 
 let config = null;
 let hoveredId = null;
+/** Whether a previous pass put `find` marks into the page and may need clearing. */
+let marked = false;
 
 /** Add the rule id to a space-separated id list, preserving other marks. */
 function addMark(node, attr, id) {
@@ -120,11 +122,19 @@ function mark(rule, root, preview) {
 /**
  * Page-level pass for `find` rules. Every rule is visited so stale marks are
  * cleared. Rides the shared scan debounce; scoped to the active page manager.
+ *
+ * With every rule off and nothing previewed there is nothing to mark and
+ * nothing to clear: the first no-op pass drops the previous marks, and later
+ * passes (this runs on each ~350 ms scan) return without touching the DOM.
  */
 export function runFind(root = document) {
   if (!config) return;
   const findRules = RULES.filter((rule) => typeof rule.find === 'function');
   if (!findRules.length) return;
+  const previewing = findRules.some((rule) => ruleId(rule) === hoveredId);
+  const anyOn = findRules.some(isOn) || previewing;
+  if (!anyOn && !marked) return;
   const scope = root.querySelector?.(SEL.pageManager) || root;
   for (const rule of findRules) mark(rule, scope, ruleId(rule) === hoveredId);
+  marked = anyOn;
 }

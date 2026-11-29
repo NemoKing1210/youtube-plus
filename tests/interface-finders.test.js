@@ -26,12 +26,37 @@ test('findMostRelevant marks the section containing the shelf', () => {
   const section = { id: 'section' };
   const shelf = {
     querySelector: () => ({ textContent: 'Most relevant' }),
-    closest: () => section,
+    closest: (selector) => (selector === 'ytd-rich-section-renderer' ? section : null),
   };
   const other = {
     querySelector: () => ({ textContent: 'Shorts' }),
-    closest: () => ({ id: 'other' }),
+    closest: (selector) => (selector === 'ytd-rich-section-renderer' ? { id: 'other' } : null),
   };
   const scope = { querySelectorAll: () => [shelf, other] };
   assert.deepEqual(findMostRelevant(scope), [section]);
+});
+
+test('finders skip elements inside a hidden page', () => {
+  // YouTube keeps the previous page's renderers in #page-manager, hidden.
+  const hiddenItem = {
+    closest: (selector) => (selector === '[hidden]' ? { hidden: true } : null),
+    querySelector: () => ({}),
+  };
+  const visibleItem = { closest: () => null, querySelector: () => ({}) };
+  assert.deepEqual(
+    findWatched({ querySelectorAll: () => [hiddenItem, visibleItem] }),
+    [visibleItem],
+  );
+
+  const shelf = (isHidden) => ({
+    closest: (selector) => {
+      if (selector === '[hidden]') return isHidden ? { hidden: true } : null;
+      return { id: 'section' };
+    },
+    querySelector: () => ({ textContent: 'Most relevant' }),
+  });
+  assert.deepEqual(
+    findMostRelevant({ querySelectorAll: () => [shelf(true), shelf(false)] }),
+    [{ id: 'section' }],
+  );
 });

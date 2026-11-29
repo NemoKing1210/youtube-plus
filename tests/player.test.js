@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stepSpeed } from '../src/features/player/speed.js';
 import { qualityLevel } from '../src/features/player/quality.js';
-import { shouldRestore, prunePositions, MAX_POSITIONS, TTL_MS } from '../src/features/player/positions.js';
+import {
+  shouldRestore, prunePositions, MAX_POSITIONS, TTL_MS, resumeStep, createPositionStore,
+} from '../src/features/player/positions.js';
 import {
   clampVolume,
   shouldPersistVolume,
@@ -92,4 +94,48 @@ test('prunePositions drops expired entries and keeps the newest 500', () => {
   const pruned = prunePositions(many, now);
   assert.equal(Object.keys(pruned).length, MAX_POSITIONS);
   assert.ok(!('v1' in pruned));
+});
+
+test('resumeStep waits for the real video and never latches during an ad', () => {
+  // No duration yet: wait, do not latch.
+  assert.equal(resumeStep({ resume: true, duration: NaN }), 'wait');
+  // An ad reuses the <video> with a short duration: restore the movie later.
+  assert.equal(resumeStep({ resume: true, ad: true, duration: 15 }), 'wait');
+  assert.equal(resumeStep({ resume: true, duration: 600 }), 'restore');
+  assert.equal(resumeStep({ resume: false, duration: 600 }), 'skip');
+  // Once decided, this video is never restored twice.
+  assert.equal(resumeStep({ done: true, resume: true, duration: 600 }), 'skip');
+});
+
+test('createPositionStore keeps one in-memory map and writes through', () => {
+  let stored = { old: { t: 30, at: Date.now() } };
+  let reads = 0;
+  let now = Date.now();
+  const store = createPositionStore(
+    () => {
+      reads += 1;
+      return stored;
+    },
+    (map) => {
+      stored = map;
+      return true;
+    },
+    () => now,
+  );
+
+  assert.equal(store.get('old').t, 30);
+  store.save('a', 42.6);
+  store.save('b', 55);
+  assert.equal(reads, 1, 'repeated saves reuse the loaded map');
+  assert.deepEqual(stored.a, { t: 43, at: now });
+  assert.equal(store.get('a').t, 43);
+
+  store.clear('a');
+  assert.equal(store.get('a'), null);
+  assert.ok('b' in stored);
+
+  // A too-early position is not stored at all.
+  const before = Object.keys(stored).length;
+  store.save('c', 4);
+  assert.equal(Object.keys(stored).length, before);
 });

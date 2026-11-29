@@ -11,14 +11,17 @@ import { createPanelState } from './panel-state.js';
 import { commentKitFields, commentKitTab } from './settings.js';
 import { createTranscriptCache } from './transcript.js';
 
-const CACHE_KEY = 'yp_comment_cache_v1';
-
 let settings;
 let panelState;
 let session;
 let identity;
 let reported = false;
-const cache = createCommentCache(() => getValue(CACHE_KEY), (value) => setValue(CACHE_KEY, value));
+// One storage key per video (plus a small index): a save re-serialises only the
+// video that changed instead of every cached video.
+const cache = createCommentCache(
+  (key) => getValue(key),
+  (key, value) => setValue(key, value),
+);
 const transcripts = createTranscriptCache();
 
 function release(persist = false) {

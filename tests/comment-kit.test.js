@@ -445,13 +445,61 @@ test('extraction associates loaded replies and discards nodes left by a previous
   assert.equal(topLevel.nodes.has('reply'), false);
 });
 
+/** In-memory keyed storage with the same semantics as GM_getValue/GM_setValue. */
+function memoryStorage(initial = {}) {
+  const values = { ...initial };
+  return {
+    values,
+    read: (key) => (values[key] === undefined ? null : structuredClone(values[key])),
+    write: (key, value) => { values[key] = structuredClone(value); return true; },
+  };
+}
+
 test('existing comment cache entries can restore both present and missing avatars', () => {
   const avatarUrl = 'https://yt3.ggpht.com/avatar=s48';
-  let stored;
-  const cache = createCommentCache(() => stored, (value) => { stored = structuredClone(value); }, () => 10);
+  const store = memoryStorage();
+  const cache = createCommentCache(store.read, store.write, () => 10);
   cache.put('video', [{ ...fresh, avatarUrl }, reply]);
-  delete stored.videos.video.comments[1].avatarUrl;
+  delete store.values['yp_comment_cache_v1_video'].comments[1].avatarUrl;
   assert.deepEqual(cache.get('video').map((item) => item.avatarUrl), [avatarUrl, '']);
+});
+
+test('the cache writes only the video that changed, not every stored video', () => {
+  const store = memoryStorage();
+  const writes = [];
+  const cache = createCommentCache(store.read, (key, value) => {
+    writes.push(`${key}:${value?.comments?.length ?? 'index'}`);
+    return store.write(key, value);
+  }, () => 10);
+  cache.put('first', comments);
+  cache.put('second', comments);
+  writes.length = 0;
+  cache.put('first', comments);
+  // One entry write for `first` plus the small index; `second` is untouched.
+  assert.deepEqual(writes.map((entry) => entry.slice(0, entry.lastIndexOf(':'))).sort(), [
+    'yp_comment_cache_index_v1', 'yp_comment_cache_v1_first',
+  ]);
+  assert.equal(store.values['yp_comment_cache_v1_second'].comments.length, comments.length);
+});
+
+test('a single-video cache entry stays independent of the index', () => {
+  const store = memoryStorage();
+  const cache = createCommentCache(store.read, store.write, () => 10);
+  cache.put('video', comments);
+  assert.equal(store.values['yp_comment_cache_index_v1'].version, 2);
+  assert.equal(store.values['yp_comment_cache_v1_video'].comments.length, comments.length);
+  assert.deepEqual(cache.get('video').map(({ id }) => id), comments.map(({ id }) => id));
+});
+
+test('an old single-blob cache document is ignored instead of trusted', () => {
+  const store = memoryStorage({
+    yp_comment_cache_v1: { version: 1, videos: { legacy: { at: 5, usedAt: 5, comments } } },
+  });
+  const cache = createCommentCache(store.read, store.write, () => 10);
+  assert.equal(cache.get('legacy'), null);
+  cache.put('fresh', comments);
+  assert.equal(store.values['yp_comment_cache_v1_legacy'], undefined, 'nothing migrates a v1 blob');
+  assert.equal(cache.get('fresh').length, comments.length);
 });
 
 test('native translation uses the actual enabled button inside the renderer', () => {
@@ -469,36 +517,41 @@ test('native translation uses the actual enabled button inside the renderer', ()
 });
 
 test('persistent comment cache expires, discards corrupt entries and evicts least recently used videos', () => {
-  let value = { version: 9 };
+  const store = memoryStorage({ yp_comment_cache_v1: { version: 9 } });
   let now = 10;
-  const cache = createCommentCache(() => value, (next) => { value = structuredClone(next); }, () => now);
+  const cache = createCommentCache(store.read, store.write, () => now);
   assert.equal(cache.get('unknown'), null);
   cache.put('old', comments);
-  for (let i = 0; i < 49; i++) {
+  // Fill past the storage budget (20 videos) so the first one has to go.
+  for (let i = 0; i < 24; i++) {
     now++;
     cache.put(`v${i}`, comments);
   }
   now++;
-  cache.get('old');
+  cache.get('v23'); // refresh the newest so the oldest stays the LRU victim
   cache.put('new', comments);
-  assert.equal(cache.get('v0'), null);
-  assert.equal(cache.get('old').length, 3);
-  assert.equal(Object.keys(value.videos).length, 50);
+  assert.equal(cache.get('v0'), null, 'the least recently used video is evicted');
+  assert.equal(cache.get('old'), null, 'the very first video is gone too');
+  assert.equal(cache.get('v23').length, 3, 'the recently used video survives');
+  assert.equal(Object.keys(store.values['yp_comment_cache_index_v1'].videos).length, 20);
+  assert.equal(store.values['yp_comment_cache_v1_v0'], null, 'an evicted entry is deleted');
   now += 86400000;
-  assert.equal(cache.get('old'), null);
+  assert.equal(cache.get('v23'), null, 'expired entries are not returned');
   cache.put('many', Array.from({ length: 2001 }, (_, order) => ({ ...comments[0], id: String(order), order })));
   assert.equal(cache.get('many').length, 2000);
 });
 
-test('an open tab preserves videos captured by a second tab', () => {
-  let stored;
-  const create = () => createCommentCache(() => stored, (next) => { stored = structuredClone(next); }, () => 10);
+test('a second tab keeps the videos it captured and sees the first tab entries', () => {
+  const store = memoryStorage();
+  const create = () => createCommentCache(store.read, store.write, () => 10);
   const first = create();
   const second = create();
   first.put('first', comments);
   second.put('second', comments);
   first.put('third', comments);
-  assert.deepEqual(Object.keys(stored.videos).sort(), ['first', 'second', 'third']);
+  assert.deepEqual(Object.keys(store.values['yp_comment_cache_index_v1'].videos).sort(),
+    ['first', 'second', 'third']);
+  assert.equal(second.get('first').length, comments.length, 'a stale in-memory index re-reads the entry');
 });
 
 test('filters, sorts and picks only the matching comments', () => {

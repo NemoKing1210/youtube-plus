@@ -15,9 +15,16 @@ let cfg = null;
 
 function render() {
   try {
+    const style = document.getElementById(STYLE_ID);
+    if (cfg?.enabled !== true) {
+      // Disabling the feature should leave no trace: remove the sheet rather
+      // than keep an empty one for the rest of the page's life.
+      style?.remove();
+      return;
+    }
     const css = buildCardsCss(cfg);
-    const style = ensureStyle(STYLE_ID);
-    if (style.textContent !== css) style.textContent = css;
+    const node = ensureStyle(STYLE_ID);
+    if (node.textContent !== css) node.textContent = css;
   } catch (error) {
     logError(Codes.CARDS_APPLY, 'video card render failed', { error });
   }

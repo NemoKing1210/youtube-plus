@@ -22,6 +22,18 @@ test('int rounds, clamps and falls back', () => {
   assert.equal(normalizeField(spec, 'nope'), 5);
 });
 
+test('int ignores non-numbers instead of clamping them to the minimum', () => {
+  // `Number(null)`, `Number('')` and `Number([])` are all 0, which used to be
+  // clamped up to `min`. An imported backup with `null` therefore turned a
+  // threshold of 4 into 1 and hid ordinary comments.
+  const spec = field.int(4, { min: 1, max: 20 });
+  for (const raw of [null, undefined, '', [], [7], true, false, {}, '12', ' 3 ']) {
+    assert.equal(normalizeField(spec, raw), 4, `${JSON.stringify(raw)} must fall back to the default`);
+  }
+  assert.equal(normalizeField(spec, 12), 12);
+  assert.equal(normalizeField(spec, -3), 1);
+});
+
 test('string trims, caps and falls back', () => {
   const spec = field.string('', { maxLength: 5 });
   assert.equal(normalizeField(spec, '  abcdef  '), 'abcde');

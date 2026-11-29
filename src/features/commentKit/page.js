@@ -4,7 +4,8 @@ import { on } from '../../core/bus.js';
 import { updateFeatureSettings } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
-import { debounce, isOwnNode } from '../../utils/dom.js';
+import { debounce } from '../../utils/dom.js';
+import { nativeRelevantChanges } from './changes.js';
 import { getFilterAction, getFilterRevision, isFilterActive } from '../commentFilter/filter.js';
 import { openSettings } from '../settings/panel.js';
 import { disposeTargetsWithin } from '../translate/controller.js';
@@ -57,11 +58,6 @@ function recordsMatch(previous, next) {
     const replacement = next[index];
     return Object.keys(record).every((key) => record[key] === replacement[key]);
   });
-}
-
-function nativeChanges(records) {
-  return records.some(({ target, type, addedNodes, removedNodes }) => !isOwnNode(target)
-    && (type !== 'childList' || [...addedNodes, ...removedNodes].some((node) => !isOwnNode(node))));
 }
 
 export function createCommentPage({ page, id, watch }, panelState, cache, transcripts) {
@@ -140,6 +136,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   function syncPanel() {
     if (!panel) return;
+    // Every branch of this function reads layout (the native continuation's
+    // position, the player), so compute the load state once per sync instead
+    // of once per field below.
+    const state = section ? loadState() : { targetNode: null };
     // The header count renders after the section, so resolve the shown target
     // here instead of freezing it when loading starts.
     const target = loadingTarget > 0 ? loadTargetFor(loadingTarget, commentTotal(section)) : 0;
@@ -151,7 +151,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       filterActive: isFilterActive('panel'),
       translateRevision,
       video: watch ? page.querySelector(SEL.player)?.querySelector('video') : null,
-      commentsAvailable: Boolean(section), canLoadComments: Boolean(loadState().targetNode),
+      commentsAvailable: Boolean(section), canLoadComments: Boolean(state.targetNode),
       loading: loadingTarget > 0, loadingTarget: target, loadingCount: count, loadStalled, commentError,
     });
   }
@@ -166,7 +166,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     }
   }
 
-  const saveSnapshot = debounce(writeCache, 1000);
+  const saveSnapshot = debounce(writeCache, 5000);
 
   function refreshComments(force = false) {
     if (!section) return;
@@ -176,7 +176,11 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       const { comments: next, nodes } = extractComments(section, watch ? id : null, settings.includeReplies);
       commentError = false;
       const changed = !recordsMatch(comments, next);
-      if (next.length || !seeded || force) {
+      // A section that has not rendered yet never takes over the node map.
+      const takeNodes = next.length > 0 || !seeded || force;
+      const nodesDiffer = takeNodes && (commentNodes.size !== nodes.size
+        || [...nodes].some(([key, node]) => commentNodes.get(key) !== node));
+      if (takeNodes) {
         seeded = false;
         if (changed) {
           comments = reuseCommentRecords(comments, next);
@@ -187,10 +191,15 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
           }
           syncOverlays();
         }
-        if (changed || commentNodes.size !== nodes.size
-            || [...nodes].some(([key, node]) => commentNodes.get(key) !== node)) commentNodes = nodes;
+        if (changed || nodesDiffer) commentNodes = nodes;
       }
-      if (changed || previousError || panel) syncPanel();
+      // A scan that found nothing new (the common case while YouTube streams
+      // in timestamps, counters and lazy avatars) must not repaint the whole
+      // panel. Loading progress is pushed by finishLoading/syncPanel callers.
+      // The node map can change without the records changing (a row was
+      // replaced by an identical one); that must repaint too, or the next
+      // click on that row acts on a detached node.
+      if (changed || previousError || nodesDiffer) syncPanel();
       queueMicrotask(maybeAutoLoad);
     } catch (error) {
       if (!commentError) {
@@ -265,12 +274,13 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       return;
     }
     commentsObserver = new MutationObserver((records) => {
-      if (!nativeChanges(records)) return;
+      if (!nativeRelevantChanges(records)) return;
       commentChangesPending = true;
       scanComments();
     });
-    commentsObserver.observe(section, { childList: true, subtree: true, characterData: true,
-      attributes: true, attributeFilter: ['hidden', 'href', 'src', 'srcset'] });
+    // Structure only: YouTube rewrites avatar `src`, timestamps and like
+    // counters constantly, and none of that changes the extracted comment.
+    commentsObserver.observe(section, { childList: true, subtree: true });
     if (!seeded) refreshComments();
   }
 
@@ -288,7 +298,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       return;
     }
     transcript.addEventListener('change', scanTranscript, { passive: true });
-    transcriptObserver = new MutationObserver((records) => { if (nativeChanges(records)) scanTranscript(); });
+    transcriptObserver = new MutationObserver((records) => { if (nativeRelevantChanges(records)) scanTranscript(); });
     transcriptObserver.observe(transcript, { childList: true, subtree: true, characterData: true,
       attributes: true, attributeFilter: ['aria-selected'] });
     getTranscript();

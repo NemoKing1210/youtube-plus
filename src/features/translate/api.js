@@ -100,7 +100,14 @@ export function splitTextForTranslation(text, max = MAX_CHUNK_CHARS) {
       slice.lastIndexOf('？'),
     ];
     const breakAt = Math.max(...candidates);
-    const cut = breakAt > max * 0.35 ? breakAt + 1 : max;
+    let cut = breakAt > max * 0.35 ? breakAt + 1 : max;
+    // Never split a surrogate pair: two half code points sent to the provider
+    // arrive as replacement characters. Pull the cut back one unit instead.
+    if (cut < rest.length) {
+      const last = rest.charCodeAt(cut - 1);
+      const next = rest.charCodeAt(cut);
+      if (last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) cut -= 1;
+    }
     chunks.push(rest.slice(0, cut));
     rest = rest.slice(cut);
   }

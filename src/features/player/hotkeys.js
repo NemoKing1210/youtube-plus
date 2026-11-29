@@ -19,6 +19,9 @@ function applyRate(player, video, rate) {
 }
 
 function onKeyDown(event) {
+  // A held key repeats keydown; stepping the speed on every repeat would
+  // race through the whole range in a fraction of a second.
+  if (event.repeat) return;
   if (event.ctrlKey || event.metaKey) return;
   if (isTyping(event.target)) return;
   if (document.querySelector('#yp-settings-root, .yp-confirm-overlay')) return;

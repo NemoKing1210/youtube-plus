@@ -4,6 +4,7 @@ import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
 import { openSettings } from '../settings/panel.js';
 import { translateText } from './api.js';
+import { createAutoRunner } from './auto.js';
 import {
   ATTR,
   AUTO_MAX_INFLIGHT,
@@ -46,38 +47,17 @@ const activeTargets = new Set();
 /* ------------------------------------------------------------------ */
 
 let visibilityObserver = null;
-const autoQueue = [];
-let autoInflight = 0;
+
+const autoRunner = createAutoRunner({
+  maxInflight: AUTO_MAX_INFLIGHT,
+  run: (target) => target.request(),
+});
 
 function isAutoMode() {
   return cfg().translateMode === 'auto';
 }
 
-function pumpAutoQueue() {
-  while (autoInflight < AUTO_MAX_INFLIGHT && autoQueue.length) {
-    const target = autoQueue.shift();
-    if (!target || target.disposed) continue;
-    const state = target.session();
-    state.queued = false;
-    if (state.done || state.open || state.status === 'loading') continue;
-    if (state.retryAt > Date.now()) continue;
-    autoInflight += 1;
-    Promise.resolve(target.request()).finally(() => {
-      autoInflight = Math.max(0, autoInflight - 1);
-      pumpAutoQueue();
-    });
-  }
-}
-
-function enqueueAuto(target) {
-  const state = target.session();
-  if (state.done || state.open || state.status === 'loading' || state.queued) return;
-  if (state.retryAt > Date.now()) return;
-  state.queued = true;
-  autoQueue.push(target);
-  pumpAutoQueue();
-}
-
+/** Start observing an element for automatic translation. */
 function ensureVisibilityObserver() {
   if (visibilityObserver) return visibilityObserver;
   visibilityObserver = new IntersectionObserver(
@@ -86,7 +66,7 @@ function ensureVisibilityObserver() {
       for (const entry of entries) {
         if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) continue;
         const target = observedTargets.get(entry.target);
-        if (target) enqueueAuto(target);
+        if (target) autoRunner.enqueue(target);
       }
     },
     { root: null, rootMargin: '0px', threshold: 0 },
@@ -97,15 +77,27 @@ function ensureVisibilityObserver() {
 /** @type {WeakMap<Element, object>} */
 let observedTargets = new WeakMap();
 
+/**
+ * Observe `element` for `target`. Called on every scan, and a re-rendered
+ * Comment Kit row hands the same element a new target: the map must always
+ * point at the current target, or the old (disposed) one stays there forever.
+ */
 export function observeAuto(target, element) {
-  if (!element || observedTargets.has(element)) return;
+  if (!element || target?.disposed) return;
+  const known = observedTargets.get(element);
+  if (known && known !== target) {
+    // The row was recycled for a new comment: the old target must not
+    // unobserve this element when it is disposed, or the new target goes dark.
+    known.observedElement = null;
+  }
   observedTargets.set(element, target);
-  ensureVisibilityObserver().observe(element);
+  target.observedElement = element;
+  if (!known) ensureVisibilityObserver().observe(element);
 }
 
 export function stopAuto() {
-  autoQueue.length = 0;
-  // Do not reset `autoInflight`: requests already in flight still settle.
+  autoRunner.clear();
+  // Do not reset the in-flight counter: requests already in flight still settle.
   visibilityObserver?.disconnect();
   visibilityObserver = null;
   // A later re-enable must be able to observe the same comment nodes again.
@@ -224,6 +216,8 @@ export function createTarget(options) {
     anchor,
     button,
     disposed: false,
+    /** Element passed to `observeAuto`, unobserved again on dispose. */
+    observedElement: null,
     session: () => state,
     syncFromSession,
     request,
@@ -422,7 +416,10 @@ export function createTarget(options) {
     const promise = translateText(text, targetLang())
       .then((resultValue) => {
         applyResult(resultValue, text);
-        state.retryAt = 0;
+        // `applyResult` may flag "already in the target language" with an
+        // infinite retry delay. That is permanent for this text: clearing it
+        // here would make every later scan queue the same comment again.
+        if (Number.isFinite(state.retryAt)) state.retryAt = 0;
       })
       .catch((error) => {
         if (error?.message === 'missing-config') {
@@ -453,14 +450,24 @@ export function createTarget(options) {
   function requestAuto() {
     if (disposed || !isAutoMode() || state.done) return;
     if (state.open || state.status === 'loading') return;
-    enqueueAuto(target);
+    autoRunner.enqueue(target);
   }
 
   function dispose() {
     if (disposed) return;
     disposed = true;
     target.disposed = true;
-    autoQueue.splice(0, autoQueue.length, ...autoQueue.filter((item) => item !== target));
+    autoRunner.remove(target);
+    // An IntersectionObserver holds a strong reference to its element until
+    // it is told to forget it, so a disposed target must stop being observed.
+    if (target.observedElement) {
+      const element = target.observedElement;
+      visibilityObserver?.unobserve(element);
+      target.observedElement = null;
+      // Otherwise a later target on the same element would think it is still
+      // observed and never call `observe()` again.
+      if (observedTargets.get(element) === target) observedTargets.delete(element);
+    }
     clearResult();
     button.remove();
     const targets = targetsByKey.get(key);

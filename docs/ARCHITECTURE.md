@@ -444,7 +444,8 @@ forced background.
 `MutationObserver`; a forced value commits `data-yp-theme` itself and still
 emits `theme`, so every other consumer follows. Applying is guarded against
 re-entry, because committing a forced theme emits synchronously into the same
-listener.
+listener. Listeners live in a `Set`, so `observeTheme` can be called more than
+once and every returned disconnect removes only its own listener.
 
 `settings-preview.js` draws the miniature: it derives the palette and writes
 the same roles as `--yd-*` variables, so the preview and the real panel cannot
@@ -634,7 +635,8 @@ panel is destroyed, so sessions outlive rows but nodes do not leak.
 
 `api.js` is the only network path: language-filter check, cache lookup,
 in-flight dedupe, `splitTextForTranslation` (paragraph → sentence → CJK
-boundary, no character loss, `MAX_CHUNK_CHARS`), provider dispatch, result
+boundary, no character loss, `MAX_CHUNK_CHARS`, and never between the two
+halves of a surrogate pair), provider dispatch, result
 merge and `setCached`. `providers/registry.js` declares the six providers and
 their credential schema; each client module maps the shared request to its
 endpoint. `cache.js` persists into GM storage behind a soft 1.5 MB budget with
@@ -647,11 +649,15 @@ codes.
 change, language chip editors, cache meter with a confirm-clear) and the Cache
 tab; `settings-preview.js` is the live miniature at the top of the tab. The
 feature registers at order 50. `apply()` resets sessions only when the target
-language, the provider or its config, or the language filters change, stops the
-automatic queue when leaving automatic mode, and rescans the page. Automatic
-mode uses one `IntersectionObserver` and a queue capped at
-`AUTO_MAX_INFLIGHT` (2) requests, with `AUTO_RETRY_MS` (60 s) before a failed
-target is retried.
+language, the provider or the language filters change (editing the current
+provider's key does not), stops the automatic queue when leaving automatic
+mode, and rescans the page. Automatic mode uses one `IntersectionObserver`;
+`auto.js` owns the queue capped at `AUTO_MAX_INFLIGHT` (2) requests,
+`AUTO_RETRY_MS` (60 s) before a failed target is retried, and the `queued` flag
+`stopAuto()` clears. A target remembers the element it is observed on, so
+`dispose()` unobserves it: the observer holds a strong reference to its
+element, and a Comment Kit row recycled for another comment would otherwise
+keep firing for the dead target.
 
 ## Verified selectors and platform facts
 

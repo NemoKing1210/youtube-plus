@@ -366,6 +366,44 @@ _None._
 
 ## Done
 
+### YP-T-072 — Harden the comment scan path and the small per-scan costs
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** commentKit
+- **Depends on:** YP-T-018, YP-T-069
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Loading comments made the Comments panel lag. Every YouTube
+  mutation batch re-extracted the whole comment list several times, the
+  filter classifier ran twice per render, and the persisted comment cache was
+  one blob re-serialised on every save. The audit also found small
+  correctness defects along the same path.
+- **Plan:** `docs/superpowers/plans/2026-11-29-comment-scan-performance.md`.
+  Measured first, then changed: MutationObserver scope narrowed to
+  `childList`, `syncPanel` gated behind a real change, store-identity reuse
+  and one `classificationFor` map per render, per-video cache keys with a
+  20-video cap, the detector memo raised to 4096, the native stylesheet
+  written once, and the native translate marks skipped when present.
+- **Acceptance criteria:**
+  - [x] A 2000-comment render classifies once per render, not twice.
+  - [x] A comment edited in place still refreshes in the panel.
+  - [x] The comment cache keeps per-video entries, honours the TTL and caps
+        at 20 videos; a legacy blob is ignored, never thrown.
+  - [x] Automatic translation unobserves released elements and a stop clears
+        the `queued` flag; a comment already in the target language is never
+        re-queued.
+  - [x] Editing the current provider's settings no longer drops open
+        translations.
+  - [x] `npm test && npm run ci` passes and the artifacts are rebuilt.
+- **Verification:** `npm test` (401 tests), `npm run ci`; local benchmarks in
+  `tmp/`: detector 6.4 ms cold / 14.3 ms for the two-pass render pattern over
+  2000 comments; comment cache 50 videos = 120 ms and 37 MB written across
+  per-video keys (780 KB for the largest single value, 524 B index);
+  `reconcileChildren` reuses 5000 unchanged rows.
+- **Notes:** Behaviour-preserving apart from the fixes listed in CHANGELOG
+  0.27.2; no locale keys added.
+
 ### YP-T-071 — Keep thumbnail clicks working with the hover preview hidden
 
 - **Status:** Done

@@ -78,6 +78,62 @@ on('commentFilter:allowed', (author) => {
   applyPreview();
 });
 
+// Every label in the open rail was translated when it was rendered. Switching
+// the UI language (a live preview applies it immediately) leaves the rail in
+// the old language and the search index matching old words, so re-translate
+// the static chrome and rebuild both. Deferred: this fires inside the change
+// handler of the control being rebuilt.
+on('settings:general', (next, prev) => {
+  if (next.language === prev?.language) return;
+  queueMicrotask(() => {
+    if (!state) return;
+    relabelChrome();
+    state.search.index = null;
+    rerenderAll();
+    if (state.search.input.value) renderResults();
+  });
+});
+
+const setText = (node, text) => {
+  if (node && node.textContent !== text) node.textContent = text;
+};
+const setLabel = (node, label) => {
+  if (!node) return;
+  if (node.getAttribute('aria-label') !== label) node.setAttribute('aria-label', label);
+  if (node.title !== label) node.title = label;
+};
+
+/**
+ * Re-translate the parts of the rail built once at open: the tab labels, the
+ * search field, the footer buttons and the accessible names. Panels are
+ * rebuilt separately by `rerenderAll`.
+ */
+function relabelChrome() {
+  if (!state) return;
+  const { strip, chrome } = state;
+  for (const button of strip.querySelectorAll('[data-yp-tab]')) {
+    const tab = state.tabs.find((candidate) => candidate.id === button.dataset.ypTab);
+    if (!tab) continue;
+    setText(button.querySelector('.yp-settings__tab-label'), t(tab.titleKey));
+    applyNavBadge(button, tab);
+  }
+  const { input, clear, results, empty } = state.search;
+  setLabel(input, t('panel.search'));
+  input.placeholder = t('panel.search');
+  setLabel(clear, t('panel.searchClear'));
+  results.setAttribute('aria-label', t('panel.search'));
+  setText(empty.querySelector('.yp-hits__empty-title'), t('panel.searchEmpty'));
+  setText(empty.querySelector('.yp-hits__empty-hint'), t('panel.searchEmptyHint'));
+  setText(empty.querySelector('.yp-hits__empty-action'), t('panel.searchClear'));
+  setLabel(chrome.close, t('common.close'));
+  setText(chrome.statusText, t('panel.preview'));
+  chrome.status.title = t('panel.previewHint');
+  setText(chrome.reset, t('common.reset'));
+  setText(chrome.cancel, t('common.cancel'));
+  setText(chrome.save, t('common.save'));
+  setLabel(chrome.resizer, t('panel.resize'));
+}
+
 const cloneSettings = (settings) => JSON.parse(JSON.stringify(settings));
 
 /* ------------------------------------------------------------------ */
@@ -157,7 +213,8 @@ function syncDockMode() {
   state.root.classList.toggle('is-compact', compact);
   document.documentElement.classList.add('yp-settings-docked');
   setVar('--yp-settings-dock', `${dockOffset(state.width, layoutWidth())}px`);
-  moveInk();
+  // Compact mode hides the tab labels, which changes the pill's geometry.
+  moveInk({ force: true });
 }
 
 function applyWidth(width, { persist = false } = {}) {
@@ -211,7 +268,10 @@ function tabButton(tab, active) {
  */
 function applyNavBadge(button, tab) {
   const badge = typeof tab.navBadge === 'function' ? tab.navBadge(state?.draft) || '' : '';
-  button.title = badge ? `${t(tab.titleKey)} · ${badge}` : t(tab.titleKey);
+  const title = badge ? `${t(tab.titleKey)} · ${badge}` : t(tab.titleKey);
+  // `title =` re-parses the attribute even when unchanged; this runs for every
+  // tab on every draft edit.
+  if (button.title !== title) button.title = title;
   const glyph = button.querySelector('.yp-settings__tab-icon');
   let dot = glyph?.querySelector('.yp-settings__tab-dot');
   if (badge && !dot && glyph) {
@@ -301,11 +361,18 @@ function ensurePanel(tab) {
  * Park the sliding pill on the active tab. `offsetTop`/`offsetHeight` are read
  * from the rail, so the pill follows the tabs through label wrapping, the
  * compact rail and the rail's own scrolling.
+ *
+ * Both reads force layout, and the resizer calls this on every drag frame, so
+ * the result is cached per tab and rail mode (the only two things that move it
+ * — tab labels never wrap) and a drag frame is a no-op.
  */
-function moveInk() {
+function moveInk({ force = false } = {}) {
   if (!state?.ink) return;
+  const key = `${state.active}|${state.compact ? 'compact' : 'wide'}`;
+  if (!force && state.inkKey === key) return;
   const active = state.strip.querySelector('.yp-settings__tab.is-active');
   if (!active) return;
+  state.inkKey = key;
   state.ink.style.height = `${active.offsetHeight}px`;
   state.ink.style.transform = `translateY(${active.offsetTop}px)`;
 }
@@ -317,7 +384,6 @@ function activateTab(tabId) {
   if (state.active !== tabId) setValue(SETTINGS_TAB_KEY, tabId);
   state.active = tabId;
   ensurePanel(tab);
-
   state.strip.querySelectorAll('[data-yp-tab]').forEach((button) => {
     const on = button.dataset.ypTab === tabId;
     button.classList.toggle('is-active', on);
@@ -330,7 +396,7 @@ function activateTab(tabId) {
     entry.panel.classList.toggle('is-active', on);
     entry.panel.hidden = !on;
   }
-  moveInk();
+  moveInk({ force: true });
   state.body.scrollTop = 0;
   updateHeader();
   // Rendering a tab may have consumed its badge (the Updates tab marks the
@@ -345,6 +411,8 @@ function activateTab(tabId) {
 function rerenderAll() {
   if (!state) return;
   const focusWasInPane = state.body.contains(document.activeElement);
+  // Rebuilt structure and freshly translated labels can move the pill.
+  state.inkKey = null;
   for (const { panel } of state.rendered.values()) panel.remove();
   for (const button of state.strip.querySelectorAll('[data-yp-tab]')) {
     button.removeAttribute('aria-controls');
@@ -870,6 +938,11 @@ function buildPanel(tabs, active) {
   return {
     root, rail, strip, ink, body, tabTitle, tabBadge, status, resizer,
     search: searchUi.search,
+    // Built once at open, re-translated in place on a language switch.
+    chrome: {
+      close, status, statusText: status.querySelector('.yp-settings__status-text'),
+      reset: resetButton, cancel: cancelButton, save: saveButton, resizer,
+    },
   };
 }
 
@@ -912,6 +985,8 @@ export function openSettings(tabId) {
     wanted: getValue(SETTINGS_DOCK_KEY, DOCK_DEFAULT),
     width: remembered,
     compact: false,
+    /** Cache key for `moveInk`; see there. */
+    inkKey: null,
   };
   emit('panel:state', true);
 

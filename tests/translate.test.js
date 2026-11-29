@@ -87,6 +87,19 @@ test('long text is split on paragraph and sentence boundaries without losing cha
   assert.ok(cjkChunks.length > 1);
 });
 
+test('a split never cuts a surrogate pair in half', () => {
+  // Emoji are two UTF-16 units; a cut between them sends two broken glyphs.
+  const emoji = `${'🙂'.repeat(60)} tail`;
+  const chunks = splitTextForTranslation(emoji, 41);
+  assert.equal(chunks.join(''), emoji);
+  for (const chunk of chunks) {
+    const first = chunk.charCodeAt(0);
+    const last = chunk.charCodeAt(chunk.length - 1);
+    assert.ok(!(last >= 0xd800 && last <= 0xdbff), 'chunk must not end on a high surrogate');
+    assert.ok(!(first >= 0xdc00 && first <= 0xdfff), 'chunk must not start on a low surrogate');
+  }
+});
+
 test('every provider declares a valid id and Google needs no credentials', () => {
   assert.equal(PROVIDER_IDS.length, TRANSLATION_PROVIDERS.length);
   assert.equal(new Set(PROVIDER_IDS).size, PROVIDER_IDS.length);

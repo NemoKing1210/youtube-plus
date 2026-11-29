@@ -6,6 +6,7 @@ import { bindPlayerHotkeys, unbindPlayerHotkeys } from './hotkeys.js';
 import { applyLoop } from './loop.js';
 import { qualityLevel } from './quality.js';
 import { clearPosition, restorePosition, savePosition } from './resume.js';
+import { resumeStep } from './positions.js';
 import { clampVolume, shouldPersistVolume, volumeFromPercent } from './volume.js';
 
 /**
@@ -93,12 +94,28 @@ function applyQuality(player) {
   }, QUALITY_VERIFY_MS);
 }
 
+function isAdPlaying(player) {
+  try {
+    return player?.classList?.contains('ad-showing') === true
+      || player?.classList?.contains('ad-interrupting') === true;
+  } catch {
+    return false;
+  }
+}
+
 function applyResume(player, video) {
-  if (state.restoreAttempted) return;
   const duration = Number(player?.getDuration?.() ?? video?.duration);
-  if (!Number.isFinite(duration)) return;
+  // Do not latch while an ad is on: the ad reuses this <video> with its own
+  // short duration, and once latched the real video would never be restored.
+  const step = resumeStep({
+    done: state.restoreAttempted,
+    resume: cfg?.resume === true,
+    ad: isAdPlaying(player),
+    duration,
+  });
+  if (step === 'wait') return;
   state.restoreAttempted = true;
-  if (!cfg?.resume) return;
+  if (step === 'skip') return;
   if (restorePosition(player, video, state.videoId)) {
     logInfo('player', 'position restored', { videoId: state.videoId });
   }

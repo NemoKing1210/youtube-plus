@@ -143,6 +143,17 @@ function clearNode(node) {
   REVISIONS.delete(node);
 }
 
+/** Written once per page: re-assigning identical text re-parses the sheet and
+ * invalidates style for every marked comment on each ~350 ms scan. */
+let cssWritten = false;
+
+function ensureNativeStyle() {
+  if (cssWritten) return;
+  const node = ensureStyle('yp-comment-filter-style');
+  if (node.textContent !== NATIVE_CSS) node.textContent = NATIVE_CSS;
+  cssWritten = true;
+}
+
 /**
  * Mark the native YouTube comments that match the filter. Idempotent: a
  * WeakMap keyed by revision, author, text and mode skips unchanged items.
@@ -158,7 +169,7 @@ export function syncNative(root = document) {
     clearNative(scope);
     return;
   }
-  ensureStyle('yp-comment-filter-style').textContent = NATIVE_CSS;
+  ensureNativeStyle();
   const seen = new Set();
   for (const node of commentItems(section)) {
     if (isOwnNode(node)) continue;
@@ -207,5 +218,10 @@ export function clearNative(root = document) {
   if (!scope?.querySelectorAll) return;
   for (const node of scope.querySelectorAll(STALE)) clearNode(node);
   for (const node of scope.querySelectorAll(`.${NOTICE}, .${BADGE}`)) node.remove();
-  ensureStyle('yp-comment-filter-style').textContent = '';
+  // Runs on every scan while the filter is inactive; re-assigning `''` to an
+  // already empty sheet re-parses it every ~350 ms for nothing.
+  if (cssWritten) {
+    ensureStyle('yp-comment-filter-style').textContent = '';
+    cssWritten = false;
+  }
 }

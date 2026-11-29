@@ -84,7 +84,7 @@ test('the shell is a non-modal, resizable, remembered dock', () => {
   assert.match(panelSource, /SETTINGS_DOCK_KEY/);
   assert.match(panelSource, /getValue\(SETTINGS_DOCK_KEY/);
   assert.match(panelSource, /setValue\(SETTINGS_DOCK_KEY/);
-  assert.match(panelSource, /function moveInk\(\)/);
+  assert.match(panelSource, /function moveInk\(/);
   assert.match(panelSource, /function cancelClosing\(\)/);
   assert.match(panelSource, /header\.append\(heading, searchUi\.row, close\)/);
   assert.match(panelSource, /strip\.(?:append|appendChild)\(ink/);
@@ -149,4 +149,16 @@ test('fixed YouTube and Comment Kit surfaces move with the page shift', () => {
 
 test('the guide entry toggles the dock', () => {
   assert.match(indexSource, /isSettingsOpen\(\)\s*\?\s*closeSettings\(\)\s*:\s*openSettings\(\)/);
+});
+
+test('a UI language switch re-translates the open rail', () => {
+  // The tab labels, search field and footer are built once when the rail
+  // opens, so a language switch has to relabel them in place; the tab bodies
+  // and the search index are rebuilt.
+  assert.match(panelSource, /on\('settings:general'/);
+  assert.match(panelSource, /function relabelChrome\(\)/);
+  assert.match(panelSource, /relabelChrome\(\);\s*\n\s*state\.search\.index = null;/);
+  assert.match(panelSource, /chrome: \{/);
+  assert.match(panelSource, /setText\(button\.querySelector\('\.yp-settings__tab-label'\)/);
+  assert.match(panelSource, /input\.placeholder = t\('panel\.search'\)/);
 });

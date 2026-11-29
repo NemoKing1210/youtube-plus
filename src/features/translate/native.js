@@ -91,7 +91,9 @@ function nativeTranslateControl(item) {
 function markNativeControls(item) {
   // YouTube mounts its translate control inside the action row but often keeps
   // it at zero size until hover, so mark it even while `getClientRects()` is
-  // empty: our CSS hides it the moment it appears.
+  // empty: our CSS hides it the moment it appears. Skip the query when the
+  // mark is already there (every scan visits every comment).
+  if (item?.querySelector?.(`[${ATTR.native}]`)) return;
   const control = nativeTranslateControl(item);
   if (control) control.setAttribute(ATTR.native, '1');
 }
@@ -209,7 +211,12 @@ export function createNativeTranslator() {
     const live = new Set();
     for (const section of visibleCommentSections()) {
       for (const item of section.querySelectorAll(SEL.commentItem)) {
-        if (item.closest('[hidden]') || !visible(item)) continue;
+        // Our decoration lives inside `#action-menu`, so the node keeps a
+        // nonzero box. Only an already-decorated row that collapsed needs the
+        // forced-layout check; an undecorated row does not (and one that is
+        // still rendering gets picked up by the next debounced scan).
+        if (item.closest('[hidden]')) continue;
+        if (comments.has(item) && !visible(item)) continue;
         if (scanCommentItem(item)) live.add(item);
       }
     }

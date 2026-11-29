@@ -67,8 +67,11 @@ registerFeature({
 
     if (prev) {
       const languageChanged = prev.targetLang !== next.targetLang;
-      const providerChanged = prev.provider !== next.provider
-        || JSON.stringify(prev.providerConfig) !== JSON.stringify(next.providerConfig);
+      // Only a provider switch invalidates stored translations. Editing the
+      // current provider's configuration (an API key field is saved on every
+      // change) would otherwise wipe every open session, including the result
+      // the user is reading.
+      const providerChanged = prev.provider !== next.provider;
       const filtersChanged = JSON.stringify(prev.langAllowlist) !== JSON.stringify(next.langAllowlist)
         || JSON.stringify(prev.langBlocklist) !== JSON.stringify(next.langBlocklist);
       if (languageChanged || providerChanged || filtersChanged) resetSessions();

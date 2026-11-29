@@ -79,7 +79,14 @@ export function createNumber({ label, hint, value, min, max, step, onChange }) {
       control.value = String(value ?? '');
       return;
     }
-    onChange(next);
+    // Clamp in the field so the shown value and the preview agree; the schema
+    // would otherwise normalize a typed 999 while the box still shows 999.
+    const clamped = Math.min(
+      Number.isFinite(max) ? max : Number.POSITIVE_INFINITY,
+      Math.max(Number.isFinite(min) ? min : Number.NEGATIVE_INFINITY, next),
+    );
+    if (control.value !== String(clamped)) control.value = String(clamped);
+    onChange(clamped);
   };
   control.addEventListener('change', commit);
   row.append(textBlock(control, label, hint), control);

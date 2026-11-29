@@ -4,6 +4,40 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.27.2] - 2026-11-29
+
+### Changed
+
+- **Comments panel** stays responsive while comments load. The panel no longer
+  re-extracts the comment list three to eight times per YouTube mutation
+  batch, and the filter classifier runs once per render instead of twice. The
+  comment cache is stored per video instead of one large blob, so saving a
+  page no longer re-serialises every cached video, and it keeps the 20 most
+  recently used videos instead of 50.
+- **Automatic translation** stops watching elements it has released. A
+  recycled Comment Kit row used to leave the old, disposed target observed, so
+  it could keep firing; turning automatic mode back on now resumes cleanly.
+
+### Fixed
+
+- Editing the **current translation provider's settings** (for example its API
+  key) no longer discards every open or stored translation; only switching
+  provider or language does.
+- A comment already in the target language is no longer re-queued for
+  automatic translation on every pass.
+- **Resume playback** no longer restores a position into an ad, and a stored
+  position is applied once per video; saving the position no longer re-reads
+  the whole stored map on every 5-second tick.
+- **Alt+[ / Alt+]** (or the speed hotkeys) no longer race through the whole
+  speed range when the key is held down.
+- Switching the **UI language** with the settings rail open now relabels the
+  rail (tabs, search field and footer), its content and the search index in the
+  new language; previously only the already-opened tab body refreshed.
+- Long text sent for translation is never split between the two halves of an
+  emoji or other surrogate pair.
+- Interface clean-up and comment-filter marks no longer touch elements YouTube
+  has left hidden from the previous page.
+
 ## [0.27.1] - 2026-11-29
 
 ### Fixed

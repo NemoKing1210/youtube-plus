@@ -4,7 +4,14 @@ import { RULES, ruleLabelKey } from './rules.js';
 
 export const DEFAULT_THRESHOLD = 4;
 
-const MAX_CACHE = 500;
+/**
+ * Classification memo. One render pass classifies every loaded comment twice
+ * (the visible list, then the filtered count), and a video can load far more
+ * comments than this; a cap below the page size made each pass evict the
+ * previous one and re-run every rule. Sized for a full 2000-comment cache plus
+ * headroom, which is still a few hundred KB of small result objects.
+ */
+const MAX_CACHE = 4096;
 const MAX_CUSTOM_PATTERN = 200;
 const INVISIBLE = /[​-‍﻿­️]/gu;
 

@@ -39,6 +39,14 @@ function markDirty() {
   revision += 1;
 }
 
+/**
+ * Mark a timestamp-only change (a sliding-TTL touch). The stored bytes are the
+ * same, so the memoized usage numbers stay valid and must not be recomputed.
+ */
+function markTouched() {
+  dirty = true;
+}
+
 export function cacheTtlMs(hours = cfg().cacheHours) {
   const value = Number(hours);
   if (!Number.isFinite(value) || value <= 0) return 0;
@@ -122,7 +130,8 @@ function scheduleTouchFlush() {
   if (touchTimer) return;
   touchTimer = setTimeout(() => {
     touchTimer = 0;
-    markDirty();
+    // Only `at` changed; the usage meter's byte count is still correct.
+    markTouched();
     persistCacheSoon();
   }, TOUCH_FLUSH_MS);
 }

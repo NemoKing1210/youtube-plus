@@ -1,6 +1,6 @@
 import { t } from '../../i18n/index.js';
 import { debounce, el } from '../../utils/dom.js';
-import { filteredCount, visibleComments } from '../commentFilter/filter.js';
+import { classificationFor, filteredCount, visibleComments } from '../commentFilter/filter.js';
 import { updateCommentRows } from './comment-row.js';
 import { paginate, threadResults } from './results.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from './search.js';
@@ -90,8 +90,11 @@ export function createCommentsView(context, announce) {
   function render(refilter = false) {
     if (refilter || !query) {
       query = options();
+      // One classification per comment for the whole render: the list, the
+      // filtered count and the empty state all read from this map.
+      const classified = classificationFor(data.comments);
       const filtered = filterComments(
-        visibleComments(data.comments, { showFiltered: data.showFiltered }), query);
+        visibleComments(data.comments, { showFiltered: data.showFiltered, results: classified }), query);
       query.error = filtered.error;
       results = sortComments(filtered.items, sort.node.value);
       displayResults = threadResults(results);
@@ -109,7 +112,8 @@ export function createCommentsView(context, announce) {
     const loading = data.loading === true;
     skeletons.hidden = !loading;
     skeletons.classList.toggle('yp-ck-skeletons-more', displayResults.length > 0);
-    const filtered = filteredCount(data.comments);
+    const classified = classificationFor(data.comments);
+    const filtered = filteredCount(data.comments, { results: classified });
     const showNote = data.filterAction === 'hide' && !data.showFiltered && filtered > 0;
     filterNote.hidden = !showNote;
     if (showNote) {
@@ -117,7 +121,7 @@ export function createCommentsView(context, announce) {
       if (filterNote.textContent !== note) filterNote.textContent = note;
     }
     const allFiltered = !data.showFiltered && data.filterAction === 'hide' && filtered > 0
-      && visibleComments(data.comments, { showFiltered: false }).length === 0;
+      && visibleComments(data.comments, { showFiltered: false, results: classified }).length === 0;
     const key = data.commentError ? 'commentKit.loadFailed'
       : query.error ? 'commentKit.regexError'
         : loading ? ''

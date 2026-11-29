@@ -78,10 +78,11 @@ export function normalizeField(spec, raw) {
     case 'enum':
       return enumValues(spec).includes(raw) ? raw : spec.default;
     case 'int': {
-      const value = Math.round(Number(raw));
-      return Number.isFinite(value)
-        ? Math.min(spec.max, Math.max(spec.min, value))
-        : spec.default;
+      // Only a real number is a number. Coercing first would turn `null`, `''`
+      // and `[]` into 0 and clamp them to `min`.
+      if (typeof raw !== 'number' || !Number.isFinite(raw)) return spec.default;
+      const value = Math.round(raw);
+      return Math.min(spec.max, Math.max(spec.min, value));
     }
     case 'string': {
       if (typeof raw !== 'string') return spec.default;

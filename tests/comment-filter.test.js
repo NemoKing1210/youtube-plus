@@ -83,6 +83,21 @@ test('the memo reuses a result but reclassifies when privilege changes', () => {
   assert.equal(owner.filtered, false);
 });
 
+test('the memo keeps a whole video of comments warm instead of thrashing', () => {
+  // A render pass classifies every loaded comment, then re-checks the visible
+  // subset for counts. A cache smaller than the page would miss on the second
+  // pass and re-run every rule for every comment.
+  const detector = createDetector(config());
+  const comments = Array.from({ length: 1200 }, (_, index) => ({
+    author: `viewer_${index}`, text: `A perfectly ordinary comment number ${index}.`,
+  }));
+  const first = comments.map((comment) => detector.classify(comment));
+  const second = comments.map((comment) => detector.classify(comment));
+  for (let index = 0; index < comments.length; index += 1) {
+    assert.equal(second[index], first[index], `result ${index} was recomputed`);
+  }
+});
+
 test('the spam TLD list includes the ported entries', () => {
   for (const tld of ['PW', 'TOP', 'XYZ', 'ICU', 'VIP']) assert.ok(SPAM_TLDS.includes(tld), tld);
 });
