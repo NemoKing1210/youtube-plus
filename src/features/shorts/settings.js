@@ -54,6 +54,7 @@ export function shortsSection() {
         type: 'number',
         path: 'maxDuration',
         labelKey: 'shorts.maxDuration',
+        hintKey: 'shorts.maxDurationHint',
         min: maxDuration.min,
         max: maxDuration.max,
         step: 1,

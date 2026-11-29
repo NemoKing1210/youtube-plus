@@ -117,12 +117,43 @@ test('the Comments preview board has two palettes, a wrap-safe stage and sample 
   assert.match(css, /@keyframes\s+yp-ck-demo-life/);
 });
 
-test('the Comments preview card stands apart from ordinary settings groups', () => {
-  assert.match(css, /:has\(\.yp-ck-demo\)\s*\{[^}]*position:\s*sticky/);
-  assert.match(css, /:has\(\.yp-ck-demo\)\s*\{[^}]*radial-gradient/);
-  assert.match(css, /:has\(\.yp-ck-demo\)\s*\{[^}]*box-shadow:\s*0 0 0 1px/);
-  assert.match(css, /:has\(\.yp-ck-demo\)::before\s*\{[^}]*linear-gradient/);
-  assert.match(css, /:has\(\.yp-ck-demo\)\s*>\s*\.yp-card__title\s*\{[^}]*--yp-primary/);
+test('the live preview card stands apart from ordinary settings groups', () => {
+  assert.match(css, /:has\(\.yp-tab-demo\)\s*\{[^}]*position:\s*sticky/);
+  assert.match(css, /:has\(\.yp-tab-demo\)\s*\{[^}]*radial-gradient/);
+  assert.match(css, /:has\(\.yp-tab-demo\)\s*\{[^}]*box-shadow:\s*0 0 0 1px/);
+  assert.match(css, /:has\(\.yp-tab-demo\)::before\s*\{[^}]*linear-gradient/);
+  assert.match(css, /:has\(\.yp-tab-demo\)\s*>\s*\.yp-card__title\s*\{[^}]*--yp-primary/);
+});
+
+test('every tab preview board dims its off state and outlines hovered samples', () => {
+  for (const board of ['.yp-player-demo', '.yp-dislikes-demo']) {
+    assert.match(
+      ruleBlock(String.raw`${board}\s+\.is-sample`),
+      /outline:\s*2px solid var\(--yp-primary\)/,
+      board,
+    );
+    assert.match(css, new RegExp(`${board.replace('.', '\\.')}\\.is-off`), board);
+  }
+  assert.match(ruleBlock(String.raw`\.yp-player-demo__frame`), /block-size:\s*190px/);
+  assert.match(ruleBlock(String.raw`\.yp-player-demo__off`), /display:\s*none/);
+  assert.match(ruleBlock(String.raw`\.yp-dislikes-demo__bar\.is-color \.yp-dislikes-demo__bar-likes`), /--yp-like/);
+  assert.match(ruleBlock(String.raw`\.yp-dislikes-demo__bar\[hidden\]`), /display:\s*none/);
+  assert.match(ruleBlock(String.raw`\.yp-rule-demo`), /border:\s*1px dashed/);
+  assert.match(ruleBlock(String.raw`\.yp-rule-demo \.is-hidden-rule`), /opacity:\s*0\.26/);
+  assert.match(ruleBlock(String.raw`\.yp-rule-demo\.is-off`), /opacity:\s*0\.55/);
+});
+
+test('the General preview board moves the toast to every corner', () => {
+  for (const position of ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right']) {
+    const block = ruleBlock(String.raw`\.yp-general-demo__toast\.is-${position}`);
+    assert.ok(block, position);
+    assert.match(block, /inset-block/);
+  }
+  assert.match(ruleBlock(String.raw`\.yp-general-demo__toast\[hidden\]`), /display:\s*none/);
+  assert.match(ruleBlock(String.raw`\.yp-general-demo__off\[hidden\]`), /display:\s*none/);
+  assert.match(ruleBlock(String.raw`\.yp-general-demo__keys`), /inline-flex/);
+  assert.match(ruleBlock(String.raw`\.yp-general-demo \.is-sample`), /outline:\s*2px solid/);
+  assert.match(ruleBlock(String.raw`\.yp-general-demo \.is-dim`), /opacity:\s*0\.32/);
 });
 
 test('the masthead entrance mirrors the native round icon controls', () => {

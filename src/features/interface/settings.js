@@ -2,6 +2,7 @@ import { field } from '../../core/schema.js';
 import { layoutColumnsControl, layoutSection } from '../layout/settings.js';
 import { shortsSection } from '../shorts/settings.js';
 import { RULES, ruleId, ruleLabelKey } from './rules.js';
+import { createRulePreview } from './settings-preview.js';
 
 /** Derive the settings fields from the rule list. */
 export function interfaceFields(rules = RULES) {
@@ -31,7 +32,8 @@ const showRulesOrColumns = (section, draft) => showRules(section) || draft.layou
 /** Group existing settings by where they apply on YouTube. */
 export function interfaceTab(rules = RULES) {
   function page(group, { controls = [], groups = [group], showIf = showRules } = {}) {
-    const hideControls = rules.filter((rule) => groups.includes(rule.group)).map((rule) => ({
+    const groupRules = rules.filter((rule) => groups.includes(rule.group));
+    const hideControls = groupRules.map((rule) => ({
       type: 'switch',
       path: ruleId(rule),
       labelKey: ruleLabelKey(rule),
@@ -41,6 +43,7 @@ export function interfaceTab(rules = RULES) {
           ? 'interface.experimentalHint'
           : undefined,
       ruleId: ruleId(rule),
+      sampleId: ruleId(rule),
       showIf: showRules,
     }));
     if (!hideControls.length && !controls.length) return null;
@@ -49,7 +52,11 @@ export function interfaceTab(rules = RULES) {
       descKey: `interface.group.${group}Desc`,
       collapsible: true,
       showIf,
-      controls: [...controls, ...hideControls],
+      controls: [
+        { type: 'custom', render: (ctx) => createRulePreview(ctx, groupRules).node },
+        ...controls,
+        ...hideControls,
+      ],
     };
   }
 
@@ -58,7 +65,7 @@ export function interfaceTab(rules = RULES) {
       titleKey: 'interface.section',
       descKey: 'interface.sectionDesc',
       controls: [
-        { type: 'switch', path: 'enabled', labelKey: 'interface.enabled' },
+        { type: 'switch', path: 'enabled', labelKey: 'interface.enabled', hintKey: 'interface.enabledHint' },
         { type: 'hint', textKey: 'interface.hint' },
       ],
     },

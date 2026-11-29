@@ -6,6 +6,7 @@ import {
   SUPPORTED_LOCALES,
   t,
 } from '../../i18n/index.js';
+import { createGeneralPreview } from './settings-preview.js';
 
 function languageOptions() {
   return [
@@ -25,13 +26,22 @@ export function generalTab() {
     icon: 'settings',
     sections: [
       {
+        titleKey: 'general.preview',
+        descKey: 'general.previewDesc',
+        controls: [
+          { type: 'custom', render: (ctx) => createGeneralPreview(ctx).node },
+        ],
+      },
+      {
         titleKey: 'general.section',
+        descKey: 'general.sectionDesc',
         controls: [
           {
             type: 'select',
             path: 'language',
             labelKey: 'general.language',
             hintKey: 'general.languageHint',
+            sampleId: 'language',
             options: () => languageOptions(),
           },
         ],
@@ -45,12 +55,14 @@ export function generalTab() {
             path: 'hotkey',
             labelKey: 'general.hotkey',
             hintKey: 'general.hotkeyHint',
+            sampleId: 'hotkey',
           },
           {
             type: 'switch',
             path: 'hotkeyHint',
             labelKey: 'general.guideTooltip',
             hintKey: 'general.guideTooltipHint',
+            sampleId: 'hotkeyHint',
           },
         ],
       },
@@ -63,12 +75,14 @@ export function generalTab() {
             path: 'toastsEnabled',
             labelKey: 'general.toastsEnabled',
             hintKey: 'general.toastsEnabledHint',
+            sampleId: 'toastsEnabled',
           },
           {
             type: 'select',
             path: 'toastPosition',
             labelKey: 'general.toastPosition',
             hintKey: 'general.toastPositionHint',
+            sampleId: 'toastPosition',
             showIf: (section) => section.toastsEnabled === true,
             options: TOAST_POSITIONS.map((position) => ({
               value: position,
@@ -80,6 +94,7 @@ export function generalTab() {
             path: 'toastDuration',
             labelKey: 'general.toastDuration',
             hintKey: 'general.toastDurationHint',
+            sampleId: 'toastDuration',
             min: 0,
             max: 120,
             step: 1,

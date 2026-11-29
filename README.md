@@ -61,7 +61,10 @@ Changes preview on the page as you make them; **Save** keeps them and
   upcoming items.
 
 Hover a switch to isolate its effect: the rule is lifted and its targets are
-outlined on the page. With live preview, every edit is already visible.
+outlined on the page. With live preview, every edit is already visible. Each
+group also opens with a miniature of the page part it changes: elements hidden
+by an enabled rule are ghosted, and hovering a switch outlines them in the
+example.
 
 #### Layout
 
@@ -91,7 +94,9 @@ its own switch, independent of the element hiding switch.
 - **Hotkeys**: `Alt+P` toggles PiP, `[` and `]` change speed by 0.25
 
 Speed is applied once per video: a speed you pick by hand is not overwritten
-until the next video.
+until the next video. The Player tab opens with a live example of the player
+that follows the values you choose; each option has a one-line description, and
+hovering it highlights the part of the example it changes.
 
 ### Shorts
 
@@ -113,6 +118,9 @@ control is absent, a read-only icon and count occupy their own slot below Like
 and inherit the appearance of the adjacent Shorts controls.
 The feature starts disabled. When enabled, it sends the ID of the current
 video to `returnyoutubedislikeapi.com` and caches results for the current session.
+The Dislikes tab opens with a live example of the rating row and tooltip; each
+option has a one-line description, and hovering it highlights the part it
+changes.
 
 ### Comments
 
@@ -205,6 +213,9 @@ rejected, as are empty and duplicate entries.
   search with `/`.
 - Search across every setting and card description, including tabs you have
   not opened; an empty result shows a hint and a one-click **Clear search**
+- The General tab opens with a live example of the settings entry, the
+  `Ctrl+M` hint and a notification in the chosen corner. It also shows the
+  drafted language, so you can see the interface language before saving.
 - Backup tab: download or copy the **saved** settings as JSON — never the
   previewed draft — then restore from a file or pasted text
 - About tab: version, repository, licence

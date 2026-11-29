@@ -40,8 +40,13 @@ export function getLocale() {
   return activeLocale;
 }
 
+/** Translate a key in a specific locale; falls back to English, then the key. */
+export function tIn(locale, key, vars) {
+  const template = TRANSLATIONS[locale]?.[key] ?? TRANSLATIONS.en[key] ?? key;
+  return vars ? fmt(template, vars) : template;
+}
+
 /** Translate a key; falls back to English, then to the key itself. */
 export function t(key, vars) {
-  const template = TRANSLATIONS[activeLocale]?.[key] ?? TRANSLATIONS.en[key] ?? key;
-  return vars ? fmt(template, vars) : template;
+  return tIn(activeLocale, key, vars);
 }

@@ -45,7 +45,7 @@ function stamp(text) {
 }
 
 export function createCommentsPreview(ctx) {
-  const board = el('div', 'yp-ck-demo');
+  const board = el('div', 'yp-ck-demo yp-tab-demo');
   board.setAttribute('aria-hidden', 'true');
 
   /* Player ------------------------------------------------------------ */

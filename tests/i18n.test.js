@@ -20,7 +20,9 @@ test('fmt substitutes named variables', () => {
 test('the language auto option follows the active locale', () => {
   configureLocale('ru');
   const general = getFeatures().find((feature) => feature.id === 'general');
-  const language = general.tabs[0].sections[0].controls.find((control) => control.path === 'language');
+  const language = general.tabs[0].sections
+    .flatMap((section) => section.controls)
+    .find((control) => control.path === 'language');
   const options = typeof language.options === 'function' ? language.options() : language.options;
   assert.ok(options[0].label.includes('Автоматически'));
 });

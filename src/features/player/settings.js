@@ -1,9 +1,9 @@
 import { field } from '../../core/schema.js';
-import { t } from '../../i18n/index.js';
+import { qualityLabel } from './labels.js';
+import { createPlayerPreview } from './settings-preview.js';
 
 export const SPEEDS = ['0.25', '0.5', '0.75', '1', '1.25', '1.5', '1.75', '2'];
 export const QUALITIES = ['auto', '4320', '2160', '1440', '1080', '720', '480', '360', '240', '144'];
-const QUALITY_LABELS = { 4320: '4320p (8K)', 2160: '2160p (4K)' };
 
 export function playerFields() {
   return {
@@ -30,6 +30,13 @@ export function playerTab() {
     icon: 'play',
     sections: [
       {
+        titleKey: 'player.preview',
+        descKey: 'player.previewDesc',
+        controls: [
+          { type: 'custom', render: (ctx) => createPlayerPreview(ctx).node },
+        ],
+      },
+      {
         titleKey: 'player.section',
         descKey: 'player.sectionDesc',
         controls: [
@@ -38,12 +45,14 @@ export function playerTab() {
             path: 'enabled',
             labelKey: 'player.enabled',
             hintKey: 'player.enabledHint',
+            sampleId: 'enabled',
           },
           {
             type: 'select',
             path: 'speed',
             labelKey: 'player.speed',
             hintKey: 'player.speedHint',
+            sampleId: 'speed',
             showIf: showPlayer,
             options: SPEEDS.map((value) => ({ value, label: `${value}×` })),
           },
@@ -52,15 +61,9 @@ export function playerTab() {
             path: 'quality',
             labelKey: 'player.quality',
             hintKey: 'player.qualityHint',
+            sampleId: 'quality',
             showIf: showPlayer,
-            options: () =>
-              QUALITIES.map((value) => ({
-                value,
-                label:
-                  value === 'auto'
-                    ? t('player.qualityAuto')
-                    : (QUALITY_LABELS[value] ?? `${value}p`),
-              })),
+            options: () => QUALITIES.map((value) => ({ value, label: qualityLabel(value) })),
           },
         ],
       },
@@ -74,11 +77,14 @@ export function playerTab() {
             path: 'volumeEnabled',
             labelKey: 'player.volumeEnabled',
             hintKey: 'player.volumeEnabledHint',
+            sampleId: 'volumeEnabled',
           },
           {
             type: 'number',
             path: 'volume',
             labelKey: 'player.volume',
+            hintKey: 'player.volumeHint',
+            sampleId: 'volume',
             min: 0,
             max: 100,
             step: 1,
@@ -88,7 +94,8 @@ export function playerTab() {
             type: 'switch',
             path: 'rememberVolume',
             labelKey: 'player.rememberVolume',
-            hintKey: 'player.volumeHint',
+            hintKey: 'player.rememberVolumeHint',
+            sampleId: 'rememberVolume',
             showIf: showVolume,
           },
         ],
@@ -103,18 +110,21 @@ export function playerTab() {
             path: 'loop',
             labelKey: 'player.loop',
             hintKey: 'player.loopHint',
+            sampleId: 'loop',
           },
           {
             type: 'switch',
             path: 'resume',
             labelKey: 'player.resume',
             hintKey: 'player.resumeHint',
+            sampleId: 'resume',
           },
           {
             type: 'switch',
             path: 'pip',
             labelKey: 'player.pip',
             hintKey: 'player.pipHint',
+            sampleId: 'pip',
           },
         ],
       },
@@ -128,6 +138,7 @@ export function playerTab() {
             path: 'hotkeys',
             labelKey: 'player.hotkeys',
             hintKey: 'player.hotkeysHint',
+            sampleId: 'hotkeys',
           },
         ],
       },

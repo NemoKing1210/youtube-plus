@@ -28,6 +28,14 @@ All notable changes to this project are documented here. The format follows
   panel that redraws with every value. Every setting now carries a one-line
   description, and hovering or focusing one outlines the part of the example
   it changes.
+- The same live preview in the Player and Dislikes tabs, and a miniature page
+  board at the top of every Interface rule group that ghosts the elements an
+  enabled rule hides. Hovering a switch outlines what it affects, and every
+  option now explains itself in one line.
+- A live preview in General: the guide entry with its shortcut tooltip, the
+  `Ctrl+M` keys and a notification in the configured corner, all drawn in the
+  drafted language. The language section and every option now have a
+  description.
 
 ### Fixed
 

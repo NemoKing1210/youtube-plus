@@ -197,7 +197,14 @@ Declared tabs appear in the settings panel.
   rebuilt, so an example never needs its own listeners on the page. The
   Comments tab uses this for `commentKit/settings-preview.js`: a decorative,
   `aria-hidden` miniature of the player and the panel that redraws from the
-  draft and outlines the part a hovered setting affects.
+  draft and outlines the part a hovered setting affects. `general/`, `player/`,
+  `dislikes/` and `interface/` each ship a `settings-preview.js` of their own: a
+  miniature page with the guide entry and a notification, a miniature player, a
+  miniature rating row with its tooltip, and one mini page surface per
+  hiding-rule group. The General board resolves its sample strings with
+  `tIn(resolveLocale(draft.language))`, so the example follows the drafted
+  language before it is saved. Boards that open their tab carry `yp-tab-demo`,
+  which promotes the card to the sticky, accent-tinted preview card.
 - `settings/reveal.js` shows and hides conditional rows with a short fade and
   rise. Its per-node timers are cancelled on rapid toggles, so a row can never
   stick. Repeating the same visibility leaves the current animation alone.
