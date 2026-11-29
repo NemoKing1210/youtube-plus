@@ -256,6 +256,8 @@ export default {
   'commentKit.noTranscript': 'No transcript has loaded. Look for Show transcript in the video description.',
   'commentKit.oldest': 'Reverse page order',
   'commentKit.openAuthor': 'Author’s channel',
+  'commentKit.openByDefault': 'Open by default',
+  'commentKit.openByDefaultHint': 'Open the panel with the video. Closing the panel turns this off.',
   'commentKit.openTranscript': 'Open transcript',
   'commentKit.page': '{page} of {pages}',
   'commentKit.pageSize': 'Results per page',

@@ -256,6 +256,8 @@ export default {
   'commentKit.noTranscript': 'Расшифровка не загружена. Найдите «Показать расшифровку» в описании видео.',
   'commentKit.oldest': 'В обратном порядке',
   'commentKit.openAuthor': 'Канал автора',
+  'commentKit.openByDefault': 'Открывать по умолчанию',
+  'commentKit.openByDefaultHint': 'Панель открывается вместе с видео. Закрытие панели отключает эту настройку.',
   'commentKit.openTranscript': 'Открыть расшифровку',
   'commentKit.page': '{page} из {pages}',
   'commentKit.pageSize': 'Результатов на странице',

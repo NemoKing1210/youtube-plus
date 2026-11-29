@@ -256,6 +256,8 @@ export default {
   'commentKit.noTranscript': 'Es wurde kein Transkript geladen. Suche in der Videobeschreibung nach „Transkript anzeigen“.',
   'commentKit.oldest': 'Umgekehrte Seitenreihenfolge',
   'commentKit.openAuthor': 'Kanal des Autors',
+  'commentKit.openByDefault': 'Standardmäßig öffnen',
+  'commentKit.openByDefaultHint': 'Öffnet das Panel mit dem Video. Beim Schließen des Panels wird diese Option deaktiviert.',
   'commentKit.openTranscript': 'Transkript öffnen',
   'commentKit.page': '{page} von {pages}',
   'commentKit.pageSize': 'Ergebnisse pro Seite',

@@ -1,6 +1,7 @@
 import { on } from '../../core/bus.js';
 import { Codes, logError } from '../../core/debug.js';
 import { registerFeature } from '../../core/features.js';
+import { getFeatureSettings, updateFeatureSettings } from '../../core/settings.js';
 import { getValue, setValue } from '../../core/storage.js';
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
@@ -10,7 +11,6 @@ import { createPanelState } from './panel-state.js';
 import { commentKitFields, commentKitTab } from './settings.js';
 import { createTranscriptCache } from './transcript.js';
 
-const OPEN_KEY = 'yp_comment_panel_open';
 const CACHE_KEY = 'yp_comment_cache_v1';
 
 let settings;
@@ -32,14 +32,15 @@ function scan(root = document) {
   try {
     const next = resolvePage(root, location.href);
     if (!next || next.page !== identity?.page || next.id !== identity?.id) {
-      // SPA navigation away from the page the panel was opened on closes it:
-      // the same open preference must not carry to another video or channel.
-      // A reload has no previous session, so its stored open state still wins.
-      const navigating = Boolean(session);
+      // Comments belong to one page, so the session is rebuilt on navigation.
+      // The open state is a user preference stored in the settings schema; it
+      // deliberately carries over to another video or back from a channel.
       release(true);
-      if (navigating) panelState?.setOpen(false);
       if (next) {
-        panelState ||= createPanelState(() => getValue(OPEN_KEY, false), (open) => setValue(OPEN_KEY, open));
+        panelState ||= createPanelState(
+          () => getFeatureSettings('commentKit').openByDefault,
+          (open) => updateFeatureSettings('commentKit', { openByDefault: open }),
+        );
         session = createCommentPage(next, panelState, cache, transcripts);
         identity = next;
       }
@@ -69,6 +70,11 @@ registerFeature({
     const previous = settings;
     settings = next;
     if (!settings.enabled || previous?.cache !== next.cache) release();
+    // An imported or edited "open by default" switch immediately reflects on
+    // the live panel; a toggle from the panel itself already matches.
+    if (previous && previous.openByDefault !== next.openByDefault) {
+      panelState?.setOpen(next.openByDefault);
+    }
     if (settings.enabled) scan();
   },
   scan,

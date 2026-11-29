@@ -36,6 +36,7 @@ export function timedOverlayEnabled(settings, fullscreen) {
 export function commentKitFields() {
   return {
     enabled: field.bool(false),
+    openByDefault: field.bool(true),
     theme: field.enum(THEMES.map(({ value }) => value), 'auto'),
     heightMode: field.enum(HEIGHT_MODES.map(({ value }) => value), 'auto'),
     panelHeight: field.int(560, PANEL_HEIGHT),
@@ -69,6 +70,8 @@ export function commentKitTab() {
         titleKey: 'commentKit.panel',
         controls: [
           { type: 'switch', path: 'enabled', labelKey: 'commentKit.enabled', hintKey: 'commentKit.enabledHint' },
+          { type: 'switch', path: 'openByDefault', labelKey: 'commentKit.openByDefault',
+            hintKey: 'commentKit.openByDefaultHint', showIf: enabled },
           { type: 'select', path: 'theme', labelKey: 'commentKit.theme', showIf: enabled, options: THEMES },
           { type: 'select', path: 'heightMode', labelKey: 'commentKit.heightMode', showIf: enabled, options: HEIGHT_MODES },
           { type: 'number', path: 'panelHeight', labelKey: 'commentKit.panelHeight',

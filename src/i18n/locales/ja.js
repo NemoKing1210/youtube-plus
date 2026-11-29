@@ -256,6 +256,8 @@ export default {
   'commentKit.noTranscript': '文字起こしはまだ読み込まれていません。動画の説明にある「文字起こしを表示」を探してください。',
   'commentKit.oldest': 'ページの逆順',
   'commentKit.openAuthor': '投稿者のチャンネル',
+  'commentKit.openByDefault': '既定で開く',
+  'commentKit.openByDefaultHint': '動画と一緒にパネルを開きます。パネルを閉じるとこの設定はオフになります。',
   'commentKit.openTranscript': '文字起こしを開く',
   'commentKit.page': '{pages} ページ中 {page} ページ',
   'commentKit.pageSize': 'ページごとの結果数',

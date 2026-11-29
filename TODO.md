@@ -366,6 +366,60 @@ _None._
 
 ## Done
 
+### YP-T-051 — Open the Comments panel by default and remember its state
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-011
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Make the Comments panel open with a watch page by default and keep
+  the user's open/closed choice across videos and reloads. The state used to
+  live in the `yp_comment_panel_open` storage key, defaulted to closed, and
+  `index.js` forced it closed on every SPA navigation, so the choice was not
+  remembered.
+- **Plan:**
+  1. `commentKit/settings.js`: add `openByDefault: field.bool(true)` to
+     `commentKitFields()` and a switch in the Panel section (visible while the
+     feature is enabled) with the `commentKit.openByDefault` label and
+     `commentKit.openByDefaultHint` hint.
+  2. `commentKit/index.js`: drop `OPEN_KEY`; create the panel state from
+     `getFeatureSettings('commentKit').openByDefault` and write it back through
+     `updateFeatureSettings('commentKit', { openByDefault })`. Remove the
+     forced `setOpen(false)` on navigation so the stored choice survives
+     video-to-video and channel-to-video movement. In `apply`, mirror setting
+     changes (including imports) into an existing panel state.
+  3. Keep `panel-state.js` unchanged: it already caches the value and avoids
+     redundant writes.
+  4. Locales: add both keys to all eight locale files.
+  5. Tests: assert the new default is `true`, that `false` survives
+     normalization, and that the Panel section exposes the switch gated by
+     `enabled`.
+  6. Docs: update the README Comments paragraph, `CHANGELOG.md` (Unreleased)
+     and bump `package.json` to 0.8.0; rebuild artifacts with `npm run build`.
+- **Acceptance criteria:**
+  - [x] With Comments enabled and `openByDefault` on, a watch page shows the
+        panel without pressing the opener.
+  - [x] Closing the panel from the opener or its close button turns
+        `openByDefault` off; opening it turns the setting on, and the choice
+        survives navigation to another video, channel pages and a reload.
+  - [x] Turning the switch in Settings opens or closes the panel immediately on
+        a watch page.
+  - [x] Every string exists in all eight locales, and
+        `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; a muted headless Chrome check
+  against `dev/harness/serve.mjs` (built script): default open on a fresh
+  feature, close/open persistence, video-to-video navigation, reload, leaving
+  and returning to watch, and toggling the Settings switch in both directions.
+- **Result:** All unit tests and the artifact check pass. The harness check
+  passed every step: the panel opens from the schema default, the opener and
+  the Settings switch stay in sync, and the remembered state survives
+  navigation to another video, `/results`, a channel page and a reload.
+- **Notes:** The setting is both the default and the remembered state so there
+  is a single source of truth; a manual close therefore disables automatic
+  opening until the user opens the panel again. The opener remains watch-only.
+
 ### YP-T-050 — Group Interface settings by YouTube page
 
 - **Status:** Done

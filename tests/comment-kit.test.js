@@ -58,6 +58,13 @@ test('playback follows the latest reached group across gaps and backwards seeks'
 
 test('old settings opt out of Comment Kit and valid preferences survive normalization', () => {
   assert.equal(defaultsOf(commentKitFields()).enabled, false);
+  assert.equal(defaultsOf(commentKitFields()).openByDefault, true);
+  assert.equal(normalizeFields(commentKitFields(), { openByDefault: false }).openByDefault, false);
+  const openControl = commentKitTab().sections[0].controls
+    .find(({ path }) => path === 'openByDefault');
+  assert.ok(openControl, 'Panel section exposes the open-by-default switch');
+  assert.equal(openControl.showIf({ enabled: false }), false);
+  assert.equal(openControl.showIf({ enabled: true }), true);
   assert.equal(defaultsOf(commentKitFields()).pageSize, 50);
   assert.equal(normalizeFields(commentKitFields(), { pageSize: 999 }).pageSize, 200);
   assert.equal(normalizeFields(commentKitFields(), { theme: 'dark' }).theme, 'dark');

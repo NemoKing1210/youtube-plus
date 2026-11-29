@@ -131,13 +131,15 @@ controls. **Load more** asks YouTube for more comments.
 The panel follows the player height by default. Drag its resize handle or
 choose a height in **Settings → Comments**. Double-click the handle or
 press Enter while it is focused to return to automatic sizing. The same
-settings let you choose the opening tab.
+settings let you choose the opening tab and **Open by default**, which is on
+for a new install. Closing the panel turns that option off, opening it turns
+it back on, and the choice is remembered.
 
 On open, the panel loads comments in batches until it reaches 1,000 or
 YouTube has no more to offer. Loading keeps the page and panel in place.
 You can stop loading from the panel and change the target in settings.
-Set it to 0 for manual loading. The panel survives a reload of the same page
-and closes when you navigate to another video or channel page. The Comments
+Set it to 0 for manual loading. The panel keeps its open or closed state when
+you move to another video and when you reload the page. The Comments
 button is a watch-page opener; channel pages never show it.
 
 In **Settings → Comments → Comments in the player**, turn automatic comment

@@ -256,6 +256,8 @@ export default {
   'commentKit.noTranscript': '尚未加载转录稿。请在视频说明中查找「显示转录稿」。',
   'commentKit.oldest': '反向页面顺序',
   'commentKit.openAuthor': '作者频道',
+  'commentKit.openByDefault': '默认打开',
+  'commentKit.openByDefaultHint': '随视频自动打开面板。关闭面板会关闭此设置。',
   'commentKit.openTranscript': '打开转录稿',
   'commentKit.page': '第 {page} 页，共 {pages} 页',
   'commentKit.pageSize': '每页结果数',

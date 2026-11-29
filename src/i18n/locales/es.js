@@ -256,6 +256,8 @@ export default {
   'commentKit.noTranscript': 'No se ha cargado ninguna transcripción. Busca Mostrar transcripción en la descripción del vídeo.',
   'commentKit.oldest': 'Orden inverso de la página',
   'commentKit.openAuthor': 'Canal del autor',
+  'commentKit.openByDefault': 'Abrir por defecto',
+  'commentKit.openByDefaultHint': 'Abre el panel con el vídeo. Cerrar el panel desactiva esta opción.',
   'commentKit.openTranscript': 'Abrir transcripción',
   'commentKit.page': '{page} de {pages}',
   'commentKit.pageSize': 'Resultados por página',
