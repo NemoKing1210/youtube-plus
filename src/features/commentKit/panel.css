@@ -50,6 +50,22 @@ html.yp-settings-docked .yp-comment-kit.yp-ck-fixed {
   inline-size: min(420px, calc(100% - var(--yp-settings-dock, 0px) - 24px));
 }
 
+/* Fullscreen belongs to the video: never float the panel or its opener over it.
+   The attribute selectors fire on the same paint YouTube enters fullscreen,
+   before any resize handler runs; the class covers F11 window fullscreen. */
+:fullscreen .yp-comment-kit,
+:fullscreen .yp-ck-toggle,
+ytd-app[fullscreen] .yp-comment-kit,
+ytd-app[fullscreen] .yp-ck-toggle,
+ytd-watch-flexy[fullscreen] .yp-comment-kit,
+ytd-watch-flexy[fullscreen] .yp-ck-toggle,
+ytd-watch-grid[fullscreen] .yp-comment-kit,
+ytd-watch-grid[fullscreen] .yp-ck-toggle,
+.yp-comment-kit.yp-ck-fullscreen,
+.yp-ck-toggle.yp-ck-fullscreen {
+  display: none !important;
+}
+
 .yp-comment-kit :where(button, .yp-ck-action, summary),
 .yp-ck-toggle {
   box-sizing: border-box;

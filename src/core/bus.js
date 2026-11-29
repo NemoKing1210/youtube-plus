@@ -5,6 +5,7 @@ import { Codes, logError } from './debug.js';
  *
  *  - `settings:changed`      { prev, next }   — any persisted settings change
  *  - `settings:<featureId>`  (cfg, prev)      — one feature's section changed
+ *  - `panel:state`           (open)           — the settings panel opened / closed
  *  - `scan`                  (root)           — debounced DOM change
  *  - `navigate`              (url)            — SPA navigation
  *  - `theme`                 (theme)          — YouTube theme flipped

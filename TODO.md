@@ -366,6 +366,52 @@ _None._
 
 ## Done
 
+### YP-T-055 — Add a settings entrance to the masthead
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** settings
+- **Depends on:** —
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** The docked settings panel could be opened from the left guide, the
+  userscript menu and `Ctrl+M`, but not from YouTube's top-right controls.
+  Add an icon button to the masthead cluster that opens and closes the panel.
+- **Plan:**
+  1. `settings/masthead-button.js`: create a `yp-masthead-button` through
+     `el()`, insert it at the start of `ytd-masthead #end #buttons` and reinsert
+     it after a masthead render. Fall back to `#buttons`, then `#end`, when
+     YouTube changes the cluster markup; remove the entry when no container
+     remains. Keep `aria-expanded` and the localized accessible name in sync
+     without redundant attribute writes.
+  2. `settings/index.js`: give the masthead button the same toggle as the guide
+     row, and resync both entrances on scan and on a new `panel:state` bus
+     event emitted when the panel opens or closes. The event also keeps
+     `aria-expanded` immediate for openings started by the hotkey or menu.
+  3. `styles/settings.css`: a 40 px round target matching the neighbouring
+     notification and account controls, using `--yp-fg`, `--yp-hover` and the
+     primary tokens for the open state.
+  4. `tests/settings-masthead.test.js` covers the container fallbacks,
+     idempotent insertion and removal, the click handler, attribute syncing and
+     the shortcut hint; `tests/settings-css.test.js` guards the masthead style.
+  5. Update README, ARCHITECTURE, the development checklist, CHANGELOG and the
+     version, then rebuild the artifacts.
+- **Acceptance criteria:**
+  - [x] A gear in the masthead's top-right cluster toggles the panel open and
+        closed, exactly like the guide row.
+  - [x] The button is styled like the adjacent native icon controls in both
+        themes and exposes a localized `aria-label` and `aria-expanded`.
+  - [x] It is reinserted after a masthead render and removed with the cluster.
+  - [x] Unit tests and the stylesheet guard pass.
+  - [x] `npm test && npm run ci` passes and artifacts are current.
+- **Verification:** `node --test tests/settings-masthead.test.js` and
+  `npm test && npm run ci`; then, on live YouTube with audio muted, check the
+  masthead on watch, home and search in both themes, toggle the panel from the
+  gear and confirm `aria-expanded` follows it.
+- **Notes:** The masthead entry has no settings switch of its own; the guide row
+  keeps its existing toggle. Revert by removing the module, its import/handler
+  wiring, the `panel:state` emissions and the CSS block, then rebuild.
+
 ### YP-T-054 — Restyle the Comments loading progress bar
 
 - **Status:** Done

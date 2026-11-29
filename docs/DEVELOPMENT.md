@@ -41,17 +41,20 @@ case).
 
 Manual checklist:
 
-Open settings from the **YouTube Plus** row in the expanded guide. Check the
-gear and label in both themes, and activate the row with a mouse, Enter and
-Space. Replace the guide or load it late with `?late-guide=1` and verify
-only one button renders. Toggle the guide button in **Interface → Sidebar**
-and the shortcut hint in **General**.
+Open settings from the **YouTube Plus** row in the expanded guide, or from the
+gear in the masthead's top-right cluster. Check both entrances in both themes,
+and activate each with a mouse, Enter and Space; the gear should sit beside the
+native top-right controls and follow their 40 px round target. Replace the
+guide or load it late with `?late-guide=1` and verify only one guide button
+renders. Open and close the panel from each entrance and confirm
+`aria-expanded` flips on both. Toggle the guide button in **Interface →
+Sidebar** and the shortcut hint in **General**.
 
-For settings, open the panel from the guide row and with `Ctrl+M`; both toggle
-it. Confirm the rail slides in from the right and the page shifts instead of
-being covered: the page keeps its left edge, still scrolls underneath, and
-there is no scrim. Check both themes. At 1600×900 and 1280×800 the page keeps
-at least 800 px until the window is too narrow for that.
+For settings, open the panel from the guide row, the masthead gear and with
+`Ctrl+M`; all toggle it. Confirm the rail slides in from the right and the page
+shifts instead of being covered: the page keeps its left edge, still scrolls
+underneath, and there is no scrim. Check both themes. At 1600×900 and 1280×800
+the page keeps at least 800 px until the window is too narrow for that.
 
 With a watch page open, toggle **Interface → Watch → Comments** and confirm
 comments disappear immediately; press **Cancel** and confirm they return.

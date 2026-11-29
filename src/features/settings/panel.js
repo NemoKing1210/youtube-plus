@@ -342,7 +342,7 @@ function renderResults() {
   const tokens = tokenize(query);
   const searching = tokens.length > 0;
   search.clear.hidden = !query;
-  search.empty.textContent = '';
+  search.empty.hidden = true;
   search.results.replaceChildren();
   state.rail.classList.toggle('is-searching', searching);
   state.body.scrollTop = 0;
@@ -358,7 +358,7 @@ function renderResults() {
   search.index ??= buildIndex(state.tabs);
   search.found = searchIndex(search.index, query);
   if (!search.found.length) {
-    search.empty.textContent = t('panel.searchEmpty');
+    search.empty.hidden = false;
     search.results.hidden = true;
     setSearchExpanded(false);
     return;
@@ -464,8 +464,24 @@ function buildSearch() {
   results.hidden = true;
   results.setAttribute('role', 'listbox');
   results.setAttribute('aria-label', t('panel.search'));
-  const empty = el('p', 'yp-hits__empty');
-  empty.setAttribute('role', 'status');
+  // A composed empty state: the live region is the title, so a search that
+  // matches nothing is announced once, while the icon, hint and clear button
+  // stay out of it.
+  const empty = el('div', 'yp-hits__empty');
+  empty.hidden = true;
+  const emptyIcon = el('span', 'yp-hits__empty-icon');
+  emptyIcon.append(iconNode('search', 26));
+  const emptyTitle = el('p', 'yp-hits__empty-title', t('panel.searchEmpty'));
+  emptyTitle.setAttribute('role', 'status');
+  const emptyHint = el('p', 'yp-hits__empty-hint', t('panel.searchEmptyHint'));
+  const emptyClear = el('button', 'yp-btn-ui yp-btn-ui--tonal yp-hits__empty-action', t('panel.searchClear'));
+  emptyClear.type = 'button';
+  attachRipple(emptyClear);
+  emptyClear.addEventListener('click', () => {
+    clearSearch();
+    state?.search.input.focus();
+  });
+  empty.append(emptyIcon, emptyTitle, emptyHint, emptyClear);
 
   input.addEventListener('input', renderResults);
   clear.addEventListener('click', () => {
@@ -512,6 +528,7 @@ function finish({ restore }) {
   if (!state) return;
   const snapshot = state;
   state = null;
+  emit('panel:state', false);
 
   document.removeEventListener('keydown', onKeyDown, true);
   window.removeEventListener('resize', onViewportResize);
@@ -826,6 +843,7 @@ export function openSettings(tabId) {
     width: remembered,
     compact: false,
   };
+  emit('panel:state', true);
 
   syncGeometry();
   previousFocus = document.activeElement;

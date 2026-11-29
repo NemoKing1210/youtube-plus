@@ -76,6 +76,18 @@ test('the body scrolls and keeps the action footer visible', () => {
   assert.match(ruleBlock(String.raw`\.yp-settings__actions`), /border-top:/);
 });
 
+test('the empty search state is a centered, composed block', () => {
+  const block = ruleBlock(String.raw`\.yp-hits__empty`);
+  assert.match(block, /display:\s*flex/);
+  assert.match(block, /flex-direction:\s*column/);
+  assert.match(block, /align-items:\s*center/);
+  assert.match(block, /justify-content:\s*center/);
+  assert.match(block, /text-align:\s*center/);
+  for (const part of ['icon', 'title', 'hint', 'action']) {
+    assert.ok(ruleBlock(String.raw`\.yp-hits__empty-${part}`), part);
+  }
+});
+
 test('new settings entrances and press effects require full motion', () => {
   const start = css.indexOf('@media (prefers-reduced-motion: no-preference)');
   const end = css.indexOf('@media (prefers-reduced-motion: reduce)', start);
@@ -86,4 +98,40 @@ test('new settings entrances and press effects require full motion', () => {
   assert.match(motion, /\.yp-confirm\s*\{[^}]*animation:/);
   assert.match(motion, /\.yp-settings__tab:active/);
   assert.match(motion, /\.yp-switch__input:active/);
+});
+
+test('the Comments preview board has two palettes, a wrap-safe stage and sample highlights', () => {
+  for (const theme of ['light', 'dark']) {
+    const block = ruleBlock(String.raw`\.yp-ck-demo\[data-theme='${theme}'\]`);
+    assert.ok(block, theme);
+    assert.match(block, /--demo-surface:/);
+    assert.match(block, /--demo-fg:/);
+  }
+  assert.match(ruleBlock(String.raw`\.yp-ck-demo__stage`), /flex-wrap:\s*wrap/);
+  assert.match(ruleBlock(String.raw`\.yp-ck-demo__cards`), /position:\s*absolute/);
+  assert.match(ruleBlock(String.raw`\.yp-ck-demo\s+\.is-sample`), /outline:\s*2px solid/);
+  assert.match(ruleBlock(String.raw`\.yp-row::before`), /--yp-primary-soft/);
+  assert.match(ruleBlock(String.raw`\.yp-row::before`), /opacity:\s*0/);
+  assert.match(ruleBlock(String.raw`\.yp-row\.is-sample-source::before`), /opacity:\s*1/);
+  assert.doesNotMatch(css, /inset 3px 0 0 var\(--yp-primary\)/);
+  assert.match(css, /@keyframes\s+yp-ck-demo-life/);
+});
+
+test('the Comments preview card stands apart from ordinary settings groups', () => {
+  assert.match(css, /:has\(\.yp-ck-demo\)\s*\{[^}]*position:\s*sticky/);
+  assert.match(css, /:has\(\.yp-ck-demo\)\s*\{[^}]*radial-gradient/);
+  assert.match(css, /:has\(\.yp-ck-demo\)\s*\{[^}]*box-shadow:\s*0 0 0 1px/);
+  assert.match(css, /:has\(\.yp-ck-demo\)::before\s*\{[^}]*linear-gradient/);
+  assert.match(css, /:has\(\.yp-ck-demo\)\s*>\s*\.yp-card__title\s*\{[^}]*--yp-primary/);
+});
+
+test('the masthead entrance mirrors the native round icon controls', () => {
+  const block = ruleBlock(String.raw`\.yp-masthead-button`);
+  assert.match(block, /width:\s*40px/);
+  assert.match(block, /height:\s*40px/);
+  assert.match(block, /border-radius:\s*50%/);
+  assert.match(block, /color:\s*var\(--yp-fg\)/);
+  assert.match(css, /\.yp-masthead-button:hover\s*\{[^}]*background:\s*var\(--yp-hover/);
+  assert.match(css, /\.yp-masthead-button\[aria-expanded='true'\]\s*\{[^}]*color:\s*var\(--yp-primary/);
+  assert.match(css, /\.yp-masthead-button > svg\s*\{[^}]*pointer-events:\s*none/);
 });

@@ -24,8 +24,9 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 | ScriptCat | **Install from URL** with the raw URL |
 | Manual | Open `youtube-plus.user.js`, copy it, create a new script and paste |
 
-Open the settings from the **YouTube Plus** row in YouTube's left guide, from
-the userscript manager's menu command, or with `Ctrl+M`.
+Open the settings from the **YouTube Plus** gear in the masthead, from the
+**YouTube Plus** row in YouTube's left guide, from the userscript manager's
+menu command, or with `Ctrl+M`.
 
 ## Features
 
@@ -46,7 +47,7 @@ Changes preview on the page as you make them; **Save** keeps them and
 - **Sidebar**: Shorts, Premium / Music / Kids / Storefront, Home,
   Subscriptions, History, Playlists, Watch Later, Liked videos, Downloads,
   Explore (including Trending, Music and Shopping), the "More from YouTube"
-  section and the footer. The YouTube Plus settings button has its own toggle.
+  section and the footer. The YouTube Plus guide row has its own toggle.
 - **Home**: Shorts shelves and Shorts cards (on by default; this rule is
   global, so it also hides Shorts results in Search), posts, live, upcoming,
   watched videos, mixes and the filter chips.
@@ -138,6 +139,8 @@ handle; unpin it to restore the previous height behavior. The pinned state is
 remembered. The same settings let you choose the opening tab and
 **Open by default**, which is on for a new install. Closing the panel turns
 that option off, opening it turns it back on, and the choice is remembered.
+The panel and its opener stay out of fullscreen, including F11 window
+fullscreen, and return when fullscreen ends.
 
 On open, the panel loads comments in batches until it reaches 1,000 or
 YouTube has no more to offer. Loading keeps the page and panel in place.
@@ -153,8 +156,13 @@ In **Settings → Comments → Comments in the player**, turn automatic comment
 cards on or off or set their position, display duration, maximum count and
 animation. Cards appear when playback reaches a comment's timestamp and show
 the author's avatar and YouTube like count. By default, up to two cards can
-appear in the top-right corner, each for five seconds of video time.
-Fullscreen cards have a separate switch and are off by default.
+appear in the top-right corner, each for five seconds of video time. One
+switch controls the cards in both windowed and fullscreen playback.
+
+Every control in the Comments tab carries a one-line description of its
+effect. A live preview at the top of the tab shows the panel and the player
+cards as they will look; hovering or focusing a setting highlights the part of
+the preview it changes, and the preview follows every value as you edit it.
 
 The seekbar heatmap is optional. Its markers sit on the video progress bar.
 Hover over a marker or focus it with the
@@ -179,15 +187,16 @@ rejected, as are empty and duplicate entries.
 
 ### Settings
 
-- Open settings from the **YouTube Plus** button in the expanded sidebar,
-  from the userscript manager's menu, or with `Ctrl+M`. The guide row and the
-  shortcut toggle the panel.
+- Open settings from the gear in the masthead, from the **YouTube Plus** row
+  in the expanded sidebar, from the userscript manager's menu, or with
+  `Ctrl+M`. The gear, the guide row and the shortcut toggle the panel.
 - The panel docks on the right and pushes the page aside instead of covering
   it, so every change is visible while you make it. The page keeps scrolling
   and stays usable; the panel is not modal.
 - Every edit previews on the page immediately. **Save** persists and closes;
-  **Cancel**, the close button, `Escape`, the guide row and `Ctrl+M` restore
-  the saved settings. **Reset** previews the defaults without saving them.
+  **Cancel**, the close button, `Escape`, the gear, the guide row and `Ctrl+M`
+  restore the saved settings. **Reset** previews the defaults without saving
+  them.
 - Drag the panel's left edge, or focus it and use Left/Right/Home/End, to
   resize it between 340 and 800 px. It opens at 640 px, and the width is
   remembered across sessions. Below 400 px the tab rail collapses to icons.
@@ -195,7 +204,7 @@ rejected, as are empty and duplicate entries.
   and a sliding active marker. Navigate tabs with the arrow keys or focus
   search with `/`.
 - Search across every setting and card description, including tabs you have
-  not opened
+  not opened; an empty result shows a hint and a one-click **Clear search**
 - Backup tab: download or copy the **saved** settings as JSON — never the
   previewed draft — then restore from a file or pasted text
 - About tab: version, repository, licence

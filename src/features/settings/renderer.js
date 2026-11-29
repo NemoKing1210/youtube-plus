@@ -44,12 +44,34 @@ function resolveOptions(spec) {
  * A control may specify `featureId` to bind to a different draft section.
  * `showIf(section, root)` uses the same draft section as the control's path.
  * A `ruleId` is sent through `ctx.onPreview` on hover/focus.
+ * A `sampleId` marks the control for a visual example rendered by the tab
+ * (see `ctx.watchSample`); it is sent on hover, focus and when left.
+ * A tab-level sample renderer subscribes with `ctx.watchDraft(fn)` and receives
+ * the whole draft after every edit, so the example stays in step with the
+ * controls without polling.
  */
 export function renderTab(tab, ctx) {
   if (typeof tab.render === 'function') {
     return { root: tab.render(ctx) };
   }
   const root = el('div', 'yp-tab');
+  const draftWatchers = [];
+  const sampleWatchers = [];
+  ctx.watchDraft = (fn) => {
+    draftWatchers.push(fn);
+    fn(ctx.draft);
+  };
+  ctx.watchSample = (fn) => sampleWatchers.push(fn);
+  const emitSample = (id) => {
+    for (const fn of sampleWatchers) fn(id);
+  };
+  const markSample = (node, id) => {
+    for (const other of root.querySelectorAll('.is-sample-source')) {
+      if (other !== node) other.classList.remove('is-sample-source');
+    }
+    node.classList.toggle('is-sample-source', Boolean(id));
+    emitSample(id);
+  };
 
   const sectionFor = (spec) => ctx.draft[spec.featureId ?? ctx.featureId] ?? {};
   const visibility = [];
@@ -64,6 +86,7 @@ export function renderTab(tab, ctx) {
     for (const { node, spec } of visibility) {
       setRevealed(node, Boolean(spec.showIf(sectionFor(spec), ctx.draft)));
     }
+    for (const fn of draftWatchers) fn(ctx.draft);
   }
 
   function build(spec) {
@@ -137,6 +160,12 @@ export function renderTab(tab, ctx) {
       node.addEventListener('pointerleave', () => ctx.onPreview?.(null));
       node.addEventListener('focusin', () => ctx.onPreview?.(spec.ruleId));
       node.addEventListener('focusout', () => ctx.onPreview?.(null));
+    }
+    if (spec.sampleId) {
+      node.addEventListener('pointerenter', () => markSample(node, spec.sampleId));
+      node.addEventListener('pointerleave', () => markSample(node, null));
+      node.addEventListener('focusin', () => markSample(node, spec.sampleId));
+      node.addEventListener('focusout', () => markSample(node, null));
     }
     parent.append(node);
   }

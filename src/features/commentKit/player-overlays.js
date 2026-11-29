@@ -37,15 +37,8 @@ export function createPlayerOverlays(page, onDuration) {
     shown = [];
   }
 
-  function isFullscreen() {
-    const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
-    const fullscreenPlayer = video.webkitDisplayingFullscreen
-      || fullscreen && (fullscreen.contains(player) || player.contains(fullscreen));
-    return !!fullscreenPlayer;
-  }
-
   function updateTimed(force = false) {
-    if (!video || !Number.isFinite(duration) || !timedOverlayEnabled(settings, isFullscreen())) {
+    if (!video || !Number.isFinite(duration) || !timedOverlayEnabled(settings)) {
       removeTimed();
       return;
     }
@@ -134,8 +127,7 @@ export function createPlayerOverlays(page, onDuration) {
     const changed = !Object.is(duration, next);
     if (!force && !changed) return;
     duration = next;
-    index = Number.isFinite(duration) && (settings.heatmap
-      || timedOverlayEnabled(settings, false) || timedOverlayEnabled(settings, true))
+    index = Number.isFinite(duration) && (settings.heatmap || timedOverlayEnabled(settings))
       ? buildTimedIndex(comments || [], duration) : [];
     renderHeatmap();
     updateTimed(true);

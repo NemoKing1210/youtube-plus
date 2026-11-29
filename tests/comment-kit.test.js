@@ -61,14 +61,16 @@ test('old settings opt out of Comment Kit and valid preferences survive normaliz
   assert.equal(defaultsOf(commentKitFields()).enabled, false);
   assert.equal(defaultsOf(commentKitFields()).openByDefault, true);
   assert.equal(normalizeFields(commentKitFields(), { openByDefault: false }).openByDefault, false);
-  const openControl = commentKitTab().sections[0].controls
+  const sections = commentKitTab().sections;
+  const panelSection = sections.find(({ titleKey }) => titleKey === 'commentKit.panel');
+  const openControl = panelSection.controls
     .find(({ path }) => path === 'openByDefault');
   assert.ok(openControl, 'Panel section exposes the open-by-default switch');
   assert.equal(openControl.showIf({ enabled: false }), false);
   assert.equal(openControl.showIf({ enabled: true }), true);
   assert.equal(defaultsOf(commentKitFields()).pinned, false);
   assert.equal(normalizeFields(commentKitFields(), { pinned: true }).pinned, true);
-  const panelControls = commentKitTab().sections[0].controls;
+  const panelControls = panelSection.controls;
   const pinnedControl = panelControls.find(({ path }) => path === 'pinned');
   assert.ok(pinnedControl, 'Panel section exposes the pin switch');
   assert.equal(pinnedControl.showIf({ enabled: false }), false);
@@ -82,14 +84,14 @@ test('old settings opt out of Comment Kit and valid preferences survive normaliz
   assert.equal(defaultsOf(commentKitFields()).pageSize, 50);
   assert.equal(normalizeFields(commentKitFields(), { pageSize: 999 }).pageSize, 200);
   assert.equal(normalizeFields(commentKitFields(), { theme: 'dark' }).theme, 'dark');
-  assert.equal(commentKitTab().sections[1].showIf({ enabled: false }), false);
+  assert.equal(commentKitTab().sections
+    .find(({ titleKey }) => titleKey === 'commentKit.comments').showIf({ enabled: false }), false);
   assert.equal(defaultsOf(commentKitFields()).loadTarget, 1000);
   assert.equal(defaultsOf(commentKitFields()).heightMode, 'auto');
   assert.equal(defaultsOf(commentKitFields()).defaultTab, 'comments');
   assert.equal(defaultsOf(commentKitFields()).hideFutureTimedComments, true);
   assert.equal(normalizeFields(commentKitFields(), { hideFutureTimedComments: false }).hideFutureTimedComments, false);
-  assert.equal(defaultsOf(commentKitFields()).fullscreenTimedComments, false);
-  assert.equal(normalizeFields(commentKitFields(), { fullscreenTimedComments: true }).fullscreenTimedComments, true);
+  assert.equal(Object.hasOwn(defaultsOf(commentKitFields()), 'fullscreenTimedComments'), false);
   const custom = normalizeFields(commentKitFields(), {
     loadTarget: 0, heightMode: 'manual', panelHeight: 4000, defaultTab: 'timed',
   });
@@ -106,16 +108,30 @@ test('older chat preferences fall back to Search while preserving other Comments
   assert.equal(preferences.pageSize, 80);
 });
 
-test('player comment preferences preserve old playback modes and add a master switch', () => {
-  const fields = commentKitFields();
+test('every Comments control explains itself and marks its live preview sample', () => {
+  const sections = commentKitTab().sections;
+  const preview = sections[0];
+  assert.equal(preview.titleKey, 'commentKit.preview');
+  assert.equal(preview.controls[0].type, 'custom');
+  assert.equal(typeof preview.controls[0].render, 'function');
+  for (const titleKey of [
+    'commentKit.panel', 'commentKit.comments', 'commentKit.playerComments', 'commentKit.sources',
+  ]) {
+    const section = sections.find((item) => item.titleKey === titleKey);
+    assert.ok(section, titleKey);
+    assert.ok(section.descKey, `${titleKey} needs a card description`);
+    for (const control of section.controls) {
+      assert.ok(control.hintKey, `${titleKey}/${control.path} needs a hint`);
+      assert.equal(control.sampleId, control.path, `${control.path} needs a preview sample`);
+    }
+  }
+});
+
+test('the player comments section has a single switch for the cards', () => {  const fields = commentKitFields();
   const defaults = defaultsOf(fields);
-  assert.equal(timedOverlayEnabled(defaults, false), true);
-  assert.equal(timedOverlayEnabled(defaults, true), false);
-  const fullscreenOnly = normalizeFields(fields, { timedComments: false, fullscreenTimedComments: true });
-  assert.equal(timedOverlayEnabled(fullscreenOnly, false), false);
-  assert.equal(timedOverlayEnabled(fullscreenOnly, true), true);
-  assert.equal(timedOverlayEnabled({ ...fullscreenOnly, timedOverlay: false }, true), false);
-  assert.equal(timedOverlayEnabled({ ...defaults, timedOverlay: false }, false), false);
+  assert.equal(timedOverlayEnabled(defaults), true);
+  assert.equal(timedOverlayEnabled({ ...defaults, timedOverlay: false }), false);
+  assert.equal(timedOverlayEnabled(normalizeFields(fields, { fullscreenTimedComments: true })), true);
   const custom = normalizeFields(fields, {
     timedPosition: 'bottom-left', timedDuration: 500, timedLimit: -3, timedAnimation: false,
   });

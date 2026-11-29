@@ -16,15 +16,23 @@ All notable changes to this project are documented here. The format follows
 - A pin button on the Comments panel that keeps it at the player height and hides manual resizing; the pinned state is remembered.
 - Shimmering placeholder rows while the Comments list loads, and a staggered fade-in for new rows.
 - Download settings as a JSON file and restore them from a local file in Backup.
+- A settings button in the masthead, next to the other top-right controls, that
+  opens and closes the docked panel.
 - Show YouTube author avatars in Comments search and timeline results.
 - Expand replies below their parent comment and load more replies on demand.
 - Control automatic comment cards in the player, including their position,
   display duration, count limit and animations.
 - Hide future timeline comments by default, with an option to show a comment
   early or show all comments in settings.
+- A live example at the top of the Comments settings: a miniature player and
+  panel that redraws with every value. Every setting now carries a one-line
+  description, and hovering or focusing one outlines the part of the example
+  it changes.
 
 ### Fixed
 
+- The Comments panel and its opener stay out of fullscreen instead of floating
+  over the player, and come back when fullscreen ends.
 - Keep existing comment rows, focus and scroll position in place while YouTube
   loads or re-renders a batch instead of rebuilding the visible page.
 - The Comments opener is shown on watch pages only and never on channel pages.
@@ -33,9 +41,6 @@ All notable changes to this project are documented here. The format follows
 - Keep finished Shorts paused during the countdown and recover when YouTube's
   next button cannot advance to a following Short.
 - Smooth comment timeline following and pause it during manual scrolling.
-
-- Keep automatic comment overlays off in fullscreen unless enabled in
-  Comments settings.
 
 - The Comments panel loads comment batches without scrolling the page or moving the
   panel.
@@ -50,6 +55,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The **Comments in the player** section keeps one switch, **Show comments**,
+  for automatic comment cards in windowed and fullscreen playback; the separate
+  fullscreen and normal-playback switches were removed.
+- A settings search with no matches now shows a composed empty state: an icon,
+  the message, a hint and a **Clear search** button, instead of a bare line of
+  text.
 - Settings open in a docked side panel that pushes the whole page aside — the
   masthead and the content of watch, home, search and channel pages alike —
   and previews every edit live; Save persists, Cancel or closing restores the

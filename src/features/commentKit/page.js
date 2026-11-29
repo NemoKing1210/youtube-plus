@@ -10,6 +10,7 @@ import { commentLoadNode, commentSection, extractComments, nativeReplyTarget } f
 import { createCommentLoader, createCommentLoadPlacement } from './load-comments.js';
 import { createPanel, createToggle } from './panel.js';
 import { panelHeightFor } from './panel-height.js';
+import { isPlayerFullscreen } from './fullscreen.js';
 import { createPlayerOverlays } from './player-overlays.js';
 import { createReplyThreads } from './reply-threads.js';
 import { indexReplies } from './results.js';
@@ -333,6 +334,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
   }
 
   function syncChrome() {
+    const player = watch ? page.querySelector(SEL.player) : null;
+    // Fullscreen belongs to the video: the panel and its opener stay hidden
+    // instead of floating over the player.
+    const fullscreen = watch && isPlayerFullscreen({ player, video: player?.querySelector('video') });
     const nativeHeader = section?.querySelector(COMMENT_HEADER) || section?.querySelector('#header') || section;
     const headerVisible = sectionVisible && visible(nativeHeader);
     // The panel is a watch-page feature: channel pages must never get the
@@ -348,6 +353,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     } else {
       toggle ||= createToggle(() => openChanged(!panelState.open));
       toggle.classList.toggle('yp-ck-toggle-sort', Boolean(sort));
+      toggle.classList.toggle('yp-ck-fullscreen', fullscreen);
       if (sort) {
         if (sort.nextElementSibling !== toggle) sort.after(toggle);
       } else if (toggle.parentElement !== anchor) {
@@ -375,8 +381,9 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
         ? { heightMode: 'auto' } : { heightMode: 'manual', panelHeight: height }),
       setPinned: (pinned) => updateFeatureSettings('commentKit', { pinned }),
     });
+    panel.node.classList.toggle('yp-ck-fullscreen', fullscreen);
     dockPanel();
-    bindPlayerHeight(watch ? page.querySelector(SEL.player) : null);
+    bindPlayerHeight(player);
     updateHeight();
     syncPanel();
     queueMicrotask(maybeAutoLoad);
@@ -384,6 +391,8 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   const resize = debounce(syncChrome, 150);
   window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('fullscreenchange', syncChrome);
+  document.addEventListener('webkitfullscreenchange', syncChrome);
 
   return {
     scan(next) {
@@ -419,6 +428,8 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       loader.stop();
       bindPlayerHeight(null);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('fullscreenchange', syncChrome);
+      document.removeEventListener('webkitfullscreenchange', syncChrome);
       resize.cancel();
       scanComments.cancel();
       scanTranscript.cancel();

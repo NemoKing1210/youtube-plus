@@ -190,6 +190,14 @@ Declared tabs appear in the settings panel.
   dotted. An explicit control `featureId` selects a different draft section,
   which is also passed to its `showIf(section, root)` predicate. `hintKey`
   renders the secondary line under a control. Sections also accept `showIf`.
+- A tab may render a visual example with `custom` controls. The control's
+  `sampleId` is broadcast through `ctx.watchSample` on hover and focus, and
+  the example subscribes to every draft edit with `ctx.watchDraft`. Both
+  subscriptions belong to the tab render and die with it when the panel is
+  rebuilt, so an example never needs its own listeners on the page. The
+  Comments tab uses this for `commentKit/settings-preview.js`: a decorative,
+  `aria-hidden` miniature of the player and the panel that redraws from the
+  draft and outlines the part a hovered setting affects.
 - `settings/reveal.js` shows and hides conditional rows with a short fade and
   rise. Its per-node timers are cancelled on rapid toggles, so a row can never
   stick. Repeating the same visibility leaves the current animation alone.
@@ -209,11 +217,15 @@ Declared tabs appear in the settings panel.
   normalization, apply immediately, and reload the panel's baseline and draft.
   A file read can finish only while its panel and Backup view are still
   current.
-- Entry points: the native button injected into the expanded guide
-  (`settings/nav-button.js`, `aria-expanded` follows the panel), the manager
-  menu command and `Ctrl+M` (`settings/hotkey.js`). The guide row and the
-  shortcut toggle the panel. The guide button owns its label, icon and styles
-  and is reinserted after a guide rebuild.
+- Entry points: an icon button in the masthead's top-right cluster
+  (`settings/masthead-button.js`, styled like the neighbouring notification and
+  account controls) and the native button injected into the expanded guide
+  (`settings/nav-button.js`); both keep `aria-expanded` in sync with the panel
+  through the `panel:state` bus event. The manager menu command and `Ctrl+M`
+  (`settings/hotkey.js`) open it as well. Both buttons own their icons and
+  styles and are reinserted after a masthead or guide rebuild. The masthead
+  entry falls back to `#buttons`, then `#end`, when YouTube changes the cluster
+  markup.
 - Comment Kit's open-by-default sync calls `updateFeatureSettings` with
   `{ persist: false }` during preview, so a previewed value is never written;
   the in-page toggle still persists. Known and accepted limitation: an in-page
@@ -359,8 +371,10 @@ the panel is open.
 The timed overlay and optional progress-bar heatmap share a timestamp index
 while a watch video is active. The overlay reads a configurable playback window
 ending at the current time and renders cards with the shared avatar and like count.
-Its master switch gates the normal and fullscreen preferences independently of
-the heatmap. The heatmap groups nearby timestamps according to the progress bar
+Its single **Show comments** switch gates the cards in windowed and fullscreen
+playback alike, independently of the heatmap. Fullscreen is recognised through the Fullscreen API, YouTube's own
+`fullscreen` / `ytp-fullscreen` markers and a viewport that fills the screen
+with no browser chrome (F11). The heatmap groups nearby timestamps according to the progress bar
 width and opens a shared preview with up to five comments for the active
 marker. CSV, JSON and TXT exports are generated locally.
 
