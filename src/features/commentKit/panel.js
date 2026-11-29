@@ -15,7 +15,7 @@ export function createToggle(onToggle) {
   return node;
 }
 
-export function createPanel({ close, makeView, refresh, loadMore, openSettings, setHeight }) {
+export function createPanel({ close, makeView, refresh, loadMore, openSettings, setHeight, setPinned }) {
   const node = el('section', 'yp-comment-kit');
   node.id = PANEL_ID;
   node.setAttribute('aria-labelledby', 'yp-ck-title');
@@ -49,7 +49,12 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
   count.setAttribute('aria-atomic', 'true');
   footer.append(progress, loadStatus, count, loadButton);
   const height = createHeightControl(node, setHeight);
-  node.append(header, tabs, content, footer, height.handle);
+  const pin = iconButton('commentKit.pin', 'pin', () => setPinned(!(data?.settings.pinned === true)));
+  pin.classList.add('yp-ck-pin');
+  pin.setAttribute('aria-pressed', 'false');
+  const bottom = el('div', 'yp-ck-bottom');
+  bottom.append(height.handle, pin);
+  node.append(header, tabs, content, footer, bottom);
 
   const tabButtons = new Map();
   const views = new Map();
@@ -143,6 +148,14 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
     setHeight: height.update,
     update(next) {
       data = next;
+      const pinned = next.settings.pinned === true;
+      node.classList.toggle('yp-ck-pinned', pinned);
+      if (pin.getAttribute('aria-pressed') !== String(pinned)) pin.setAttribute('aria-pressed', String(pinned));
+      const pinLabel = t(pinned ? 'commentKit.unpin' : 'commentKit.pin');
+      if (pin.title !== pinLabel) {
+        pin.title = pinLabel;
+        pin.setAttribute('aria-label', pinLabel);
+      }
       node.classList.toggle('yp-ck-loading', next.loading);
       if (next.settings.theme === 'auto') node.removeAttribute(THEME_ATTR);
       else if (node.getAttribute(THEME_ATTR) !== next.settings.theme) node.setAttribute(THEME_ATTR, next.settings.theme);

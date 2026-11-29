@@ -92,6 +92,7 @@ test('old backups keep the network and local comment features disabled', () => {
   assert.equal(dislikes.format, 'compactShort');
   assert.equal(commentKit.enabled, false);
   assert.equal(commentKit.openByDefault, true);
+  assert.equal(commentKit.pinned, false);
   assert.equal(commentKit.theme, 'auto');
   assert.equal(commentKit.pageSize, 50);
 });

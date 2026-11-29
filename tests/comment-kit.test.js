@@ -4,6 +4,7 @@ import { defaultsOf, normalizeFields } from '../src/core/schema.js';
 import { commentKitFields, commentKitTab, timedOverlayEnabled } from '../src/features/commentKit/settings.js';
 import { createCommentLoader } from '../src/features/commentKit/load-comments.js';
 import { createPanelState } from '../src/features/commentKit/panel-state.js';
+import { panelHeightFor } from '../src/features/commentKit/panel-height.js';
 import { parseCount, parseReplyCount, parseTimestamp } from '../src/features/commentKit/parse.js';
 import { normalizeComment, dedupeComments, extractComments, nativeTranslate } from '../src/features/commentKit/extract.js';
 import { createCommentCache } from '../src/features/commentKit/cache.js';
@@ -65,6 +66,19 @@ test('old settings opt out of Comment Kit and valid preferences survive normaliz
   assert.ok(openControl, 'Panel section exposes the open-by-default switch');
   assert.equal(openControl.showIf({ enabled: false }), false);
   assert.equal(openControl.showIf({ enabled: true }), true);
+  assert.equal(defaultsOf(commentKitFields()).pinned, false);
+  assert.equal(normalizeFields(commentKitFields(), { pinned: true }).pinned, true);
+  const panelControls = commentKitTab().sections[0].controls;
+  const pinnedControl = panelControls.find(({ path }) => path === 'pinned');
+  assert.ok(pinnedControl, 'Panel section exposes the pin switch');
+  assert.equal(pinnedControl.showIf({ enabled: false }), false);
+  assert.equal(pinnedControl.showIf({ enabled: true }), true);
+  const heightModeControl = panelControls.find(({ path }) => path === 'heightMode');
+  assert.equal(heightModeControl.showIf({ enabled: true, pinned: true }), false);
+  assert.equal(heightModeControl.showIf({ enabled: true, pinned: false }), true);
+  const panelHeightControl = panelControls.find(({ path }) => path === 'panelHeight');
+  assert.equal(panelHeightControl.showIf({ enabled: true, pinned: true, heightMode: 'manual' }), false);
+  assert.equal(panelHeightControl.showIf({ enabled: true, pinned: false, heightMode: 'manual' }), true);
   assert.equal(defaultsOf(commentKitFields()).pageSize, 50);
   assert.equal(normalizeFields(commentKitFields(), { pageSize: 999 }).pageSize, 200);
   assert.equal(normalizeFields(commentKitFields(), { theme: 'dark' }).theme, 'dark');
@@ -169,6 +183,13 @@ test('panel open state persists across controller recreation and ignores malform
   assert.equal(create().open, true);
   first.setOpen(false);
   assert.equal(create().open, false);
+});
+
+test('pinning follows the player height and unlocks the saved manual height', () => {
+  assert.equal(panelHeightFor({ pinned: true, heightMode: 'manual', panelHeight: 400 }, 720), 720);
+  assert.equal(panelHeightFor({ pinned: false, heightMode: 'manual', panelHeight: 400 }, 720), 400);
+  assert.equal(panelHeightFor({ pinned: false, heightMode: 'auto', panelHeight: 400 }, 720), 720);
+  assert.equal(panelHeightFor({ pinned: true, heightMode: 'auto', panelHeight: 400 }, undefined), undefined);
 });
 
 test('counts support localized grouping, decimal suffixes and digits', () => {

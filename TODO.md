@@ -366,6 +366,65 @@ _None._
 
 ## Done
 
+### YP-T-052 — Pin the Comments panel to the player height
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-011
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Add a pin button to the bottom-right corner of the Comments panel.
+  While pinned, the panel always matches the player height and the manual
+  resize handle is unavailable. Remember the pinned state across sessions.
+  The panel followed the player only in `heightMode: 'auto'`, and the resize
+  handle always stayed available, so a manual drag could silently override
+  the automatic height.
+- **Plan:**
+  1. `commentKit/settings.js`: add `pinned: field.bool(false)` and a "Pin to
+     the player height" switch. Hide the height-mode select and the pixel
+     height control while `pinned` is on, because the pin overrides them.
+  2. `commentKit/panel-height.js`: export the pure `panelHeightFor(settings,
+     playerHeight)` helper: pinned always returns the player height, otherwise
+     `heightMode: 'manual'` returns `panelHeight`, else the player height.
+  3. `commentKit/page.js`: use the helper in `updateHeight` and pass a
+     `setPinned` callback that writes `pinned` through
+     `updateFeatureSettings`, so the choice persists and re-renders.
+  4. `commentKit/panel.js`: add an icon pin button to a new bottom bar next to
+     the resize handle, update `aria-pressed`/the label from the settings, and
+     toggle a `yp-ck-pinned` class that hides the handle. Add a `pin` icon to
+     `ui/icons.js`.
+  5. `commentKit/panel.css`: lay out the bottom bar (handle stretches, pin on
+     the right) and style the pressed/unpressed pin.
+  6. Locales: add `commentKit.pin`, `commentKit.unpin`, `commentKit.pinned`
+     and `commentKit.pinnedHint` to all eight files.
+  7. Tests: settings defaults/normalization, the Panel controls and their
+     visibility, and `panelHeightFor` for pinned/auto/manual.
+  8. Docs: README Comments section, `CHANGELOG.md` (Unreleased); bump to
+     0.9.0 and rebuild the artifacts.
+- **Acceptance criteria:**
+  - [x] The panel shows a pin button at the bottom right in every tab.
+  - [x] With the pin on, the panel height always matches the player and the
+        resize handle is gone; the height-mode and pixel-height settings are
+        hidden.
+  - [x] Unpinning restores the previous height behavior (auto keeps following
+        the player with the handle back; manual returns to the saved height).
+  - [x] The pinned state is stored in the schema and survives navigation and
+        reloads.
+  - [x] Every string exists in all eight locales, and
+        `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; a muted headless Chrome check on
+  `dev/harness/serve.mjs`: pin, confirm the handle disappears and the panel
+  height equals the player at two player sizes, reload, unpin and resize.
+- **Result:** The unit tests (186) and artifact check pass. The harness check
+  confirmed the bottom-right pin, the handle disappearing while pinned, the
+  panel matching player heights of 420 px and 360 px, unpinning restoring the
+  saved 300 px manual height, and the pin surviving a reload. The settings
+  tests cover the hidden height controls and `panelHeightFor`.
+- **Notes:** The pin defaults off so existing manual resizing keeps working;
+  it is a lock on top of the existing height mode, not a replacement for it.
+  The saved manual height is kept while pinned so unpinning can restore it.
+
 ### YP-T-051 — Open the Comments panel by default and remember its state
 
 - **Status:** Done

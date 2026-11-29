@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 - Opt-in dislike estimates from Return YouTube Dislike for watch pages and Shorts.
 - An opt-in Comments panel for searching loaded YouTube comments and transcripts, with timestamp navigation and local exports.
 - An **Open by default** option for the Comments panel, on for a new install. The panel's open or closed state is remembered across videos and reloads.
+- A pin button on the Comments panel that keeps it at the player height and hides manual resizing; the pinned state is remembered.
 - Download settings as a JSON file and restore them from a local file in Backup.
 - Show YouTube author avatars in Comments search and timeline results.
 - Expand replies below their parent comment and load more replies on demand.

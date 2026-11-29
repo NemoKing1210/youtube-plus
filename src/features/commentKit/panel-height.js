@@ -2,6 +2,15 @@ import { t } from '../../i18n/index.js';
 import { el } from '../../utils/dom.js';
 import { PANEL_HEIGHT } from './settings.js';
 
+/**
+ * Height the panel should use: pinning always follows the player, otherwise
+ * the saved manual height wins only in manual mode.
+ */
+export function panelHeightFor(settings, playerHeight) {
+  if (settings.pinned === true) return playerHeight;
+  return settings.heightMode === 'manual' ? settings.panelHeight : playerHeight;
+}
+
 export function createHeightControl(panel, save) {
   const { min, max, step } = PANEL_HEIGHT;
   const handle = el('div', 'yp-ck-resize');

@@ -628,6 +628,24 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   accent-color: var(--yp-accent);
 }
 
+.yp-ck-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  block-size: 32px;
+  padding-inline: 8px;
+}
+
+.yp-ck-bottom .yp-ck-resize { flex: 1; }
+
+.yp-comment-kit .yp-ck-pin[aria-pressed='true'] {
+  background: var(--yp-primary-soft);
+  color: var(--yp-primary);
+}
+
+.yp-ck-pinned .yp-ck-resize { display: none; }
+
 .yp-ck-resize {
   display: grid;
   place-items: center;

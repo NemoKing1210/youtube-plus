@@ -9,6 +9,7 @@ import { createCommentsView } from './comments-view.js';
 import { commentLoadNode, commentSection, extractComments, nativeReplyTarget } from './extract.js';
 import { createCommentLoader, createCommentLoadPlacement } from './load-comments.js';
 import { createPanel, createToggle } from './panel.js';
+import { panelHeightFor } from './panel-height.js';
 import { createPlayerOverlays } from './player-overlays.js';
 import { createReplyThreads } from './reply-threads.js';
 import { indexReplies } from './results.js';
@@ -303,7 +304,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
   function updateHeight() {
     if (!panel) return;
     const height = measuredPlayer?.getBoundingClientRect().height;
-    panel.setHeight(settings.heightMode === 'manual' ? settings.panelHeight : height);
+    panel.setHeight(panelHeightFor(settings, height));
   }
 
   function bindPlayerHeight(player) {
@@ -371,6 +372,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       openSettings: () => openSettings('commentKit'),
       setHeight: (height) => updateFeatureSettings('commentKit', height === null
         ? { heightMode: 'auto' } : { heightMode: 'manual', panelHeight: height }),
+      setPinned: (pinned) => updateFeatureSettings('commentKit', { pinned }),
     });
     dockPanel();
     bindPlayerHeight(watch ? page.querySelector(SEL.player) : null);
