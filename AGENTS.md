@@ -45,6 +45,13 @@ or `@connect` entries. Dislikes is opt-in and uses only
   closest visual and theme match. Create new nodes through `el()` and copy
   presentation only. Preserve the feature's own semantics and behavior, and
   provide a fallback when the native markup is unavailable.
+- Page-scoped UI is gated by the page type **at creation**, from the URL
+  (`resolvePage`'s `watch`), not by a fallback alone. Make it part of the
+  condition that builds the node, e.g.
+  `const sort = watch && headerVisible && ...;`
+  `const anchor = watch ? ... : null;`. A control meant for watch pages must be
+  impossible to create on a channel or any other page, even when a matching
+  native anchor (comments header, sort menu) is visible there.
 - Settings live in the schema; never read or write `GM_getValue` directly —
   use `getFeatureSettings` / `updateFeatureSettings` / `saveSettings`. Use the
   `field.*` builders (`core/schema.js`): `bool`, `enum`, `int`, `string`
@@ -97,6 +104,22 @@ or `@connect` entries. Dislikes is opt-in and uses only
   inputs changed, and never replace the whole list for a reorder. Grouped
   views (the timeline) keep their full rebuild until they get their own
   reconcile step.
+
+## Reported regressions
+
+When someone says a control that was removed is back, treat it as a requirement
+mismatch in the current code — not as a stale build, cache or old userscript
+version. Those may only be named when proven from the running page; otherwise
+they are blame-shifting.
+
+1. Find every place the element is **created** (`grep` its class, id or label
+   key), not only the place it is removed or hidden.
+2. Identify the condition that still lets it render and gate it by the page
+   type or URL the user asked for (see the page-scoped UI convention above).
+3. Fix it and verify (`npm test && npm run ci`) before explaining why it
+   happened.
+4. Read the rendering condition first; do not start browser automation for
+   something a code read answers.
 
 ## Tasks
 

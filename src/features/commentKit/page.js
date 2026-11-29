@@ -333,11 +333,12 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
   function syncChrome() {
     const nativeHeader = section?.querySelector(COMMENT_HEADER) || section?.querySelector('#header') || section;
     const headerVisible = sectionVisible && visible(nativeHeader);
-    const sort = headerVisible && [...nativeHeader.querySelectorAll(COMMENT_SORT)].find(visible);
-    // Outside watch pages the toggle only lives next to a visible comments
-    // section: a channel page without one has nothing for the panel to read.
-    const anchor = headerVisible ? nativeHeader
-      : watch ? [...page.querySelectorAll(WATCH_HEADER)].find(visible) || page : null;
+    // The panel is a watch-page feature: channel pages must never get the
+    // opener, not even next to a post's comments section.
+    const sort = watch && headerVisible
+      && [...nativeHeader.querySelectorAll(COMMENT_SORT)].find(visible);
+    const anchor = watch ? headerVisible ? nativeHeader
+      : [...page.querySelectorAll(WATCH_HEADER)].find(visible) || page : null;
     const placeable = Boolean(sort || anchor);
     if (!placeable) {
       toggle?.remove();

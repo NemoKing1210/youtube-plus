@@ -137,8 +137,8 @@ On open, the panel loads comments in batches until it reaches 1,000 or
 YouTube has no more to offer. Loading keeps the page and panel in place.
 You can stop loading from the panel and change the target in settings.
 Set it to 0 for manual loading. The panel survives a reload of the same page
-and closes when you navigate to another video or channel page. On a channel
-page the Comments button is shown only next to a comments section.
+and closes when you navigate to another video or channel page. The Comments
+button is a watch-page opener; channel pages never show it.
 
 In **Settings → Comments → Comments in the player**, turn automatic comment
 cards on or off or set their position, display duration, maximum count and

@@ -23,8 +23,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Close the Comments panel when navigating to another video or channel page;
-  a reload of the same page still restores it. On channel pages the Comments
-  button appears only next to a visible comments section.
+  a reload of the same page still restores it. The Comments opener is shown on
+  watch pages only and never on channel pages.
 - Keep comment and transcript focus, scroll position and open menus when the
   list re-renders.
 - Keep finished Shorts paused during the countdown and recover when YouTube's
