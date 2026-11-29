@@ -34,6 +34,7 @@ const DOT = 'yp-cf-badge-dot';
 const LABEL = 'yp-cf-badge-label';
 const STALE = `.${CLASS_HIDE}, .${CLASS_BLUR}, .${CLASS_MARK}`;
 const STATE = new WeakMap();
+const REVISIONS = new WeakMap();
 
 /** The generated stylesheet for native YouTube comment marks. */
 export const NATIVE_CSS = `
@@ -131,6 +132,7 @@ function clearNode(node) {
   node.querySelector(`.${NOTICE}`)?.remove();
   node.querySelector(`.${BADGE}`)?.remove();
   STATE.delete(node);
+  REVISIONS.delete(node);
 }
 
 /**
@@ -158,7 +160,8 @@ export function syncNative(root = document) {
     const privileged = isPrivilegedComment(node);
     const result = classifyNativeComment({ author, text, privileged });
     const mode = nativeMode(result, getFilterAction());
-    const key = [getFilterRevision(), privileged ? 1 : 0, author, text, mode].join('\u0000');
+    const revision = getFilterRevision();
+    const key = [revision, privileged ? 1 : 0, author, text, mode].join('\u0000');
     if (STATE.get(node) === key) {
       seen.add(node);
       continue;
@@ -167,12 +170,17 @@ export function syncNative(root = document) {
       seen.add(node);
       continue;
     }
+    // A configuration change re-surfaces every filtered comment, including
+    // ones the user revealed with "Show"; action changes are handled by
+    // applyMode's mode comparison.
+    if (REVISIONS.get(node) !== revision) node.classList.remove(CLASS_REVEALED);
     try {
       applyMode(node, mode, result, author);
     } catch (error) {
       logError(Codes.COMMENT_FILTER, 'native filter apply failed', { error });
     }
     STATE.set(node, key);
+    REVISIONS.set(node, revision);
     seen.add(node);
   }
   for (const node of scope.querySelectorAll(STALE)) {

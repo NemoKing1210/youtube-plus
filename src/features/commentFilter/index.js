@@ -1,3 +1,4 @@
+import { on } from '../../core/bus.js';
 import { registerFeature } from '../../core/features.js';
 import { commentFilterFields } from './fields.js';
 import { configureFilter } from './filter.js';
@@ -9,10 +10,16 @@ registerFeature({
   order: 45,
   fields: commentFilterFields(),
   tabs: [commentFilterTab()],
-  init() {},
-  apply(cfg, prev) {
+  init() {
+    on('settings:general', (next, prev) => {
+      if (next.language !== prev?.language) {
+        clearNative(document);
+        syncNative(document);
+      }
+    });
+  },
+  apply(cfg) {
     configureFilter(cfg);
-    if (cfg.language !== prev?.language) clearNative(document);
     syncNative(document);
   },
   scan(root) {
