@@ -1,30 +1,159 @@
-import { SCRIPT_NAME } from '../../core/constants.js';
+import { SCRIPT_NAME, SCRIPT_VERSION, SETTINGS_DOCK_KEY } from '../../core/constants.js';
 import { emit } from '../../core/bus.js';
 import { getFeatures } from '../../core/features.js';
-import { getDefaults, getSettings, saveSettings } from '../../core/settings.js';
+import {
+  getDefaults,
+  previewSettings,
+  saveSettings,
+  snapshotSettings,
+} from '../../core/settings.js';
+import { getValue, setValue } from '../../core/storage.js';
 import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
-import { lockPageScroll, unlockPageScroll } from '../../ui/scroll-lock.js';
-import { showToast } from '../../ui/toast.js';
 import { attachRipple } from '../../ui/ripple.js';
-import { el } from '../../utils/dom.js';
+import { showToast } from '../../ui/toast.js';
+import { debounce, el } from '../../utils/dom.js';
 import { confirmDialog } from './confirm.js';
+import {
+  clampDockWidth,
+  DOCK_COMPACT,
+  DOCK_DEFAULT,
+  DOCK_MAX,
+  DOCK_MIN,
+  dockOffset,
+} from './dock.js';
 import { renderTab } from './renderer.js';
 import { buildIndex, highlight, searchIndex, tokenize } from './search.js';
 
 /**
- * Settings dialog shell: header, search, responsive tabs, lazily rendered panels
- * and a Reset / Cancel / Save footer. Panels edit a *draft* copy of the
- * settings; nothing is persisted (or applied) until Save.
+ * Docked settings panel: a full-height rail on the right that **pushes the
+ * page** aside while it is open, so every change can be watched on the real
+ * page. Edits are applied to the page immediately (`previewSettings`) but stay
+ * in memory: Save persists them, Cancel (or closing) puts the snapshot taken
+ * when the panel opened back on the page.
+ *
+ * The rail always docks, at every window size: the page keeps a minimum width
+ * next to it and is shifted, never covered. Below `DOCK_COMPACT` the tab rail
+ * drops its labels so the controls stay usable.
+ *
+ * Structure: header, a vertical tab rail (icons + labels) and a content column
+ * with the active tab title, search, the lazily rendered tab body and the
+ * Reset / Cancel / Save footer. The left edge is a drag handle that resizes and
+ * remembers the rail width.
  */
 
 const ROOT_ID = 'yp-settings-root';
-const WIDE_LAYOUT = '(min-width: 800px)';
+/** Matches the slide / padding transitions in settings.css. */
+const CLOSE_MS = 280;
+
+/** @type {null | { root: HTMLElement, rail: HTMLElement, strip: HTMLElement,
+ *   ink: HTMLElement, body: HTMLElement, tabTitle: HTMLElement,
+ *   tabBadge: HTMLElement, status: HTMLElement, resizer: HTMLElement,
+ *   draft: object, tabs: object[], active: string, rendered: Map<string, object>,
+ *   search: object, width: number, wanted: number, compact: boolean,
+ *   baseline: object, saving: boolean }} */
+let state = null;
+/** Panel being animated out; a reopen cancels it instead of stacking roots. */
+let closing = null;
+let viewportFrame = 0;
+let previousFocus = null;
 
 const cloneSettings = (settings) => JSON.parse(JSON.stringify(settings));
 
-let state = null;
-let previousFocus = null;
+/* ------------------------------------------------------------------ */
+/* Live preview                                                        */
+/* ------------------------------------------------------------------ */
+
+/** Re-apply the draft to the page; never while Save is persisting it. */
+function applyPreview() {
+  if (!state || state.saving) return;
+  previewSettings(state.draft);
+  updateDirty();
+}
+
+const schedulePreview = debounce(applyPreview, 120);
+
+/** Apply a pending preview now (Save, Reset). */
+function flushPreview() {
+  schedulePreview.cancel();
+  applyPreview();
+}
+
+function isDirty() {
+  return (
+    Boolean(state) &&
+    JSON.stringify(state.draft) !== JSON.stringify(state.baseline)
+  );
+}
+
+function updateDirty() {
+  if (!state) return;
+  const dirty = isDirty();
+  state.status.hidden = !dirty;
+  state.root.classList.toggle('is-dirty', dirty);
+}
+
+/** Every draft edit: preview soon, refresh badges, show the preview chip. */
+function onDraftChange() {
+  schedulePreview();
+  updateBadges();
+  updateDirty();
+}
+
+/* ------------------------------------------------------------------ */
+/* Geometry                                                            */
+/* ------------------------------------------------------------------ */
+
+/** YouTube's layout viewport (fixed positioning) ends before the page scrollbar. */
+function layoutWidth() {
+  return document.documentElement?.clientWidth || window.innerWidth || 0;
+}
+
+function setVar(name, value) {
+  document.documentElement.style.setProperty(name, value);
+}
+
+function clearVars() {
+  for (const name of ['--yp-settings-dock', '--yp-settings-panel']) {
+    document.documentElement.style.removeProperty(name);
+  }
+}
+
+function syncGeometry() {
+  if (!state) return;
+  setVar('--yp-settings-panel', `${state.width}px`);
+  state.resizer.setAttribute('aria-valuenow', String(state.width));
+}
+
+/**
+ * Push the page aside by the rail width plus a gap. The rail never overlays
+ * the page and never touches it: there is no modal mode to switch to, only the
+ * compact rail for small widths.
+ */
+function syncDockMode() {
+  if (!state) return;
+  const compact = state.width < DOCK_COMPACT;
+  state.compact = compact;
+  state.root.classList.toggle('is-compact', compact);
+  document.documentElement.classList.add('yp-settings-docked');
+  setVar('--yp-settings-dock', `${dockOffset(state.width, layoutWidth())}px`);
+  moveInk();
+}
+
+function applyWidth(width, { persist = false } = {}) {
+  if (!state) return;
+  // Remember what the user asked for, so a temporarily small window does not
+  // overwrite the choice: the effective width is re-derived from it on resize.
+  state.wanted = Number.isFinite(Number(width)) ? Number(width) : state.wanted;
+  state.width = clampDockWidth(state.wanted, layoutWidth());
+  syncGeometry();
+  syncDockMode();
+  if (persist) setValue(SETTINGS_DOCK_KEY, Math.round(state.wanted));
+}
+
+/* ------------------------------------------------------------------ */
+/* Tabs                                                                */
+/* ------------------------------------------------------------------ */
 
 /** Tabs contributed by every registered feature, in feature order. */
 function collectTabs() {
@@ -35,38 +164,55 @@ function collectTabs() {
   return tabs;
 }
 
-const isSettingsOpen = () => Boolean(state);
-
 function tabButton(tab, active) {
   const button = el('button', `yp-settings__tab${active ? ' is-active' : ''}`);
   button.type = 'button';
   button.id = `yp-tab-${tab.id}`;
   button.dataset.ypTab = tab.id;
-  button.setAttribute('role', 'tab');
-  button.setAttribute('aria-selected', active ? 'true' : 'false');
+  // Navigation buttons, not ARIA tabs: the page's own `[role="tab"]` styles
+  // (feed tabs) would otherwise repaint this rail.
+  if (active) button.setAttribute('aria-current', 'true');
+  button.setAttribute('aria-controls', `yp-panel-${tab.id}`);
   button.tabIndex = active ? 0 : -1;
-  const icon = tab.icon ? iconNode(tab.icon, 18) : null;
-  if (icon) {
-    const glyph = el('span', 'yp-settings__tab-icon');
-    glyph.append(icon);
-    button.append(glyph);
-  }
-  button.append(el('span', 'yp-settings__tab-label', t(tab.titleKey)));
+  button.title = t(tab.titleKey);
+
+  const glyph = el('span', 'yp-settings__tab-icon');
+  glyph.append(iconNode(tab.icon || 'settings', 20));
+  button.append(glyph, el('span', 'yp-settings__tab-label', t(tab.titleKey)));
   if (tab.badge) button.append(el('span', 'yp-settings__badge'));
   return button;
 }
 
+/** Fill every tab badge from the draft, and the active tab's content-head badge. */
 function updateBadges() {
   if (!state) return;
   for (const tab of state.tabs) {
     if (!tab.badge) continue;
-    const node = state.dialog.querySelector(`#yp-tab-${CSS.escape(tab.id)} .yp-settings__badge`);
+    const node = state.strip.querySelector(
+      `#yp-tab-${CSS.escape(tab.id)} .yp-settings__badge`,
+    );
     if (!node) continue;
     const text = tab.badge(state.draft);
     node.textContent = text || '';
     node.hidden = !text;
   }
+  updateHeader();
 }
+
+/** Active tab title + badge in the content head. */
+function updateHeader() {
+  if (!state) return;
+  const tab = state.tabs.find((candidate) => candidate.id === state.active);
+  const title = tab ? t(tab.titleKey) : '';
+  if (state.tabTitle.textContent !== title) state.tabTitle.textContent = title;
+  const badge = tab?.badge ? tab.badge(state.draft) || '' : '';
+  if (state.tabBadge.textContent !== badge) state.tabBadge.textContent = badge;
+  state.tabBadge.hidden = !badge;
+}
+
+/* ------------------------------------------------------------------ */
+/* Panels                                                              */
+/* ------------------------------------------------------------------ */
 
 function ensurePanel(tab) {
   let entry = state.rendered.get(tab.id);
@@ -74,29 +220,43 @@ function ensurePanel(tab) {
 
   const panel = el('div', 'yp-settings__panel');
   panel.id = `yp-panel-${tab.id}`;
-  panel.setAttribute('role', 'tabpanel');
+  panel.setAttribute('role', 'region');
   panel.setAttribute('aria-labelledby', `yp-tab-${tab.id}`);
   panel.tabIndex = 0;
   panel.hidden = true;
 
-  panel.append(el('h3', 'yp-settings__section-title', t(tab.titleKey)));
   const opened = state;
   const view = renderTab(tab, {
     draft: state.draft,
     featureId: tab.featureId,
-    onChange: updateBadges,
+    onChange: onDraftChange,
     onPreview: (ruleId) => emit('interface:preview', ruleId),
     rerender: rerenderAll,
     reloadDraft,
-    isDialogOpen: () => state === opened && !opened.closing,
+    isDialogOpen: () => state === opened,
   });
   panel.append(view.root);
   state.body.append(panel);
-  state.dialog.querySelector(`#yp-tab-${CSS.escape(tab.id)}`).setAttribute('aria-controls', panel.id);
+  state.strip
+    .querySelector(`#yp-tab-${CSS.escape(tab.id)}`)
+    ?.setAttribute('aria-controls', panel.id);
 
   entry = { panel, view };
   state.rendered.set(tab.id, entry);
   return entry;
+}
+
+/**
+ * Park the sliding pill on the active tab. `offsetTop`/`offsetHeight` are read
+ * from the rail, so the pill follows the tabs through label wrapping, the
+ * compact rail and the rail's own scrolling.
+ */
+function moveInk() {
+  if (!state?.ink) return;
+  const active = state.strip.querySelector('.yp-settings__tab.is-active');
+  if (!active) return;
+  state.ink.style.height = `${active.offsetHeight}px`;
+  state.ink.style.transform = `translateY(${active.offsetTop}px)`;
 }
 
 function activateTab(tabId) {
@@ -105,44 +265,60 @@ function activateTab(tabId) {
   state.active = tabId;
   ensurePanel(tab);
 
-  state.dialog.querySelectorAll('[data-yp-tab]').forEach((button) => {
+  state.strip.querySelectorAll('[data-yp-tab]').forEach((button) => {
     const on = button.dataset.ypTab === tabId;
     button.classList.toggle('is-active', on);
-    button.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
     button.tabIndex = on ? 0 : -1;
   });
   for (const [id, entry] of state.rendered) {
     const on = id === tabId;
+    entry.panel.classList.toggle('is-active', on);
     entry.panel.hidden = !on;
   }
-  const activeButton = state.dialog.querySelector(`[data-yp-tab="${CSS.escape(tabId)}"]`);
-  activeButton?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  moveInk();
   state.body.scrollTop = 0;
+  updateHeader();
+  state.strip
+    .querySelector('.yp-settings__tab.is-active')
+    ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
 }
 
+/** Drop every rendered panel and rebuild the active one (reset / import). */
 function rerenderAll() {
   if (!state) return;
   const focusWasInPane = state.body.contains(document.activeElement);
   for (const { panel } of state.rendered.values()) panel.remove();
-  for (const button of state.dialog.querySelectorAll('[data-yp-tab]')) {
+  for (const button of state.strip.querySelectorAll('[data-yp-tab]')) {
     button.removeAttribute('aria-controls');
   }
   state.rendered.clear();
   activateTab(state.active);
-  if (focusWasInPane) state.rendered.get(state.active)?.panel.focus({ preventScroll: true });
   updateBadges();
+  if (focusWasInPane) state.rendered.get(state.active)?.panel.focus({ preventScroll: true });
 }
 
 /** Replace the draft with the persisted settings (after an import). */
 function reloadDraft() {
   if (!state) return;
-  state.draft = cloneSettings(getSettings());
+  schedulePreview.cancel();
+  state.baseline = snapshotSettings();
+  state.draft = cloneSettings(state.baseline);
   rerenderAll();
+  updateDirty();
 }
 
 /* ------------------------------------------------------------------ */
 /* Search                                                              */
 /* ------------------------------------------------------------------ */
+
+/** Keep the combobox's announced state in step with the visible result list. */
+function setSearchExpanded(open) {
+  const input = state.search.input;
+  input.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) input.removeAttribute('aria-activedescendant');
+}
 
 function setActiveResult(index, scroll = true) {
   const { search } = state;
@@ -166,16 +342,15 @@ function renderResults() {
   const tokens = tokenize(query);
   const searching = tokens.length > 0;
   search.clear.hidden = !query;
-  search.results.hidden = true;
   search.empty.textContent = '';
-  search.input.setAttribute('aria-expanded', 'false');
-  search.input.removeAttribute('aria-activedescendant');
-  state.dialog.classList.toggle('is-searching', searching);
-  state.body.scrollTop = 0;
   search.results.replaceChildren();
+  state.rail.classList.toggle('is-searching', searching);
+  state.body.scrollTop = 0;
   search.found = [];
   search.active = -1;
   if (!searching) {
+    search.results.hidden = true;
+    setSearchExpanded(false);
     emit('interface:preview', null);
     return;
   }
@@ -184,10 +359,12 @@ function renderResults() {
   search.found = searchIndex(search.index, query);
   if (!search.found.length) {
     search.empty.textContent = t('panel.searchEmpty');
+    search.results.hidden = true;
+    setSearchExpanded(false);
     return;
   }
   search.results.hidden = false;
-  search.input.setAttribute('aria-expanded', 'true');
+  setSearchExpanded(true);
   search.found.forEach((entry, i) => {
     const item = el('button', 'yp-hit');
     item.type = 'button';
@@ -315,46 +492,69 @@ function buildSearch() {
 /* Actions                                                             */
 /* ------------------------------------------------------------------ */
 
-function teardown() {
+export const isSettingsOpen = () => Boolean(state);
+
+export function closeSettings() {
+  finish({ restore: true });
+}
+
+/** True when a YouTube dialog, menu or our confirmation owns Escape. */
+function nativeOverlayOpen() {
+  if (document.querySelector('.yp-confirm-overlay')) return true;
+  const visible = (node) => Boolean(node.getClientRects?.().length);
+  return (
+    [...document.querySelectorAll('tp-yt-iron-overlay-backdrop')].some(visible) ||
+    [...document.querySelectorAll('ytd-popup-container > *')].some(visible)
+  );
+}
+
+function finish({ restore }) {
   if (!state) return;
-  const root = state.root;
-  clearTimeout(state.closeTimer);
-  state.layout.removeEventListener('change', state.updateTabLayout);
-  document.removeEventListener('keydown', onKeyDown, true);
-  emit('interface:preview', null);
-  root.remove();
+  const snapshot = state;
   state = null;
-  unlockPageScroll();
-  if (previousFocus?.isConnected) previousFocus.focus?.();
+
+  document.removeEventListener('keydown', onKeyDown, true);
+  window.removeEventListener('resize', onViewportResize);
+  if (viewportFrame) {
+    cancelAnimationFrame(viewportFrame);
+    viewportFrame = 0;
+  }
+  emit('interface:preview', null);
+  // Drop a pending preview, then put the snapshot taken at open back on the page.
+  schedulePreview.cancel();
+  if (restore && snapshot.baseline) previewSettings(snapshot.baseline);
+
+  snapshot.root.classList.remove('is-open');
+  snapshot.root.classList.add('is-closing');
+  // Let the page padding animate back while the rail slides out.
+  setVar('--yp-settings-dock', '0px');
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = snapshot.root;
+  const timer = setTimeout(() => {
+    root.remove();
+    if (!state) {
+      clearVars();
+      document.documentElement.classList.remove('yp-settings-docked', 'yp-settings-resizing');
+    }
+    if (closing?.root === root) closing = null;
+  }, reduced ? 0 : CLOSE_MS);
+  closing = { root, timer };
+
+  if (previousFocus?.isConnected) previousFocus.focus?.({ preventScroll: true });
   previousFocus = null;
 }
 
-export function closeSettings() {
-  if (!state || state.closing) return;
-  state.closing = true;
-  const root = state.root;
-  root.classList.add('is-closing');
-  const finish = (event) => {
-    if (event && event.target !== root) return;
-    root.removeEventListener('animationend', finish);
-    teardown();
-  };
-  root.addEventListener('animationend', finish);
-  state.closeTimer = setTimeout(finish, 200);
-}
-
-function focusables() {
-  if (!state) return [];
-  return [
-    ...state.dialog.querySelectorAll(
-      'button, input, select, textarea, a[href], [tabindex]',
-    ),
-  ].filter((node) => node.tabIndex >= 0 && !node.matches(':disabled') && node.getClientRects().length);
+function cancelClosing() {
+  if (!closing) return;
+  clearTimeout(closing.timer);
+  closing.root.remove();
+  closing = null;
 }
 
 function onKeyDown(event) {
   if (!state) return;
-  if (document.querySelector('.yp-confirm-overlay')) return;
+  if (nativeOverlayOpen()) return;
 
   const typing =
     event.target instanceof Element &&
@@ -370,38 +570,23 @@ function onKeyDown(event) {
     return;
   }
 
-  if (event.key === 'Escape') {
-    event.stopPropagation();
-    if (state.search.input.value) {
-      clearSearch();
-      state.search.input.focus();
-    } else closeSettings();
-    return;
-  }
-  if (event.key !== 'Tab') return;
-
-  const nodes = focusables();
-  if (!nodes.length) return;
-  const first = nodes[0];
-  const last = nodes[nodes.length - 1];
-  const focused = document.activeElement;
-  if (!state.dialog.contains(focused)) {
-    event.preventDefault();
-    (event.shiftKey ? last : first).focus();
-  } else if (event.shiftKey && (focused === first || focused === state.dialog)) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && focused === last) {
-    event.preventDefault();
-    first.focus();
-  }
+  if (event.key !== 'Escape') return;
+  event.stopPropagation();
+  // First Escape clears the search, the next one closes the rail.
+  if (state.search.input.value) {
+    clearSearch();
+    state.search.input.focus();
+  } else closeSettings();
 }
 
 function save() {
   if (!state) return;
+  // Persist exactly what the page is already showing.
+  flushPreview();
+  state.saving = true;
   saveSettings(state.draft);
   showToast(t('panel.saved'), { type: 'success' });
-  closeSettings();
+  finish({ restore: false });
 }
 
 async function reset() {
@@ -416,17 +601,81 @@ async function reset() {
   if (!confirmed || state !== opened) return;
   state.draft = getDefaults();
   rerenderAll();
+  flushPreview();
 }
 
-function buildDialog(tabs, active) {
-  const root = el('div', 'yp-settings-backdrop');
+/* ------------------------------------------------------------------ */
+/* Rail resize                                                         */
+/* ------------------------------------------------------------------ */
+
+function bindResizer(resizer) {
+  let drag = null;
+
+  const widthAt = (clientX) => clampDockWidth(layoutWidth() - clientX, layoutWidth());
+
+  resizer.addEventListener('pointerdown', (event) => {
+    if (!state || event.button !== 0) return;
+    event.preventDefault();
+    drag = { id: event.pointerId, frame: 0, pending: 0 };
+    resizer.setPointerCapture(event.pointerId);
+    resizer.classList.add('is-active');
+    document.documentElement.classList.add('yp-settings-resizing');
+  });
+
+  resizer.addEventListener('pointermove', (event) => {
+    if (!drag || !state) return;
+    drag.pending = widthAt(event.clientX);
+    if (drag.frame) return;
+    drag.frame = requestAnimationFrame(() => {
+      if (!drag || !state) return;
+      drag.frame = 0;
+      state.width = drag.pending;
+      syncGeometry();
+      // The page shift may need a different mode while dragging.
+      syncDockMode();
+    });
+  });
+
+  const end = () => {
+    if (!drag) return;
+    if (drag.frame) cancelAnimationFrame(drag.frame);
+    drag = null;
+    resizer.classList.remove('is-active');
+    document.documentElement.classList.remove('yp-settings-resizing');
+    if (state) applyWidth(state.width, { persist: true });
+  };
+  resizer.addEventListener('pointerup', end);
+  resizer.addEventListener('pointercancel', end);
+  resizer.addEventListener('lostpointercapture', end);
+
+  resizer.addEventListener('keydown', (event) => {
+    if (!state) return;
+    const step = event.shiftKey ? 48 : 16;
+    let width = state.width;
+    if (event.key === 'ArrowLeft') width += step;
+    else if (event.key === 'ArrowRight') width -= step;
+    else if (event.key === 'Home') width = DOCK_MIN;
+    else if (event.key === 'End') width = DOCK_MAX;
+    else return;
+    event.preventDefault();
+    applyWidth(width, { persist: true });
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Open                                                                */
+/* ------------------------------------------------------------------ */
+
+function buildPanel(tabs, active) {
+  const root = el('div', 'yp-settings-dock');
   root.id = ROOT_ID;
 
-  const dialog = el('div', 'yp-settings');
-  dialog.tabIndex = -1;
-  dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-modal', 'true');
-  dialog.setAttribute('aria-labelledby', 'yp-settings-title');
+  // A div with an ARIA role, not an <aside>: YouTube's clean-up rules target
+  // `aside`, and the rail must never be mistaken for the guide.
+  const rail = el('div', 'yp-settings');
+  rail.setAttribute('role', 'complementary');
+  rail.setAttribute('aria-labelledby', 'yp-settings-title');
+  rail.tabIndex = -1;
 
   const header = el('header', 'yp-settings__header');
   const close = el('button', 'yp-settings__x');
@@ -436,32 +685,48 @@ function buildDialog(tabs, active) {
   close.title = t('common.close');
   close.append(iconNode('close'));
   const heading = el('div', 'yp-settings__heading');
-  const mark = el('span', 'yp-settings__mark');
-  mark.append(iconNode('play', 18));
   const title = el('h2', 'yp-settings__title', SCRIPT_NAME);
   title.id = 'yp-settings-title';
-  heading.append(mark, title);
-
+  heading.append(title, el('span', 'yp-settings__ver', `v${SCRIPT_VERSION}`));
+  // The search sits in the header, between the title and the close button, so
+  // it is reachable from every tab without scrolling the content.
   const searchUi = buildSearch();
   header.append(heading, searchUi.row, close);
 
+  const main = el('div', 'yp-settings__main');
+
   const strip = el('div', 'yp-settings__tabs');
-  strip.setAttribute('role', 'tablist');
+  strip.setAttribute('role', 'navigation');
   strip.setAttribute('aria-label', SCRIPT_NAME);
-  const layout = window.matchMedia(WIDE_LAYOUT);
-  const updateTabLayout = () => {
-    strip.setAttribute('aria-orientation', layout.matches ? 'vertical' : 'horizontal');
-    strip.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  };
-  updateTabLayout();
-  layout.addEventListener('change', updateTabLayout);
-  for (const tab of tabs) strip.append(tabButton(tab, tab.id === active));
+  // The pill glides between tabs; it starts without a transition so opening the
+  // panel does not fly it in from the top of the rail.
+  const ink = el('div', 'yp-settings__tab-ink');
+  ink.setAttribute('aria-hidden', 'true');
+  ink.style.transition = 'none';
+  strip.appendChild(ink);
+  for (const tab of tabs) strip.appendChild(tabButton(tab, tab.id === active));
+
+  const content = el('div', 'yp-settings__content');
+  const contentHead = el('div', 'yp-settings__content-head');
+  const tabTitle = el('h3', 'yp-settings__tab-title');
+  tabTitle.id = 'yp-settings-tab-title';
+  const tabBadge = el('span', 'yp-settings__tab-badge');
+  tabBadge.hidden = true;
+  contentHead.append(tabTitle, tabBadge);
 
   const body = el('div', 'yp-settings__body');
   body.append(searchUi.search.results, searchUi.search.empty);
 
   const actions = el('div', 'yp-settings__actions');
-  const resetButton = el('button', 'yp-btn-ui yp-btn-ui--text yp-btn-ui--danger', t('common.reset'));
+  const status = el('div', 'yp-settings__status');
+  status.hidden = true;
+  status.title = t('panel.previewHint');
+  status.append(
+    el('span', 'yp-settings__status-dot'),
+    el('span', 'yp-settings__status-text', t('panel.preview')),
+  );
+
+  const resetButton = el('button', 'yp-btn-ui yp-btn-ui--ghost yp-btn-ui--danger', t('common.reset'));
   const cancelButton = el('button', 'yp-btn-ui yp-btn-ui--tonal', t('common.cancel'));
   const saveButton = el('button', 'yp-btn-ui yp-btn-ui--primary', t('common.save'));
   for (const button of [resetButton, cancelButton, saveButton]) {
@@ -471,13 +736,29 @@ function buildDialog(tabs, active) {
   resetButton.addEventListener('click', reset);
   cancelButton.addEventListener('click', closeSettings);
   saveButton.addEventListener('click', save);
-  actions.append(resetButton, cancelButton, saveButton);
 
-  dialog.append(header, strip, body, actions);
-  root.append(dialog);
+  const buttons = el('div', 'yp-settings__actions-row');
+  buttons.append(resetButton, el('span', 'yp-settings__spacer'), cancelButton, saveButton);
+  actions.append(status, buttons);
+
+  content.append(contentHead, body, actions);
+  main.append(strip, content);
+  rail.append(header, main);
+
+  const resizer = el('div', 'yp-settings-dock__resizer');
+  resizer.tabIndex = 0;
+  resizer.setAttribute('role', 'separator');
+  resizer.setAttribute('aria-orientation', 'vertical');
+  resizer.setAttribute('aria-label', t('panel.resize'));
+  resizer.title = t('panel.resize');
+  resizer.setAttribute('aria-valuemin', String(DOCK_MIN));
+  resizer.setAttribute('aria-valuemax', String(DOCK_MAX));
+  bindResizer(resizer);
+
+  root.append(rail, resizer);
 
   root.addEventListener('click', (event) => {
-    if (event.target === root || event.target.closest?.('[data-yp-close]')) closeSettings();
+    if (event.target.closest?.('[data-yp-close]')) closeSettings();
   });
 
   strip.addEventListener('click', (event) => {
@@ -492,12 +773,9 @@ function buildDialog(tabs, active) {
     if (!current) return;
     const index = buttons.indexOf(current);
     let next = index;
-    const forward = layout.matches ? 'ArrowDown' : 'ArrowRight';
-    const backward = layout.matches ? 'ArrowUp' : 'ArrowLeft';
-    if (event.key === forward) next = (index + 1) % buttons.length;
-    else if (event.key === backward) {
-      next = (index - 1 + buttons.length) % buttons.length;
-    } else if (event.key === 'Home') next = 0;
+    if (event.key === 'ArrowDown') next = (index + 1) % buttons.length;
+    else if (event.key === 'ArrowUp') next = (index - 1 + buttons.length) % buttons.length;
+    else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = buttons.length - 1;
     else return;
     event.preventDefault();
@@ -506,37 +784,66 @@ function buildDialog(tabs, active) {
     buttons[next].focus({ preventScroll: true });
   });
 
-  return { root, dialog, body, layout, updateTabLayout, search: searchUi.search };
+  return {
+    root, rail, strip, ink, body, tabTitle, tabBadge, status, resizer,
+    search: searchUi.search,
+  };
 }
 
-/** Open the settings dialog (optionally on a given tab id). */
-export function openSettings(tabId) {
-  teardown();
-  const tabs = collectTabs();
-  if (!tabs.length) return;
-  const active = tabs.some((tab) => tab.id === tabId) ? tabId : tabs[0].id;
-
-  const shell = buildDialog(tabs, active);
-  const { root, dialog } = shell;
-  state = {
-    ...shell,
-    draft: cloneSettings(getSettings()),
-    tabs,
-    active,
-    rendered: new Map(),
-  };
-
-  document.addEventListener('keydown', onKeyDown, true);
-  previousFocus = document.activeElement;
-  (document.body || document.documentElement).append(root);
-  lockPageScroll();
-  activateTab(active);
-  dialog.focus();
-  requestAnimationFrame(() => {
-    if (state?.root !== root) return;
-    root.classList.add('is-open');
-    updateBadges();
+function onViewportResize() {
+  if (viewportFrame) return;
+  viewportFrame = requestAnimationFrame(() => {
+    viewportFrame = 0;
+    if (!state) return;
+    applyWidth(state.wanted);
   });
 }
 
-export { isSettingsOpen };
+/** Open the settings panel (optionally on a given tab id). */
+export function openSettings(tabId) {
+  const wanted = typeof tabId === 'string' ? tabId : null;
+  if (state) {
+    if (wanted && state.tabs.some((tab) => tab.id === wanted)) activateTab(wanted);
+    return;
+  }
+  cancelClosing();
+
+  const tabs = collectTabs();
+  if (!tabs.length) return;
+  const active = tabs.some((tab) => tab.id === wanted) ? wanted : tabs[0].id;
+  const ui = buildPanel(tabs, active);
+  const remembered = clampDockWidth(getValue(SETTINGS_DOCK_KEY, DOCK_DEFAULT), layoutWidth());
+  const baseline = snapshotSettings();
+  state = {
+    ...ui,
+    draft: cloneSettings(baseline),
+    baseline,
+    saving: false,
+    tabs,
+    active,
+    rendered: new Map(),
+    wanted: getValue(SETTINGS_DOCK_KEY, DOCK_DEFAULT),
+    width: remembered,
+    compact: false,
+  };
+
+  syncGeometry();
+  previousFocus = document.activeElement;
+  document.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('resize', onViewportResize);
+  (document.body || document.documentElement).appendChild(state.root);
+  syncDockMode();
+  // Paint the page unshifted first, then let the padding transition run.
+  setVar('--yp-settings-dock', '0px');
+  activateTab(active);
+  updateBadges();
+  requestAnimationFrame(() => {
+    if (!state) return;
+    state.root.classList.add('is-open');
+    // Start the page shift on the same frame the rail slides in.
+    setVar('--yp-settings-dock', `${dockOffset(state.width, layoutWidth())}px`);
+    // The pill is in place; from now on it animates between tabs.
+    state.ink.style.transition = '';
+  });
+  state.rail.focus({ preventScroll: true });
+}

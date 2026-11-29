@@ -1,8 +1,9 @@
 # YouTube Plus
 
 A userscript for [YouTube](https://www.youtube.com) that removes clutter from
-the interface and adds a few player improvements — configured from one
-settings dialog that follows YouTube's light and dark themes.
+the interface and adds a few player improvements — configured from a settings
+panel that docks on the right and shows every change on the page as you make
+it.
 
 > Not affiliated with YouTube or Google.
 
@@ -39,7 +40,8 @@ reduced-motion preference.
 ### Interface
 
 Open a group in **Settings → Interface** to choose which elements to hide.
-Changes apply when you save.
+Changes preview on the page as you make them; **Save** keeps them and
+**Cancel** restores the saved settings.
 
 - **Sidebar**: Shorts, Premium / Music / Kids / Storefront, Home,
   Subscriptions, History, Playlists, Watch Later, Liked videos, Downloads,
@@ -57,8 +59,8 @@ Changes apply when you save.
 - **Channel**: the Shorts tab (experimental), posts, the trailer and live or
   upcoming items.
 
-Hover a switch to preview its effect: the rule is lifted and its targets are
-outlined on the page behind the dialog.
+Hover a switch to isolate its effect: the rule is lifted and its targets are
+outlined on the page. With live preview, every edit is already visible.
 
 #### Layout
 
@@ -177,20 +179,26 @@ rejected, as are empty and duplicate entries.
 
 ### Settings
 
-- Open settings from the **YouTube Plus** button in the expanded sidebar
-  or with `Ctrl+M`.
-- A dialog styled to match YouTube in light and dark themes, with section
-  navigation on the left on desktop and scrollable tabs on smaller screens
-- A scrolling settings pane with grouped controls and persistent action
-  buttons. Navigate sections with the arrow keys or focus search with `/`.
-- Subtle transitions for sections, search and confirmation, with a
-  reduced-motion alternative
+- Open settings from the **YouTube Plus** button in the expanded sidebar,
+  from the userscript manager's menu, or with `Ctrl+M`. The guide row and the
+  shortcut toggle the panel.
+- The panel docks on the right and pushes the page aside instead of covering
+  it, so every change is visible while you make it. The page keeps scrolling
+  and stays usable; the panel is not modal.
+- Every edit previews on the page immediately. **Save** persists and closes;
+  **Cancel**, the close button, `Escape`, the guide row and `Ctrl+M` restore
+  the saved settings. **Reset** previews the defaults without saving them.
+- Drag the panel's left edge, or focus it and use Left/Right/Home/End, to
+  resize it between 340 and 800 px. It opens at 640 px, and the width is
+  remembered across sessions. Below 400 px the tab rail collapses to icons.
+- Styled to match YouTube in light and dark themes, with a vertical tab rail
+  and a sliding active marker. Navigate tabs with the arrow keys or focus
+  search with `/`.
 - Search across every setting and card description, including tabs you have
   not opened
-- Backup tab: download or copy saved settings as JSON, then restore from a
-  file or pasted text
+- Backup tab: download or copy the **saved** settings as JSON — never the
+  previewed draft — then restore from a file or pasted text
 - About tab: version, repository, licence
-- Full-screen layout on phones, with controls that reflow at narrow widths
 - English, Russian, Chinese, Spanish, Portuguese, German, French and Japanese
 
 ## Development

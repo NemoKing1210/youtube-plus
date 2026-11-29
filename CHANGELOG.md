@@ -50,6 +50,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Settings open in a docked side panel that pushes the whole page aside — the
+  masthead and the content of watch, home, search and channel pages alike —
+  and previews every edit live; Save persists, Cancel or closing restores the
+  saved settings. The panel opens at 640 px, resizes between 340 and 800 px,
+  and the width is remembered.
 - The Comments loading progress bar has a rounded gradient fill with a flowing
   shimmer and smooths each batch instead of jumping. Motion follows the system
   reduced-motion preference.

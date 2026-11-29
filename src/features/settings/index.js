@@ -4,7 +4,7 @@ import { registerFeature } from '../../core/features.js';
 import { t } from '../../i18n/index.js';
 import { ensureNavButton, setNavButtonHandler } from './nav-button.js';
 import { syncHotkey } from './hotkey.js';
-import { openSettings } from './panel.js';
+import { closeSettings, isSettingsOpen, openSettings } from './panel.js';
 import { aboutTab } from './tabs/about.js';
 import { backupTab } from './tabs/backup.js';
 
@@ -22,7 +22,8 @@ registerFeature({
   tabs: [backupTab, aboutTab],
 
   init() {
-    setNavButtonHandler(() => openSettings());
+    // The guide row toggles the dock, so a second click closes it.
+    setNavButtonHandler(() => (isSettingsOpen() ? closeSettings() : openSettings()));
     if (typeof GM_registerMenuCommand === 'function') {
       GM_registerMenuCommand(t('menu.settings'), () => openSettings());
     }

@@ -33,8 +33,8 @@ src/
 │   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, hotkeys
 │   ├── shorts/              # active reel, advance timer and settings
 │   ├── commentKit/          # local comment and transcript tools
-│   └── settings/            # dialog, renderer, controls, search, guide row, tabs
-├── ui/                      # icons, toast, scroll lock
+│   └── settings/            # docked panel + geometry, renderer, controls, search, tabs
+├── ui/                      # icons, toast
 ├── utils/                   # dom, format, keys
 └── styles/                  # tokens, base, settings, interface, player, dislikes
 ```
@@ -134,20 +134,53 @@ with `updateFeatureSettings(id, patch)`.
    fails otherwise).
 
 That is all: the section is persisted, normalized, exported/imported and reset.
-Declared tabs appear in the settings dialog.
+Declared tabs appear in the settings panel.
 
 ## Settings UI
 
-- The dialog edits a **draft** copy; nothing is saved or applied until Save.
-- Shell (`settings/panel.js`): the header, navigation, scrolling settings pane
-  and action footer occupy separate CSS grid areas. Navigation uses a vertical
-  rail from 800 px and a horizontal tab list below that width. Arrow key
-  handling follows the current orientation. Closing removes the root on
-  `animationend` with a 200 ms
-  fallback, and reopening always tears down any previous root first.
+- The panel edits a **draft** copy and applies it to the live page through
+  `previewSettings(next)` as controls change (a 120 ms debounce). The footer
+  shows a "Preview not saved" chip while the draft differs from the `baseline`
+  snapshot taken at open. Save flushes the debounce and calls
+  `saveSettings(draft)`; Cancel, Escape, the close button, the guide row and
+  `Ctrl+M` cancel the debounce and call `previewSettings(baseline)` before the
+  rail slides out. Reset previews `getDefaults()` without persisting.
+  `core/settings.js` keeps a `persisted` mirror, so Backup export and in-page
+  actions never read a preview draft.
+- Shell (`settings/panel.js`): a fixed root (`.yp-settings-dock`) with a
+  right-hand rail (`.yp-settings`, `role="complementary"`), a header, a
+  vertical tab rail with a sliding ink pill, a scrollable content column and
+  the action footer. It is **non-modal**: no backdrop, no focus trap and no
+  page scroll lock, and interacting with the page never closes it.
+- Geometry (`settings/dock.js`): `clampDockWidth(width, viewport)` keeps the
+  rail between 340 and 800 px, at most 60% of the window, and leaves the page
+  at least 800 px when the window allows it. A fresh dock opens at 640 px; the
+  remembered width is stored under `SETTINGS_DOCK_KEY`. The rail's left edge is
+  a pointer- and keyboard-resizable separator (`role="separator"`,
+  Arrow/Home/End), and widths below 400 px switch the tab rail to icons
+  (`is-compact`).
+- Page shift: `html.yp-settings-docked body` gets
+  `padding-right: var(--yp-settings-dock)`, and `--yp-settings-panel` /
+  `--yp-settings-dock` are set on `documentElement`. Body padding alone only
+  moves in-flow content, and `ytd-app` is absolutely positioned and sized to
+  the viewport, so it is anchored to the dock instead (`right: var(...)`,
+  `width: auto`, `left: 0`), which shifts every page inside it. The watch
+  columns are sized for the full viewport, so their `min-width` is released
+  while docked and the sidebar is clamped to `clamp(300px, 30%, 427px)`, the
+  same balance YouTube uses on a narrower window. The shift is capped at the
+  layout viewport, so a window narrower than the rail can never overflow the
+  page horizontally. Fixed surfaces anchored to the viewport edge follow the
+  variable: `#masthead-container` (also narrowed, because YouTube gives it
+  `width: 100%`), `ytd-miniplayer`, right-side toasts and the fixed Comment Kit
+  panel.
+- Closing removes `is-open`, resets the dock variable to `0px`, then removes
+  the root after 280 ms (`CLOSE_MS`, immediately under reduced motion). A
+  reopen during that animation cancels it, so roots never stack.
 - Tabs come from the registry (feature order, then declaration order) and may
   carry an `icon` and a `badge(draft)`. A tab is a spec
-  (`sections` → `controls`) or fully custom (`render(ctx)`).
+  (`sections` → `controls`) or fully custom (`render(ctx)`). Tab buttons use
+  `aria-current` and `aria-controls` rather than `role="tab"`, so YouTube's
+  feed tab styles cannot leak in; Up/Down/Home/End move between them.
 - Each section renders as a `.yp-card` with an optional `titleKey`, a
   `descKey` sentence shown under the title, and its controls. Search indexes
   the section description together with the control labels. Sections marked
@@ -162,7 +195,7 @@ Declared tabs appear in the settings dialog.
   stick. Repeating the same visibility leaves the current animation alone.
   Reduced motion toggles `hidden` instantly.
 - Settings pane, search and confirmation entrances use CSS opacity and
-  movement on the heading or dialog. These effects and control press
+  movement on the heading or panel. These effects and control press
   transitions are enabled only when reduced motion is off.
 - `ui/ripple.js` adds the Material-style pointer ripple to buttons. It ignores
   keyboard activation and prefers-reduced-motion.
@@ -170,14 +203,25 @@ Declared tabs appear in the settings dialog.
   control is searchable as soon as it has a `labelKey`. Selecting a result
   opens its tab and any collapsed group containing an available control,
   focuses the control, and highlights the destination. Escape clears the
-  query before closing the dialog.
-- Backup exports the saved settings as text or a local JSON download. File
-  and text imports share schema normalization and apply immediately. A file
-  read can finish only while its dialog and Backup view are still current.
+  query before closing the panel.
+- Backup exports the **saved** settings (`persisted`) as text or a local JSON
+  download, never the preview draft. File and text imports share schema
+  normalization, apply immediately, and reload the panel's baseline and draft.
+  A file read can finish only while its panel and Backup view are still
+  current.
 - Entry points: the native button injected into the expanded guide
-  (`settings/nav-button.js`), the manager menu command and `Ctrl+M`
-  (`settings/hotkey.js`). The guide button owns its label, icon and styles
+  (`settings/nav-button.js`, `aria-expanded` follows the panel), the manager
+  menu command and `Ctrl+M` (`settings/hotkey.js`). The guide row and the
+  shortcut toggle the panel. The guide button owns its label, icon and styles
   and is reinserted after a guide rebuild.
+- Comment Kit's open-by-default sync calls `updateFeatureSettings` with
+  `{ persist: false }` during preview, so a previewed value is never written;
+  the in-page toggle still persists. Known and accepted limitation: an in-page
+  action that persists a section while the panel is open updates `persisted`
+  and the live object but not the draft, so Save writes the draft's older copy
+  of that section (x-plus parity). Language preview swaps the active
+  dictionary; strings already rendered keep their previous language until they
+  are rendered again.
 
 ## Interface feature
 

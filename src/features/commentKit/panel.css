@@ -44,6 +44,12 @@
   box-shadow: var(--yp-shadow);
 }
 
+/* Keep the floating panel left of the settings rail while it is docked. */
+html.yp-settings-docked .yp-comment-kit.yp-ck-fixed {
+  inset-inline-end: calc(var(--yp-settings-dock, 0px) + 12px);
+  inline-size: min(420px, calc(100% - var(--yp-settings-dock, 0px) - 24px));
+}
+
 .yp-comment-kit :where(button, .yp-ck-action, summary),
 .yp-ck-toggle {
   box-sizing: border-box;

@@ -15,6 +15,14 @@ import { getValue, setValue } from './storage.js';
 
 /** @type {Record<string, any> | null} */
 let settings = null;
+/**
+ * The last saved (normalized) settings. The docked panel previews edits by
+ * replacing `settings` without touching this object, so a quick in-page action
+ * and a backup always work on what is actually stored, never on an unsaved
+ * draft.
+ * @type {Record<string, any> | null}
+ */
+let persisted = null;
 
 function featureFields() {
   const map = {};
@@ -44,6 +52,7 @@ export function normalizeSettings(raw) {
 
 export function loadSettings() {
   settings = normalizeSettings(getValue(SETTINGS_KEY, null));
+  persisted = settings;
   return settings;
 }
 
@@ -56,7 +65,7 @@ export function getFeatureSettings(id) {
 }
 
 function persist() {
-  if (!setValue(SETTINGS_KEY, settings)) {
+  if (!setValue(SETTINGS_KEY, persisted ?? settings)) {
     logError(Codes.SETTINGS_PERSIST, 'failed to persist settings');
   }
 }
@@ -74,20 +83,56 @@ function announce(prev, next) {
 export function saveSettings(next) {
   const prev = getSettings();
   settings = normalizeSettings(next);
+  persisted = settings;
   persist();
   announce(prev, settings);
   return settings;
 }
 
-/** Shallow-merge a patch into one feature's section (used by in-page actions). */
-export function updateFeatureSettings(id, patch) {
-  const current = getSettings();
-  return saveSettings({ ...current, [id]: { ...current[id], ...patch } });
+/**
+ * Apply settings to the page **without persisting them** — the live preview of
+ * the docked settings panel. Features react exactly as they do on a real save
+ * (`settings:<id>`), and `getFeatureSettings()` answers with the preview while
+ * it runs, so scans and in-page actions see the same values.
+ *
+ * The caller keeps a snapshot of the settings from before the first edit and
+ * hands it back here to undo the preview (Cancel / close); Save calls
+ * `saveSettings`, which persists what is already applied.
+ */
+export function previewSettings(next) {
+  const prev = getSettings();
+  settings = normalizeSettings(next);
+  announce(prev, settings);
+  return settings;
 }
 
-/** Settings as pretty JSON for backups. */
+/** A detached copy of the live settings, for restoring after a preview. */
+export function snapshotSettings() {
+  return JSON.parse(JSON.stringify(getSettings()));
+}
+
+/**
+ * Shallow-merge a patch into one feature's section (used by in-page actions).
+ *
+ * The patch is applied to the **persisted** settings and written now; the live
+ * object (which may be a preview draft) only takes the new section, so the
+ * rest of an unsaved preview stays on screen. The rest of that same section is
+ * rebuilt from the persisted base, which is the accepted preview limitation.
+ */
+export function updateFeatureSettings(id, patch) {
+  const live = getSettings();
+  const base = persisted ?? live;
+  const next = normalizeSettings({ ...base, [id]: { ...base[id], ...patch } });
+  persisted = next;
+  persist();
+  settings = { ...live, [id]: next[id] };
+  announce(live, settings);
+  return next[id];
+}
+
+/** Settings as pretty JSON for backups (the saved view, not a preview draft). */
 export function exportSettings() {
-  return JSON.stringify(getSettings(), null, 2);
+  return JSON.stringify(persisted ?? getSettings(), null, 2);
 }
 
 /**

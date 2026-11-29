@@ -409,3 +409,20 @@ test('exports preserve the same ordered records, quote CSV and use safe filename
 test('plain text export includes likes and reply counts', () => {
   assert.equal(toTXT([comments[2]], 'comments'), 'Amina · Likes: 2400 · Replies: 6\nSUNSET');
 });
+
+test('a settings-driven open sync does not persist', () => {
+  let writes = 0;
+  const state = createPanelState(() => false, () => { writes += 1; });
+  state.setOpen(true, { persist: false });
+  assert.equal(state.open, true);
+  assert.equal(writes, 0);
+  state.setOpen(false);
+  assert.equal(writes, 1, 'the in-page toggle still persists');
+});
+
+test('setting the same open state never writes', () => {
+  let writes = 0;
+  const state = createPanelState(() => true, () => { writes += 1; });
+  state.setOpen(true, { persist: true });
+  assert.equal(writes, 0);
+});

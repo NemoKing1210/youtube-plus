@@ -71,9 +71,10 @@ registerFeature({
     settings = next;
     if (!settings.enabled || previous?.cache !== next.cache) release();
     // An imported or edited "open by default" switch immediately reflects on
-    // the live panel; a toggle from the panel itself already matches.
+    // the live panel; the settings core owns the value, so this sync must not
+    // persist it (a docked preview may be unsaved).
     if (previous && previous.openByDefault !== next.openByDefault) {
-      panelState?.setOpen(next.openByDefault);
+      panelState?.setOpen(next.openByDefault, { persist: false });
     }
     if (settings.enabled) scan();
   },

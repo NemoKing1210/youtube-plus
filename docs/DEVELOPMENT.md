@@ -47,14 +47,37 @@ Space. Replace the guide or load it late with `?late-guide=1` and verify
 only one button renders. Toggle the guide button in **Interface → Sidebar**
 and the shortcut hint in **General**.
 
-For settings, open **Interface** in both themes at 1280×900, 360×740 and
-640×300. Scroll to the last setting while the tabs and buttons stay visible.
-Use arrow keys and Home/End to switch tabs. Open a page group with Enter or
+For settings, open the panel from the guide row and with `Ctrl+M`; both toggle
+it. Confirm the rail slides in from the right and the page shifts instead of
+being covered: the page keeps its left edge, still scrolls underneath, and
+there is no scrim. Check both themes. At 1600×900 and 1280×800 the page keeps
+at least 800 px until the window is too narrow for that.
+
+With a watch page open, toggle **Interface → Watch → Comments** and confirm
+comments disappear immediately; press **Cancel** and confirm they return.
+Repeat, then **Save**, reload, and confirm they stay hidden. Do the same for a
+Layout column count (the generated stylesheet changes live), player **Loop**
+(`video.loop`), Shorts, Dislikes and a Comment Kit option. While a preview
+differs from the saved settings, open **Backup** and confirm the exported JSON
+contains the saved value, not the draft; the "Preview not saved" chip is
+visible only while dirty.
+
+Use arrow keys and Home/End on the tab rail. Open a page group with Enter or
 Space, then search for a control in a closed group and verify it opens and
-focuses the control. Disable element hiding and confirm Layout and Shorts
-can still be configured. At phone widths, scroll across to Backup and verify
-that both text areas fit. Toggle conditional controls, check that Cancel discards edits,
-then confirm Reset and Save to persist the defaults.
+focuses the control. Disable element hiding and confirm Layout and Shorts can
+still be configured. Toggle conditional controls, then confirm Reset previews
+the defaults and Save persists them.
+
+Resize the rail by dragging its left edge and with Left/Right/Home/End: widths
+340, 640 and 800, windows 1024, 1280, 1366 and 1920. Confirm the width survives
+a reload, the rail switches to icons below 400 px, and the page never scrolls
+horizontally. Open and close rapidly and confirm only one rail exists.
+Navigate with the SPA (home, search, a video, Shorts) while the panel is open
+and confirm it stays and the page stays shifted. On live YouTube with audio
+muted, check watch (default and theater), home and search: the masthead, the
+video, the details and the related column all have to end left of the rail,
+with no content under it. Also check a miniplayer, a toast, and the Comments
+panel in fixed mode — they sit left of the rail.
 
 In Backup, download the JSON, change and save a setting, then select the
 downloaded file with **Import from file**. Confirm the original setting returns
@@ -90,7 +113,7 @@ check that the new effects are skipped and visibility stays correct.
    are dropped, and that duplicates are stored once. The limits and rejected
    characters (`{ } ; @`, newline, backslash, `/*`, `*/`) live in
    `src/features/interface/custom.js`; invalid input must never break the
-   stylesheet or the settings dialog.
+   stylesheet or the settings panel.
 8. Volume/loop: enable the volume setting and confirm `video.volume` matches
    the configured percentage. With **Remember volume** on, a volume set by
    hand is restored on the next video (the configured percentage applies
@@ -136,7 +159,7 @@ To check for flicker, build the script, install it and open
 `www.youtube.com` with DevTools Network throttling set to **Slow 4G**. Hidden
 blocks must not paint before the styles apply, the console must stay clean with
 `localStorage.setItem('yp_debug', '1')`, and navigation, the player and the
-settings dialog must still work. This is a manual step: it needs a live
+settings panel must still work. This is a manual step: it needs a live
 browser with a userscript manager and cannot run in CI.
 
 ## Debugging
@@ -144,7 +167,7 @@ browser with a userscript manager and cannot run in CI.
 - `localStorage.setItem('yp_debug', '1')` enables `logInfo` traces.
 - Errors print as `YouTube Plus YP-#### message`; grep the code to find the
   throw site (table in [ARCHITECTURE.md](ARCHITECTURE.md#error-codes)).
-- Our DOM carries `data-yp-ui`; the settings dialog root is
+- Our DOM carries `data-yp-ui`; the settings panel root is
   `#yp-settings-root`; the interface stylesheet is `#yp-interface-style`.
 
 ## Verifying a selector against live YouTube
@@ -178,7 +201,7 @@ Unit tests cover pure logic (schema normalization, stylesheet generation,
 speed/quality/position math, search, i18n). DOM behavior is verified by one
 manual pass with the built script on `www.youtube.com`:
 
-1. The guide row appears once and opens the dialog.
+1. The guide row appears once and toggles the panel.
 2. Shorts shelves and the Shorts entry are hidden; toggles persist.
 3. Speed, quality, resume, PiP and hotkeys behave as configured.
 4. No uncaught console errors, including with `yp_debug` on.
