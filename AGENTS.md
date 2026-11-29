@@ -28,9 +28,9 @@ theme, storage, http, debug) runs independent **features**
 UI, `tabs` are rendered by the shared spec renderer. The current features are
 `general` (language, guide row, hotkey), `interface` (hiding rules),
 `layout` (rich-grid columns and cards), `dislikes`, `player`, `shorts`,
-`commentKit` and `settings`. The Comments feature reads content loaded by YouTube
-locally and displays avatars from YouTube's image hosts without extra grants
-or `@connect` entries. Dislikes is opt-in and uses only
+`commentKit`, `commentFilter` and `settings`. The Comments feature reads content
+loaded by YouTube locally and displays avatars from YouTube's image hosts
+without extra grants or `@connect` entries. Dislikes is opt-in and uses only
 `returnyoutubedislikeapi.com` for its anonymous requests. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -70,6 +70,20 @@ or `@connect` entries. Dislikes is opt-in and uses only
   before reaching CSS: maximum 300 characters and 50 entries; `{`, `}`, `;`,
   `@`, newlines, backslashes and `/*` / `*/` are rejected. Never interpolate
   raw user input into a stylesheet without this sanitizer.
+- The `commentFilter` built-in rules live in
+  `src/features/commentFilter/rules.js`; each declares `field`
+  (`author`/`text`), `weight`, default `on` and a `test(input)`. `fields.js`
+  derives one boolean per rule under `commentFilter.builtin`. Weights sum and a
+  comment is filtered at `threshold` (default 4), so keep weak signals weak.
+  Custom rules are a schema list (`on`, `label`, `field`, `match`, `pattern`,
+  `weight`, capped at 50) compiled once in `detector.js`; empty, invalid and
+  overly complex patterns stay inert and never throw during a scan.
+  `allowAuthors` is compared through `normalizeAuthor` (case, whitespace and a
+  leading `@` are ignored). Native marks use the `yp-cf-*` class namespace and
+  a generated stylesheet; injected filter UI carries `data-yp-*` markers
+  (`data-yp-cf-rule` on editor rows, `data-yp-author` on hide notices). Read
+  comments through `core/comment-dom.js` and the shared `SEL.comment*`
+  selectors; never duplicate them in a feature.
 - The layout feature writes `#yp-layout-style` from `layout/engine.js`
   (`grid.js` only builds the CSS); `auto` derives 2–8 columns from the page
   width, `targetWidth` and `itemGap`. It must re-render on apply, scan,

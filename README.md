@@ -184,6 +184,47 @@ optional short-lived comment cache. The reply controls use YouTube's own
 pagination. YouTube controls which transcripts
 and comments are available to the panel.
 
+### Comment filter
+
+Enable **Comment filter** in Settings to hide, blur or mark comments that look
+like spam. The feature starts disabled, and nothing is hidden until you turn it
+on.
+
+Built-in rules score the commenter's display name — domain-like nicknames,
+transliterated spam words, numeric suffixes and similar signals — and,
+optionally, the comment text. Each rule has a weight and its own switch. The
+weights of the matching rules add up, and a comment is filtered only at or above
+the **Filter at score** threshold (4 by default), so a single weak signal such
+as one underscore never hides a normal user. Text rules are off by default.
+
+Add your own rules under **Custom rules**: match the author, the text or both,
+by substring, whole word, exact value or regular expression, with an optional
+name and a weight. Invalid, empty and overly complex patterns are marked inline
+and never run. Authors listed in **Allowed authors**, one per line, are never
+filtered whatever the score; matching ignores case, extra spaces and a leading
+`@`.
+
+One action applies to both surfaces. **Hide** removes the comment and offers
+**Show**, plus a **Show filtered** toggle and a filtered count in the panel.
+**Blur** keeps the comment in place and reveals it on hover or keyboard focus.
+**Mark** keeps it with a percentage badge on YouTube and a chip in the panel.
+Every filtered panel row offers **Allow author**, and a hidden native comment
+offers **Allow this author**; an allow made while settings is open is kept when
+you save. The video owner and verified authors are exempt by default, and
+**Show the score badge** adds the percentage to Hide and Blur as well.
+
+**Try a rule** evaluates the draft settings as you type an author name and
+comment text, with an option to treat the author as the channel owner or
+verified. It shows the score, the threshold, every matched rule with its weight
+and any exemption, and it works while the filter is off.
+
+The filter applies to YouTube's own comment section, including the comments on
+channel posts, and inside the Comments panel's Search and Timeline; each surface
+has its own switch. A hidden parent takes its replies with it, and filtered
+replies under a visible parent are counted in the thread. Panel filtering
+happens at render time, so rule edits apply to comments already loaded and never
+rewrite the local cache.
+
 ### Advanced custom selectors
 
 Add your own CSS selectors in the Interface tab to hide extra elements. Each

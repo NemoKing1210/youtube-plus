@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows
 - A circular countdown over finished Shorts with a button to replay the video.
 - Opt-in dislike estimates from Return YouTube Dislike for watch pages and Shorts.
 - An opt-in Comments panel for searching loaded YouTube comments and transcripts, with timestamp navigation and local exports.
+- An opt-in comment filter with weighted nickname and text rules, per-rule
+  switches, custom rules, an author allowlist and a live rule tester, applying
+  hide, blur or mark to YouTube's comments and the Comments panel, with
+  one-click author allowing.
 - An **Open by default** option for the Comments panel, on for a new install. The panel's open or closed state is remembered across videos and reloads.
 - A pin button on the Comments panel that keeps it at the player height and hides manual resizing; the pinned state is remembered.
 - Shimmering placeholder rows while the Comments list loads, and a staggered fade-in for new rows.

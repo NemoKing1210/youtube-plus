@@ -366,6 +366,100 @@ _None._
 
 ## Done
 
+### YP-T-056 — Add the configurable comment filter
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentFilter
+- **Depends on:** —
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Bring the sibling `youtube-bot-comments-filter` detection into
+  YouTube Plus as an opt-in, schema-driven feature with one classifier and two
+  surfaces. The sibling scores nicknames with fixed rules and offers no
+  switches, custom rules, allowlist or test box; this task makes every rule
+  tunable and applies the same result to YouTube's own comments and to
+  YouTube Plus's Comments panel, in hide, blur or mark mode.
+- **Plan:**
+  1. `commentFilter/rules.js` and `detector.js`: port the ten weighted
+     nickname rules and two optional text rules, add `cleanText`,
+     `normalizeText` and `normalizeAuthor`, compile custom rules
+     (contains/word/exact/regex, bounded and unsafe patterns inert), score the
+     enabled rules and memoize results by privilege, raw author and normalized
+     text. Move the shared regex helpers to `utils/pattern.js`.
+  2. `commentFilter/fields.js`, `filter.js` and `allow.js`: derive the schema
+     (master and per-surface switches, action, threshold, badge, privileged
+     exemption, one boolean per built-in rule, capped custom-rule and allow
+     lists), expose the configured facade and the pure panel helpers, and add
+     `allowAuthor` as the only write path.
+  3. `commentFilter/settings.js` and `preview.js`, plus
+     `settings/renderer.js`: the settings tab with the live test box and
+     custom-rule editor, writing through the new `ctx.setPath`; merge an allow
+     made while the rail is open into the draft and baseline
+     (`settings/panel.js`). Add every string to all eight locales and teach
+     `check-i18n.mjs` the derived rule keys.
+  4. `core/constants.js`, `core/comment-dom.js` and `commentFilter/native.js`:
+     share the comment selectors and readers, then mark YouTube's comments
+     idempotently through `yp-cf-*` classes, a generated stylesheet, hide
+     notices, badges and a focus guard; resync on apply, scan, navigation and a
+     language change.
+  5. `commentKit/extract.js`, `comments-view.js`, `comment-row.js` and
+     `row-state.js`: record `privileged` on extracted comments, filter the
+     search list through the shared mode helpers, add the filtered chip,
+     "Show filtered" toggle and one-click allow, and keep replies and
+     reconciliation consistent.
+  6. `commentKit/timed-view.js` and `panel.js`: filter the timeline and its
+     markers with the same action, share the transient `showFiltered` state
+     between views, and add the filtered count. Style the chips, rows and
+     notices from theme tokens.
+  7. Docs, version and artifacts: README, CHANGELOG, ARCHITECTURE, AGENTS and
+     this entry; bump `package.json` to 0.16.0; rebuild only through
+     `npm run build`.
+- **Acceptance criteria:**
+  - [x] Enabled rules add up, a comment is filtered at the threshold, and
+        per-rule switches, custom rules, the allowlist and the privileged
+        exemption change the result.
+  - [x] Hide, blur and mark work on YouTube and in the Comments panel, with a
+        native Show control, a panel "Show filtered" toggle and count, and a
+        one-click allow on both surfaces.
+  - [x] The test box evaluates the draft (valid rule, invalid regex, empty
+        pattern) and explains the score, matched rules and exemptions.
+  - [x] Unit tests cover normalization, every built-in rule, scoring,
+        exemptions, custom rules, memoization, the panel helpers, settings and
+        reconciliation.
+  - [x] Every user-facing string exists in all eight locales; the i18n check
+        passes.
+  - [x] README, CHANGELOG, ARCHITECTURE, AGENTS and this entry describe the
+        feature, its conventions and `YP-1701`.
+  - [x] `npm test && npm run ci` passes, and the rebuilt artifacts match
+        `src/` at 0.16.0.
+- **Verification:** `npm test && npm run ci`. The automated run reported 282
+  passing tests, 490/490 keys in every locale, a successful build and matching
+  artifacts. The manual browser pass was not run in this worktree; its checks
+  are listed below for the human.
+- **Remaining manual checks (muted browser, not executed here):**
+  - Both surfaces with all three actions, plus the master toggle, per-surface
+    switches and the panel's action chips.
+  - The test box with a valid rule, an invalid regular expression and an empty
+    pattern.
+  - Allow from a filtered panel row, from the native hide notice and while the
+    settings rail is open with unsaved changes; then Save and reload.
+  - Channel-post comments; SPA navigation; infinite scroll; replies; comment
+    edit and delete; focus while replying.
+  - Language switch; each surface switch off; light and dark themes;
+    keyboard-only use; reduced motion.
+  - No console errors, no horizontal scroll and no audible playback.
+- **Notes:** The feature is opt-in; the action is one setting for both
+  surfaces; Shorts' own comment panel is out of scope. Panel filtering happens
+  at render time, so caches and stored comments are never rewritten. No new
+  `@grant` or `@connect` entries. Revert the source and rebuild to roll back;
+  the stored schema normalizes away the section on older versions.
+- **Result:** All automated checks passed at 0.16.0: 282 unit tests, the i18n
+  coverage check, the production build and artifact verification. The
+  documentation covers the user-facing behaviour in README, the module tree,
+  shared selectors and `YP-1701` in ARCHITECTURE, and the rule and selector
+  conventions in AGENTS.
+
 ### YP-T-055 — Add a settings entrance to the masthead
 
 - **Status:** Done

@@ -33,6 +33,7 @@ src/
 │   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, hotkeys
 │   ├── shorts/              # active reel, advance timer and settings
 │   ├── commentKit/          # local comment and transcript tools
+│   ├── commentFilter/       # weighted rules, detector, native marks and settings
 │   └── settings/            # docked panel + geometry, renderer, controls, search, tabs
 ├── ui/                      # icons, toast
 ├── utils/                   # dom, format, keys
@@ -392,6 +393,51 @@ using an invisible CSS translation that preserves their layout position.
 It measures progress from live comment nodes and removes the temporary
 placement when the batch changes, loading stops, or the route changes.
 
+## Comment filter
+
+`features/commentFilter/` classifies a comment once and applies the result to
+two surfaces. `rules.js` holds the built-in weighted rules — `field`
+(`author`/`text`), `weight`, default `on` and `test(input)` — together with the
+spam-TLD and exact-handle data. `detector.js` is the pure engine:
+`cleanText` / `normalizeText` / `normalizeAuthor`, `compileCustomRule`, and
+`createDetector(config)`, which sums the weights of the enabled built-in and
+custom rules and filters at `threshold` (default 4). Its LRU cache is keyed by
+privilege, raw author (the capitalization rule needs the preserved form) and
+normalized text, so a late owner or verified badge reclassifies the comment.
+`filter.js` is the module-level configured facade other features read
+(`configureFilter`, `classifyComment`, `filterMode`, `visibleComments`,
+`filteredCount`, `getFilterRevision`); `allow.js` is the only write path
+(`allowAuthor`). `fields.js` derives the schema — one boolean per built-in rule
+under `builtin` — from `rules.js`. `settings.js` and `preview.js` render the tab,
+the live test box and the custom-rule editor; `native.js` marks YouTube's own
+comments; `index.js` registers the feature at order 45 and resyncs on apply,
+scan, navigation and a language change.
+
+Scoring is `score = sum(weights of matching enabled rules)`; `filtered` means
+`score >= threshold` unless the normalized author is in `allowAuthors` or
+`exemptPrivileged` covers the owner/verified author. The score is preserved on
+an exemption so the test box still explains it. The panel evaluates the same
+result at render time through `filterMode` (`normal`, `hidden`, `blur`, `mark`),
+so stored and cached comments are never rewritten; Search and Timeline share the
+panel's transient `showFiltered` state, and a hidden parent takes its replies
+with it. `commentKit/index.js` rescans on `settings:commentFilter` in a
+microtask, after the filter feature's own apply has installed the new
+configuration.
+
+The native surface is scoped to the active `SEL.pageManager` and reads comments
+through `core/comment-dom.js`: `findCommentSection` (falling back to a bare
+`ytd-comments`, which also covers channel-post comments), `commentItems`,
+`commentAuthor`, `commentText` and `isPrivilegedComment`. The shared selectors
+live in `SEL` (`commentItem`, `commentAuthor`, `commentText`,
+`commentAuthorBadge`) and are also used by `commentKit/extract.js`. Each scan
+queries the live items and strips `yp-cf-*` state from nodes that no longer
+match; a WeakMap keyed by revision, inputs and mode skips unchanged nodes, and a
+filtered comment containing `document.activeElement` is not hidden until focus
+leaves. Styles come from one generated stylesheet (`#yp-comment-filter-style`),
+cleared when the feature or the surface is disabled. Rule evaluation is wrapped
+per rule and a throwing rule is logged once (`YP-1701`) and treated as
+non-matching.
+
 ## Verified selectors and platform facts
 
 The 2026-11-26 live pass queried the selector catalog on YouTube home,
@@ -411,6 +457,7 @@ and account-specific content. Repeat the checks when adding selectors
 | Rich grid | `ytd-browse[page-subtype="…"] ytd-rich-grid-renderer`, `--ytd-rich-grid-items-per-row` |
 | Watch page | `ytd-watch-metadata`, `#secondary-inner #related`, `yt-lockup-view-model` |
 | Comments | `ytd-comments#comments`, `ytd-comment-thread-renderer`, `ytd-comment-view-model` and its author, content, vote, publishing and replies IDs |
+| Comment filter | `SEL.commentItem` `ytd-comment-view-model, ytd-comment-renderer`; `commentAuthor` `#author-text, #author-text a, #author-endpoint`; `commentText` `#content-text, #comment-content`; `commentAuthorBadge` `ytd-author-comment-badge-renderer`; channel posts through the bare `ytd-comments` fallback |
 | Transcript entry point | `ytd-video-description-transcript-section-renderer button` in expanded watch metadata |
 | Live chat container | `#chat-container` on Watch pages |
 | Shorts playback | `ytd-shorts`, `#shorts-player video`, `#navigation-button-down button`. The mounted player identified the active reel in both `ytd-reel-video-renderer` and `ytd-reel-video-renderer-cow` layouts. |
@@ -441,6 +488,7 @@ harmless there; JS `find` passes are scoped to the active `#page-manager`.
 | `YP-1601` | Comments feature could not read page content |
 | `YP-1602` | Comments cache operation failed |
 | `YP-1603` | Comments panel could not render |
+| `YP-1701` | a comment-filter rule threw while classifying |
 
 Verbose traces: `localStorage.setItem('yp_debug', '1')`.
 
