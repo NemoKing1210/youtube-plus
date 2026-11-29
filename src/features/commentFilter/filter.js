@@ -1,0 +1,104 @@
+import { createDetector, normalizeAuthor } from './detector.js';
+
+/**
+ * Module-level configured facade. Everything here is pure and Node-safe; the
+ * only write path (`allowAuthor`) lives in `allow.js`.
+ */
+
+let config = null;
+let action = 'hide';
+let revision = 0;
+let detector = null;
+
+/** Install a new configuration (a settings apply or a live preview). */
+export function configureFilter(cfg) {
+  if (JSON.stringify(cfg) === JSON.stringify(config)) return;
+  config = JSON.parse(JSON.stringify(cfg));
+  detector = createDetector(config);
+  action = config.action;
+  revision += 1;
+}
+
+export function getFilterConfig() {
+  return config;
+}
+
+export function getFilterAction() {
+  return action;
+}
+
+export function getFilterRevision() {
+  return revision;
+}
+
+export function isFilterActive(surface) {
+  return config?.enabled === true && config[surface] === true;
+}
+
+const emptyResult = () => ({
+  ready: true, score: 0, filtered: false, exempt: '', percent: 0, matches: [],
+});
+
+function classifyOn(surface, item) {
+  if (!isFilterActive(surface)) return emptyResult();
+  return detector.classify({
+    author: item?.author,
+    text: item?.text,
+    privileged: item?.privileged,
+  });
+}
+
+/** Classification for the Comment Kit panel surface. */
+export function classifyComment(item) {
+  return classifyOn('panel', item);
+}
+
+/** Classification for YouTube's own comment items. */
+export function classifyNativeComment(item) {
+  return classifyOn('native', item);
+}
+
+/** Evaluate arbitrary input against a draft config (the settings test box). */
+export function previewClassification(cfg, comment) {
+  const preview = createDetector(cfg);
+  return { result: preview.classify(comment), customErrors: preview.customErrors };
+}
+
+export function filterMode(item, { action = getFilterAction(), showFiltered = false } = {}) {
+  if (!classifyComment(item).filtered) return 'normal';
+  if (action === 'blur') return 'blur';
+  if (action === 'mark') return 'mark';
+  return showFiltered ? 'mark' : 'hidden';
+}
+
+export function nativeMode(result, action) {
+  return result?.filtered ? action : 'normal';
+}
+
+/** Items a panel list should render, dropping replies of hidden parents. */
+export function visibleComments(items, { showFiltered = false } = {}) {
+  if (!isFilterActive('panel')) return items;
+  const hidden = new Set();
+  for (const item of items) {
+    if (filterMode(item, { showFiltered }) === 'hidden') hidden.add(item.id);
+  }
+  return items.filter((item) => (
+    !hidden.has(item.id) && !(item.parentId && hidden.has(item.parentId))
+  ));
+}
+
+/** How many items the current action filters (not counting hidden replies). */
+export function filteredCount(items) {
+  if (!isFilterActive('panel')) return 0;
+  return items.filter((item) => filterMode(item) !== 'normal').length;
+}
+
+/** Append `name` to the allowlist unless its normalized form is already there. */
+export function withAllowedAuthor(list, name) {
+  const authors = Array.isArray(list) ? list : [];
+  const display = String(name ?? '').trim().replace(/^@/u, '');
+  const normalized = normalizeAuthor(display).normalized;
+  if (!normalized) return [...authors];
+  if (authors.some((entry) => normalizeAuthor(entry).normalized === normalized)) return [...authors];
+  return [...authors, display];
+}

@@ -10,6 +10,7 @@ import { Codes, logError } from './debug.js';
  *  - `navigate`              (url)            — SPA navigation
  *  - `theme`                 (theme)          — YouTube theme flipped
  *  - `interface:preview`     (ruleId|null)    — settings hover preview
+ *  - `commentFilter:allowed` (author)         — an author was added to the allowlist
  */
 const listeners = new Map();
 

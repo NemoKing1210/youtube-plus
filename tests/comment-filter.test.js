@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RULES, SPAM_TLDS } from '../src/features/commentFilter/rules.js';
 import {
-  DEFAULT_THRESHOLD, cleanText, createDetector, normalizeAuthor, normalizeText,
+  DEFAULT_THRESHOLD, cleanText, compileCustomRule, createDetector, normalizeAuthor, normalizeText,
 } from '../src/features/commentFilter/detector.js';
 
 const allOn = Object.fromEntries(RULES.map((rule) => [rule.key, true]));
@@ -85,4 +85,26 @@ test('the memo reuses a result but reclassifies when privilege changes', () => {
 
 test('the spam TLD list includes the ported entries', () => {
   for (const tld of ['PW', 'TOP', 'XYZ', 'ICU', 'VIP']) assert.ok(SPAM_TLDS.includes(tld), tld);
+});
+
+test('custom matchers cover contains, whole word, exact and regex', () => {
+  const rule = (match, pattern) => ({ on: true, field: 'both', match, pattern, weight: 10, label: '' });
+  assert.equal(compileCustomRule(rule('contains', 'Free Robux')).test({ raw: 'x', normalized: 'free robux here' }), true);
+  assert.equal(compileCustomRule(rule('word', 'bot')).test({ raw: 'x', normalized: 'bots everywhere' }), false);
+  assert.equal(compileCustomRule(rule('word', 'bot')).test({ raw: 'x', normalized: 'a bot here' }), true);
+  assert.equal(compileCustomRule(rule('exact', 'Anna')).test({ raw: 'x', normalized: 'anna' }), true);
+  assert.equal(compileCustomRule(rule('regex', '^free\\s+robu?x')).test({ raw: 'x', normalized: 'free robux' }), true);
+});
+
+test('an empty, invalid or unsafe custom regex is inert and reports why', () => {
+  assert.deepEqual(compileCustomRule({ on: true, field: 'author', match: 'contains', pattern: '  ' }), { ok: false, error: 'empty' });
+  assert.deepEqual(compileCustomRule({ on: true, field: 'author', match: 'regex', pattern: '(' }), { ok: false, error: 'invalid' });
+  assert.deepEqual(compileCustomRule({ on: true, field: 'author', match: 'regex', pattern: '(a+)+$' }), { ok: false, error: 'unsafe' });
+});
+
+test('a custom rule contributes its weight and can cross the threshold alone', () => {
+  const custom = [{ on: true, field: 'author', match: 'contains', pattern: 'zzz', weight: 4, label: '' }];
+  assert.equal(createDetector(config({ custom })).classify({ author: 'Zzz', text: '' }).filtered, true);
+  const weak = [{ ...custom[0], weight: 3 }];
+  assert.equal(createDetector(config({ custom: weak })).classify({ author: 'Zzz', text: '' }).filtered, false);
 });

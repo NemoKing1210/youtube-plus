@@ -1,9 +1,11 @@
 import { Codes, logError } from '../../core/debug.js';
+import { escapeRegex, expensivePattern } from '../../utils/pattern.js';
 import { RULES, ruleLabelKey } from './rules.js';
 
 export const DEFAULT_THRESHOLD = 4;
 
 const MAX_CACHE = 500;
+const MAX_CUSTOM_PATTERN = 200;
 const INVISIBLE = /[​-‍﻿­️]/gu;
 
 export function cleanText(value) {
@@ -21,6 +23,40 @@ export function normalizeAuthor(value) {
   return { raw, normalized: raw.toLowerCase() };
 }
 
+/**
+ * Compile one user rule into an inert-on-error matcher.
+ * The `field` is ignored here; the detector chooses the input.
+ * @returns {{ok: true, test: (input: {raw: string, normalized: string}) => boolean}
+ *   | {ok: false, error: 'empty'|'invalid'|'unsafe'}}
+ */
+export function compileCustomRule(rule = {}) {
+  const raw = String(rule.pattern ?? '');
+  if (!raw.trim()) return { ok: false, error: 'empty' };
+
+  if (rule.match === 'regex') {
+    if (raw.length > MAX_CUSTOM_PATTERN) return { ok: false, error: 'invalid' };
+    if (expensivePattern(raw)) return { ok: false, error: 'unsafe' };
+    let regex;
+    try {
+      regex = new RegExp(raw, 'iu');
+    } catch {
+      return { ok: false, error: 'invalid' };
+    }
+    return { ok: true, test: (input) => regex.test(input.normalized) };
+  }
+
+  const pattern = normalizeText(raw);
+  if (!pattern) return { ok: false, error: 'empty' };
+  if (rule.match === 'word') {
+    const word = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(pattern)}(?:$|[^\\p{L}\\p{N}])`, 'u');
+    return { ok: true, test: (input) => word.test(input.normalized) };
+  }
+  if (rule.match === 'exact') {
+    return { ok: true, test: (input) => input.normalized === pattern };
+  }
+  return { ok: true, test: (input) => input.normalized.includes(pattern) };
+}
+
 export function createDetector(config = {}) {
   const threshold = Number(config.threshold) || DEFAULT_THRESHOLD;
   const allow = new Set((config.allowAuthors || [])
@@ -30,6 +66,25 @@ export function createDetector(config = {}) {
   const failedRules = new Set();
   const cache = new Map();
   const customErrors = new Map();
+  const customRules = [];
+
+  (config.custom || []).forEach((rule, index) => {
+    if (!rule || rule.on === false) return;
+    const compiled = compileCustomRule(rule);
+    if (!compiled.ok) {
+      customErrors.set(index, compiled.error);
+      return;
+    }
+    const weight = Number(rule.weight);
+    customRules.push({
+      key: `custom:${index}`,
+      id: `custom:${index}`,
+      weight: Number.isFinite(weight) ? weight : 0,
+      field: rule.field,
+      label: rule.label || '',
+      test: compiled.test,
+    });
+  });
 
   const testRule = (rule, input) => {
     try {
@@ -69,6 +124,20 @@ export function createDetector(config = {}) {
         weight: rule.weight,
         field: rule.field,
         labelKey: ruleLabelKey(rule),
+      });
+    }
+
+    for (const rule of customRules) {
+      const inputs = rule.field === 'text'
+        ? [textInput]
+        : rule.field === 'both' ? [authorInput, textInput] : [authorInput];
+      if (!inputs.some((input) => testRule(rule, input))) continue;
+      score += rule.weight;
+      matches.push({
+        id: rule.id,
+        weight: rule.weight,
+        field: rule.field,
+        label: rule.label,
       });
     }
 
