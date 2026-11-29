@@ -121,7 +121,7 @@ test('a filter revision or row mode change makes the snapshot stale', () => {
   const current = data();
   const snapshot = snapshotRowInputs(item, current, query, thread, 'normal');
   assert.equal(rowInputsMatch(snapshot, item, current, query, thread, 'normal'), true);
-  assert.equal(rowInputsMatch(snapshot, item, data({ filterRevision: 2 }), query, thread, 'normal'), false);
+  assert.equal(rowInputsMatch(snapshot, item, { ...current, filterRevision: 2 }, query, thread, 'normal'), false);
   assert.equal(rowInputsMatch(snapshot, item, current, query, thread, 'mark'), false);
 });
 

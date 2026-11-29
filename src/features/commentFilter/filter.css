@@ -3,29 +3,35 @@
  * marks use the generated stylesheet in native.js; these rules only ever
  * touch the panel's own `yp-ck-` nodes and take every color from the theme
  * tokens so both themes are covered.
+ *
+ * Every row rule is scoped to the row's own body with child combinators:
+ * replies are nested inside their parent's body and carry their own mode, so a
+ * filtered parent must never blur, tint or reveal its replies.
  */
 
-.yp-ck-row-filtered .yp-ck-meta strong { color: var(--yp-warning); }
+.yp-ck-row-filtered > .yp-ck-comment-body > .yp-ck-meta strong { color: var(--yp-warning); }
 
-.yp-ck-row-blur .yp-ck-text {
+.yp-ck-row-blur > .yp-ck-comment-body > .yp-ck-text {
   filter: blur(4px) grayscale(1);
   opacity: .55;
   transition: filter var(--yp-duration) var(--yp-ease), opacity var(--yp-duration) var(--yp-ease);
 }
 
-.yp-ck-row-blur:hover .yp-ck-text,
-.yp-ck-row-blur:focus-within .yp-ck-text,
-.yp-ck-row-revealed .yp-ck-text {
+/* A nested reply owns its own reveal: hovering/focusing it must not lift the
+   parent's blur, so the parent's reveal is suppressed while a reply is active. */
+.yp-ck-row-blur:hover:not(:has(.yp-ck-reply:hover)) > .yp-ck-comment-body > .yp-ck-text,
+.yp-ck-row-blur:focus-within:not(:has(.yp-ck-reply:focus-within)) > .yp-ck-comment-body > .yp-ck-text,
+.yp-ck-row-revealed > .yp-ck-comment-body > .yp-ck-text {
   filter: none;
   opacity: 1;
 }
 
-.yp-ck-row-mark .yp-ck-text {
+.yp-ck-row-mark > .yp-ck-comment-body > .yp-ck-text {
   padding-inline-start: 8px;
   border-inline-start: 2px solid var(--yp-warning);
 }
 
-.yp-ck-filter-chip {
+.yp-ck-row-filtered > .yp-ck-comment-body > .yp-ck-filter-chip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -75,5 +81,5 @@
 .yp-comment-kit .yp-ck-filter-note:hover { background: var(--yp-hover); }
 
 @media (prefers-reduced-motion: reduce) {
-  .yp-ck-row-blur .yp-ck-text { transition: none; }
+  .yp-ck-row-blur > .yp-ck-comment-body > .yp-ck-text { transition: none; }
 }

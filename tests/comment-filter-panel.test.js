@@ -33,10 +33,10 @@ test('the comments view re-renders on filter changes', () => {
 
 test('panel rows blur, reveal and carry a chip with tokens', () => {
   const css = read('src', 'features', 'commentFilter', 'filter.css');
-  assert.match(css, /\.yp-ck-row-blur\s+\.yp-ck-text[^{]*\{[^}]*filter:\s*blur/);
-  assert.match(css, /\.yp-ck-row-blur:hover\s+\.yp-ck-text/);
-  assert.match(css, /\.yp-ck-row-blur:focus-within\s+\.yp-ck-text/);
-  assert.match(css, /\.yp-ck-row-revealed\s+\.yp-ck-text/);
-  assert.match(css, /\.yp-ck-filter-chip/);
+  assert.match(css, /\.yp-ck-row-blur\s*>\s*\.yp-ck-comment-body\s*>\s*\.yp-ck-text[^{]*\{[^}]*filter:\s*blur/);
+  assert.match(css, /\.yp-ck-row-blur:hover[^{]*>\s*\.yp-ck-comment-body\s*>\s*\.yp-ck-text/);
+  assert.match(css, /\.yp-ck-row-blur:focus-within[^{]*>\s*\.yp-ck-comment-body\s*>\s*\.yp-ck-text/);
+  assert.match(css, /\.yp-ck-row-revealed\s*>\s*\.yp-ck-comment-body\s*>\s*\.yp-ck-text/);
+  assert.match(css, /\.yp-ck-row-filtered\s*>\s*\.yp-ck-comment-body\s*>\s*\.yp-ck-filter-chip/);
   assert.match(css, /var\(--yp-/);
 });
