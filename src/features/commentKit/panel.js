@@ -40,8 +40,13 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
   content.id = 'yp-ck-content';
   const footer = el('footer', 'yp-ck-footer');
   const loadButton = button('commentKit.loadMore', loadMore);
-  const progress = el('progress', 'yp-ck-progress');
+  const progress = el('div', 'yp-ck-progress');
+  progress.setAttribute('role', 'progressbar');
   progress.setAttribute('aria-label', t('commentKit.loading'));
+  progress.setAttribute('aria-valuemin', '0');
+  const progressFill = el('span', 'yp-ck-progress-fill');
+  progressFill.setAttribute('aria-hidden', 'true');
+  progress.append(progressFill);
   const loadStatus = el('span', 'yp-ck-load-status');
   loadStatus.setAttribute('role', 'status');
   const count = el('span', 'yp-ck-count');
@@ -170,8 +175,10 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
       if (loadButton.textContent !== action) loadButton.textContent = action;
       progress.hidden = !next.loading;
       if (next.loading) {
-        progress.max = next.loadingTarget;
-        progress.value = next.loadingCount;
+        const ratio = next.loadingTarget > 0 ? next.loadingCount / next.loadingTarget : 0;
+        progress.setAttribute('aria-valuemax', String(next.loadingTarget));
+        progress.setAttribute('aria-valuenow', String(next.loadingCount));
+        progressFill.style.setProperty('--yp-ck-progress-value', Math.min(1, Math.max(ratio, 0.03)).toFixed(3));
       }
       const status = next.loading
         ? t('commentKit.loadingProgress', { count: next.loadingCount, total: next.loadingTarget })

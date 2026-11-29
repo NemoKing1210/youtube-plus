@@ -366,6 +366,46 @@ _None._
 
 ## Done
 
+### YP-T-054 — Restyle the Comments loading progress bar
+
+- **Status:** Done
+- **Priority:** P3
+- **Area:** commentKit
+- **Depends on:** YP-T-053
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** The footer progress bar was a 3 px native `<progress>` with only an
+  `accent-color`, so it looked like an unstyled browser control and jumped
+  between batches. Give it the panel's visual language and smooth the batch
+  updates.
+- **Plan:**
+  1. `commentKit/panel.js`: replace the native `<progress>` with a
+     `role="progressbar"` track and an inner fill, expose
+     `aria-valuemin`/`max`/`now`, and drive the fill through a
+     `--yp-ck-progress-value` custom property (a 3% sliver marks the first
+     batch).
+  2. `commentKit/panel.css`: a 5 px rounded track with an inset border, a
+     primary → accent → primary gradient fill that flows while loading and a
+     420 ms inline-size transition between batches; an entrance animation for
+     the bar itself.
+  3. Gate the flow, entrance and width transition behind
+     `prefers-reduced-motion: no-preference`; keep a solid `Highlight` fill
+     under `forced-colors`.
+  4. Rebuild the artifacts and bump the patch version.
+- **Acceptance criteria:**
+  - [x] The bar is fully rounded, 5 px tall, with a gradient fill and a
+        visible track.
+  - [x] Batch updates animate the fill instead of jumping.
+  - [x] Screen readers get `progressbar` with the current and maximum counts.
+  - [x] Reduced motion removes the flow, entrance and width animation.
+  - [x] `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; a muted headless Chrome check on
+  `dev/harness/serve.mjs` with staged batches: progressbar semantics, 5 px
+  track, gradient fill, flow/entrance animations and a 25% fill at the first
+  250 of 1,000 comments, all resetting under reduced motion.
+- **Notes:** The bar keeps a 3% minimum fill so the first pending batch is
+  visible; the accessible value still reports the true count.
+
 ### YP-T-053 — Animate comment loading and stop rebuilding the visible list
 
 - **Status:** Done

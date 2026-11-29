@@ -50,6 +50,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The Comments loading progress bar has a rounded gradient fill with a flowing
+  shimmer and smooths each batch instead of jumping. Motion follows the system
+  reduced-motion preference.
 - Group Interface settings by YouTube page in collapsible sections. Find grid
   columns in the relevant page group, and shared layout and Shorts settings
   in the Interface tab.
