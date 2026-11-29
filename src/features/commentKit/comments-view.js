@@ -32,13 +32,27 @@ export function createCommentsView(context, announce) {
   poll.append(pollOptions.label, button('commentKit.tally', renderPoll), table);
   const notice = el('p', 'yp-ck-status');
   notice.setAttribute('role', 'status');
-  const list = el('ol', 'yp-ck-list');
+  const list = el('ol', 'yp-ck-list yp-ck-results');
   list.setAttribute('aria-label', t('commentKit.comments'));
+  const skeletons = el('div', 'yp-ck-skeletons');
+  skeletons.setAttribute('aria-hidden', 'true');
+  skeletons.hidden = true;
+  for (let index = 0; index < 4; index += 1) {
+    const skeleton = el('div', 'yp-ck-skeleton');
+    const body = el('span', 'yp-ck-skeleton-body');
+    body.append(
+      el('span', 'yp-ck-skeleton-line yp-ck-skeleton-meta'),
+      el('span', 'yp-ck-skeleton-line'),
+      el('span', 'yp-ck-skeleton-line yp-ck-skeleton-short'),
+    );
+    skeleton.append(el('span', 'yp-ck-skeleton-avatar'), body);
+    skeletons.append(skeleton);
+  }
   const pagination = pager((page) => { activePage = page; render(); });
   tools.append(random, disclosure('commentKit.poll', poll),
     exportControls('comments', context.id, (all) => all ? allComments() : results));
   toolbar.append(filters, actionPopover('commentKit.actions', tools));
-  node.append(search.label, toolbar, notice, list, pagination.node);
+  node.append(search.label, toolbar, notice, list, skeletons, pagination.node);
 
   let data;
   let activePage = 0;
@@ -96,9 +110,12 @@ export function createCommentsView(context, announce) {
   }
 
   function renderStatus() {
+    const loading = data.loading === true;
+    skeletons.hidden = !loading;
+    skeletons.classList.toggle('yp-ck-skeletons-more', displayResults.length > 0);
     const key = data.commentError ? 'commentKit.loadFailed'
       : query.error ? 'commentKit.regexError'
-        : data.loading ? 'commentKit.loading'
+        : loading ? ''
           : !results.length ? data.comments.length ? 'commentKit.noResults' : 'commentKit.noComments' : '';
     const text = key ? t(key) : '';
     if (notice.textContent !== text) notice.textContent = text;

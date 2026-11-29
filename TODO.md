@@ -366,6 +366,63 @@ _None._
 
 ## Done
 
+### YP-T-053 — Animate comment loading and stop rebuilding the visible list
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** YP-T-012, YP-T-052
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Make the Comments list feel alive while YouTube loads comments and
+  calm when a batch arrives. The panel only showed a status sentence and the
+  footer progress bar; every extraction created new comment objects, so
+  `rowInputsMatch` saw a different object and `updateCommentRows` rebuilt
+  every visible row on each batch (focus, scroll and open menus could jump,
+  and a row re-render looked like flicker). New rows also appeared instantly.
+- **Plan:**
+  1. `commentKit/row-state.js`: add `reuseCommentRecords(previous, next)` to
+     return the old object when an extracted record has the same id and the
+     same fields, and compare reply arrays by element identity instead of
+     array identity.
+  2. `commentKit/page.js`: merge fresh extraction results through
+     `reuseCommentRecords` before assigning `comments`, so stable records keep
+     their identity.
+  3. `commentKit/comment-row.js`: mark rows whose key was not in the previous
+     DOM with `yp-ck-row-enter` and a capped stagger delay; reused rows keep
+     their node and never replay the animation.
+  4. `commentKit/comments-view.js`: add a skeleton block after the list, show
+     four shimmer rows while the list is empty and one while loading more,
+     and drop the redundant loading sentence now that the skeletons and the
+     footer progress carry the state.
+  5. `commentKit/panel.css`: styled shimmer skeletons and a short fade/slide
+     entrance for `.yp-ck-row-enter`, all inside
+     `prefers-reduced-motion: no-preference`.
+  6. Tests: identity reuse across scans/reorders, field changes, and replies
+     arrays that are equal by element identity.
+  7. Docs: README Comments section and `CHANGELOG.md`; bump to 0.10.0 and
+     rebuild the artifacts.
+- **Acceptance criteria:**
+  - [x] With the list empty and comments loading, four shimmering skeleton
+        rows appear; while loading more, one skeleton row follows the list.
+  - [x] A batch finishing does not replace existing row nodes; the list stays
+        focused and scrolled where it was.
+  - [x] Rows that are genuinely new to the list fade/slide in once, staggered
+        for the first few, and never re-animate on data updates.
+  - [x] Reduced-motion users get no shimmer or entrance animation.
+  - [x] `npm test && npm run ci` passes; no new locale keys are needed.
+- **Verification:** `npm test && npm run ci`; a muted headless Chrome check on
+  `dev/harness/serve.mjs` with staged batches: skeleton visible while loading,
+  the first row node survives a batch, and a pager change marks new rows with
+  the entrance class.
+- **Result:** 189 unit tests and the artifact check pass. The harness check
+  saw one shimmering skeleton while loading into a populated list, four while
+  a filter emptied it, the first row node surviving a completed batch, the
+  entrance animation on pager changes, and no animation under reduced motion.
+- **Notes:** The timeline keeps its documented full rebuild; the entrance
+  animation is scoped to the flat Search list (`.yp-ck-results`) so playback
+  updates there do not replay it.
+
 ### YP-T-052 — Pin the Comments panel to the player height
 
 - **Status:** Done

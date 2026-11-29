@@ -44,6 +44,7 @@ export function updateCommentRows(list, items, context, data, query) {
 
   const rows = new Map();
   const ordered = [];
+  let enterIndex = 0;
   for (const item of items) {
     const key = item.id;
     if (rows.has(key)) continue;
@@ -55,6 +56,11 @@ export function updateCommentRows(list, items, context, data, query) {
     if (!fresh) {
       row.dataset.ypKey = key;
       ROW_INPUTS.set(row, snapshotRowInputs(item, data, query, thread));
+      if (!previous.has(key)) {
+        row.classList.add('yp-ck-row-enter');
+        row.style.setProperty('--yp-ck-row-delay', `${Math.min(enterIndex, 8) * 18}ms`);
+        enterIndex += 1;
+      }
     }
     rows.set(key, row);
     ordered.push(row);

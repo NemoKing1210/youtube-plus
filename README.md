@@ -139,6 +139,9 @@ that option off, opening it turns it back on, and the choice is remembered.
 
 On open, the panel loads comments in batches until it reaches 1,000 or
 YouTube has no more to offer. Loading keeps the page and panel in place.
+While a batch is on its way, the list shows shimmering placeholder rows; new
+comments fade in, and rows already on screen keep their place instead of
+re-rendering.
 You can stop loading from the panel and change the target in settings.
 Set it to 0 for manual loading. The panel keeps its open or closed state when
 you move to another video and when you reload the page. The Comments

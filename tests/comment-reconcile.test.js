@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { rowInputsMatch, snapshotRowInputs } from '../src/features/commentKit/row-state.js';
+import { reuseCommentRecords, rowInputsMatch, snapshotRowInputs } from '../src/features/commentKit/row-state.js';
 import { reconcileChildren } from '../src/utils/dom.js';
 
 /**
@@ -120,6 +120,36 @@ test('rowInputsMatch accepts an unchanged snapshot', () => {
   const current = data();
   const snapshot = snapshotRowInputs(item, current, query, thread);
   assert.equal(rowInputsMatch(snapshot, item, current, query, thread), true);
+});
+
+test('reuseCommentRecords keeps unchanged objects and adopts changed records', () => {
+  const first = [{ id: 'a', text: 'x' }, { id: 'b', text: 'y' }];
+  const next = [
+    { id: 'a', text: 'x' },
+    { id: 'b', text: 'z' },
+    { id: 'c', text: 'w' },
+  ];
+  const merged = reuseCommentRecords(first, next);
+  assert.equal(merged[0], first[0]);
+  assert.equal(merged[1], next[1]);
+  assert.equal(merged[2], next[2]);
+  assert.notEqual(merged[1], first[1]);
+});
+
+test('reuseCommentRecords follows a reordered list without cloning records', () => {
+  const first = [{ id: 'a', text: 'x' }, { id: 'b', text: 'y' }];
+  const merged = reuseCommentRecords(first, [{ id: 'b', text: 'y' }, { id: 'a', text: 'x' }]);
+  assert.equal(merged[0], first[1]);
+  assert.equal(merged[1], first[0]);
+});
+
+test('rowInputsMatch treats an equal reply array from a new scan as unchanged', () => {
+  const thread = { open: false, failed: false, loader: null };
+  const reply = { id: 'r1' };
+  const current = data({ repliesByParent: new Map([[item.id, [reply]]]) });
+  const snapshot = snapshotRowInputs(item, current, query, thread);
+  const again = { ...current, repliesByParent: new Map([[item.id, [reply]]]) };
+  assert.equal(rowInputsMatch(snapshot, item, again, query, thread), true);
 });
 
 test('rowInputsMatch ignores query identity when the highlight inputs match', () => {

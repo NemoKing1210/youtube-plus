@@ -4,6 +4,33 @@
  * imports so it can be unit-tested in Node.
  */
 
+/**
+ * Give a freshly extracted comment the object identity of the previous record
+ * when nothing about it changed. Row reconciliation compares items by
+ * reference, so without this every scan would rebuild every visible row.
+ */
+export function reuseCommentRecords(previous, next) {
+  const byId = new Map(previous.map((item) => [item.id, item]));
+  return next.map((item) => {
+    const old = byId.get(item.id);
+    return old && sameRecord(old, item) ? old : item;
+  });
+}
+
+function sameRecord(previous, next) {
+  const keys = Object.keys(next);
+  return keys.length === Object.keys(previous).length
+    && keys.every((key) => previous[key] === next[key]);
+}
+
+/** Reply arrays are rebuilt on each scan; compare their elements, not the array. */
+function sameReplies(previous, next) {
+  if (previous === next) return true;
+  return Boolean(previous && next)
+    && previous.length === next.length
+    && previous.every((item, index) => item === next[index]);
+}
+
 export function snapshotRowInputs(item, data, query, thread) {
   return {
     item,
@@ -29,7 +56,7 @@ export function rowInputsMatch(snapshot, item, data, query, thread) {
     && snapshot.queryText === (query?.text ?? '')
     && snapshot.queryRegex === (query?.regex === true)
     && snapshot.commentNode === (data.commentNodes.get(item.id) ?? null)
-    && snapshot.replies === (data.repliesByParent.get(item.id) ?? null)
+    && sameReplies(snapshot.replies, data.repliesByParent.get(item.id) ?? null)
     && snapshot.watch === Boolean(data.watch)
     && snapshot.duration === data.duration
     && snapshot.includeReplies === Boolean(data.settings.includeReplies)

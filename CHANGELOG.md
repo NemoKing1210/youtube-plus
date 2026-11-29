@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
 - An opt-in Comments panel for searching loaded YouTube comments and transcripts, with timestamp navigation and local exports.
 - An **Open by default** option for the Comments panel, on for a new install. The panel's open or closed state is remembered across videos and reloads.
 - A pin button on the Comments panel that keeps it at the player height and hides manual resizing; the pinned state is remembered.
+- Shimmering placeholder rows while the Comments list loads, and a staggered fade-in for new rows.
 - Download settings as a JSON file and restore them from a local file in Backup.
 - Show YouTube author avatars in Comments search and timeline results.
 - Expand replies below their parent comment and load more replies on demand.
@@ -24,6 +25,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Keep existing comment rows, focus and scroll position in place while YouTube
+  loads or re-renders a batch instead of rebuilding the visible page.
 - The Comments opener is shown on watch pages only and never on channel pages.
 - Keep comment and transcript focus, scroll position and open menus when the
   list re-renders.

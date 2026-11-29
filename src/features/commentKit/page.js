@@ -13,6 +13,7 @@ import { panelHeightFor } from './panel-height.js';
 import { createPlayerOverlays } from './player-overlays.js';
 import { createReplyThreads } from './reply-threads.js';
 import { indexReplies } from './results.js';
+import { reuseCommentRecords } from './row-state.js';
 import { DEFAULT_LOAD_TARGET } from './settings.js';
 import { createTimedView } from './timed-view.js';
 import { createTranscriptView } from './transcript-view.js';
@@ -158,7 +159,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       if (next.length || !seeded || force) {
         seeded = false;
         if (changed) {
-          comments = next;
+          comments = reuseCommentRecords(comments, next);
           repliesByParent = indexReplies(comments);
           if (settings.cache && watch) {
             snapshotPending = true;
