@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.js';
+import { normalizeHex } from '../../utils/color.js';
 import { el } from '../../utils/dom.js';
 import { iconNode } from '../../ui/icons.js';
 import { attachRipple } from '../../ui/ripple.js';
@@ -94,6 +96,120 @@ export function createTextarea({ label, hint, value, placeholder, rows = 4, onCh
   control.addEventListener('change', () => onChange(control.value));
   row.append(textBlock(control, label, hint), control);
   return { row, control };
+}
+
+export function createTextInput({
+  label,
+  hint,
+  value,
+  placeholder,
+  maxLength,
+  type = 'text',
+  onChange,
+}) {
+  const row = createRow('yp-row--text');
+  const control = el('input', 'yp-text-input');
+  control.type = type;
+  control.value = String(value ?? '');
+  control.autocomplete = 'off';
+  control.spellcheck = false;
+  if (placeholder) control.placeholder = placeholder;
+  if (Number.isFinite(maxLength)) control.maxLength = maxLength;
+  control.addEventListener('change', () => onChange(control.value));
+  row.append(textBlock(control, label, hint), control);
+  return { row, control };
+}
+
+/**
+ * Colour picker: a native swatch, a hex field and optional preset swatches.
+ * `presets` is [{ value, label }]; a preset reads as selected when its hex
+ * equals the current value, so there is no separate preset field to sync.
+ */
+export function createColorInput({ label, hint, value, presets = [], onChange }) {
+  const row = createRow('yp-row--color');
+  const wrap = el('div', 'yp-color');
+
+  const native = el('input', 'yp-color__native');
+  native.type = 'color';
+  if (label) native.setAttribute('aria-label', label);
+
+  const hex = el('input', 'yp-color__hex');
+  hex.type = 'text';
+  hex.autocomplete = 'off';
+  hex.spellcheck = false;
+  hex.placeholder = '#000000';
+  hex.maxLength = 7;
+  hex.setAttribute('aria-label', t('common.hexColor'));
+  hex.setAttribute('aria-invalid', 'false');
+
+  const pick = el('div', 'yp-color__pick');
+  pick.append(native, hex);
+
+  const swatches = el('div', 'yp-swatches');
+  if (presets.length) {
+    swatches.setAttribute('role', 'group');
+    swatches.setAttribute('aria-label', t('common.presets'));
+  }
+
+  let current = normalizeHex(value, '#000000');
+  const buttons = presets.map((preset) => {
+    const presetHex = normalizeHex(preset.value, '');
+    const button = el('button', 'yp-swatch');
+    button.type = 'button';
+    button.style.setProperty('--yp-swatch', presetHex);
+    button.title = preset.label;
+    button.setAttribute('aria-label', preset.label);
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => commit(presetHex, true));
+    swatches.append(button);
+    return { button, value: presetHex };
+  });
+
+  function paint() {
+    native.value = current;
+    for (const { button, value: presetHex } of buttons) {
+      const active = presetHex === current;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+
+  function commit(next, syncText) {
+    current = normalizeHex(next, current);
+    if (syncText) hex.value = current;
+    hex.setAttribute('aria-invalid', 'false');
+    paint();
+    onChange(current);
+  }
+
+  native.addEventListener('input', () => commit(native.value, true));
+  hex.addEventListener('input', () => {
+    const next = normalizeHex(hex.value, '');
+    const typed = hex.value.trim();
+    // Half-typed hex (`#ffd`) is not an error yet; a complete bad one is.
+    const complete = typed.length === 4 || typed.length === 6 || typed.length === 7;
+    hex.setAttribute('aria-invalid', !next && typed && complete ? 'true' : 'false');
+    if (next) commit(next, false);
+  });
+  hex.addEventListener('blur', () => {
+    hex.value = current;
+    hex.setAttribute('aria-invalid', 'false');
+  });
+
+  /** Repaint from outside (Reset, import, a master switch) without notifying. */
+  function setValue(next) {
+    current = normalizeHex(next, current);
+    if (document.activeElement !== hex) hex.value = current;
+    paint();
+  }
+
+  hex.value = current;
+  paint();
+
+  wrap.append(textBlock(hex, label, hint), pick);
+  if (buttons.length) wrap.append(swatches);
+  row.append(wrap);
+  return { row, input: native, hex, swatches, setValue };
 }
 
 export function createHint(text) {

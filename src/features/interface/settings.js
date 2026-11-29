@@ -1,4 +1,5 @@
 import { field } from '../../core/schema.js';
+import { videoCardSection } from '../cards/settings.js';
 import { layoutColumnsControl, layoutSection } from '../layout/settings.js';
 import { shortsSection } from '../shorts/settings.js';
 import {
@@ -171,6 +172,7 @@ export function interfaceTab(rules = RULES) {
       controls: [layoutColumnsControl('subscriptions', 'layout.subscriptions')],
     }),
     page('search'),
+    videoCardSection(),
     layoutSection(),
     {
       titleKey: 'interface.custom.title',

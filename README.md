@@ -84,11 +84,58 @@ be hidden at once or entry by entry.
   window resizes. Set the column count in each page's group.
 - **Target card width** for `auto` mode (220–480 px, default 320 px), the
   grid **gutter** (0–64 px) and the **item gap** (0–32 px).
-- **Compact cards**: hide channel avatars, hide view/date metadata, or show
-  video titles in full instead of truncating them.
 
-Use **Interface → Layout** for shared grid and card settings. The layout has
-its own switch, independent of the element hiding switch.
+Use **Interface → Layout** for the shared grid. The layout has its own switch,
+independent of the element hiding switch.
+
+#### Video cards
+
+Use **Interface → Video card** for how every video card looks, wherever it
+appears (Home, search, subscriptions, the watch sidebar). It has its own
+switch, so it works with the grid on or off:
+
+- **Hide channel avatars**, hide the view/date **metadata**, or show video
+  **titles in full** instead of truncating them.
+- **No hover preview**: the muted preview that plays when you point at a
+  thumbnail stays hidden.
+- **Watched videos**: YouTube's resume marker (a partially played video) gets
+  a check **badge**, a **dimmed** thumbnail, a **faded** card, or a
+  **black-and-white** card. Dimming and fading take a strength from 15% to
+  90%; hover and keyboard focus restore the card. Unplayed videos are never
+  marked, because YouTube exposes no reliable "fully watched" flag.
+
+The block opens with a miniature that follows your edits, and hovering a
+switch outlines the part it changes in the example.
+
+#### Appearance
+
+**Settings → Appearance** styles YouTube Plus itself and, if you want, YouTube.
+It has its own switch and opens with a live miniature of a settings panel:
+
+- **Theme**: **Auto** follows YouTube's own light or dark theme, or pin the
+  script's interface to **Light** or **Dark**.
+- **Accent colour**: nine presets — red, orange, yellow, green, teal, blue,
+  violet, pink and slate — or any colour through the picker or a hex value.
+  The accent drives buttons, inputs, the settings sidebar, dropdown menus,
+  switches and highlights, and controls take soft tints and borders of it
+  rather than a flat wash; the default keeps YouTube's red.
+- **Background**: keep the theme's surface, **tint** it with the accent, or
+  choose a **custom** colour.
+- **Font**: the default stack, the system UI font, a serif or a monospace
+  stack, or a custom font-family. **Use on YouTube too** applies it to the
+  page, and appears once the site skin is on.
+- **Effects**: **Glass** blurs the panel, toasts and dialogs behind a
+  translucent surface; **Reduce motion** removes the script's animations and
+  smooth scrolling.
+- **YouTube skin** (experimental): repaints YouTube's own surfaces, text,
+  icons and call-to-action colours to match the chosen theme, accent and
+  background, and tints its guide, dropdown menus, buttons and inputs with the
+  accent. It is off by default because YouTube changes its tokens often.
+
+Text, borders and controls are derived from the actual surface, so a custom
+light background stays readable and native controls follow its colour scheme.
+Every option has a one-line description, and hovering it highlights the part of
+the miniature it changes.
 
 ### Player
 
@@ -275,6 +322,8 @@ rejected, as are empty and duplicate entries.
 - The General tab opens with a live example of the settings entry, the
   `Ctrl+M` hint and a notification in the chosen corner. It also shows the
   drafted language, so you can see the interface language before saving.
+- The Appearance tab styles the panel itself: theme, accent, background, font
+  and effects, previewed on a miniature as you edit.
 - Backup tab: download or copy the **saved** settings as JSON — never the
   previewed draft — then restore from a file or pasted text
 - Updates tab: the highlights of each release, newest first, with the full

@@ -4,7 +4,59 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.20.0] - 2026-11-29
+
+### Added
+
+- An **Appearance** tab that styles YouTube Plus: an auto, light or dark theme
+  for the script's interface, a custom accent with nine presets and a colour
+  picker, a theme, tinted or custom background, a font choice (default,
+  system, serif, monospace or a custom family) and optional glass and
+  reduced-motion effects. Text and controls are derived from the chosen
+  surface, so custom backgrounds stay readable. An optional, experimental
+  **YouTube skin** repaints the site itself, and the tab opens with a live
+  miniature that follows every edit.
+
+### Changed
+
+- Buttons, inputs, the settings sidebar and dropdown menus now take soft tints,
+  borders and ink derived from the accent, so a custom colour reaches the
+  controls themselves, not only switches and highlights. The YouTube skin does
+  the same for the site's guide, popup menus, buttons and form fields.
+
+### Fixed
+
+- Appearance colours now reach every YouTube Plus surface, not just the
+  settings panel: the Comments panel and its cards, toasts and dialogs follow
+  the chosen background. The optional YouTube skin now also paints the page
+  shell (masthead and app canvas), so colours visibly change the site instead
+  of only its design tokens, and a hint in Colors points to that switch while
+  custom colours are set.
+- The YouTube skin now tints the visible menu cards and the rounded search
+  pill, not the square positioning layers around a dropdown or the square
+  field inside the search bar; menu corners and the pill's rounding are kept.
+  It also leaves the script's own controls alone: the Comments search pill and
+  the filter fields take the accent tint through their own tokens instead of a
+  forced background nested inside the pill.
+
+## [0.19.0] - 2026-11-29
+
+### Added
+
+- A **Video card** block in Interface settings with its own switch and a live
+  miniature: hide channel avatars, metadata or the hover preview, show titles
+  in full, and mark watched videos with a check badge, a dimmed thumbnail, a
+  faded card or a black-and-white card. The old Layout card options migrate
+  automatically, and the block works with the grid on or off.
+
+## [0.18.0] - 2026-11-29
+
+### Changed
+
+- Merged the configurable comment filter, the Updates tab and the Header group
+  into the main line.
+
+## [0.17.0] - 2026-11-29
 
 ### Added
 
@@ -18,38 +70,6 @@ All notable changes to this project are documented here. The format follows
 - An **Updates** tab listing the highlights of each release, newest first, with
   an **Upcoming** block for work in the script, a link to the full changelog
   and a dot on the tab while a newer release has not been opened.
-- Opt-in Shorts auto-scroll with a configurable delay and a duration limit.
-- A circular countdown over finished Shorts with a button to replay the video.
-- Opt-in dislike estimates from Return YouTube Dislike for watch pages and Shorts.
-- An opt-in Comments panel for searching loaded YouTube comments and transcripts, with timestamp navigation and local exports.
-- An opt-in comment filter with weighted nickname and text rules, per-rule
-  switches, custom rules, an author allowlist and a live rule tester, applying
-  hide, blur or mark to YouTube's comments and the Comments panel, with
-  one-click author allowing.
-- An **Open by default** option for the Comments panel, on for a new install. The panel's open or closed state is remembered across videos and reloads.
-- A pin button on the Comments panel that keeps it at the player height and hides manual resizing; the pinned state is remembered.
-- Shimmering placeholder rows while the Comments list loads, and a staggered fade-in for new rows.
-- Download settings as a JSON file and restore them from a local file in Backup.
-- A settings button in the masthead, next to the other top-right controls, that
-  opens and closes the docked panel.
-- Show YouTube author avatars in Comments search and timeline results.
-- Expand replies below their parent comment and load more replies on demand.
-- Control automatic comment cards in the player, including their position,
-  display duration, count limit and animations.
-- Hide future timeline comments by default, with an option to show a comment
-  early or show all comments in settings.
-- A live example at the top of the Comments settings: a miniature player and
-  panel that redraws with every value. Every setting now carries a one-line
-  description, and hovering or focusing one outlines the part of the example
-  it changes.
-- The same live preview in the Player and Dislikes tabs, and a miniature page
-  board at the top of every Interface rule group that ghosts the elements an
-  enabled rule hides. Hovering a switch outlines what it affects, and every
-  option now explains itself in one line.
-- A live preview in General: the guide entry with its shortcut tooltip, the
-  `Ctrl+M` keys and a notification in the configured corner, all drawn in the
-  drafted language. The language section and every option now have a
-  description.
 - **Interface → Sidebar** now mirrors the real guide: **Top of the guide**,
   **You**, **Explore**, **More from YouTube** and **Footer**. Each group has a
   master switch that hides the whole block, and every entry keeps its own
@@ -58,52 +78,8 @@ All notable changes to this project are documented here. The format follows
 - Every Interface hiding rule carries a one-line description, and the sidebar
   groups, the You block and More from YouTube also explain what they contain.
 
-### Fixed
-
-- The Comments panel and its opener stay off live streams, where YouTube
-  shows chat instead of the comment list.
-- The Comments panel and its opener stay out of fullscreen instead of floating
-  over the player, and come back when fullscreen ends.
-- Keep existing comment rows, focus and scroll position in place while YouTube
-  loads or re-renders a batch instead of rebuilding the visible page.
-- The Comments opener is shown on watch pages only and never on channel pages.
-- Keep comment and transcript focus, scroll position and open menus when the
-  list re-renders.
-- Keep finished Shorts paused during the countdown and recover when YouTube's
-  next button cannot advance to a following Short.
-- Smooth comment timeline following and pause it during manual scrolling.
-
-- The Comments panel loads comment batches without scrolling the page or moving the
-  panel, and reports progress against the total YouTube shows in the comments
-  header instead of the configured limit.
-- Keep dislike estimates inside the Watch rating button.
-- Give Shorts dislike estimates their own slot below Like when the native
-  dislike button is absent, using the adjacent controls' native markup and styles.
-- Hide the desktop Shorts guide entry when YouTube omits its link destination.
-- Recognize watched videos with YouTube's newer thumbnail progress component.
-- Keep settings tabs and footer actions visible while long sections scroll.
-- Restore the label and click and keyboard activation of the YouTube Plus
-  button in the expanded YouTube sidebar.
-
 ### Changed
 
-- The **Comments in the player** section keeps one switch, **Show comments**,
-  for automatic comment cards in windowed and fullscreen playback; the separate
-  fullscreen and normal-playback switches were removed.
-- A settings search with no matches now shows a composed empty state: an icon,
-  the message, a hint and a **Clear search** button, instead of a bare line of
-  text.
-- Settings open in a docked side panel that pushes the whole page aside — the
-  masthead and the content of watch, home, search and channel pages alike —
-  and previews every edit live; Save persists, Cancel or closing restores the
-  saved settings. The panel opens at 640 px, resizes between 340 and 800 px,
-  and the width is remembered.
-- The Comments loading progress bar has a rounded gradient fill with a flowing
-  shimmer and smooths each batch instead of jumping. Motion follows the system
-  reduced-motion preference.
-- Group Interface settings by YouTube page in collapsible sections. Find grid
-  columns in the relevant page group, and shared layout and Shorts settings
-  in the Interface tab.
 - Every setting row now shows the same soft accent wash on hover, not only the
   rows a live preview explains. The wash fades in and out over 180 ms, and
   reduced motion turns the fade off.
@@ -114,19 +90,179 @@ All notable changes to this project are documented here. The format follows
   with the section. Opening one section closes the open one beside it, and the
   expanded section is marked by a primary outline and accent edge, leaving its
   fill unchanged. Reduced motion turns the animation off.
+
+### Fixed
+
+- The Comments panel and its opener stay off live streams, where YouTube
+  shows chat instead of the comment list.
+- Comment loading reports progress against the total YouTube shows in the
+  comments header instead of the configured limit.
+
+## [0.16.0] - 2026-11-29
+
+### Added
+
+- An opt-in comment filter with weighted nickname and text rules, per-rule
+  switches, custom rules, an author allowlist and a live rule tester, applying
+  hide, blur or mark to YouTube's comments and the Comments panel, with
+  one-click author allowing.
+
+## [0.15.1] - 2026-11-29
+
+### Added
+
+- The same live preview in the Player and Dislikes tabs, and a miniature page
+  board at the top of every Interface rule group that ghosts the elements an
+  enabled rule hides. Hovering a switch outlines what it affects, and every
+  option now explains itself in one line.
+- A live preview in General: the guide entry with its shortcut tooltip, the
+  `Ctrl+M` keys and a notification in the configured corner, all drawn in the
+  drafted language. The language section and every option now have a
+  description.
+
+## [0.13.0] - 2026-11-29
+
+### Added
+
+- A live example at the top of the Comments settings: a miniature player and
+  panel that redraws with every value. Every setting now carries a one-line
+  description, and hovering or focusing one outlines the part of the example
+  it changes.
+- A settings button in the masthead, next to the other top-right controls, that
+  opens and closes the docked panel.
+
+### Changed
+
+- The **Comments in the player** section keeps one switch, **Show comments**,
+  for automatic comment cards in windowed and fullscreen playback; the separate
+  fullscreen and normal-playback switches were removed.
+- A settings search with no matches now shows a composed empty state: an icon,
+  the message, a hint and a **Clear search** button, instead of a bare line of
+  text.
+
+### Fixed
+
+- The Comments panel and its opener stay out of fullscreen instead of floating
+  over the player, and come back when fullscreen ends.
+
+## [0.11.0] - 2026-11-29
+
+### Changed
+
+- Settings open in a docked side panel that pushes the whole page aside — the
+  masthead and the content of watch, home, search and channel pages alike —
+  and previews every edit live; Save persists, Cancel or closing restores the
+  saved settings. The panel opens at 640 px, resizes between 340 and 800 px,
+  and the width is remembered.
+
+## [0.10.1] - 2026-11-29
+
+### Changed
+
+- The Comments loading progress bar has a rounded gradient fill with a flowing
+  shimmer and smooths each batch instead of jumping. Motion follows the system
+  reduced-motion preference.
+
+## [0.10.0] - 2026-11-29
+
+### Added
+
+- Shimmering placeholder rows while the Comments list loads, and a staggered
+  fade-in for new rows.
+
+### Fixed
+
+- Keep existing comment rows, focus and scroll position in place while YouTube
+  loads or re-renders a batch instead of rebuilding the visible page.
+
+## [0.9.1] - 2026-11-29
+
+### Changed
+
+- The active pin button in the Comments panel uses a softer fill.
+
+## [0.9.0] - 2026-11-29
+
+### Added
+
+- A pin button on the Comments panel that keeps it at the player height and
+  hides manual resizing; the pinned state is remembered.
+
+## [0.8.0] - 2026-11-29
+
+### Added
+
+- An **Open by default** option for the Comments panel, on for a new install.
+  The panel's open or closed state is remembered across videos and reloads.
+
+## [0.7.3] - 2026-11-29
+
+### Fixed
+
+- The Comments opener is shown on watch pages only and never on channel pages.
+
+## [0.7.1] - 2026-11-29
+
+### Fixed
+
+- Keep comment and transcript focus, scroll position and open menus when the
+  list re-renders.
+
+## [0.7.0] - 2026-11-29
+
+### Changed
+
+- Group Interface settings by YouTube page in collapsible sections. Find grid
+  columns in the relevant page group, and shared layout and Shorts settings
+  in the Interface tab.
+
+## [0.6.5] - 2026-11-28
+
+### Changed
+
+- The Shorts replay countdown has a larger button and clearer progress ring.
+  It uses a dark translucent background, a white replay icon and a red ring.
+  The default advance delay is now five seconds.
+
+### Fixed
+
+- Keep finished Shorts paused during the countdown and recover when YouTube's
+  next button cannot advance to a following Short.
+- Smooth comment timeline following and pause it during manual scrolling.
+- Keep dislike estimates inside the Watch rating button.
+- Give Shorts dislike estimates their own slot below Like when the native
+  dislike button is absent, using the adjacent controls' native markup and
+  styles.
+
+## [0.5.0] - 2026-11-28
+
+### Added
+
+- Opt-in Shorts auto-scroll with a configurable delay and a duration limit.
+- A circular countdown over finished Shorts with a button to replay the video.
+- Opt-in dislike estimates from Return YouTube Dislike for watch pages and Shorts.
+- An opt-in Comments panel for searching loaded YouTube comments and
+  transcripts, with timestamp navigation and local exports.
+- Download settings as a JSON file and restore them from a local file in Backup.
+- Show YouTube author avatars in Comments search and timeline results.
+- Expand replies below their parent comment and load more replies on demand.
+- Control automatic comment cards in the player, including their position,
+  display duration, count limit and animations.
+- Hide future timeline comments by default, with an option to show a comment
+  early or show all comments in settings.
+
+### Changed
+
 - Automatic comment cards appear at the timestamp and show author avatars and
   YouTube like counts. Entry and exit animations respect reduced-motion settings.
 - Restyled comment markers directly on the seekbar, with animated previews
   and per-comment like counts on hover and keyboard focus.
 - Filters, Actions, Download, and comment overflow menus open in animated popovers.
 - The Comments button sits beside YouTube's native comment sort control.
-- The Shorts replay countdown has a larger button and clearer progress ring.
-  It uses a dark translucent background, a white replay icon and a red ring.
-  The default advance delay is now five seconds.
 - The Comments panel has dedicated Search and Timeline tabs, playback-following
   timestamp groups, and a compact toolbar with the loaded comment count.
-- The Comments panel follows the player height, supports a saved custom height and
-  opening tab, and loads up to 1,000 comments by default with progress and
+- The Comments panel follows the player height, supports a saved custom height
+  and opening tab, and loads up to 1,000 comments by default with progress and
   cancellation. Panel transitions respect the system motion preference.
 - Restyled the Comments panel with compact tab chips and controls, avatar-led
   comment rows, and a timeline that marks the active playback position.
@@ -139,6 +275,16 @@ All notable changes to this project are documented here. The format follows
 - Added quick transitions for sections, search and reset confirmation, plus
   press feedback on tabs and switches. The effects follow the system
   reduced-motion preference.
+
+### Fixed
+
+- The Comments panel loads comment batches without scrolling the page or
+  moving the panel.
+- Hide the desktop Shorts guide entry when YouTube omits its link destination.
+- Recognize watched videos with YouTube's newer thumbnail progress component.
+- Keep settings tabs and footer actions visible while long sections scroll.
+- Restore the label and click and keyboard activation of the YouTube Plus
+  button in the expanded YouTube sidebar.
 
 ### Removed
 

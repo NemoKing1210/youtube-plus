@@ -83,6 +83,27 @@ test('every Interface rule group starts with its own preview board', () => {
   assert.equal(master.hintKey, 'interface.enabledHint');
 });
 
+test('the Video card block starts with its miniature and previews every switch', () => {
+  const section = interfaceTab().sections.find(({ titleKey }) => titleKey === 'cards.title');
+  assert.ok(section, 'the Interface tab needs a Video card block');
+  assert.equal(section.controls[0].type, 'custom', 'the miniature comes first');
+  assert.equal(typeof section.controls[0].render, 'function');
+  assert.ok(section.descKey, 'the block needs a card description');
+
+  const controls = flatten(section.controls).filter((control) => control.path);
+  assert.ok(controls.length >= 7);
+  for (const control of controls) {
+    assert.ok(control.hintKey, `${control.path} needs a hint`);
+    assert.equal(control.sampleId, control.path, `${control.path} needs a preview sample`);
+    assert.equal(control.featureId, 'cards', `${control.path} belongs to cards`);
+  }
+
+  const watched = section.controls.find((control) => control.type === 'group');
+  assert.equal(watched.titleKey, 'cards.watched.title');
+  assert.ok(watched.descKey, 'the watched group needs a description');
+  assert.ok(flatten(watched.controls).some((control) => control.path === 'watched.style'));
+});
+
 test('the Shorts duration limit explains itself', () => {
   const limit = shortsSection().controls.find((control) => control.path === 'maxDuration');
   assert.equal(limit.hintKey, 'shorts.maxDurationHint');

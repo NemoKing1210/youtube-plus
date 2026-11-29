@@ -26,6 +26,8 @@ export const Codes = {
   PLAYER_POSITIONS: 'YP-1202',
   /** The layout feature failed to apply its settings. */
   LAYOUT_APPLY: 'YP-1301',
+  /** The video-card feature failed to apply its settings. */
+  CARDS_APPLY: 'YP-1302',
   SHORTS_APPLY: 'YP-1401',
   DISLIKES_API: 'YP-1501',
   DISLIKES_RENDER: 'YP-1502',

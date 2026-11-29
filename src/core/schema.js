@@ -8,6 +8,8 @@
  * invalid state.
  */
 
+import { normalizeHex } from '../utils/color.js';
+
 export const field = {
   /** @param {boolean} [def] */
   bool: (def = false) => ({ type: 'bool', default: def }),
@@ -31,6 +33,14 @@ export const field = {
     default: def,
     maxLength,
   }),
+
+  /**
+   * Opaque colour stored as `#rrggbb`. `#rgb`, bare hex and upper case are
+   * accepted and normalized; alpha, `rgb()` and named colours fall back to
+   * the default.
+   * @param {string} [def]
+   */
+  color: (def = '#000000') => ({ type: 'color', default: normalizeHex(def, '#000000') }),
 
   list: (item, { maxItems = 50 } = {}) => ({
     type: 'list',
@@ -77,6 +87,8 @@ export function normalizeField(spec, raw) {
       if (typeof raw !== 'string') return spec.default;
       return raw.trim().slice(0, spec.maxLength);
     }
+    case 'color':
+      return normalizeHex(raw, spec.default);
     case 'list': {
       if (!Array.isArray(raw)) return [];
       const out = [];

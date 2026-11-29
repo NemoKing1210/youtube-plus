@@ -11,6 +11,16 @@
  */
 export const RELEASES = [
   {
+    version: '0.20.0',
+    upcoming: true,
+    items: ['updates.v0200.appearance'],
+  },
+  {
+    version: '0.19.0',
+    upcoming: true,
+    items: ['updates.v0190.cards'],
+  },
+  {
     version: '0.17.0',
     upcoming: true,
     items: [

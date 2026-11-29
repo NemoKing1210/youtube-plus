@@ -5,6 +5,10 @@ import { THEME_ATTR } from './constants.js';
  * Mirror that into data-yp-theme for our UI. Background luminance is a
  * fallback in case the attribute is renamed; a transparent root falls back
  * to <body>, and a fully transparent page is treated as light.
+ *
+ * Appearance may force a theme for the script's own UI: `setForcedTheme()`
+ * makes data-yp-theme — the single source of truth for every `--yp-*` token —
+ * ignore YouTube's flips until it is reset to `null`.
  */
 
 function backgroundColor(element) {
@@ -31,26 +35,58 @@ export function detectTheme() {
   return luminance(color) < 0.4 ? 'dark' : 'light';
 }
 
+let forcedTheme = null;
+let lastTheme = null;
+let themeListener = null;
+
+/** @param {unknown} theme @returns {'light'|'dark'|null} */
+function normalizeTheme(theme) {
+  return theme === 'light' || theme === 'dark' ? theme : null;
+}
+
+/** Write the effective theme and notify the listener only when it changed. */
+function commit(theme) {
+  const next = forcedTheme || normalizeTheme(theme) || 'light';
+  const root = document.documentElement;
+  if (root && root.getAttribute(THEME_ATTR) !== next) {
+    root.setAttribute(THEME_ATTR, next);
+  }
+  const changed = next !== lastTheme;
+  lastTheme = next;
+  if (changed) themeListener?.(next);
+  return next;
+}
+
 /** @param {'light'|'dark'} [theme] */
 export function applyTheme(theme = detectTheme()) {
-  const next = theme === 'dark' ? 'dark' : 'light';
-  if (document.documentElement.getAttribute(THEME_ATTR) !== next) {
-    document.documentElement.setAttribute(THEME_ATTR, next);
-  }
-  return next;
+  return commit(theme);
+}
+
+/**
+ * Force the theme used by the script's UI (`null` follows YouTube again).
+ * @param {'light'|'dark'|null} theme
+ * @returns {'light'|'dark'}
+ */
+export function setForcedTheme(theme) {
+  forcedTheme = normalizeTheme(theme);
+  return commit(detectTheme());
+}
+
+/** @returns {'light'|'dark'|null} */
+export function getForcedTheme() {
+  return forcedTheme;
 }
 
 /** Watch theme flips on <html>. Returns a disconnect function. */
 export function observeTheme(onChange) {
-  let last = applyTheme();
-  onChange?.(last);
+  const initial = applyTheme();
+  themeListener = typeof onChange === 'function' ? onChange : null;
+  onChange?.(initial);
 
   const run = () => {
-    const next = applyTheme();
-    if (next !== last) {
-      last = next;
-      onChange?.(next);
-    }
+    // While a theme is forced, YouTube's flips cannot change the effective
+    // theme; commit() still re-reads detection and stays a no-op.
+    applyTheme();
   };
 
   const observer = new MutationObserver(run);
@@ -59,5 +95,8 @@ export function observeTheme(onChange) {
     attributeFilter: ['dark', 'class', 'style'],
   });
 
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    if (themeListener === onChange) themeListener = null;
+  };
 }

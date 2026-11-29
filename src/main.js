@@ -4,6 +4,7 @@ import './styles/settings.css';
 import './styles/interface.css';
 import './styles/player.css';
 import './styles/dislikes.css';
+import './styles/appearance.css';
 import './features/shorts/countdown.css';
 import './features/commentKit/panel.css';
 import './features/commentFilter/filter.css';
@@ -23,8 +24,10 @@ import { whenReady } from './utils/dom.js';
  */
 
 import './features/general/index.js';
+import './features/appearance/index.js';
 import './features/interface/index.js';
 import './features/layout/index.js';
+import './features/cards/index.js';
 import './features/dislikes/index.js';
 import './features/player/index.js';
 import './features/shorts/index.js';

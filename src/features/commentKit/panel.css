@@ -222,11 +222,12 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   gap: 7px;
   min-inline-size: 0;
   padding-inline: 10px 6px;
-  border: 1px solid var(--yp-border);
+  border: 1px solid var(--yp-accent-border, var(--yp-border));
   border-radius: 999px;
-  background: var(--yp-bg);
+  background: var(--yp-accent-tint, var(--yp-bg));
   color: var(--yp-muted);
   cursor: text;
+  transition: border-color var(--yp-duration-fast) var(--yp-ease);
 }
 
 .yp-ck-search-box:focus-within { border-color: var(--yp-primary); }
@@ -332,9 +333,9 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   min-inline-size: 0;
   min-block-size: 32px;
   padding: 4px 7px;
-  border: 1px solid var(--yp-border);
+  border: 1px solid var(--yp-accent-border, var(--yp-border));
   border-radius: var(--yp-radius-sm);
-  background: var(--yp-bg);
+  background: var(--yp-accent-tint, var(--yp-bg));
   color: var(--yp-fg);
   font: inherit;
 }

@@ -31,7 +31,8 @@ test('Interface places page settings together and exposes every hide rule once',
     ['interface.group.channel', ['channel.trailer', 'grid.channel']],
     ['interface.group.subscriptions', ['subscriptions.mixes', 'grid.subscriptions']],
     ['interface.group.search', ['search.shelves']],
-    ['layout.title', ['grid.targetWidth', 'compact.fullTitles']],
+    ['cards.title', ['hideAvatar', 'fullTitles', 'hideMetadata', 'hoverPreview', 'watched.style']],
+    ['layout.title', ['grid.targetWidth']],
   ]) {
     const section = sections.find((item) => item.titleKey === titleKey);
     assert.equal(section?.collapsible, true, titleKey);

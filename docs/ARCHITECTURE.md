@@ -12,12 +12,12 @@ src/
 ├── main.js                  # Boot: load settings → init/apply features → observers
 ├── core/
 │   ├── constants.js         # Identity, storage keys, DOM conventions, SEL, timings
-│   ├── schema.js            # field.bool/enum/int/record
+│   ├── schema.js            # field.bool/enum/int/string/list/record/color
 │   ├── features.js          # Feature registry (registerFeature, hooks)
 │   ├── settings.js          # Load / save / import / export + normalization
 │   ├── bus.js               # Pub/sub: settings:*, scan, navigate, theme
 │   ├── scan.js              # One MutationObserver + SPA navigation watch
-│   ├── theme.js             # Mirrors YouTube's dark/light into data-yp-theme
+│   ├── theme.js             # Mirrors YouTube's dark/light, supports a forced theme
 │   ├── storage.js           # Safe GM_getValue / GM_setValue
 │   ├── http.js              # GM_xmlhttpRequest wrapper
 │   └── debug.js             # YP-#### codes, verbose mode
@@ -29,6 +29,8 @@ src/
 │   ├── general/             # UI language, guide row, hotkey, toasts
 │   ├── interface/           # rules.js, finders.js, custom.js, css.js, engine.js
 │   ├── layout/              # grid.js, engine.js, derived settings
+│   ├── cards/               # card CSS, watched styles, live miniature
+│   ├── appearance/          # color palette, generated sheet, theme/accent/font settings
 │   ├── dislikes/            # votes, session cache and rating presentation
 │   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, hotkeys
 │   ├── shorts/              # active reel, advance timer and settings
@@ -178,7 +180,10 @@ Declared tabs appear in the settings panel.
   the root after 280 ms (`CLOSE_MS`, immediately under reduced motion). A
   reopen during that animation cancels it, so roots never stack.
 - Tabs come from the registry (feature order, then declaration order) and may
-  carry an `icon` and a `badge(draft)`. A tab is a spec
+  carry an `icon`, a `badge(draft)` and a `navBadge(draft)`. The badge is shown
+  in the tab head and in the rail pill (set `railBadge: false` to keep a narrow
+  rail label intact); the nav badge is a dot on the icon with the badge text in
+  the tooltip. A tab is a spec
   (`sections` → `controls`) or fully custom (`render(ctx)`). Tab buttons use
   `aria-current` and `aria-controls` rather than `role="tab"`, so YouTube's
   feed tab styles cannot leak in; Up/Down/Home/End move between them. Opening
@@ -190,9 +195,11 @@ Declared tabs appear in the settings panel.
   `descKey` sentence shown under the title, and its controls. Search indexes
   the section description together with the control labels. Sections marked
   `collapsible` render as native `details` elements, closed initially.
-- Controls: `switch`, `select`, `number`, `textarea`, `group`, `hint`,
-  `button`, `custom`. `path` is relative to the feature's section and may be
-  dotted. An explicit control `featureId` selects a different draft section,
+- Controls: `switch`, `select`, `number`, `text`, `textarea`, `color`,
+  `group`, `hint`, `button`, `custom`. `path` is relative to the feature's
+  section and may be dotted. `color` renders a native swatch, a validated hex
+  field and optional preset swatches whose labels join the search index. An
+  explicit control `featureId` selects a different draft section,
   which is also passed to its `showIf(section, root)` predicate. `hintKey`
   renders the secondary line under a control. Sections also accept `showIf`.
 - A tab may render a visual example with `custom` controls. The control's
@@ -272,9 +279,9 @@ stylesheet for the enabled rules. Rules run only when `interface.enabled` is
 true.
 
 The tab groups controls by page and includes settings owned by `layout`,
-`shorts` and `general`. Each control writes to its owning feature's original
-draft section. For example, Watch includes the player overlay rules stored
-under `interface.chrome`.
+`cards`, `shorts` and `general`. Each control writes to its owning feature's
+original draft section. For example, Watch includes the player overlay rules
+stored under `interface.chrome`.
 
 - `css` is a selector or a list, hidden with `display: none !important`.
 - `find(root)` handles targets that cannot be expressed as CSS selectors
@@ -353,9 +360,94 @@ rewritten on apply, scan, navigation and window resize (debounced). Per page
 columns, from the page's `ytd-rich-grid-renderer` width (falling back to
 `window.innerWidth`). The stylesheet sets `--ytd-rich-grid-items-per-row` on
 each page's renderer, `--ytd-rich-grid-gutter-margin` and
-`--ytd-rich-grid-item-margin`, and optionally hides avatars or metadata and
-unclamps card titles. Disabling the feature clears the stylesheet and removes
-the resize listener.
+`--ytd-rich-grid-item-margin`. Disabling the feature clears the stylesheet and
+removes the resize listener.
+
+## Video cards feature
+
+The `cards` feature owns everything that changes how an individual video card
+looks, independent of the grid. It emits one generated stylesheet
+(`#yp-cards-style`) from `features/cards/css.js` and needs no scan pass:
+`:has()` follows YouTube's cards as they are added or re-rendered.
+
+Every selector starts from `CARD_ROOTS` — the rich grid, search results,
+subscriptions and channel grids, the watch sidebar, playlist rows and the new
+`yt-lockup-view-model` markup — wrapped in a single `:is()` so a comma list
+cannot attach a descendant only to its last member. Avatar, metadata, title
+and hover-preview rules are pure `display: none` / line-clamp rules and never
+cancel YouTube events.
+
+Watched detection uses YouTube's own resume marker:
+`ytd-thumbnail-overlay-resume-playback-renderer` or
+`yt-thumbnail-overlay-progress-bar-view-model`. YouTube exposes no reliable
+"fully watched" flag, so only partially played videos are marked. The four
+styles are:
+
+- `badge` — a 22 px check drawn with `::after` on the thumbnail (above the
+  duration chip and resume bar).
+- `dim` — `brightness()` on the thumbnail image only, so the duration and
+  resume bar stay readable.
+- `fade` — card opacity, restored on `:hover` and `:focus-within`.
+- `grayscale` — `grayscale(1)`, restored the same way.
+
+`dim` and `fade` read `watched.strength` (15–90). The schema clamps it and
+`clampStrength` clamps again, so an imported or stale value cannot escape.
+The old `layout.compact` card switches (`hideAvatars`, `hideMetadata`,
+`fullTitles`) are migrated into the `cards` section once by
+`migrateSettings` in `core/settings.js`; a section that already exists is
+never overwritten.
+
+## Appearance feature
+
+`features/appearance` styles the script's own interface and, optionally,
+YouTube. It is pure until the final step: `palette.js` turns the draft into
+roles (`surface`, `fg`, `muted`, `border`, `primary`, `accent`, `brand`, …)
+and `buildAppearanceCss` returns one sheet; `engine.js` writes that sheet into
+`#yp-appearance-style` and toggles attributes on `<html>` — `data-yp-skin`,
+`data-yp-glass`, `data-yp-reduce-motion`, `data-yp-font` and `data-yp-scheme`.
+Disabling the feature removes the sheet and every attribute, and clears the
+forced theme, so nothing is left behind.
+
+The base palette mirrors `src/styles/tokens.css` (`THEME_BASE`), but the
+engine reads the live `--yp-*` values from the document first, with the
+generated sheet temporarily disabled so it cannot read back its own overrides.
+That keeps a tokens change working without duplicating it. Accent overrides are
+written only when the accent differs from the theme's own accent, so an
+untouched install looks exactly like the plain theme. A changed accent or a
+tinted/custom background also emits `--yp-accent-tint`,
+`--yp-accent-tint-strong`, `--yp-accent-border` and `--yp-accent-ink`;
+buttons, inputs, the settings sidebar and native option lists read them with
+neutral fallbacks, so controls take accent tints only once the user customises
+the look.
+
+Readability is derived, not assumed. `utils/color.js` provides hex
+normalisation, mixing and WCAG contrast; a tinted or custom surface picks its
+text with `bestTextColor`, its muted text, primary and brand with
+`ensureContrast`, and its layers and borders from the text colour. A custom
+light surface also flips `color-scheme` for our surfaces through
+`data-yp-scheme`, so native selects and scrollbars match. The optional YouTube
+skin maps the stable `--yt-spec-*` subset and the newer
+`--yt-sys-color-baseline--*` tokens onto the palette; it is experimental and
+off by default. The skin also paints the app shell directly (YouTube sets a
+literal background there), and gives the guide, the visible menu cards and the
+rounded search pill the accent tints and borders described above. Positioning
+wrappers (`tp-yt-iron-dropdown`, `ytd-popup-container`) and the search input
+inside the pill stay transparent, because painting them would square off the
+rounded card or the pill. Skin selectors skip `[data-yp-ui]` elements, so the
+script's own fields (the Comments search pill, filter inputs, settings
+controls) keep their own `--yp-accent-*` styling instead of receiving a second,
+forced background.
+
+`core/theme.js` supports a forced theme (`setForcedTheme`, read back with
+`getForcedTheme`). `auto` clears it and follows YouTube through the existing
+`MutationObserver`; a forced value commits `data-yp-theme` itself and still
+emits `theme`, so every other consumer follows. Applying is guarded against
+re-entry, because committing a forced theme emits synchronously into the same
+listener.
+
+`settings-preview.js` draws the miniature: it derives the palette and writes
+the same roles as `--yd-*` variables, so the preview and the real panel cannot
+drift apart. `sampleId` links each control to a part of the board.
 
 ## Player feature
 
@@ -509,6 +601,7 @@ and account-specific content. Repeat the checks when adding selectors
 | Resume overlay | `yt-thumbnail-overlay-progress-bar-view-model` in the current subscriptions grid. `findWatched` also supports the earlier `ytd-thumbnail-overlay-resume-playback-renderer`. |
 | Most relevant shelf | `ytd-rich-shelf-renderer #title` on subscriptions with Russian text `Самое актуальное`. `titles.js` recognizes matching titles in eight languages. |
 | Rich grid | `ytd-browse[page-subtype="…"] ytd-rich-grid-renderer`, `--ytd-rich-grid-items-per-row` |
+| Video cards | Roots: `ytd-rich-item-renderer`, `ytd-video-renderer`, `ytd-grid-video-renderer`, `ytd-compact-video-renderer`, `ytd-playlist-video-renderer`, `yt-lockup-view-model`. Thumbnails use `ytd-thumbnail` / `yt-thumbnail-view-model`; the hover preview appears as `ytd-video-preview`, `yt-video-preview`, `ytd-thumbnail-overlay-loading-preview-renderer`, `#inline-preview-player` and `.ytp-inline-preview-*`. |
 | Watch page | `ytd-watch-metadata`, `#secondary-inner #related`, `yt-lockup-view-model` |
 | Comments | `ytd-comments#comments`, `ytd-comment-thread-renderer`, `ytd-comment-view-model` and its author, content, vote, publishing and replies IDs |
 | Comment filter | Catalog/fallback selectors the shared readers accept (not observed markup): `SEL.commentItem` `ytd-comment-view-model, ytd-comment-renderer`; `commentAuthor` `#author-text, #author-text a, #author-endpoint`; `commentText` `#content-text, #comment-content`; `commentAuthorBadge` `ytd-author-comment-badge-renderer`; channel posts through the bare `ytd-comments` fallback |
@@ -537,6 +630,7 @@ harmless there; JS `find` passes are scoped to the active `#page-manager`.
 | `YP-1201` | player apply failed |
 | `YP-1202` | position storage failed |
 | `YP-1301` | layout render failed |
+| `YP-1302` | video card render failed |
 | `YP-1401` | Shorts auto-scroll failed |
 | `YP-1501` | dislike count request failed |
 | `YP-1502` | dislike count rendering failed |

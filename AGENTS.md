@@ -27,8 +27,10 @@ theme, storage, http, debug) runs independent **features**
 `fields` (declarative schema) define defaults, normalization and the settings
 UI, `tabs` are rendered by the shared spec renderer. The current features are
 `general` (language, guide row, hotkey), `interface` (hiding rules),
-`layout` (rich-grid columns and cards), `dislikes`, `player`, `shorts`,
-`commentKit`, `commentFilter` and `settings`. The Comments feature reads content
+`layout` (rich-grid columns), `cards` (video-card appearance and watched
+marks), `appearance` (theme, accent, background, font and effects for the
+script's own UI), `dislikes`, `player`, `shorts`, `commentKit`, `commentFilter`
+and `settings`. The Comments feature reads content
 loaded by YouTube locally and displays avatars from YouTube's image hosts
 without extra grants or `@connect` entries. Dislikes is opt-in and uses only
 `returnyoutubedislikeapi.com` for its anonymous requests. See
@@ -56,7 +58,7 @@ without extra grants or `@connect` entries. Dislikes is opt-in and uses only
   use `getFeatureSettings` / `updateFeatureSettings` / `saveSettings`. Use the
   `field.*` builders (`core/schema.js`): `bool`, `enum`, `int`, `string`
   (trimmed and truncated to `maxLength`), `list` (items normalized, duplicates
-  dropped, capped at `maxItems`) and `record`. Every new setting must be in a
+  dropped, capped at `maxItems`), `record` and `color` (normalized `#rrggbb`). Every new setting must be in a
   schema, not just read from the stored blob.
 - Interface rules live in `src/features/interface/rules.js` and supply either
   `css` selectors or a `find(root)` function. `on: true` enables a rule by
@@ -89,6 +91,24 @@ without extra grants or `@connect` entries. Dislikes is opt-in and uses only
   width, `targetWidth` and `itemGap`. It must re-render on apply, scan,
   navigation and resize, and clear its stylesheet and resize listener when
   disabled.
+- The `cards` feature writes `#yp-cards-style` from `cards/engine.js`
+  (`cards/css.js` only builds the CSS). It owns every card appearance switch
+  and the watched mark, runs independently of `layout`, and relies on
+  `:has()` + `CARD_ROOTS` instead of a scan. Watched detection uses YouTube's
+  resume marker, so only partially played videos are marked. Legacy
+  `layout.compact` values migrate into `cards` in `migrateSettings`.
+- The `appearance` feature writes `#yp-appearance-style` from
+  `appearance/engine.js` (`palette.js` only derives the palette and CSS) and
+  toggles `data-yp-skin`, `data-yp-glass`, `data-yp-reduce-motion`,
+  `data-yp-font` and `data-yp-scheme` on `<html>`. Disabling it must remove the
+  sheet, every one of those attributes and the forced theme. Accent overrides
+  are written only when the accent differs from the theme's own, so the default
+  look is unchanged; the accent also reaches buttons, inputs, the settings
+  sidebar and option lists through `--yp-accent-tint*`/`-border`/`-ink`, which
+  are emitted only for a customised look and read with neutral fallbacks.
+  Tinted and custom surfaces derive readable text, borders and controls through
+  `utils/color.js`. A forced theme is owned by `core/theme.js`, never by a
+  feature.
 - Boot is `document-start` on purpose (`src/main.js`, `@run-at` in
   `vite.config.js`). Do not move boot behind `DOMContentLoaded`: hiding styles
   must exist before the first paint. Nothing in boot may require `<body>`.
@@ -194,6 +214,10 @@ aligned with the product description.
    When a change spans multiple categories, use the highest applicable increment.
 2. `npm test && npm run ci` (i18n + build + artifact verification).
 3. Add / update the `CHANGELOG.md` entry — notable user-facing changes only.
+   Every version gets its own `## [x.y.z] - YYYY-MM-DD` section for the bump
+   made in step 1. Never park changes under `[Unreleased]`: features and fixes
+   accumulate there until the next version, which hides the release they
+   belong to. A fix that only bumps the patch version still gets a section.
 4. Update `README.md` wherever the change is user-visible, and
    `docs/ARCHITECTURE.md` when structure changes.
 

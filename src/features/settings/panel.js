@@ -198,7 +198,7 @@ function tabButton(tab, active) {
   const glyph = el('span', 'yp-settings__tab-icon');
   glyph.append(iconNode(tab.icon || 'settings', 20));
   button.append(glyph, el('span', 'yp-settings__tab-label', t(tab.titleKey)));
-  if (tab.badge) button.append(el('span', 'yp-settings__badge'));
+  if (tab.badge && tab.railBadge !== false) button.append(el('span', 'yp-settings__badge'));
   applyNavBadge(button, tab);
   return button;
 }
@@ -210,7 +210,7 @@ function tabButton(tab, active) {
  * tooltip for screen readers.
  */
 function applyNavBadge(button, tab) {
-  const badge = typeof tab.navBadge === 'function' ? tab.navBadge() || '' : '';
+  const badge = typeof tab.navBadge === 'function' ? tab.navBadge(state?.draft) || '' : '';
   button.title = badge ? `${t(tab.titleKey)} · ${badge}` : t(tab.titleKey);
   const glyph = button.querySelector('.yp-settings__tab-icon');
   let dot = glyph?.querySelector('.yp-settings__tab-dot');
@@ -246,6 +246,8 @@ function updateBadges() {
     node.hidden = !text;
   }
   updateHeader();
+  // Draft-based nav dots (such as Appearance) follow every edit too.
+  syncNavBadges();
 }
 
 /** Active tab title + badge in the content head. */

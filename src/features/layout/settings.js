@@ -27,11 +27,6 @@ export function layoutFields() {
       gutter: field.int(16, { min: 0, max: 64 }),
       itemGap: field.int(8, { min: 0, max: 32 }),
     }),
-    compact: field.record({
-      hideAvatars: field.bool(false),
-      hideMetadata: field.bool(false),
-      fullTitles: field.bool(false),
-    }),
   };
 }
 
@@ -85,27 +80,6 @@ export function layoutSection() {
         hintKey: 'layout.itemGapHint',
         min: 0,
         max: 32,
-        showIf: showGrid,
-      },
-      {
-        type: 'switch',
-        path: 'compact.hideAvatars',
-        labelKey: 'layout.hideAvatars',
-        hintKey: 'layout.hideAvatarsHint',
-        showIf: showGrid,
-      },
-      {
-        type: 'switch',
-        path: 'compact.hideMetadata',
-        labelKey: 'layout.hideMetadata',
-        hintKey: 'layout.hideMetadataHint',
-        showIf: showGrid,
-      },
-      {
-        type: 'switch',
-        path: 'compact.fullTitles',
-        labelKey: 'layout.fullTitles',
-        hintKey: 'layout.fullTitlesHint',
         showIf: showGrid,
       },
     ].map((control) => ({ ...control, featureId: 'layout' })),

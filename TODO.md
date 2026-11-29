@@ -13,8 +13,8 @@ in [AGENTS.md](AGENTS.md#tasks).
 - **Priorities:** `P0` release blocker, `P1` next, `P2` normal, `P3` nice to
   have. Work tasks by priority, then by ID.
 - **Areas** match feature ids and shared code: `core`, `general`, `interface`,
-  `layout`, `player`, `shorts`, `dislikes`, `commentKit`, `settings`, `i18n`,
-  `ui`, `build`, `docs`.
+  `layout`, `cards`, `player`, `shorts`, `dislikes`, `commentKit`, `settings`,
+  `i18n`, `ui`, `build`, `docs`.
 - One task per change. Keep unrelated refactors out and file them separately.
 - Use ISO dates (`YYYY-MM-DD`).
 - A task is complete only when every acceptance criterion is checked and
@@ -365,6 +365,171 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-063 — Add an Appearance tab with themes, accent, fonts and effects
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** appearance, core, settings, i18n, ui, docs
+- **Depends on:** —
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Give YouTube Plus its own look controls, modelled on the sibling
+  `x-plus` Appearance feature: force light or dark for the script's UI, pick an
+  accent with presets, tint or replace the surfaces, choose a font, and enable
+  glass surfaces or reduced motion. Optionally repaint YouTube itself.
+- **Plan:**
+  1. `src/utils/color.js` — pure hex parse/mix/luminance/contrast toolkit
+     (shared by the schema, palette and control); add unit tests.
+  2. `core/schema.js` — add `field.color(def)` storing normalized `#rrggbb`.
+  3. `core/theme.js` — add `setForcedTheme(theme)` / `getForcedTheme()` and a
+     single `commit()` path so `data-yp-theme` is the effective theme; the
+     observer ignores YouTube flips while a theme is forced.
+  4. `features/appearance/config.js` — themes (`auto/light/dark`), background
+     modes (`theme/tint/custom`), font modes (`default/system/serif/mono/
+     custom`), the default accent, preset swatches and local font stacks.
+  5. `features/appearance/palette.js` — `THEME_BASE` mirroring `tokens.css`,
+     `basePalette` (live `--yp-*` overlay), `derivePalette` (readable text on
+     tinted/custom surfaces, accent and primary contrast) and
+     `buildAppearanceCss` (one sheet for `--yp-*`, an optional YouTube
+     `--yt-spec-*` skin, font and colour-scheme).
+  6. `features/appearance/engine.js` — read the live palette with the
+     generated sheet disabled, apply/clear the sheet and the five `<html>`
+     flags (`data-yp-skin`, `data-yp-glass`, `data-yp-reduce-motion`,
+     `data-yp-font`, `data-yp-scheme`), force the theme; guard re-entry.
+  7. `features/appearance/settings.js` + `settings-preview.js` — the tab
+     (preview, Theme, Colors, Typography, Effects) and a miniature page board
+     that redraws from the draft and highlights each control's target.
+  8. `features/appearance/index.js` — register `order: 10`, badge of active
+     choices, re-apply on `theme` and navigation.
+  9. Settings UI — `type: 'color'` in the renderer, `createColorInput` in
+     `controls.js` (native swatch + hex field + preset dots), preset labels in
+     search, CSS for both.
+  10. `styles/appearance.css` — glass surfaces, reduced motion and the chosen
+      font for every `[data-yp-ui]` element; import from `main.js`.
+  11. Locales — `appearance.*`, `common.off/hexColor/presets` and the release
+      highlight in all eight languages; register dynamic keys in
+      `scripts/check-i18n.mjs`.
+  12. Tests — colour toolkit, palette readability, config validation, tab and
+      preview structure, badge, locale coverage, CSS guards.
+  13. Docs — README, CHANGELOG, ARCHITECTURE, DEVELOPMENT checklist, AGENTS
+      feature list; bump `package.json` to 0.20.0 and rebuild artifacts.
+- **Acceptance criteria:**
+  - [x] Appearance is a top-level tab with a live preview; theme, accent,
+        background, font, glass and reduced motion all preview on the page and
+        persist after Save.
+  - [x] Forcing a theme changes the script UI without changing YouTube's own
+        video page behaviour; disabling Appearance restores the defaults.
+  - [x] Any accent or custom background keeps text and controls readable
+        (contrast derived, not guessed); the default look is unchanged.
+  - [x] The optional YouTube skin recolors the page's main surfaces, text and
+        accent through `--yt-spec-*` variables and can be turned off alone.
+  - [x] Accent presets are searchable; the color control is keyboard usable
+        and validates a hex value.
+  - [x] All strings exist in eight locales; `npm test && npm run ci` passes
+        and the artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; muted headless Chrome (or the
+  `dev/harness`) checking the tab in both themes, a custom accent, tinted and
+  custom backgrounds, a custom font, glass and reduced motion, plus the
+  YouTube skin on and off. Confirm the panel and page keep readable text and
+  that Cancel restores the previous look.
+- **Notes:** The default accent is YouTube red and the default state applies
+  no overrides, so an untouched install looks exactly as before. The YouTube
+  skin is opt-in because YouTube's token coverage changes over time; it is
+  documented as experimental. Pure palette/config logic is unit-tested;
+  applying is verified in the browser harness.
+- **Results:** `npm test` 352/352, `npm run ci` passes (677/677 keys in eight
+  locales, artifacts rebuilt at 0.20.0). `dev/appearance-qa.mjs` (git-ignored,
+  muted headless Chrome) covers the default, a forced light theme, a preset
+  and a typed hex, the invalid-hex state, hover samples, a light custom
+  surface (`color-scheme`, readable `#0f0f0f` text), serif and custom fonts,
+  glass, reduced motion, the site skin and the font on YouTube, Save + reload,
+  and disabling the feature (every attribute and the sheet removed). The rail
+  shows a dot plus the count in the tab head so long labels never wrap.
+- **Results (follow-up):** Buttons, inputs, the settings sidebar and native
+  option lists now read `--yp-accent-tint`, `--yp-accent-tint-strong`,
+  `--yp-accent-border` and `--yp-accent-ink`, with neutral fallbacks so the
+  default look is unchanged; the site skin repeats the tints for YouTube's
+  guide, popup menus, buttons and form fields. Unit tests cover the derived
+  tints and the skin rules; the muted harness QA checks the tinted controls.
+  A live YouTube probe confirmed the search pill tints its two rounded halves
+  (the inner input stays transparent) and menus tint the visible cards while
+  the square `tp-yt-iron-dropdown`/`ytd-popup-container` wrappers stay
+  transparent, so their corners stay rounded. Skin selectors exclude
+  `[data-yp-ui]`, so the Comments search pill and the filter fields keep one
+  uniform accent-tinted surface instead of a forced field nested inside.
+
+### YP-T-064 — Add a Video card block to Interface settings
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** interface, cards, settings, i18n
+- **Depends on:** —
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Give the Interface tab one place for video-card appearance: hide
+  the channel avatar, show full titles, hide metadata, remove the hover
+  preview, and mark videos with YouTube's resume progress using a badge, dim,
+  fade or grayscale style. Make the block self-explanatory with a live
+  miniature.
+- **Plan:** `docs/superpowers/specs/2026-11-29-video-card-settings-design.md`
+  (local, not committed).
+  1. New `cards` feature (`order: 26`) with fields
+     `enabled`, `hideAvatar`, `fullTitles`, `hideMetadata`, `hoverPreview`,
+     `watched.{style,strength}`; register it in `main.js`.
+  2. `cards/css.js` builds one stylesheet for the card variants (rich grid,
+     search/related lockups, compact and playlist renderers), the watched
+     `:has()` selectors and the four marks. `cards/engine.js` writes
+     `#yp-cards-style`; CSS-only, so scans are not needed.
+  3. `core/settings.js` migrates `layout.compact.*` into `cards.*` once, when
+     the stored blob or an imported backup has no `cards` section.
+  4. Remove the compact card options from `layoutFields`/`layoutSection` and
+     from `buildLayoutCss`; Layout keeps grid columns, target width, gutter and
+     item gap.
+  5. Add `cards/settings-preview.js`: a decorative miniature card with
+     thumbnail, avatar, title, metadata and progress mark; it redraws from the
+     draft and exposes a sample per control.
+  6. Add `videoCardSection()` to `interfaceTab()` after the page groups and
+     before Layout, with a watched subgroup and conditional strength.
+  7. Locales: add `cards.*` to all eight languages and remove the six unused
+     `layout.*` card keys; update the Layout section description.
+  8. Styles: miniature card, watched badge/dim/fade/grayscale variants, hover
+     restoration and reduced-motion guards.
+  9. Tests: schema + migration, CSS output for every option, the Interface
+     section/controls, preview board, locale coverage.
+  10. Docs: README, CHANGELOG, ARCHITECTURE, DEVELOPMENT checklist, AGENTS
+      feature list; bump `package.json` to 0.19.0 and rebuild artifacts.
+- **Acceptance criteria:**
+  - [x] Interface has a described, collapsible **Video card** section with a
+        live miniature and the avatar/title/metadata/hover-preview switches.
+  - [x] The watched subgroup offers off, badge, dim, fade and grayscale, with
+        a strength control for dim/fade; the miniature follows every choice.
+  - [x] Every card setting changes the generated stylesheet on the live page
+        and survives reload; Layout no longer shows card options.
+  - [x] Old saved settings and imports keep their avatar/title/metadata
+        choices by migrating into `cards`.
+  - [x] All strings exist in eight locales; `npm test && npm run ci` passes
+        and the artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; muted headless Chrome against
+  `dev/harness` with card fixtures (avatar, title, metadata, resume overlay,
+  hover-preview surface) checking each option, every watched style and the
+  strength bounds in both themes.
+- **Result:** The Interface tab has a collapsible **Video card** block between
+  Search and Layout with a live miniature. Its four switches hide the avatar,
+  view/date metadata and hover preview, or unclamp titles; all rules target
+  every `CARD_ROOTS` renderer. The watched subgroup offers off, badge, dim,
+  fade and grayscale, with a 15–90 strength for dim/fade; hover and keyboard
+  focus restore the card. `#yp-cards-style` is regenerated from the draft and
+  needs no scan. Old `layout.compact` values migrate once, and a saved `cards`
+  section is never overwritten. Headless checks on the harness confirmed
+  `display: none` for the avatar, metadata and preview, `display: block` for
+  titles, the badge `::after`, `brightness(0.45/0.25/0.85)`, card opacity
+  `0.45/0.1`, `grayscale(1)`, and an untouched unplayed card. All 679 keys
+  exist in the eight locales. This change shipped as 0.19.0; Appearance
+  follows in 0.20.0, and `npm test` and `npm run ci` pass.
+- **Notes:** Watched marking follows YouTube's resume progress marker; the
+  card DOM has no full-watch flag. Hover preview is hidden visually; YouTube's
+  own events are never cancelled.
 
 ### YP-T-062 — Add the configurable comment filter
 

@@ -40,12 +40,48 @@ export function getDefaults() {
   return out;
 }
 
+/** Old layout.compact names → their cards section names. */
+const LEGACY_CARD_FIELDS = {
+  hideAvatars: 'hideAvatar',
+  hideMetadata: 'hideMetadata',
+  fullTitles: 'fullTitles',
+};
+
+/**
+ * Move card options from the old layout.compact section into cards once.
+ * Normalization drops unknown keys, so a stored blob or an imported backup from
+ * before the Video card block would otherwise lose these choices. Run on every
+ * load/save/import; when `cards` already exists the raw blob is returned as-is,
+ * so a saved preference is never overwritten by a stale legacy value.
+ *
+ * @param {unknown} raw
+ * @returns {unknown}
+ */
+export function migrateSettings(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const cards = raw.cards;
+  const hasCards =
+    cards && typeof cards === 'object' && !Array.isArray(cards) && Object.keys(cards).length > 0;
+  if (hasCards) return raw;
+
+  const compact = raw.layout?.compact;
+  if (!compact || typeof compact !== 'object' || Array.isArray(compact)) return raw;
+
+  const migrated = {};
+  for (const [legacy, next] of Object.entries(LEGACY_CARD_FIELDS)) {
+    if (compact[legacy] === true) migrated[next] = true;
+  }
+  if (!Object.keys(migrated).length) return raw;
+  return { ...raw, cards: migrated };
+}
+
 /** Normalize a raw (stored / imported / edited) settings blob. */
 export function normalizeSettings(raw) {
-  const source = raw && typeof raw === 'object' ? raw : {};
+  const source = migrateSettings(raw);
+  const input = source && typeof source === 'object' ? source : {};
   const out = {};
   for (const [id, fields] of Object.entries(featureFields())) {
-    out[id] = normalizeFields(fields, source[id]);
+    out[id] = normalizeFields(fields, input[id]);
   }
   return out;
 }

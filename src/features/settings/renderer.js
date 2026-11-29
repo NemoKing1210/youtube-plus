@@ -5,10 +5,12 @@ import { el } from '../../utils/dom.js';
 import {
   createButton,
   createButtonRow,
+  createColorInput,
   createHint,
   createNumber,
   createSelect,
   createSwitch,
+  createTextInput,
   createTextarea,
 } from './controls.js';
 import { setRevealed } from './reveal.js';
@@ -176,6 +178,8 @@ function resolveOptions(spec) {
  *   { type: 'switch', path, labelKey, hintKey? }
  *   { type: 'select', path, labelKey, hintKey?, options | () => options }
  *   { type: 'number', path, labelKey, hintKey?, min?, max?, step? }
+ *   { type: 'text', path, labelKey, hintKey?, placeholder?, maxLength? }
+ *   { type: 'color', path, labelKey, hintKey?, presets?: [{ value, labelKey }] }
  *   { type: 'textarea', path, labelKey, hintKey?, placeholder?, rows?, parse? }
  *   { type: 'hint', textKey }
  *   { type: 'button', labelKey, variant?, onClick(ctx) }
@@ -307,6 +311,36 @@ export function renderTab(tab, ctx) {
         });
         bindings.push(() => {
           if (control !== document.activeElement) control.value = String(display() ?? '');
+        });
+        return row;
+      }
+      case 'text': {
+        const { row, control } = createTextInput({
+          label: label(spec.labelKey),
+          hint: label(spec.hintKey),
+          value: get(spec),
+          placeholder: spec.placeholder,
+          maxLength: spec.maxLength,
+          onChange: (value) => set(spec, value),
+        });
+        bindings.push(() => {
+          if (control !== document.activeElement) control.value = String(get(spec) ?? '');
+        });
+        return row;
+      }
+      case 'color': {
+        const { row, hex, setValue } = createColorInput({
+          label: label(spec.labelKey),
+          hint: label(spec.hintKey),
+          value: get(spec),
+          presets: (spec.presets ?? []).map((preset) => ({
+            value: preset.value,
+            label: preset.label ?? t(preset.labelKey),
+          })),
+          onChange: (value) => set(spec, value),
+        });
+        bindings.push(() => {
+          if (document.activeElement !== hex) setValue(get(spec));
         });
         return row;
       }

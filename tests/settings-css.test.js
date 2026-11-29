@@ -192,6 +192,40 @@ test('every tab preview board dims its off state and outlines hovered samples', 
   assert.match(ruleBlock(String.raw`\.yp-rule-demo\.is-off`), /opacity:\s*0\.55/);
 });
 
+test('the Video card preview mirrors every switch and watched style', () => {
+  // The three "hidden part" selectors share one rule; only the last one
+  // touches `{`, so check the list and the declaration separately.
+  for (const state of ['is-no-avatar', 'is-no-meta', 'is-no-preview']) {
+    assert.match(css, new RegExp(`\\.yp-card-demo__card\\.${state} \\.yp-card-demo__`), state);
+  }
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo__card\.is-no-preview \.yp-card-demo__preview`),
+    /display:\s*none/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo__card\.is-full-title \.yp-card-demo__title`),
+    /-webkit-line-clamp:\s*unset/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-badge \.yp-card-demo__mark`),
+    /display:\s*grid/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-dim \.yp-card-demo__thumb::before`),
+    /--yp-demo-dim/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-fade`),
+    /opacity:\s*var\(--yp-demo-fade\)/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-grayscale`),
+    /filter:\s*grayscale\(1\)/,
+  );
+  assert.match(ruleBlock(String.raw`\.yp-card-demo\.is-off \.yp-card-demo__card`), /opacity:\s*0\.4/);
+  assert.match(ruleBlock(String.raw`\.yp-card-demo \.is-sample`), /outline:\s*2px solid/);
+});
+
 test('the General preview board moves the toast to every corner', () => {
   for (const position of ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right']) {
     const block = ruleBlock(String.raw`\.yp-general-demo__toast\.is-${position}`);

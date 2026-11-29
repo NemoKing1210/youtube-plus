@@ -1,0 +1,47 @@
+/*
+ * Appearance effects. These opt-in attributes on <html> drive everything here:
+ *   data-yp-glass          translucent, blurred script surfaces
+ *   data-yp-reduce-motion  no script animations (YouTube itself is untouched)
+ *   data-yp-font           use the chosen --yp-font on every script element
+ *   data-yp-skin           YouTube itself is repainted (generated CSS)
+ * The generated sheet also keys its `color-scheme` rule off data-yp-scheme.
+ * The attributes are set by features/appearance/engine.js.
+ */
+
+/* Glass: only the floating surfaces — the Comments panel and the video stay
+ * opaque so their content keeps its contrast. */
+html[data-yp-glass] .yp-settings,
+html[data-yp-glass] .yp-toast,
+html[data-yp-glass] .yp-confirm {
+  background-color: color-mix(in srgb, var(--yp-surface) 74%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html[data-yp-glass] .yp-settings,
+  html[data-yp-glass] .yp-toast,
+  html[data-yp-glass] .yp-confirm {
+    background-color: var(--yp-surface) !important;
+  }
+}
+
+/* The chosen font applies to every element the script creates. The rail sets
+ * `font: inherit`, which would otherwise pick up YouTube's family. */
+html[data-yp-font] [data-yp-ui] {
+  font-family: var(--yp-font) !important;
+}
+
+/* Reduced motion inside our UI only; YouTube's own player and feed keep their
+ * behavior, and the system preference still works independently. */
+html[data-yp-reduce-motion] [data-yp-ui],
+html[data-yp-reduce-motion] [data-yp-ui] *,
+html[data-yp-reduce-motion] [data-yp-ui] *::before,
+html[data-yp-reduce-motion] [data-yp-ui] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}

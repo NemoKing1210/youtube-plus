@@ -39,12 +39,11 @@ test('buildLayoutCss scopes columns to each page', () => {
   assert.match(css, /--ytd-rich-grid-gutter-margin: 16px !important/);
 });
 
-test('layout defaults are safe and complete', () => {
+test('layout defaults cover the grid only', () => {
   const next = normalizeFields(layoutFields(), {});
   assert.deepEqual(next, {
     enabled: true,
     grid: { home: 'auto', subscriptions: 'auto', channel: 'auto', targetWidth: 320, gutter: 16, itemGap: 8 },
-    compact: { hideAvatars: false, hideMetadata: false, fullTitles: false },
   });
 });
 

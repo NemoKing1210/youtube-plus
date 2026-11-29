@@ -36,15 +36,5 @@ export function buildLayoutCss(cfg, columns) {
   const pages = Object.entries(PAGE_SELECTORS)
     .map(([page, selector]) => `${selector}{--ytd-rich-grid-items-per-row: ${columns[page]} !important;}`)
     .join('\n');
-  const compact = [];
-  if (cfg.compact?.hideAvatars) {
-    compact.push('ytd-rich-item-renderer #avatar-link, ytd-rich-item-renderer yt-avatar-shape, yt-lockup-view-model yt-avatar-shape{display:none!important}');
-  }
-  if (cfg.compact?.hideMetadata) {
-    compact.push('ytd-rich-item-renderer #metadata-line, ytd-rich-item-renderer yt-content-metadata-view-model{display:none!important}');
-  }
-  if (cfg.compact?.fullTitles) {
-    compact.push('ytd-rich-item-renderer #video-title, ytd-rich-item-renderer yt-lockup-metadata-view-model{-webkit-line-clamp:unset!important;white-space:normal!important}');
-  }
-  return [base, pages, ...compact].join('\n');
+  return [base, pages].join('\n');
 }

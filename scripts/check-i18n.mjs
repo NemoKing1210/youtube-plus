@@ -9,6 +9,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TOAST_POSITIONS } from '../src/core/constants.js';
+import {
+  ACCENT_PRESETS,
+  BACKGROUND_MODES,
+  FONT_MODES,
+  THEMES,
+} from '../src/features/appearance/config.js';
 import { interfaceTab } from '../src/features/interface/settings.js';
 import {
   RULES as COMMENT_FILTER_RULES,
@@ -32,6 +38,8 @@ const NAMESPACES = [
   'interface',
   'player',
   'layout',
+  'cards',
+  'appearance',
   'shorts',
   'dislikes',
   'commentKit',
@@ -83,6 +91,11 @@ async function dynamicKeys() {
     keys.add(`general.toastPosition.${position}`);
   }
   for (const level of ['success', 'info', 'warning', 'error']) keys.add(`toast.title.${level}`);
+
+  for (const theme of THEMES) keys.add(`appearance.theme.${theme}`);
+  for (const mode of BACKGROUND_MODES) keys.add(`appearance.background.${mode}`);
+  for (const font of FONT_MODES) keys.add(`appearance.font.${font}`);
+  for (const preset of ACCENT_PRESETS) keys.add(`appearance.preset.${preset.id}`);
 
   const rulesPath = join(src, 'features', 'interface', 'rules.js');
   if (existsSync(rulesPath)) {

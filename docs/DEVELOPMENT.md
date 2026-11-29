@@ -59,16 +59,17 @@ the page keeps at least 800 px until the window is too narrow for that.
 With a watch page open, toggle **Interface → Watch → Comments** and confirm
 comments disappear immediately; press **Cancel** and confirm they return.
 Repeat, then **Save**, reload, and confirm they stay hidden. Do the same for a
-Layout column count (the generated stylesheet changes live), player **Loop**
-(`video.loop`), Shorts, Dislikes and a Comment Kit option. While a preview
+Layout column count (the generated stylesheet changes live), a Video card
+option, player **Loop** (`video.loop`), Shorts, Dislikes and a Comment Kit
+option. While a preview
 differs from the saved settings, open **Backup** and confirm the exported JSON
 contains the saved value, not the draft; the "Preview not saved" chip is
 visible only while dirty.
 
 Use arrow keys and Home/End on the tab rail. Open a page group with Enter or
 Space, then search for a control in a closed group and verify it opens and
-focuses the control. Disable element hiding and confirm Layout and Shorts can
-still be configured. Toggle conditional controls, then confirm Reset previews
+focuses the control. Disable element hiding and confirm Layout, Video cards and
+Shorts can still be configured. Toggle conditional controls, then confirm Reset previews
 the defaults and Save persists them.
 
 Point at rows in every tab — including Backup, About, the nested groups and
@@ -83,6 +84,27 @@ confirm only that element disappears; the Create switch must not hide the
 signed-out Sign in button. The three cluster masters show a mixed state when
 only some of their switches are on. Repeat in light and dark, and at the
 narrowest rail width where the miniature still fits on one row.
+
+In **Interface → Video card**, confirm the miniature follows every switch:
+avatar, metadata, truncated titles and the hover preview each disappear or
+change in the example, and the watched styles draw a check, a dark thumbnail,
+a faded card or a black-and-white card. Set a strength and confirm the fade and
+dim amount change. On live YouTube, check a card with a resume bar on Home,
+search and the watch sidebar; scroll, navigate and confirm the mark follows
+re-rendered cards. Hover a marked card and confirm fade and grayscale restore.
+Repeat with the Layout grid disabled, and with reduced motion enabled.
+
+In **Appearance**, confirm the panel looks unchanged on the defaults, then
+pick each theme and confirm the panel follows without changing YouTube. Choose
+each accent preset and a hex value and confirm buttons, switches and badges
+recolour; check that inputs, tonal and ghost buttons, the settings sidebar and
+dropdown menus take soft tints and borders of the accent. Set the background to
+tint, then a light custom colour, and confirm text, borders and controls stay
+readable, native selects match the light surface, and the miniature agrees with
+the panel. Try each font, a custom family, glass, reduced motion and the
+YouTube skin on Home, a watch page and search; with the skin on, confirm the
+guide and the popup menus are tinted too. Disable the feature and confirm
+`#yp-appearance-style` and every appearance `data-yp-*` attribute are gone.
 
 In **Interface → Sidebar**, confirm the groups follow the real guide (Top of
 the guide, You, Explore, More from YouTube, Footer) and that a group master
@@ -137,26 +159,33 @@ check that the new effects are skipped and visibility stays correct.
    resize to 360/768/1280/1920/3440 px and confirm auto columns follow. With
    the default `targetWidth` 320 and item gap 8 the harness yields auto
    columns of about 2 / 2 / 3 / 5 / 8 at those widths.
-7. Custom selectors: enable them, add `.mock-target` (watch fixture) and
+7. Video cards: on a fixture with cards that carry a resume overlay, switch
+   the avatar, metadata, title, hover-preview and watched options and inspect
+   `#yp-cards-style` in DevTools. Exercise every watched style (badge, dim,
+   fade, grayscale), the 15 and 90 strength bounds, and confirm the rules
+   target every `CARD_ROOTS` entry. With the Layout grid off, the stylesheet
+   must still apply. Import an old backup containing `layout.compact` and
+   confirm the matching switches migrate into the Video card block once.
+8. Custom selectors: enable them, add `.mock-target` (watch fixture) and
    confirm it hides; `body { display:none }` must be ignored because of the
    `{`/`}`/`;` check. Confirm a pasted 301-character selector and a 51st entry
    are dropped, and that duplicates are stored once. The limits and rejected
    characters (`{ } ; @`, newline, backslash, `/*`, `*/`) live in
    `src/features/interface/custom.js`; invalid input must never break the
    stylesheet or the settings panel.
-8. Volume/loop: enable the volume setting and confirm `video.volume` matches
+9. Volume/loop: enable the volume setting and confirm `video.volume` matches
    the configured percentage. With **Remember volume** on, a volume set by
    hand is restored on the next video (the configured percentage applies
    until then); with memory off the configured percentage always applies.
    Enable loop and confirm `video.loop === true`.
-9. Save/reload: settings survive a reload; open with `?corrupt=1` and confirm
+10. Save/reload: settings survive a reload; open with `?corrupt=1` and confirm
    the old/invalid blob does not crash the script.
-10. Open `?page=shorts` and enable Shorts in Settings. Use the three
+11. Open `?page=shorts` and enable Shorts in Settings. Use the three
     reels to verify advance on end, the 0 and 2 second delays, and a duration
     limit between the short and long fixture. During a delay, scroll manually
     or use an arrow key and confirm no extra advance. Test pausing a long
     item, raising the duration limit and disabling the feature mid-wait.
-11. Enable Dislikes and change the count format, tooltip and ratio
+12. Enable Dislikes and change the count format, tooltip and ratio
     bar settings. Check the count on watch and Shorts, in both themes. With
     the harness response stub, use `?votes-status=404` and `?votes-status=429`
     on a watch page with a valid `v`. Use `?votes-network-error=1` for a
@@ -164,13 +193,21 @@ check that the new effects are skipped and visibility stays correct.
     Check that the existing controls stay available when no count is shown.
     The harness substitutes a local response for the real API. Use live
     YouTube to verify the userscript manager's actual request.
-12. Enable Comments and open the panel on the watch and channel
+13. Enable Comments and open the panel on the watch and channel
     fixtures. Test searching, filtering, replies, pagination, seeking, the
     heatmap, transcript tab, and CSV/JSON/TXT export. Use
     `?comments=1000` to exercise a long comment list. Reload in the
     same tab to check open-state and cache restoration. Repeat at 360 px and
     in both themes using only the keyboard, including the focus order and
     announced result count.
+14. Appearance: inspect `#yp-appearance-style` and the `<html>` attributes
+    (`data-yp-theme`, `data-yp-skin`, `data-yp-glass`, `data-yp-font`,
+    `data-yp-scheme`). With the defaults the sheet is empty; an accent writes
+    only the primary, accent and brand roles; a custom background adds the
+    surface, text, border and layer roles plus a `color-scheme` rule. Turn the
+    YouTube skin off and confirm the `--yt-spec-*` and
+    `--yt-sys-color-baseline--*` overrides disappear. Repeat with reduced
+    motion and with the panel closed.
 
 ## Boot timing and flicker
 

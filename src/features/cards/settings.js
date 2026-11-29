@@ -1,0 +1,132 @@
+import { field } from '../../core/schema.js';
+import { createCardPreview } from './settings-preview.js';
+
+/**
+ * Video card appearance: one feature owns every style that changes how a video
+ * card looks — avatar, title wrapping, metadata, the hover preview and the
+ * "watched" mark. It emits CSS only (cards/css.js), so it never needs a scan
+ * pass: `:has()` follows YouTube's DOM as it changes.
+ *
+ * The card options used to live in layout.compact; core/settings.js migrates
+ * a stored blob or an imported backup into this section once.
+ */
+
+export const WATCHED_STYLES = ['off', 'badge', 'dim', 'fade', 'grayscale'];
+
+/** Literal keys keep `check:i18n` able to see every option. */
+export const WATCHED_STYLE_OPTIONS = [
+  { value: 'off', labelKey: 'cards.watched.style.off' },
+  { value: 'badge', labelKey: 'cards.watched.style.badge' },
+  { value: 'dim', labelKey: 'cards.watched.style.dim' },
+  { value: 'fade', labelKey: 'cards.watched.style.fade' },
+  { value: 'grayscale', labelKey: 'cards.watched.style.grayscale' },
+];
+
+export const WATCHED_STRENGTH = Object.freeze({ min: 15, max: 90, default: 55 });
+
+export function cardsFields() {
+  return {
+    enabled: field.bool(true),
+    hideAvatar: field.bool(false),
+    fullTitles: field.bool(false),
+    hideMetadata: field.bool(false),
+    hoverPreview: field.bool(false),
+    watched: field.record({
+      style: field.enum(WATCHED_STYLES, 'off'),
+      // Effect strength: darken/fade amount. The schema clamps it, and the CSS
+      // builder clamps again so a stale imported value can never escape.
+      strength: field.int(WATCHED_STRENGTH.default, {
+        min: WATCHED_STRENGTH.min,
+        max: WATCHED_STRENGTH.max,
+      }),
+    }),
+  };
+}
+
+const showCards = (section) => section.enabled === true;
+const showStrength = (section) =>
+  showCards(section) && (section.watched?.style === 'dim' || section.watched?.style === 'fade');
+
+const styleOptions = () => WATCHED_STYLE_OPTIONS;
+
+/** One control bound to the cards draft section. Paths are also sample ids. */
+function control(spec) {
+  return {
+    ...spec,
+    featureId: 'cards',
+    ...(spec.path ? { sampleId: spec.path } : {}),
+  };
+}
+
+/** The Video card card on the Interface tab. */
+export function videoCardSection() {
+  return {
+    titleKey: 'cards.title',
+    descKey: 'cards.sectionDesc',
+    collapsible: true,
+    controls: [
+      // The miniature comes first, exactly like the rule groups: the result is
+      // visible before the switches.
+      { type: 'custom', render: (ctx) => createCardPreview(ctx).node },
+      control({
+        type: 'switch',
+        path: 'enabled',
+        labelKey: 'cards.enabled',
+        hintKey: 'cards.enabledHint',
+      }),
+      control({
+        type: 'switch',
+        path: 'hideAvatar',
+        labelKey: 'cards.hideAvatar',
+        hintKey: 'cards.hideAvatarHint',
+        showIf: showCards,
+      }),
+      control({
+        type: 'switch',
+        path: 'fullTitles',
+        labelKey: 'cards.fullTitles',
+        hintKey: 'cards.fullTitlesHint',
+        showIf: showCards,
+      }),
+      control({
+        type: 'switch',
+        path: 'hideMetadata',
+        labelKey: 'cards.hideMetadata',
+        hintKey: 'cards.hideMetadataHint',
+        showIf: showCards,
+      }),
+      control({
+        type: 'switch',
+        path: 'hoverPreview',
+        labelKey: 'cards.hoverPreview',
+        hintKey: 'cards.hoverPreviewHint',
+        showIf: showCards,
+      }),
+      control({
+        type: 'group',
+        titleKey: 'cards.watched.title',
+        descKey: 'cards.watched.desc',
+        controls: [
+          control({
+            type: 'select',
+            path: 'watched.style',
+            labelKey: 'cards.watched.style',
+            hintKey: 'cards.watched.styleHint',
+            options: styleOptions,
+            showIf: showCards,
+          }),
+          control({
+            type: 'number',
+            path: 'watched.strength',
+            labelKey: 'cards.watched.strength',
+            hintKey: 'cards.watched.strengthHint',
+            min: WATCHED_STRENGTH.min,
+            max: WATCHED_STRENGTH.max,
+            step: 5,
+            showIf: showStrength,
+          }),
+        ],
+      }),
+    ],
+  };
+}

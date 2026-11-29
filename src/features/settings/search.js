@@ -21,6 +21,8 @@ function controlText(control, section, group = {}) {
   const groupTitle = group.titleKey ? t(group.titleKey) : '';
   const groupDesc = group.descKey ? t(group.descKey) : '';
   const options = typeof control.options === 'function' ? control.options() : control.options || [];
+  // Preset names, so "yellow" finds the accent picker.
+  const presets = (control.presets || []).map((preset) => preset.label ?? t(preset.labelKey));
   return {
     label,
     hint,
@@ -31,6 +33,7 @@ function controlText(control, section, group = {}) {
       hint,
       sectionDesc,
       ...options.map((option) => option.label ?? t(option.labelKey)),
+      ...presets,
     ].join(' '),
   };
 }
