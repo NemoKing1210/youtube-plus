@@ -2,6 +2,7 @@ import { SEL } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
 import { debounce, el } from '../../utils/dom.js';
 import { isPlayerFullscreen } from './fullscreen.js';
+import { maxLikeCount } from './like-accent.js';
 import { createMarkerPreview } from './marker-preview.js';
 import { timeLabel } from './parse.js';
 import { timedCardHeld, timedCardsVisible, timedOverlayEnabled } from './settings.js';
@@ -16,6 +17,7 @@ export function createPlayerOverlays(page, onDuration) {
   let progress;
   let settings;
   let comments;
+  let likeAccentMax = 0;
   let index = [];
   let duration = NaN;
   let overlay;
@@ -53,7 +55,9 @@ export function createPlayerOverlays(page, onDuration) {
     const now = performance.now();
     if (!force && now - last < 250) return;
     last = now;
+    const minLikes = Math.max(0, Math.trunc(Number(settings.timedMinLikes)) || 0);
     const matches = findTimedComments(index, video.currentTime, settings.timedDuration, 0)
+      .filter(({ comment }) => minLikes === 0 || (comment.likeCount || 0) >= minLikes)
       .slice(0, settings.timedLimit);
     if (!matches.length) {
       hideTimed();
@@ -66,7 +70,7 @@ export function createPlayerOverlays(page, onDuration) {
       dismissed = true;
       hideTimed();
     }, () => updateTimed(true));
-    overlay.show(same ? null : matches, settings);
+    overlay.show(same ? null : matches, settings, likeAccentMax);
     shown = matches;
   }
 
@@ -111,7 +115,10 @@ export function createPlayerOverlays(page, onDuration) {
       marker.setAttribute('aria-label', t('commentKit.marker', { count: entries.length, time: timeLabel(start) }));
       marker.style.left = `${percent}%`;
       marker.style.setProperty('--yp-marker-dot', `${8 + 3 * entries.length / maxCount}px`);
-      const show = () => preview.show(player, marker, entries, settings.theme);
+      const show = () => preview.show(player, marker, entries, settings.theme, {
+        accent: settings.likeAccent === true,
+        maxLikes: likeAccentMax,
+      });
       marker.addEventListener('pointerenter', show);
       marker.addEventListener('pointerleave', preview.scheduleHide);
       marker.addEventListener('focus', show);
@@ -167,6 +174,7 @@ export function createPlayerOverlays(page, onDuration) {
       const bindingsChanged = player !== nextPlayer || video !== nextVideo || progress !== nextProgress;
       comments = nextComments;
       settings = nextSettings;
+      likeAccentMax = maxLikeCount(nextComments);
       if (bindingsChanged) {
         if (player !== nextPlayer || video !== nextVideo) removeTimed();
         for (const [event, listener] of binding) video?.removeEventListener(event, listener);

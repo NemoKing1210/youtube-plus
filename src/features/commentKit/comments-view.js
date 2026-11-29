@@ -172,9 +172,12 @@ export function createCommentsView(context, announce) {
       const filterChanged = previous?.filterRevision !== next.filterRevision
         || previous?.filterAction !== next.filterAction
         || previous?.showFiltered !== next.showFiltered;
+      const accentChanged = previous?.settings.likeAccent !== next.settings.likeAccent
+        || previous?.likeAccentMax !== next.likeAccentMax;
       if (previous?.comments !== next.comments || previous?.commentNodes !== next.commentNodes
           || previous?.duration !== next.duration || previous?.settings.pageSize !== next.settings.pageSize
-          || previous?.settings.includeReplies !== next.settings.includeReplies || filterChanged) render(true);
+          || previous?.settings.includeReplies !== next.settings.includeReplies || filterChanged
+          || accentChanged) render(true);
       else if (previous.replyRevision !== next.replyRevision) render();
       else renderStatus();
     },

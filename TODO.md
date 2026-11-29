@@ -366,6 +366,76 @@ _None._
 
 ## Done
 
+### YP-T-071 — Keep thumbnail clicks working with the hover preview hidden
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** cards
+- **Depends on:** YP-T-064
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** With **Hide hover preview** on, clicking a thumbnail must still open
+  the video. The CSS rule had removed the preview surfaces from the layout.
+- **Plan:**
+  1. `cards/css.js`: split the preview targets. The wrappers that can carry
+     YouTube's click target (`ytd-video-preview`, `yt-video-preview`,
+     `#inline-preview-player`, `.ytp-inline-preview-scrim`,
+     `#video-preview-container`) get `opacity:0!important`; only decorative
+     chrome (loading overlay, `.ytp-inline-preview-ui`) keeps `display:none`.
+  2. `tests/cards.test.js`: assert the wrapper rule is `opacity`, never
+     `display:none`, so the regression cannot return unnoticed.
+- **Acceptance criteria:**
+  - [x] The preview stays invisible but in the layout while hover preview is
+        hidden.
+  - [x] The generated rule no longer uses `display:none` on the preview
+        wrapper.
+  - [x] `npm test && npm run ci` passes and the artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; muted live Chrome check: reload a
+  card surface with **Hide hover preview** on, click a thumbnail and confirm
+  the watch page opens.
+- **Notes:** The click target is YouTube-owned; the project never cancels its
+  events, and `opacity` keeps the same hit-testing as the unmodified page.
+
+### YP-T-070 — Accent popular likes and filter player cards by likes
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** commentKit
+- **Depends on:** —
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Make popular comments easier to spot in the Comments panel and let
+  the player comment cards show only comments above a like threshold.
+- **Plan:**
+  1. `like-accent.js`: `likeAccentLevel(likeCount, maxLikes)` (a log scale
+     against the most-liked loaded comment) and `maxLikeCount(comments)`;
+     zero likes stay neutral.
+  2. `ui.js` `commentLikes` accepts `{ accent, maxLikes }` and writes the
+     0–1 level to `--yp-ck-like-level`; `panel.css` tints the count with
+     `color-mix` toward `--yp-primary`.
+  3. Feed `likeAccentMax` from `panel.js` (panel, timeline and replies) and
+     from `player-overlays.js` (cards and marker preview); include the accent
+     in `row-state.js` snapshots and the view re-render checks.
+  4. Schema: `commentKit.likeAccent` (off) in the Comments section and
+     `commentKit.timedMinLikes` (0–100000, 0 = all) in Comments in the
+     player; both get hints, preview samples, docs and eight locales.
+  5. `player-overlays.js` filters timed matches by `timedMinLikes` before the
+     card limit, so a lower limit still yields the configured card count.
+- **Acceptance criteria:**
+  - [x] Likes above zero gain an accent that grows with their share of the
+        most-liked loaded comment; the default look is unchanged.
+  - [x] The accent updates when the setting changes or more comments load.
+  - [x] Player cards skip comments below the configured minimum likes;
+        setting 0 keeps every comment.
+  - [x] The settings have hints and live-preview samples in every locale.
+  - [x] Unit tests cover the level math, schema normalization and controls;
+        `npm test && npm run ci` passes.
+- **Verification:** `npm test`, `npm run ci`; manual watch-page check in a
+  muted browser: enable the accent and confirm rows and cards tint, then set
+  the minimum to 5 and confirm cards without enough likes do not appear.
+- **Notes:** The threshold applies to the player cards only, not the Timeline
+  tab, matching the request for the chat-like overlay.
+
 ### YP-T-069 — Add translation for comments, the description and Comment Kit
 
 - **Status:** Done

@@ -540,6 +540,13 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   font-size: 12px;
 }
 
+/* Popular comments wear the accent proportional to their share of the
+   most-liked loaded comment (see commentKit/like-accent.js). */
+.yp-comment-kit .yp-ck-likes.yp-ck-likes-accent {
+  color: color-mix(in srgb, var(--yp-primary) calc(18% + var(--yp-ck-like-level, 0) * 82%), var(--yp-muted));
+  font-weight: 600;
+}
+
 .yp-comment-kit .yp-ck-quiet {
   min-block-size: 28px;
   padding-inline: 6px;

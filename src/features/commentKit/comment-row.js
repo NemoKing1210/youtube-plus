@@ -219,7 +219,10 @@ export function commentRow(context, data, item, query, mode = 'normal') {
   }
 
   const toolbar = el('div', 'yp-ck-controls yp-ck-row-actions');
-  toolbar.append(commentLikes(item));
+  toolbar.append(commentLikes(item, {
+    accent: data.settings.likeAccent === true,
+    maxLikes: data.likeAccentMax,
+  }));
   const available = actionsFor(item, nativeTranslate(data.commentNodes.get(item.id)));
   const translation = createKitTranslation({
     key: item.id,

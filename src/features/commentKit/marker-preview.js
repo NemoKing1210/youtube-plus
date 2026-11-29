@@ -48,7 +48,7 @@ export function createMarkerPreview() {
     popup.style.maxHeight = `${Math.max(0, Math.min(240, marker.top - bounds.top - 8))}px`;
   }
 
-  function show(player, marker, entries, theme) {
+  function show(player, marker, entries, theme, likes = {}) {
     if (!marker.isConnected) return;
     if (popup && popup.parentElement !== player) hide();
     clearTimeout(hideTimer);
@@ -72,7 +72,7 @@ export function createMarkerPreview() {
       const row = el('li');
       const meta = el('div', 'yp-ck-meta');
       meta.append(el('span', 'yp-ck-preview-time', timeLabel(seconds)),
-        el('strong', '', comment.author), commentLikes(comment));
+        el('strong', '', comment.author), commentLikes(comment, likes));
       row.append(meta, el('p', 'yp-ck-text', comment.text));
       list.append(row);
     }

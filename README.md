@@ -234,6 +234,13 @@ The opacity applies while you are not pointing at the cards; hovering or focusin
 a card makes it fully opaque. **Keep cards while hovering** leaves a card on
 screen while the pointer or keyboard focus rests on it, even after its time has
 passed, so you can finish reading it.
+**Minimum likes on cards** hides comment cards below the chosen like count
+from the player overlay only; 0 keeps every comment.
+
+**Accent popular likes** tints a comment's like count with the accent colour in
+proportion to its popularity among the loaded comments, so the most-liked
+comments stand out at a glance. The accent appears in the search results, the
+timeline, reply rows, the seekbar preview and the player cards.
 
 Every control in the Comments tab carries a one-line description of its
 effect. A live preview at the top of the tab shows the panel and the player

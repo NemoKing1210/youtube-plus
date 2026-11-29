@@ -72,6 +72,9 @@ test('each card option produces its own rule and never hides the whole card', ()
   assert.match(preview, /ytd-video-preview/);
   assert.match(preview, /yt-video-preview/);
   assert.match(preview, /ytd-thumbnail-overlay-loading-preview-renderer/);
+  assert.match(preview, /ytd-video-preview[^{]*\{opacity:0!important\}/,
+    'the preview wrapper stays clickable instead of leaving the layout');
+  assert.doesNotMatch(preview, /ytd-video-preview[^{]*\{display:none/);
   assert.doesNotMatch(preview, /ytd-rich-item-renderer\{display:none/);
 });
 

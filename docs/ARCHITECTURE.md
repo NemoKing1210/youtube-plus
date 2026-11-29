@@ -529,6 +529,11 @@ or focused; with **Keep cards while hovering** on, a card under the pointer or
 keyboard focus is left untouched by time updates and playback events until it
 is released. Its **Show comments** switch gates the cards everywhere, while
 **Hide cards in fullscreen** (off by default) removes them from fullscreen only;
+**Minimum likes on cards** drops cards below that count from the overlay.
+Like counts on every comment surface share one optional popularity accent:
+`like-accent.js` maps a count against the most-liked loaded comment on a log
+scale, and `ui.js` writes the 0–1 level into `--yp-ck-like-level` for the
+shared stylesheet; zero-like comments stay neutral.
 the fullscreen hide rule targets `#yp-comment-kit`, so the panel leaves
 fullscreen without taking the player overlays that share its class. Fullscreen is recognised through the Fullscreen API, YouTube's own
 `fullscreen` / `ytp-fullscreen` markers and a viewport that fills the screen

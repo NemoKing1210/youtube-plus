@@ -3,6 +3,7 @@ import { iconNode } from '../../ui/icons.js';
 import { showToast } from '../../ui/toast.js';
 import { el } from '../../utils/dom.js';
 import { downloadExport } from './export.js';
+import { likeAccentLevel } from './like-accent.js';
 import { timeLabel } from './parse.js';
 import { seekTo } from './timestamps.js';
 
@@ -65,7 +66,7 @@ export function skeletonRows(count = 4, variant = '') {
   return root;
 }
 
-export function commentLikes({ likeText, likeCount }) {
+export function commentLikes({ likeText, likeCount }, { accent = false, maxLikes = 0 } = {}) {
   const value = likeText || String(likeCount ?? 0);
   const likes = el('span', 'yp-ck-likes');
   const count = el('span', '', value);
@@ -73,6 +74,13 @@ export function commentLikes({ likeText, likeCount }) {
   likes.title = description;
   count.setAttribute('aria-hidden', 'true');
   likes.append(iconNode('thumbUp', 14), count, el('span', 'yp-ck-visually-hidden', description));
+  // The accent is a visual aid only: the count and its title already carry the
+  // information, so the level stays out of the accessibility tree.
+  const level = accent ? likeAccentLevel(likeCount, maxLikes) : 0;
+  if (level > 0) {
+    likes.classList.add('yp-ck-likes-accent');
+    likes.style.setProperty('--yp-ck-like-level', level.toFixed(3));
+  }
   return likes;
 }
 

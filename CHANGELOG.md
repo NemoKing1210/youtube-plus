@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.27.1] - 2026-11-29
+
+### Fixed
+
+- **Hide hover preview** no longer stops a thumbnail click from opening the
+  video. The preview surfaces are made transparent with `opacity` instead of
+  being removed from the layout, so YouTube's click target stays where it was.
+
+## [0.27.0] - 2026-11-29
+
+### Added
+
+- **Accent popular likes** (off by default) tints a comment's like count with
+  the accent colour in proportion to its popularity among the loaded comments,
+  in the Comments panel, the timeline, reply rows, the seekbar preview and the
+  player cards. Zero-like comments stay neutral and the most-liked comment
+  reaches the full accent.
+- **Minimum likes on cards** hides player comment cards below the chosen like
+  count. 0 keeps every comment, and the setting is shown only while the player
+  cards are on.
+
 ## [0.26.0] - 2026-11-29
 
 ### Added

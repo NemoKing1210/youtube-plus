@@ -3,6 +3,7 @@ import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
 import { createHeightControl } from './panel-height.js';
+import { maxLikeCount } from './like-accent.js';
 import { COMMENT_TABS } from './settings.js';
 import { button, iconButton } from './ui.js';
 
@@ -162,7 +163,7 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
     focus() { tabButtons.get(source)?.focus(); },
     setHeight: height.update,
     update(next) {
-      data = { ...next, showFiltered, setShowFiltered };
+      data = { ...next, showFiltered, setShowFiltered, likeAccentMax: maxLikeCount(next.comments) };
       const pinned = next.settings.pinned === true;
       node.classList.toggle('yp-ck-pinned', pinned);
       if (pin.getAttribute('aria-pressed') !== String(pinned)) pin.setAttribute('aria-pressed', String(pinned));

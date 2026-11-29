@@ -55,14 +55,24 @@ const METADATA = [
   `${CARD} #metadata`,
 ].join(', ');
 
+/**
+ * Surfaces that may also carry the thumbnail's click target while a preview is
+ * up. They are made invisible with `opacity`, never `display: none`: YouTube
+ * can route the click through the preview surface, and removing it from layout
+ * leaves the click with nowhere to go.
+ */
 const HOVER_PREVIEW = [
   'ytd-video-preview',
   'yt-video-preview',
-  'ytd-thumbnail-overlay-loading-preview-renderer',
   '#inline-preview-player',
   '.ytp-inline-preview-scrim',
-  '.ytp-inline-preview-ui',
   `${CARD} #video-preview-container`,
+].join(', ');
+
+/** Purely decorative preview chrome that cannot be the click target. */
+const HOVER_PREVIEW_CHROME = [
+  'ytd-thumbnail-overlay-loading-preview-renderer',
+  '.ytp-inline-preview-ui',
 ].join(', ');
 
 function clampStrength(value) {
@@ -133,7 +143,10 @@ export function buildCardsCss(cfg) {
         '-webkit-line-clamp:unset!important;white-space:normal!important;}',
     );
   }
-  if (cfg.hoverPreview) chunks.push(`${HOVER_PREVIEW}{display:none!important}`);
+  if (cfg.hoverPreview) {
+    chunks.push(`${HOVER_PREVIEW}{opacity:0!important}`);
+    chunks.push(`${HOVER_PREVIEW_CHROME}{display:none!important}`);
+  }
 
   const watched = watchedCss(cfg.watched);
   if (watched) chunks.push(watched);

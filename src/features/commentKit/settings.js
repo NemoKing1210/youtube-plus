@@ -29,6 +29,7 @@ const TIMED_POSITIONS = [
 ];
 const TIMED_DURATION = { min: 2, max: 20 };
 const TIMED_LIMIT = { min: 1, max: 4 };
+const TIMED_MIN_LIKES = { min: 0, max: 100000 };
 const HEATMAP_LIMIT = { min: 0, max: 100 };
 export const TIMED_OPACITY = { min: 20, max: 100, step: 5 };
 
@@ -71,10 +72,12 @@ export function commentKitFields() {
     cache: field.bool(true),
     pageSize: field.int(50, { min: 10, max: 200 }),
     includeReplies: field.bool(true),
+    likeAccent: field.bool(false),
     timedOverlay: field.bool(true),
     timedPosition: field.enum(TIMED_POSITIONS.map(({ value }) => value), 'top-right'),
     timedDuration: field.int(5, TIMED_DURATION),
     timedLimit: field.int(2, TIMED_LIMIT),
+    timedMinLikes: field.int(0, TIMED_MIN_LIKES),
     timedOpacity: field.int(100, { min: TIMED_OPACITY.min, max: TIMED_OPACITY.max }),
     timedKeepOnHover: field.bool(true),
     timedHideFullscreen: field.bool(false),
@@ -138,6 +141,8 @@ export function commentKitTab() {
             hintKey: 'commentKit.cacheHint', sampleId: 'cache' },
           { type: 'switch', path: 'includeReplies', labelKey: 'commentKit.includeReplies',
             hintKey: 'commentKit.includeRepliesHint', sampleId: 'includeReplies' },
+          { type: 'switch', path: 'likeAccent', labelKey: 'commentKit.likeAccent',
+            hintKey: 'commentKit.likeAccentHint', sampleId: 'likeAccent' },
           { type: 'switch', path: 'hideFutureTimedComments', labelKey: 'commentKit.hideFutureTimedComments',
             hintKey: 'commentKit.hideFutureTimedCommentsHint', sampleId: 'hideFutureTimedComments' },
           { type: 'switch', path: 'heatmap', labelKey: 'commentKit.heatmap',
@@ -163,6 +168,9 @@ export function commentKitTab() {
           { type: 'number', path: 'timedLimit', labelKey: 'commentKit.timedLimit',
             hintKey: 'commentKit.timedLimitHint', sampleId: 'timedLimit',
             showIf: overlayEnabled, ...TIMED_LIMIT },
+          { type: 'number', path: 'timedMinLikes', labelKey: 'commentKit.timedMinLikes',
+            hintKey: 'commentKit.timedMinLikesHint', sampleId: 'timedMinLikes',
+            showIf: overlayEnabled, ...TIMED_MIN_LIKES },
           { type: 'number', path: 'timedOpacity', labelKey: 'commentKit.timedOpacity',
             hintKey: 'commentKit.timedOpacityHint', sampleId: 'timedOpacity',
             showIf: overlayEnabled, min: TIMED_OPACITY.min, max: TIMED_OPACITY.max, step: TIMED_OPACITY.step },

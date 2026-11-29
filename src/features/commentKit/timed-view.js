@@ -228,6 +228,8 @@ export function createTimedView(context) {
       const filterChanged = previous?.filterRevision !== next.filterRevision
         || previous?.filterAction !== next.filterAction
         || previous?.showFiltered !== next.showFiltered;
+      const accentChanged = previous?.settings.likeAccent !== next.settings.likeAccent
+        || previous?.likeAccentMax !== next.likeAccentMax;
       const changed = previous?.comments !== next.comments || previous?.duration !== next.duration
         || filterChanged;
       if (changed) {
@@ -236,7 +238,7 @@ export function createTimedView(context) {
         groups = groupTimedComments(entries);
         count.textContent = t('commentKit.timedCount', { count: groups.length });
       }
-      if (changed || previous?.commentNodes !== next.commentNodes
+      if (changed || accentChanged || previous?.commentNodes !== next.commentNodes
           || previous?.replyRevision !== next.replyRevision || previous?.settings.includeReplies !== next.settings.includeReplies
           || previous?.settings.pageSize !== next.settings.pageSize) render();
       showFiltered.label.hidden = !(next.filterActive && next.filterAction === 'hide');

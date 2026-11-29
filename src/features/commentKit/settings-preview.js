@@ -2,6 +2,7 @@ import { THEME_ATTR } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
+import { likeAccentLevel } from './like-accent.js';
 
 /**
  * A miniature watch page that shows what the Comments settings do.
@@ -18,11 +19,13 @@ import { el } from '../../utils/dom.js';
  */
 
 const SAMPLES = [
-  { author: 'Alex', time: '2:14', likes: '1.2K' },
-  { author: 'Mika', time: '5:40', likes: '860' },
-  { author: 'Jo', time: '8:02', likes: '94' },
-  { author: 'Nina', time: '11:37', likes: '31' },
+  { author: 'Alex', time: '2:14', likes: '1.2K', likeCount: 1200 },
+  { author: 'Mika', time: '5:40', likes: '860', likeCount: 860 },
+  { author: 'Jo', time: '8:02', likes: '94', likeCount: 94 },
+  { author: 'Nina', time: '11:37', likes: '31', likeCount: 31 },
 ];
+
+const SAMPLE_MAX_LIKES = Math.max(...SAMPLES.map(({ likeCount }) => likeCount));
 
 /** Percent positions of the heatmap markers on the demo progress bar. */
 const MARKERS = [8, 18, 27, 42, 63, 74, 88];
@@ -42,6 +45,17 @@ function avatar(author) {
 
 function stamp(text) {
   return el('span', 'yp-ck-demo__stamp', text);
+}
+
+/** Mirror the row accent in the miniature list while the switch is on. */
+function accentLikes(node, sample, settings) {
+  const level = settings.likeAccent === true
+    ? likeAccentLevel(sample.likeCount, SAMPLE_MAX_LIKES) : 0;
+  if (level > 0) {
+    node.classList.add('is-accented');
+    node.style.setProperty('--yp-ck-demo-like-level', level.toFixed(3));
+  }
+  return node;
 }
 
 export function createCommentsPreview(ctx) {
@@ -125,7 +139,7 @@ export function createCommentsPreview(ctx) {
     const text = t(textKey || (reply ? 'commentKit.previewReply' : 'commentKit.previewComment2'));
     const actions = el('div', 'yp-ck-demo__row-actions');
     if (!reply) {
-      const likes = el('span');
+      const likes = accentLikes(el('span', 'yp-ck-demo__likes'), sample, current);
       likes.append(iconNode('thumbUp', 10), el('span', '', sample.likes));
       actions.append(likes);
       const replies = el('span');
@@ -182,7 +196,7 @@ export function createCommentsPreview(ctx) {
     body.append(meta, el('p', 'yp-ck-demo__card-text', t(index === 0
       ? 'commentKit.previewComment1'
       : 'commentKit.previewComment2')));
-    const likes = el('span', 'yp-ck-demo__card-likes');
+    const likes = accentLikes(el('span', 'yp-ck-demo__card-likes'), sample, settings);
     likes.append(iconNode('thumbUp', 10), el('span', '', sample.likes));
     body.append(likes);
     card.append(body);
@@ -220,7 +234,9 @@ export function createCommentsPreview(ctx) {
     // Four full cards do not fit a miniature player, so three or more show
     // their header only: the stack depth is what the setting is about.
     cards.classList.toggle('is-compact', limit >= 3);
+    const minLikes = Math.max(0, Math.trunc(Number(settings.timedMinLikes)) || 0);
     cards.replaceChildren(...SAMPLES.slice(0, limit)
+      .filter((sample) => minLikes === 0 || sample.likeCount >= minLikes)
       .map((sample, index) => cardNode(sample, { ...settings, timedDuration: duration }, index)));
     if (settings.timedAnimation === true && enabled) cards.dataset.animate = '';
     else delete cards.dataset.animate;
@@ -268,6 +284,7 @@ export function createCommentsPreview(ctx) {
     loadTarget: [foot],
     cache: [cacheChip],
     includeReplies: [list],
+    likeAccent: [list],
     hideFutureTimedComments: [list],
     heatmap: [markers],
     heatmapLimit: [markers],
@@ -275,6 +292,7 @@ export function createCommentsPreview(ctx) {
     timedPosition: [cards],
     timedDuration: [cards],
     timedLimit: [cards],
+    timedMinLikes: [cards],
     timedOpacity: [cards],
     timedKeepOnHover: [cards],
     timedAnimation: [cards],

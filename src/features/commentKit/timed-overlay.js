@@ -41,7 +41,7 @@ export function createTimedOverlay(player, dismiss, onRelease) {
   }
 
   return {
-    show(entries, settings) {
+    show(entries, settings, maxLikes = 0) {
       node.style.setProperty('--yp-ck-timed-rest-opacity', String(timedOpacityFor(settings)));
       if (settings.theme === 'auto') node.removeAttribute(THEME_ATTR);
       else node.setAttribute(THEME_ATTR, settings.theme);
@@ -56,7 +56,8 @@ export function createTimedOverlay(player, dismiss, onRelease) {
           timestamp.dateTime = `PT${seconds}S`;
           meta.append(timestamp);
           if (comment.author) meta.append(el('strong', '', comment.author));
-          body.append(meta, el('p', 'yp-ck-text', comment.text), commentLikes(comment));
+          body.append(meta, el('p', 'yp-ck-text', comment.text),
+            commentLikes(comment, { accent: settings.likeAccent === true, maxLikes }));
           row.append(authorAvatar(comment), body);
           return row;
         });

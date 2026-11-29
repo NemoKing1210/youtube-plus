@@ -3,6 +3,7 @@ import test from 'node:test';
 import { defaultsOf, normalizeFields } from '../src/core/schema.js';
 import { commentKitFields, commentKitTab, timedCardHeld, timedCardsVisible, timedOpacityFor, timedOverlayEnabled } from '../src/features/commentKit/settings.js';
 import { createCommentLoader, loadTargetFor } from '../src/features/commentKit/load-comments.js';
+import { likeAccentLevel, maxLikeCount } from '../src/features/commentKit/like-accent.js';
 import { createPanelState } from '../src/features/commentKit/panel-state.js';
 import { panelHeightFor } from '../src/features/commentKit/panel-height.js';
 import { parseCount, parseReplyCount, parseTimestamp } from '../src/features/commentKit/parse.js';
@@ -194,6 +195,47 @@ test('player cards can rest translucent and stay while hovered', () => {
   assert.equal(hold.type, 'switch');
   assert.equal(hold.showIf({ timedOverlay: false }), false);
   assert.equal(hold.showIf({ timedOverlay: true }), true);
+});
+
+test('popular likes scale toward the accent and zero likes stay neutral', () => {
+  // A log scale keeps a mid-sized count visible next to a huge top comment.
+  assert.equal(likeAccentLevel(0, 100), 0);
+  assert.equal(likeAccentLevel(-5, 100), 0);
+  assert.equal(likeAccentLevel(5, 0), 0);
+  assert.equal(likeAccentLevel(100, 100), 1);
+  assert.equal(likeAccentLevel(150, 100), 1, 'never beyond the top accent');
+  assert.equal(likeAccentLevel(10, 100), (Math.log1p(10) / Math.log1p(100)) ** 2);
+  assert.ok(likeAccentLevel(50, 100) > likeAccentLevel(10, 100));
+  assert.ok(likeAccentLevel(10, 100) > 0);
+  assert.ok(likeAccentLevel(10, 100) < Math.log1p(10) / Math.log1p(100),
+    'ordinary counts stay subtler than the raw log ratio');
+  assert.equal(maxLikeCount([{ likeCount: 0 }, { likeCount: 24 }, { likeCount: 3 }]), 24);
+  assert.equal(maxLikeCount([{ likeText: '1.2K' }]), 0);
+  assert.equal(maxLikeCount(undefined), 0);
+});
+
+test('like accent and the card like filter are schema settings with preview controls', () => {
+  const fields = commentKitFields();
+  const defaults = defaultsOf(fields);
+  assert.equal(defaults.likeAccent, false, 'the default look is unchanged');
+  assert.equal(defaults.timedMinLikes, 0, '0 keeps every comment card');
+  assert.equal(normalizeFields(fields, { likeAccent: true }).likeAccent, true);
+  assert.equal(normalizeFields(fields, { timedMinLikes: 5 }).timedMinLikes, 5);
+  assert.equal(normalizeFields(fields, { timedMinLikes: -2 }).timedMinLikes, 0);
+  assert.equal(normalizeFields(fields, { timedMinLikes: 1e9 }).timedMinLikes, 100000);
+  const sections = commentKitTab().sections;
+  const accent = sections.find(({ titleKey }) => titleKey === 'commentKit.comments')
+    .controls.find(({ path }) => path === 'likeAccent');
+  assert.ok(accent, 'the comments section exposes the accent switch');
+  assert.equal(accent.type, 'switch');
+  assert.equal(accent.sampleId, 'likeAccent');
+  const filter = sections.find(({ titleKey }) => titleKey === 'commentKit.playerComments')
+    .controls.find(({ path }) => path === 'timedMinLikes');
+  assert.ok(filter, 'the player section exposes the minimum-likes field');
+  assert.equal(filter.type, 'number');
+  assert.deepEqual([filter.min, filter.max], [0, 100000]);
+  assert.equal(filter.showIf({ timedOverlay: false }), false);
+  assert.equal(filter.showIf({ timedOverlay: true }), true);
 });
 
 test('the seekbar marker count follows the width and an optional limit', () => {

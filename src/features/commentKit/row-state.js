@@ -47,6 +47,8 @@ export function snapshotRowInputs(item, data, query, thread, mode = 'normal') {
     filterRevision: data.filterRevision ?? 0,
     translateRevision: data.translateRevision ?? 0,
     showFiltered: Boolean(data.showFiltered),
+    likeAccent: Boolean(data.settings.likeAccent),
+    likeAccentMax: Number(data.likeAccentMax) || 0,
     mode,
   };
 }
@@ -72,5 +74,7 @@ export function rowInputsMatch(snapshot, item, data, query, thread, mode = 'norm
     // Reply rows are filtered inside their parent's branch, so a parent that is
     // itself unaffected still has to rebuild when "Show filtered" flips.
     && snapshot.showFiltered === Boolean(data.showFiltered)
+    && snapshot.likeAccent === Boolean(data.settings.likeAccent)
+    && snapshot.likeAccentMax === (Number(data.likeAccentMax) || 0)
     && snapshot.mode === mode;
 }

@@ -1986,6 +1986,12 @@ html.yp-settings-docked ytd-miniplayer {
   font-size: 8.5px;
 }
 
+.yp-ck-demo__likes.is-accented,
+.yp-ck-demo__card-likes.is-accented {
+  color: color-mix(in srgb, var(--demo-primary) calc(18% + var(--yp-ck-demo-like-level, 0) * 82%), var(--demo-muted));
+  font-weight: 600;
+}
+
 .yp-ck-demo__card-life {
   position: absolute;
   inset-block-end: 0;
