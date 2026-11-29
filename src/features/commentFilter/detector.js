@@ -48,7 +48,12 @@ export function compileCustomRule(rule = {}) {
   const pattern = normalizeText(raw);
   if (!pattern) return { ok: false, error: 'empty' };
   if (rule.match === 'word') {
-    const word = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(pattern)}(?:$|[^\\p{L}\\p{N}])`, 'u');
+    let word;
+    try {
+      word = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(pattern)}(?:$|[^\\p{L}\\p{N}])`, 'u');
+    } catch {
+      return { ok: false, error: 'invalid' };
+    }
     return { ok: true, test: (input) => word.test(input.normalized) };
   }
   if (rule.match === 'exact') {

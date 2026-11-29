@@ -10,9 +10,24 @@ function cleanText(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-/** The active comments section, if the page has one yet. */
+function isVisibleSection(node) {
+  return !node.closest?.('[hidden]') && (node.getClientRects?.().length ?? 0) > 0;
+}
+
+/**
+ * The active comments section, if the page has one yet. YouTube keeps previous
+ * pages in the DOM after SPA navigation, so a visible section wins over the
+ * first match (mirroring the page resolver); the first match is the fallback
+ * for partially rendered or layout-less documents.
+ */
 export function findCommentSection(page) {
-  return page?.querySelector?.(SEL.comments) || page?.querySelector?.('ytd-comments') || null;
+  if (!page) return null;
+  const matches = page.querySelectorAll
+    ? [...page.querySelectorAll(SEL.comments), ...page.querySelectorAll('ytd-comments')]
+    : [];
+  const unique = [...new Set(matches)];
+  if (unique.length) return unique.find(isVisibleSection) || unique[0];
+  return page.querySelector?.(SEL.comments) || page.querySelector?.('ytd-comments') || null;
 }
 
 /**

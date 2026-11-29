@@ -471,7 +471,7 @@ export default {
   'commentFilter.rule.capsPrefixDot': 'Uppercase prefix with a dot',
   'commentFilter.rule.capsPrefixDotHint': 'A name like @SAWS.PW.',
   'commentFilter.rule.knownHandles': 'Known spam handles',
-  'commentFilter.rule.knownHandlesHint': 'Exact handles seen in spam campaigns.',
+  'commentFilter.rule.knownHandlesHint': 'Handle contains a known spam name.',
   'commentFilter.rule.offsiteInviteLink': 'Invite links',
   'commentFilter.rule.offsiteInviteLinkHint': 'Links to Telegram, WhatsApp, Discord or VK invites.',
   'commentFilter.rule.spamTldLink': 'Links to spam domains',

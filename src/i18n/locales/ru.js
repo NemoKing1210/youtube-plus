@@ -471,7 +471,7 @@ export default {
   'commentFilter.rule.capsPrefixDot': 'Заглавный префикс с точкой',
   'commentFilter.rule.capsPrefixDotHint': 'Имя вроде @SAWS.PW.',
   'commentFilter.rule.knownHandles': 'Известные спам-ники',
-  'commentFilter.rule.knownHandlesHint': 'Точные ники, встречающиеся в спам-кампаниях.',
+  'commentFilter.rule.knownHandlesHint': 'Ник содержит известное спам-имя.',
   'commentFilter.rule.offsiteInviteLink': 'Приглашения по ссылкам',
   'commentFilter.rule.offsiteInviteLinkHint': 'Ссылки на приглашения в Telegram, WhatsApp, Discord или VK.',
   'commentFilter.rule.spamTldLink': 'Ссылки на спам-домены',

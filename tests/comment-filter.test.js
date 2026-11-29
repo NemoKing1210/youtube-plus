@@ -87,6 +87,11 @@ test('the spam TLD list includes the ported entries', () => {
   for (const tld of ['PW', 'TOP', 'XYZ', 'ICU', 'VIP']) assert.ok(SPAM_TLDS.includes(tld), tld);
 });
 
+test('the TLD-then-transliteration rule matches its documented sample', () => {
+  const result = createDetector(config({ threshold: 99 })).classify({ author: '.TOP_Haxodui_caut_73', text: '' });
+  assert.ok(result.matches.some((match) => match.id === 'builtin:tldThenTranslit'));
+});
+
 test('custom matchers cover contains, whole word, exact and regex', () => {
   const rule = (match, pattern) => ({ on: true, field: 'both', match, pattern, weight: 10, label: '' });
   assert.equal(compileCustomRule(rule('contains', 'Free Robux')).test({ raw: 'x', normalized: 'free robux here' }), true);

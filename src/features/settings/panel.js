@@ -68,6 +68,11 @@ on('commentFilter:allowed', (author) => {
   if (!draft || !baseline) return;
   draft.allowAuthors = withAllowedAuthor(draft.allowAuthors || [], author);
   baseline.allowAuthors = withAllowedAuthor(baseline.allowAuthors || [], author);
+  // A mounted allowAuthors textarea still holds its old value; rebuild the
+  // active tab from the merged draft so a later edit cannot overwrite the
+  // allow, then keep the page showing the other unsaved fields.
+  rerenderAll();
+  applyPreview();
 });
 
 const cloneSettings = (settings) => JSON.parse(JSON.stringify(settings));

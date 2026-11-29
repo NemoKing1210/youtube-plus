@@ -194,8 +194,9 @@ Built-in rules score the commenter's display name — domain-like nicknames,
 transliterated spam words, numeric suffixes and similar signals — and,
 optionally, the comment text. Each rule has a weight and its own switch. The
 weights of the matching rules add up, and a comment is filtered only at or above
-the **Filter at score** threshold (4 by default), so a single weak signal such
-as one underscore never hides a normal user. Text rules are off by default.
+the **Filter at score** threshold (4 by default), so a low-weight single
+matching rule — for example a nickname with three underscores — never hides a
+normal user. Text rules are off by default.
 
 Add your own rules under **Custom rules**: match the author, the text or both,
 by substring, whole word, exact value or regular expression, with an optional
@@ -211,7 +212,8 @@ One action applies to both surfaces. **Hide** removes the comment and offers
 Every filtered panel row offers **Allow author**, and a hidden native comment
 offers **Allow this author**; an allow made while settings is open is kept when
 you save. The video owner and verified authors are exempt by default, and
-**Show the score badge** adds the percentage to Hide and Blur as well.
+**Show the score badge** adds the percentage to the native Hide and Blur
+notices as well; a panel row's score chip is always shown.
 
 **Try a rule** evaluates the draft settings as you type an author name and
 comment text, with an option to treat the author as the channel owner or

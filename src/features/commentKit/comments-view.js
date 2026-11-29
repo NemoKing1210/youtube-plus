@@ -160,7 +160,10 @@ export function createCommentsView(context, announce) {
   const onInput = debounce(filter, 150);
   for (const field of [search, author, likes]) field.node.addEventListener('input', onInput);
   for (const field of [regex, gif, link, reply, include, sort]) field.node.addEventListener('change', filter);
-  showFiltered.node.addEventListener('change', () => data?.setShowFiltered?.(showFiltered.node.checked));
+  showFiltered.node.addEventListener('change', () => {
+    if (!data?.filterActive) return;
+    data?.setShowFiltered?.(showFiltered.node.checked);
+  });
 
   return {
     node,
@@ -172,7 +175,7 @@ export function createCommentsView(context, announce) {
         include.node.disabled = !next.settings.includeReplies;
         include.node.checked = next.settings.includeReplies;
       }
-      showFiltered.label.hidden = next.filterAction !== 'hide';
+      showFiltered.label.hidden = !(next.filterActive && next.filterAction === 'hide');
       if (showFiltered.node.checked !== Boolean(next.showFiltered)) {
         showFiltered.node.checked = Boolean(next.showFiltered);
       }

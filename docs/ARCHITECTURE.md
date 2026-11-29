@@ -457,7 +457,7 @@ and account-specific content. Repeat the checks when adding selectors
 | Rich grid | `ytd-browse[page-subtype="…"] ytd-rich-grid-renderer`, `--ytd-rich-grid-items-per-row` |
 | Watch page | `ytd-watch-metadata`, `#secondary-inner #related`, `yt-lockup-view-model` |
 | Comments | `ytd-comments#comments`, `ytd-comment-thread-renderer`, `ytd-comment-view-model` and its author, content, vote, publishing and replies IDs |
-| Comment filter | `SEL.commentItem` `ytd-comment-view-model, ytd-comment-renderer`; `commentAuthor` `#author-text, #author-text a, #author-endpoint`; `commentText` `#content-text, #comment-content`; `commentAuthorBadge` `ytd-author-comment-badge-renderer`; channel posts through the bare `ytd-comments` fallback |
+| Comment filter | Catalog/fallback selectors the shared readers accept (not observed markup): `SEL.commentItem` `ytd-comment-view-model, ytd-comment-renderer`; `commentAuthor` `#author-text, #author-text a, #author-endpoint`; `commentText` `#content-text, #comment-content`; `commentAuthorBadge` `ytd-author-comment-badge-renderer`; channel posts through the bare `ytd-comments` fallback |
 | Transcript entry point | `ytd-video-description-transcript-section-renderer button` in expanded watch metadata |
 | Live chat container | `#chat-container` on Watch pages |
 | Shorts playback | `ytd-shorts`, `#shorts-player video`, `#navigation-button-down button`. The mounted player identified the active reel in both `ytd-reel-video-renderer` and `ytd-reel-video-renderer-cow` layouts. |

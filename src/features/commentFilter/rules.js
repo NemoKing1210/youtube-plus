@@ -12,7 +12,7 @@ const RE = {
   separatorAfterTld: new RegExp(`\\.(${TLD_ALT})[_-]{1,3}`, 'i'),
   translitSpam: /(tyt[_-]?ha|[_-]caut[_-]|^caut|na[_-]?caut|na[_-]?sait|saite|sayte|perehod|smotri|4ki[_-]?na|shtuki|haxodui|hodui[_-]?caut)/i,
   digitsBeforeTld: new RegExp(`^@?[A-Z0-9]*\\d[A-Z0-9]*\\.(${TLD_ALT})`, 'i'),
-  tldThenTranslit: new RegExp(`\\.(${TLD_ALT})_[A-Za-z0-9]*caut`, 'i'),
+  tldThenTranslit: new RegExp(`\\.(${TLD_ALT})_[A-Za-z0-9_]*caut`, 'i'),
   trailingNumber: /[_-]\d{2,3}$/,
   leetspeakWord: /[a-z]\d[a-z]/i,
   capsPrefixDot: /^@?[A-Z]{3,}\.[A-Z]{2,5}/,

@@ -471,7 +471,7 @@ export default {
   'commentFilter.rule.capsPrefixDot': 'Préfixe en majuscules avec un point',
   'commentFilter.rule.capsPrefixDotHint': 'Un nom comme @SAWS.PW.',
   'commentFilter.rule.knownHandles': 'Pseudonymes de spam connus',
-  'commentFilter.rule.knownHandlesHint': 'Des pseudonymes exacts vus dans des campagnes de spam.',
+  'commentFilter.rule.knownHandlesHint': 'Le pseudonyme contient un nom de spam connu.',
   'commentFilter.rule.offsiteInviteLink': 'Liens d’invitation',
   'commentFilter.rule.offsiteInviteLinkHint': 'Des liens vers des invitations Telegram, WhatsApp, Discord ou VK.',
   'commentFilter.rule.spamTldLink': 'Liens vers des domaines de spam',

@@ -5,13 +5,14 @@ import { interfaceTab } from '../src/features/interface/settings.js';
 import { playerTab } from '../src/features/player/settings.js';
 import { dislikesTab } from '../src/features/dislikes/settings.js';
 import { commentKitTab } from '../src/features/commentKit/settings.js';
+import { commentFilterTab } from '../src/features/commentFilter/settings.js';
 import { aboutTab } from '../src/features/settings/tabs/about.js';
 import { ICON_NAMES } from '../src/ui/icons.js';
 import { buildIndex } from '../src/features/settings/search.js';
 import { RULES, ruleId } from '../src/features/interface/rules.js';
 import en from '../src/i18n/locales/en.js';
 
-const tabs = [generalTab(), interfaceTab(), dislikesTab(), playerTab(), commentKitTab(), aboutTab];
+const tabs = [generalTab(), interfaceTab(), dislikesTab(), playerTab(), commentKitTab(), commentFilterTab(), aboutTab];
 
 test('Interface places page settings together and exposes every hide rule once', () => {
   const sections = interfaceTab().sections;

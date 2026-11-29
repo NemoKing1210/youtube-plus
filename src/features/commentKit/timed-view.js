@@ -182,7 +182,10 @@ export function createTimedView(context) {
     revealed = undefined;
     markCurrent();
   });
-  showFiltered.node.addEventListener('change', () => data?.setShowFiltered?.(showFiltered.node.checked));
+  showFiltered.node.addEventListener('change', () => {
+    if (!data?.filterActive) return;
+    data?.setShowFiltered?.(showFiltered.node.checked);
+  });
 
   function bindVideo() {
     const next = active ? data.video : null;
@@ -222,7 +225,7 @@ export function createTimedView(context) {
       if (changed || previous?.commentNodes !== next.commentNodes
           || previous?.replyRevision !== next.replyRevision || previous?.settings.includeReplies !== next.settings.includeReplies
           || previous?.settings.pageSize !== next.settings.pageSize) render();
-      showFiltered.label.hidden = next.filterAction !== 'hide';
+      showFiltered.label.hidden = !(next.filterActive && next.filterAction === 'hide');
       if (showFiltered.node.checked !== Boolean(next.showFiltered)) {
         showFiltered.node.checked = Boolean(next.showFiltered);
       }

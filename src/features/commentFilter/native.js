@@ -127,6 +127,14 @@ function applyMode(node, mode, result, author) {
   else node.querySelector(`.${BADGE}`)?.remove();
 }
 
+/** True when the UI `applyMode` injects for this mode is still in the DOM. */
+function injectedUiPresent(node, mode) {
+  if (mode === 'hide' && !node.querySelector(`.${NOTICE}`)) return false;
+  if (mode !== 'normal' && (mode === 'mark' || getFilterConfig()?.badge === true)
+      && !node.querySelector(`.${BADGE}`)) return false;
+  return true;
+}
+
 function clearNode(node) {
   node.classList?.remove(CLASS_HIDE, CLASS_BLUR, CLASS_MARK, CLASS_REVEALED);
   node.querySelector(`.${NOTICE}`)?.remove();
@@ -163,8 +171,12 @@ export function syncNative(root = document) {
     const revision = getFilterRevision();
     const key = [revision, privileged ? 1 : 0, author, text, mode].join('\u0000');
     if (STATE.get(node) === key) {
-      seen.add(node);
-      continue;
+      // YouTube rerenders `#main`/`#header` in place; only trust the memo while
+      // the UI applied for this mode survived, otherwise apply it again.
+      if (injectedUiPresent(node, mode)) {
+        seen.add(node);
+        continue;
+      }
     }
     if (mode === 'hide' && node.contains(document.activeElement)) {
       seen.add(node);
@@ -176,11 +188,12 @@ export function syncNative(root = document) {
     if (REVISIONS.get(node) !== revision) node.classList.remove(CLASS_REVEALED);
     try {
       applyMode(node, mode, result, author);
+      // Record the memo only after the apply succeeded, so a failure retries.
+      STATE.set(node, key);
+      REVISIONS.set(node, revision);
     } catch (error) {
       logError(Codes.COMMENT_FILTER, 'native filter apply failed', { error });
     }
-    STATE.set(node, key);
-    REVISIONS.set(node, revision);
     seen.add(node);
   }
   for (const node of scope.querySelectorAll(STALE)) {

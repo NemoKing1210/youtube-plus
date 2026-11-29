@@ -23,6 +23,20 @@ test('the settings rail merges an allow into draft and baseline', () => {
   assert.match(source, /commentFilter:allowed/);
   assert.match(source, /withAllowedAuthor/);
   assert.match(source, /state\.baseline/);
+  // The mounted allowAuthors textarea must be rebuilt from the merged draft,
+  // then the page keeps the other unsaved fields.
+  assert.match(source, /commentFilter:allowed'[\s\S]*?rerenderAll\(\);[\s\S]*?applyPreview\(\);/);
+});
+
+test('the show-filtered control is shown only while panel filtering hides', () => {
+  for (const file of ['comments-view.js', 'timed-view.js']) {
+    const source = read('src', 'features', 'commentKit', file);
+    assert.match(source, /filterActive/, file);
+    assert.match(source, /next\.filterActive\s*&&\s*next\.filterAction\s*===\s*'hide'/, file);
+    assert.match(source, /if \(!data\?\.filterActive\) return;/, file);
+  }
+  const page = read('src', 'features', 'commentKit', 'page.js');
+  assert.match(page, /filterActive:\s*isFilterActive\('panel'\)/);
 });
 
 test('the comments view re-renders on filter changes', () => {

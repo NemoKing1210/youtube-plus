@@ -471,7 +471,7 @@ export default {
   'commentFilter.rule.capsPrefixDot': 'ドット付きの大文字接頭辞',
   'commentFilter.rule.capsPrefixDotHint': '@SAWS.PW のような名前。',
   'commentFilter.rule.knownHandles': '既知のスパムアカウント',
-  'commentFilter.rule.knownHandlesHint': 'スパムキャンペーンで見られる正確なアカウント名。',
+  'commentFilter.rule.knownHandlesHint': 'アカウント名に既知のスパム名が含まれています。',
   'commentFilter.rule.offsiteInviteLink': '招待リンク',
   'commentFilter.rule.offsiteInviteLinkHint': 'Telegram、WhatsApp、Discord、VK の招待へのリンク。',
   'commentFilter.rule.spamTldLink': 'スパムドメインへのリンク',

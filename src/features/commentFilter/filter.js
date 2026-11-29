@@ -87,7 +87,7 @@ export function visibleComments(items, { showFiltered = false } = {}) {
   ));
 }
 
-/** How many items the current action filters (not counting hidden replies). */
+/** How many items the current action filters (every filtered item, replies included). */
 export function filteredCount(items) {
   if (!isFilterActive('panel')) return 0;
   return items.filter((item) => filterMode(item) !== 'normal').length;

@@ -419,9 +419,10 @@ _None._
   - [x] Enabled rules add up, a comment is filtered at the threshold, and
         per-rule switches, custom rules, the allowlist and the privileged
         exemption change the result.
-  - [x] Hide, blur and mark work on YouTube and in the Comments panel, with a
+  - [ ] Hide, blur and mark work on YouTube and in the Comments panel, with a
         native Show control, a panel "Show filtered" toggle and count, and a
-        one-click allow on both surfaces.
+        one-click allow on both surfaces. **Pending the muted browser pass**
+        (see *Pending manual checks* below).
   - [x] The test box evaluates the draft (valid rule, invalid regex, empty
         pattern) and explains the score, matched rules and exemptions.
   - [x] Unit tests cover normalization, every built-in rule, scoring,
@@ -437,7 +438,7 @@ _None._
   passing tests, 490/490 keys in every locale, a successful build and matching
   artifacts. The manual browser pass was not run in this worktree; its checks
   are listed below for the human.
-- **Remaining manual checks (muted browser, not executed here):**
+- **Pending manual checks (muted browser pass not yet run):**
   - Both surfaces with all three actions, plus the master toggle, per-surface
     switches and the panel's action chips.
   - The test box with a valid rule, an invalid regular expression and an empty

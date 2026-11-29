@@ -471,7 +471,7 @@ export default {
   'commentFilter.rule.capsPrefixDot': '带点的大写前缀',
   'commentFilter.rule.capsPrefixDotHint': '类似 @SAWS.PW 的名称。',
   'commentFilter.rule.knownHandles': '已知垃圾账号',
-  'commentFilter.rule.knownHandlesHint': '垃圾活动中出现的精确账号名。',
+  'commentFilter.rule.knownHandlesHint': '账号名包含已知的垃圾名称。',
   'commentFilter.rule.offsiteInviteLink': '邀请链接',
   'commentFilter.rule.offsiteInviteLinkHint': '指向 Telegram、WhatsApp、Discord 或 VK 邀请的链接。',
   'commentFilter.rule.spamTldLink': '垃圾域名链接',
