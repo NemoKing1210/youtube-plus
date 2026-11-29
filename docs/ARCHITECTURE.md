@@ -181,7 +181,11 @@ Declared tabs appear in the settings panel.
   carry an `icon` and a `badge(draft)`. A tab is a spec
   (`sections` → `controls`) or fully custom (`render(ctx)`). Tab buttons use
   `aria-current` and `aria-controls` rather than `role="tab"`, so YouTube's
-  feed tab styles cannot leak in; Up/Down/Home/End move between them.
+  feed tab styles cannot leak in; Up/Down/Home/End move between them. Opening
+  the panel picks the tab from `openSettings(tabId)` when it names a known
+  tab; otherwise `resolveActiveTab` (`settings/active-tab.js`) uses the tab
+  stored under `SETTINGS_TAB_KEY`, then the first tab. Switching tabs stores
+  the new id immediately, so each open returns to the last page looked at.
 - Each section renders as a `.yp-card` with an optional `titleKey`, a
   `descKey` sentence shown under the title, and its controls. Search indexes
   the section description together with the control labels. Sections marked
@@ -225,6 +229,15 @@ Declared tabs appear in the settings panel.
   normalization, apply immediately, and reload the panel's baseline and draft.
   A file read can finish only while its panel and Backup view are still
   current.
+- Updates (`settings/updates.js` + `tabs/updates.js`) lists the highlights of
+  each release, newest first. Only user-visible milestones belong there; fixes
+  and small changes stay in `CHANGELOG.md`, which the tab links to. An entry
+  marked `upcoming` shows a chip instead of a date and is skipped by the badge
+  logic, so the dot appears when the release is actually cut. A tab may declare
+  `navBadge() → string` (a translated label, `''` for none); the panel puts a
+  dot on that tab's icon and adds the label to its tooltip. Opening the Updates
+  tab stores the newest released version in `UPDATES_SEEN_KEY` (userscript
+  storage), which clears the dot until a newer release is added.
 - Entry points: an icon button in the masthead's top-right cluster
   (`settings/masthead-button.js`, styled like the neighbouring notification and
   account controls) and the native button injected into the expanded guide
@@ -271,12 +284,48 @@ under `interface.chrome`.
   **off** by default and shows the generic `interface.experimentalHint` when
   the rule has no `labelHint` of its own. Use it for rules that depend on
   localized text or a layout YouTube may change.
+- `masterOnly: true` keeps a rule out of the switch list because a sidebar
+  group's master switch owns it. `youSection` and `moreFromYouTube` hide the
+  whole guide section, header included, so hiding every entry individually
+  does not leave an empty heading behind.
 - `syncMarks(root, attr, id, matches)` (in `engine.js`) adds the id to every
   match and removes it from elements that no longer match, preserving other
   rules' ids in the same attribute. `runFind` visits every `find` rule on each
   scan and navigation, so a stale mark is cleared when an item stops matching.
   Find passes ride the shared scan debounce (`SCAN_DEBOUNCE_MS`); there is no
   separate throttle.
+
+`NAV_GROUPS` in `rules.js` is the single description of the real guide order
+(**Top of the guide**, **You**, **Explore**, **More from YouTube**, **Footer**).
+Both the Sidebar settings and its preview walk that list, so the switches and
+the miniature never drift apart. `settings.js` turns each group into a
+renderer `group` with `master.paths`: the master is a checkbox whose state
+derives from every path (checked when all are on, mixed when only some are)
+and whose click writes all of them. The renderer re-reads every bound control
+from the draft after a change, because a master writes controls the user did
+not touch.
+
+The Header group uses the same nested-group mechanism for the masthead's three
+regions: left (`menu`, `logo`, `country`), search (`search`, `voice`, `ai`) and
+right (`create`, `notifications`, `avatar`). Its preview is one miniature
+masthead rather than a page board. Masthead rules use stable element ids and
+tags (`#guide-button`, `a#logo`, `#country-code`, `yt-searchbox`, `#voice-search-button`,
+`#ai-companion-button`, `ytd-notification-topbar-button-renderer`, `#avatar-btn`).
+The logo rule targets the anchor that renders the wordmark, so the country code
+keeps its own switch. Create is the plain `ytd-button-renderer` in `#end #buttons`; the selector
+excludes an anchor to `accounts.google.com` so the logged-out Sign in button is
+never touched. The AI button rule is experimental because YouTube only renders
+it in some accounts and experiments.
+
+The Interface miniature wraps `.yp-rule-demo` in `.yp-rule-demo-wrap`, which
+is `position: sticky` so it stays visible while the group's switches scroll;
+the guide variant caps its height and scrolls internally. Collapsible sections
+render as `<details>` with a `.yp-card__body`; the renderer intercepts the
+summary click and animates the body height with the Web Animations API, then
+lets the native `open` state and keyboard behaviour take over. The cards of a
+tab behave as an accordion: expanding one closes the open ones beside it, via
+the same animation, whether the expansion came from a click or from search.
+Reduced motion skips the animation.
 
 Hovering a rule's switch (the renderer emits `interface:preview`) excludes
 that rule from the sheet and returns its selectors so they can be outlined
@@ -388,6 +437,10 @@ marker. CSV, JSON and TXT exports are generated locally.
 
 The panel measures the active player through a ResizeObserver while open.
 A manual height and opening tab are saved with the feature settings.
+Live streams keep both the opener and the panel off the page: YouTube renders
+their discussion in chat, and the chat frame is also the signal that survives
+SPA navigation, with the player's live marker and an endless media duration as
+fallbacks.
 The comment loader brings offscreen native continuations into the viewport
 using an invisible CSS translation that preserves their layout position.
 It measures progress from live comment nodes and removes the temporary
@@ -450,6 +503,7 @@ and account-specific content. Repeat the checks when adding selectors
 |---|---|
 | App root | `ytd-app`, `#page-manager` |
 | Guide row | `ytd-guide-entry-renderer` with `a#endpoint[href]`; desktop Shorts also appeared as `a#endpoint[title="Shorts"]` with no `href`, while the mini guide used `/shorts/` |
+| Guide section | `ytd-guide-section-renderer` wraps the You and More from YouTube blocks; their links use `/feed/history`, `list=WL` / `list=LL`, `/premium`, `https://music.youtube.com`, `https://www.youtubekids.com` and `/feed/storefront` |
 | Theme | `document.documentElement[dark]` |
 | Shorts shelf | `grid-shelf-view-model:has(a[href^="/shorts/"])`, `ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])` |
 | Resume overlay | `yt-thumbnail-overlay-progress-bar-view-model` in the current subscriptions grid. `findWatched` also supports the earlier `ytd-thumbnail-overlay-resume-playback-renderer`. |
@@ -460,6 +514,7 @@ and account-specific content. Repeat the checks when adding selectors
 | Comment filter | Catalog/fallback selectors the shared readers accept (not observed markup): `SEL.commentItem` `ytd-comment-view-model, ytd-comment-renderer`; `commentAuthor` `#author-text, #author-text a, #author-endpoint`; `commentText` `#content-text, #comment-content`; `commentAuthorBadge` `ytd-author-comment-badge-renderer`; channel posts through the bare `ytd-comments` fallback |
 | Transcript entry point | `ytd-video-description-transcript-section-renderer button` in expanded watch metadata |
 | Live chat container | `#chat-container` on Watch pages |
+| Live stream | `ytd-live-chat-frame#chat`, `ytd-watch-flexy[live-chat-present]`, `#movie_player.ytp-live` |
 | Shorts playback | `ytd-shorts`, `#shorts-player video`, `#navigation-button-down button`. The mounted player identified the active reel in both `ytd-reel-video-renderer` and `ytd-reel-video-renderer-cow` layouts. |
 | Ratings | Watch metadata contained `like-button-view-model` and `dislike-button-view-model` inside a segmented control. Shorts used `reel-action-bar-view-model` with a native Like button. |
 | Player | `#movie_player`, `getVideoData`, `getPlaybackQuality`, `setPlaybackQualityRange`, `seekTo`, `setPlaybackRate`, `getDuration` |

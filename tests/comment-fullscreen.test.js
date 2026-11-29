@@ -92,7 +92,7 @@ test('the comments panel and its opener are hidden in fullscreen', () => {
 
 test('the Comments page follows fullscreen changes', () => {
   const source = readFileSync(new URL('../src/features/commentKit/page.js', import.meta.url), 'utf8');
-  assert.match(source, /isPlayerFullscreen\(\{\s*player,\s*video:/);
+  assert.match(source, /isPlayerFullscreen\(\{\s*player,\s*video\s*\}\)/);
   assert.match(source, /classList\.toggle\('yp-ck-fullscreen', fullscreen\)/);
   assert.match(source, /addEventListener\('fullscreenchange', syncChrome\)/);
   assert.match(source, /addEventListener\('webkitfullscreenchange', syncChrome\)/);

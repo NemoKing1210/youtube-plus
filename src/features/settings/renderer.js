@@ -7,7 +7,6 @@ import {
   createButtonRow,
   createHint,
   createNumber,
-  createRow,
   createSelect,
   createSwitch,
   createTextarea,
@@ -16,6 +15,148 @@ import { setRevealed } from './reveal.js';
 import { controlId } from './search.js';
 
 const label = (key) => (key ? t(key) : '');
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+/**
+ * Animate a native `<details>` disclosure. Native toggling is instant, so the
+ * summary click is intercepted and the body's height is animated with the Web
+ * Animations API; keeping `<details>` means keyboard, focus and the `open`
+ * attribute still behave exactly as browsers expect. Programmatic `open = true`
+ * (search) is left alone and simply appears.
+ *
+ * Returns a controller so the tab can act as an accordion: `close()` runs the
+ * same animation the summary click does, and `isOpen()` reports the state.
+ * `onOpen` fires for every expansion — including a programmatic one — so the
+ * siblings can be closed however the section was opened.
+ */
+function animateDisclosure(box, body, summary, { onOpen } = {}) {
+  let animation = null;
+  // Set when this controller expands the box itself. A later `toggle` event
+  // then knows the expansion was handled here; without it, the expansion came
+  // from outside (search jumping to a control) and must settle the layout at
+  // once, before the caller scrolls to its target.
+  let selfOpen = false;
+
+  function setOpen(open, { instant = false } = {}) {
+    if (animation) {
+      animation.cancel();
+      animation = null;
+    }
+    if (box.open === open) return;
+    if (open) {
+      selfOpen = true;
+      box.open = true;
+      const still = instant || prefersReducedMotion();
+      onOpen?.({ instant: still });
+      if (still) {
+        body.style.height = '';
+        body.style.overflow = '';
+        return;
+      }
+      const target = body.scrollHeight;
+      body.style.overflow = 'hidden';
+      body.style.height = '0px';
+      animation = body.animate(
+        [
+          { height: '0px', opacity: 0 },
+          { height: `${target}px`, opacity: 1 },
+        ],
+        { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      );
+      animation.onfinish = () => {
+        animation = null;
+        body.style.height = '';
+        body.style.overflow = '';
+      };
+    } else if (instant || prefersReducedMotion()) {
+      body.style.height = '';
+      body.style.overflow = '';
+      box.open = false;
+    } else {
+      const current = body.offsetHeight;
+      body.style.overflow = 'hidden';
+      body.style.height = `${current}px`;
+      animation = body.animate(
+        [
+          { height: `${current}px`, opacity: 1 },
+          { height: '0px', opacity: 0 },
+        ],
+        { duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      );
+      animation.onfinish = () => {
+        animation = null;
+        body.style.height = '';
+        body.style.overflow = '';
+        box.open = false;
+      };
+    }
+  }
+
+  summary.addEventListener('click', (event) => {
+    event.preventDefault();
+    setOpen(!box.open);
+  });
+
+  box.addEventListener('toggle', () => {
+    const handled = selfOpen;
+    selfOpen = false;
+    if (box.open && !handled) onOpen?.({ instant: true });
+  });
+
+  return {
+    box,
+    close: (options) => setOpen(false, options),
+    isOpen: () => box.open,
+  };
+}
+
+/**
+ * Accordion rule: when `box` expands, every other open disclosure beside it —
+ * same parent element — closes through its own controller. Sections in another
+ * parent (or another tab) are left alone. A programmatic expansion (`instant`)
+ * closes them without animation so the caller can scroll right away.
+ */
+export function closeOpenSiblings(disclosures, box, { instant = false } = {}) {
+  for (const other of disclosures) {
+    if (other.box === box) continue;
+    if (other.box.parentElement !== box.parentElement) continue;
+    if (other.isOpen()) other.close({ instant });
+  }
+}
+
+/** Build the master switch of a group: on when every path is on, mixed when some are. */
+function buildMaster(spec, { get, sectionFor, refresh, onChange }) {
+  const paths = spec.master?.paths || [];
+  const isOn = (path) => Boolean(getPath(sectionFor(spec), path));
+  const all = paths.every(isOn);
+  const any = paths.some(isOn);
+  const { row, input } = createSwitch({
+    label: label(spec.titleKey ?? spec.master?.labelKey),
+    hint: label(spec.descKey ?? spec.master?.hintKey),
+    checked: all,
+    role: 'checkbox',
+    onChange: (value) => {
+      for (const path of paths) setPath(sectionFor(spec), path, value);
+      refresh();
+      onChange?.();
+    },
+  });
+  row.classList.add('yp-subgroup__master');
+  input.indeterminate = any && !all;
+  return { row, input, refresh: () => {
+    const on = paths.every(isOn);
+    const some = paths.some(isOn);
+    input.checked = on;
+    input.indeterminate = some && !on;
+  } };
+}
 
 function resolveOptions(spec) {
   const options = typeof spec.options === 'function' ? spec.options() : spec.options || [];
@@ -38,9 +179,12 @@ function resolveOptions(spec) {
  *   { type: 'textarea', path, labelKey, hintKey?, placeholder?, rows?, parse? }
  *   { type: 'hint', textKey }
  *   { type: 'button', labelKey, variant?, onClick(ctx) }
- *   { type: 'group', controls: ControlSpec[] }
+ *   { type: 'group', titleKey?, descKey?, master?, controls: ControlSpec[] }
  *   { type: 'custom', render(ctx) → Node }
- * A section may set `collapsible` to render as a closed disclosure.
+ * A group with `master: { paths }` renders its title and hint as a checkbox
+ * that turns every listed path on or off together and shows a mixed state when
+ * only some are on. A section may set `collapsible` to render as a closed
+ * disclosure, and `open: true` to start expanded.
  * A control may specify `featureId` to bind to a different draft section.
  * `showIf(section, root)` uses the same draft section as the control's path.
  * A `ruleId` is sent through `ctx.onPreview` on hover/focus.
@@ -75,6 +219,8 @@ export function renderTab(tab, ctx) {
 
   const sectionFor = (spec) => ctx.draft[spec.featureId ?? ctx.featureId] ?? {};
   const visibility = [];
+  const refreshers = [];
+  const bindings = [];
   const get = (spec) => getPath(sectionFor(spec), spec.path);
   const set = (spec, value) => {
     setPath(sectionFor(spec), spec.path, value);
@@ -86,6 +232,10 @@ export function renderTab(tab, ctx) {
     for (const { node, spec } of visibility) {
       setRevealed(node, Boolean(spec.showIf(sectionFor(spec), ctx.draft)));
     }
+    // A group master writes several paths at once, so every bound control is
+    // re-read from the draft rather than only the one the user touched.
+    for (const sync of bindings) sync();
+    for (const fn of refreshers) fn();
     for (const fn of draftWatchers) fn(ctx.draft);
   }
 
@@ -101,23 +251,33 @@ export function renderTab(tab, ctx) {
 
   function build(spec) {
     switch (spec.type) {
-      case 'switch':
-        return createSwitch({
+      case 'switch': {
+        const { row, input } = createSwitch({
           label: label(spec.labelKey),
           hint: label(spec.hintKey),
           checked: get(spec),
           onChange: (value) => set(spec, value),
-        }).row;
-      case 'select':
-        return createSelect({
+        });
+        bindings.push(() => {
+          input.checked = Boolean(get(spec));
+        });
+        return row;
+      }
+      case 'select': {
+        const { row, control } = createSelect({
           label: label(spec.labelKey),
           hint: label(spec.hintKey),
           options: resolveOptions(spec),
           value: get(spec),
           onChange: (value) => set(spec, value),
-        }).row;
-      case 'number':
-        return createNumber({
+        });
+        bindings.push(() => {
+          control.value = get(spec) ?? '';
+        });
+        return row;
+      }
+      case 'number': {
+        const { row, control } = createNumber({
           label: label(spec.labelKey),
           hint: label(spec.hintKey),
           value: get(spec),
@@ -125,18 +285,30 @@ export function renderTab(tab, ctx) {
           max: spec.max,
           step: spec.step,
           onChange: (value) => set(spec, value),
-        }).row;
+        });
+        bindings.push(() => {
+          control.value = String(get(spec) ?? '');
+        });
+        return row;
+      }
       case 'textarea': {
         const isList = spec.parse === 'list';
-        const value = get(spec);
-        return createTextarea({
+        const display = () => {
+          const value = get(spec);
+          return isList ? (Array.isArray(value) ? value.join('\n') : '') : value;
+        };
+        const { row, control } = createTextarea({
           label: label(spec.labelKey),
           hint: label(spec.hintKey),
-          value: isList ? (Array.isArray(value) ? value.join('\n') : '') : value,
+          value: display(),
           placeholder: spec.placeholder,
           rows: spec.rows,
           onChange: (text) => set(spec, isList ? text.split(/\r?\n/) : text),
-        }).row;
+        });
+        bindings.push(() => {
+          if (control !== document.activeElement) control.value = String(display() ?? '');
+        });
+        return row;
       }
       case 'hint':
         return createHint(label(spec.textKey));
@@ -149,8 +321,25 @@ export function renderTab(tab, ctx) {
           }),
         );
       case 'group': {
-        const group = createRow('yp-group');
-        for (const child of spec.controls) append(group, child);
+        const group = el('div', 'yp-subgroup');
+        if (spec.master && (spec.master.paths || []).length) {
+          const master = buildMaster(spec, {
+            get,
+            sectionFor,
+            refresh,
+            onChange: ctx.onChange,
+          });
+          group.append(master.row);
+          refreshers.push(master.refresh);
+        } else {
+          const head = el('div', 'yp-subgroup__head');
+          if (spec.titleKey) head.append(el('h5', 'yp-subgroup__title', label(spec.titleKey)));
+          if (spec.descKey) head.append(el('p', 'yp-subgroup__desc', label(spec.descKey)));
+          if (head.childNodes.length) group.append(head);
+        }
+        const items = el('div', 'yp-subgroup__items');
+        for (const child of spec.controls || []) append(items, child);
+        group.append(items);
         return group;
       }
       case 'custom':
@@ -181,19 +370,33 @@ export function renderTab(tab, ctx) {
   }
 
   const sections = tab.sections || [];
+  const disclosures = [];
+
   sections.forEach((sectionSpec) => {
     const box = el(sectionSpec.collapsible ? 'details' : 'section', 'yp-card');
     box.dataset.ypFind = `${tab.id}:${sectionSpec.titleKey ?? ''}`;
+    let target = box;
     if (sectionSpec.collapsible) {
+      box.classList.add('yp-card--collapsible');
       const summary = el('summary', 'yp-card__summary');
       summary.append(el('span', 'yp-card__title', label(sectionSpec.titleKey)));
-      summary.append(iconNode('chevronDown', 20));
-      box.append(summary);
+      const chevron = el('span', 'yp-card__chevron');
+      chevron.append(iconNode('chevronDown', 20));
+      summary.append(chevron);
+      target = el('div', 'yp-card__body');
+      box.append(summary, target);
+      box.open = sectionSpec.open === true;
+      const disclosure = animateDisclosure(box, target, summary, {
+        onOpen: ({ instant }) => closeOpenSiblings(disclosures, box, { instant }),
+      });
+      // Search closes the siblings synchronously before it scrolls to a hit.
+      box.ypDisclosure = disclosure;
+      disclosures.push(disclosure);
     } else if (sectionSpec.titleKey) {
-      box.append(el('h4', 'yp-card__title', t(sectionSpec.titleKey)));
+      box.append(el('h4', 'yp-card__title', label(sectionSpec.titleKey)));
     }
-    if (sectionSpec.descKey) box.append(el('p', 'yp-card__desc', t(sectionSpec.descKey)));
-    for (const spec of sectionSpec.controls || []) append(box, spec);
+    if (sectionSpec.descKey) target.append(el('p', 'yp-card__desc', label(sectionSpec.descKey)));
+    for (const spec of sectionSpec.controls || []) append(target, spec);
     if (sectionSpec.showIf) visibility.push({ node: box, spec: sectionSpec });
     root.append(box);
   });

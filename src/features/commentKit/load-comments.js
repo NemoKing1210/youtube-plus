@@ -4,6 +4,11 @@ const END_POLLS = 4;
 const LOAD_ATTR = 'data-yp-ck-load';
 const LOAD_OFFSET = '--yp-ck-load-offset';
 
+/** Never show a larger target than the total YouTube reports for the video. */
+export function loadTargetFor(limit, total) {
+  return total > 0 && total < limit ? total : limit;
+}
+
 export function createCommentLoadPlacement() {
   let current;
 

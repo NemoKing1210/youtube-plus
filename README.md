@@ -44,10 +44,16 @@ Open a group in **Settings → Interface** to choose which elements to hide.
 Changes preview on the page as you make them; **Save** keeps them and
 **Cancel** restores the saved settings.
 
-- **Sidebar**: Shorts, Premium / Music / Kids / Storefront, Home,
-  Subscriptions, History, Playlists, Watch Later, Liked videos, Downloads,
-  Explore (including Trending, Music and Shopping), the "More from YouTube"
-  section and the footer. The YouTube Plus guide row has its own toggle.
+- **Header**: the top bar on every page. Hide the menu button, YouTube logo,
+  country code, search box, voice search, AI assistant button, Create,
+  notifications or your profile picture. The left side, search area and right
+  side each have a master switch that hides the whole cluster.
+- **Sidebar**: the guide in its real order — **Top of the guide** (Home,
+  Shorts, Subscriptions), **You** (History, Playlists, Watch later, Liked
+  videos, Downloads), **Explore**, **More from YouTube** (YouTube Premium,
+  YouTube Music, YouTube Kids, Store) and **Footer**. Each group has a master
+  switch that hides the whole block, and every entry keeps its own switch.
+  The YouTube Plus guide row has its own toggle.
 - **Home**: Shorts shelves and Shorts cards (on by default; this rule is
   global, so it also hides Shorts results in Search), posts, live, upcoming,
   watched videos, mixes and the filter chips.
@@ -64,7 +70,12 @@ Hover a switch to isolate its effect: the rule is lifted and its targets are
 outlined on the page. With live preview, every edit is already visible. Each
 group also opens with a miniature of the page part it changes: elements hidden
 by an enabled rule are ghosted, and hovering a switch outlines them in the
-example.
+example. The miniature stays pinned to the top of its group while its switches
+scroll, and collapsible groups animate open and closed while opening one
+closes the one you had open; the expanded group is marked by an accent outline
+while its background stays the same (reduced motion turns the animation off).
+Every hiding rule carries a one-line description, and each sidebar group can
+be hidden at once or entry by entry.
 
 #### Layout
 
@@ -158,7 +169,9 @@ re-rendering.
 You can stop loading from the panel and change the target in settings.
 Set it to 0 for manual loading. The panel keeps its open or closed state when
 you move to another video and when you reload the page. The Comments
-button is a watch-page opener; channel pages never show it.
+button is a watch-page opener; channel pages never show it, and live streams
+keep both the button and the panel off the page because their discussion
+lives in chat.
 
 In **Settings → Comments → Comments in the player**, turn automatic comment
 cards on or off or set their position, display duration, maximum count and
@@ -251,9 +264,12 @@ rejected, as are empty and duplicate entries.
 - Drag the panel's left edge, or focus it and use Left/Right/Home/End, to
   resize it between 340 and 800 px. It opens at 640 px, and the width is
   remembered across sessions. Below 400 px the tab rail collapses to icons.
+- The panel reopens on the tab you used last, even after a reload. Opening it
+  from the Comments panel still jumps straight to the Comments tab.
 - Styled to match YouTube in light and dark themes, with a vertical tab rail
   and a sliding active marker. Navigate tabs with the arrow keys or focus
-  search with `/`.
+  search with `/`. Every setting row lights up with a soft accent wash on
+  hover, on every tab.
 - Search across every setting and card description, including tabs you have
   not opened; an empty result shows a hint and a one-click **Clear search**
 - The General tab opens with a live example of the settings entry, the
@@ -261,6 +277,9 @@ rejected, as are empty and duplicate entries.
   drafted language, so you can see the interface language before saving.
 - Backup tab: download or copy the **saved** settings as JSON — never the
   previewed draft — then restore from a file or pasted text
+- Updates tab: the highlights of each release, newest first, with the full
+  changelog one click away. A dot on the tab marks a release you have not
+  opened yet
 - About tab: version, repository, licence
 - English, Russian, Chinese, Spanish, Portuguese, German, French and Japanese
 

@@ -6,11 +6,16 @@ import { interfaceTab } from '../src/features/interface/settings.js';
 import { playerTab } from '../src/features/player/settings.js';
 import { shortsSection } from '../src/features/shorts/settings.js';
 
+const flatten = (controls) =>
+  (controls || []).flatMap((control) =>
+    control.type === 'group' ? flatten(control.controls) : [control],
+  );
+
 const byPath = (sections, path) =>
-  sections.flatMap((section) => section.controls).find((control) => control.path === path);
+  sections.flatMap((section) => flatten(section.controls)).find((control) => control.path === path);
 
 const pathControls = (sections) =>
-  sections.flatMap((section) => section.controls).filter((control) => control.path);
+  sections.flatMap((section) => flatten(section.controls)).filter((control) => control.path);
 
 function assertPreviewBoard(sections, titleKey) {
   const preview = sections[0];
@@ -67,7 +72,7 @@ test('every Interface rule group starts with its own preview board', () => {
     assert.equal(group.controls[0]?.type, 'custom', `${group.titleKey} needs a preview first`);
     assert.equal(typeof group.controls[0].render, 'function');
     assert.ok(group.descKey, `${group.titleKey} needs a card description`);
-    const rules = group.controls.slice(1).filter((control) => control.ruleId);
+    const rules = flatten(group.controls).filter((control) => control.ruleId);
     assert.ok(rules.length, `${group.titleKey} needs rule switches`);
     for (const control of rules) {
       assert.equal(control.sampleId, control.ruleId, `${control.path} needs a preview sample`);

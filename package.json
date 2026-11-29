@@ -1,6 +1,7 @@
 {
   "name": "youtube-plus",
-  "version": "0.16.0",
+  "version": "0.18.0",
+
   "private": true,
   "type": "module",
   "description": "Userscript that adds interface clean-up and player improvements to YouTube",

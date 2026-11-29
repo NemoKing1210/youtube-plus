@@ -1,4 +1,6 @@
-import { SCRIPT_NAME, SCRIPT_VERSION, SETTINGS_DOCK_KEY } from '../../core/constants.js';
+import {
+  SCRIPT_NAME, SCRIPT_VERSION, SETTINGS_DOCK_KEY, SETTINGS_TAB_KEY,
+} from '../../core/constants.js';
 import { emit, on } from '../../core/bus.js';
 import { getFeatures } from '../../core/features.js';
 import {
@@ -14,6 +16,7 @@ import { attachRipple } from '../../ui/ripple.js';
 import { showToast } from '../../ui/toast.js';
 import { debounce, el } from '../../utils/dom.js';
 import { withAllowedAuthor } from '../commentFilter/filter.js';
+import { resolveActiveTab } from './active-tab.js';
 import { confirmDialog } from './confirm.js';
 import {
   clampDockWidth,
@@ -40,7 +43,7 @@ import { buildIndex, highlight, searchIndex, tokenize } from './search.js';
  * Structure: header, a vertical tab rail (icons + labels) and a content column
  * with the active tab title, search, the lazily rendered tab body and the
  * Reset / Cancel / Save footer. The left edge is a drag handle that resizes and
- * remembers the rail width.
+ * remembers the rail width, and the panel reopens on the tab last looked at.
  */
 
 const ROOT_ID = 'yp-settings-root';
@@ -191,13 +194,42 @@ function tabButton(tab, active) {
   if (active) button.setAttribute('aria-current', 'true');
   button.setAttribute('aria-controls', `yp-panel-${tab.id}`);
   button.tabIndex = active ? 0 : -1;
-  button.title = t(tab.titleKey);
 
   const glyph = el('span', 'yp-settings__tab-icon');
   glyph.append(iconNode(tab.icon || 'settings', 20));
   button.append(glyph, el('span', 'yp-settings__tab-label', t(tab.titleKey)));
   if (tab.badge) button.append(el('span', 'yp-settings__badge'));
+  applyNavBadge(button, tab);
   return button;
+}
+
+/**
+ * A tab may declare `navBadge()` returning a short translated label while it
+ * has something the user has not seen (the Updates tab does). The dot sits on
+ * the tab icon, so it works in the compact rail too, and the label joins the
+ * tooltip for screen readers.
+ */
+function applyNavBadge(button, tab) {
+  const badge = typeof tab.navBadge === 'function' ? tab.navBadge() || '' : '';
+  button.title = badge ? `${t(tab.titleKey)} · ${badge}` : t(tab.titleKey);
+  const glyph = button.querySelector('.yp-settings__tab-icon');
+  let dot = glyph?.querySelector('.yp-settings__tab-dot');
+  if (badge && !dot && glyph) {
+    dot = el('span', 'yp-settings__tab-dot');
+    dot.setAttribute('aria-hidden', 'true');
+    glyph.appendChild(dot);
+  } else if (!badge) {
+    dot?.remove();
+  }
+}
+
+/** Re-read every tab's badge (opening a tab may have marked it as seen). */
+function syncNavBadges() {
+  if (!state) return;
+  for (const button of state.strip.querySelectorAll('[data-yp-tab]')) {
+    const tab = state.tabs.find((candidate) => candidate.id === button.dataset.ypTab);
+    if (tab) applyNavBadge(button, tab);
+  }
 }
 
 /** Fill every tab badge from the draft, and the active tab's content-head badge. */
@@ -279,6 +311,8 @@ function moveInk() {
 function activateTab(tabId) {
   const tab = state.tabs.find((candidate) => candidate.id === tabId);
   if (!tab) return;
+  // Remember the page the user last looked at, so the next open returns there.
+  if (state.active !== tabId) setValue(SETTINGS_TAB_KEY, tabId);
   state.active = tabId;
   ensurePanel(tab);
 
@@ -297,6 +331,9 @@ function activateTab(tabId) {
   moveInk();
   state.body.scrollTop = 0;
   updateHeader();
+  // Rendering a tab may have consumed its badge (the Updates tab marks the
+  // release as seen), so the rail is refreshed after the panel exists.
+  syncNavBadges();
   state.strip
     .querySelector('.yp-settings__tab.is-active')
     ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
@@ -433,7 +470,17 @@ function jumpTo(entry) {
   let node = pick(entry.id);
   if (node && visible(node)) {
     const group = node.closest('details.yp-card');
-    if (group) group.open = true;
+    if (group) {
+      // The renderer treats the tab's sections as an accordion. Close the open
+      // siblings now — not on the queued `toggle` event — so the layout is
+      // final before `scrollIntoView` computes where to stop.
+      for (const peer of group.parentElement.querySelectorAll('details.yp-card[open]')) {
+        if (peer === group) continue;
+        if (peer.ypDisclosure) peer.ypDisclosure.close({ instant: true });
+        else peer.open = false;
+      }
+      group.open = true;
+    }
     node.querySelector('input, select, textarea, button, a[href]')?.focus({ preventScroll: true });
   } else {
     const section = entry.sectionId ? pick(entry.sectionId) : null;
@@ -844,7 +891,11 @@ export function openSettings(tabId) {
 
   const tabs = collectTabs();
   if (!tabs.length) return;
-  const active = tabs.some((tab) => tab.id === wanted) ? wanted : tabs[0].id;
+  // An explicit tab (e.g. from the Comments panel) wins, then the tab that was
+  // open last time, then the first one. Opening a tab also remembers it.
+  const active = resolveActiveTab(tabs, wanted, getValue(SETTINGS_TAB_KEY, ''));
+  if (!active) return;
+  setValue(SETTINGS_TAB_KEY, active);
   const ui = buildPanel(tabs, active);
   const remembered = clampDockWidth(getValue(SETTINGS_DOCK_KEY, DOCK_DEFAULT), layoutWidth());
   const baseline = snapshotSettings();

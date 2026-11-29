@@ -25,6 +25,7 @@ const NAMESPACES = [
   'general',
   'about',
   'backup',
+  'updates',
   'nav',
   'menu',
   'common',
@@ -94,6 +95,10 @@ async function dynamicKeys() {
       const key = rules.ruleLabelKey(rule);
       keys.add(key);
       if (rule.hint) keys.add(`${key}Hint`);
+    }
+    for (const group of rules.NAV_GROUPS) {
+      keys.add(rules.navGroupTitleKey(group));
+      keys.add(rules.navGroupDescKey(group));
     }
   }
   for (const rule of COMMENT_FILTER_RULES) {

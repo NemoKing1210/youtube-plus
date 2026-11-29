@@ -9,10 +9,17 @@ import { commentFilterTab } from '../src/features/commentFilter/settings.js';
 import { aboutTab } from '../src/features/settings/tabs/about.js';
 import { ICON_NAMES } from '../src/ui/icons.js';
 import { buildIndex } from '../src/features/settings/search.js';
-import { RULES, ruleId } from '../src/features/interface/rules.js';
+import { closeOpenSiblings } from '../src/features/settings/renderer.js';
+import { NAV_GROUPS, RULES, navGroupTitleKey, ruleId } from '../src/features/interface/rules.js';
 import en from '../src/i18n/locales/en.js';
 
 const tabs = [generalTab(), interfaceTab(), dislikesTab(), playerTab(), commentKitTab(), commentFilterTab(), aboutTab];
+
+/** Flatten nested `group` controls into the switches and fields they contain. */
+const flatten = (controls) =>
+  (controls || []).flatMap((control) =>
+    control.type === 'group' ? flatten(control.controls) : [control],
+  );
 
 test('Interface places page settings together and exposes every hide rule once', () => {
   const sections = interfaceTab().sections;
@@ -28,10 +35,44 @@ test('Interface places page settings together and exposes every hide rule once',
   ]) {
     const section = sections.find((item) => item.titleKey === titleKey);
     assert.equal(section?.collapsible, true, titleKey);
-    for (const path of paths) assert.ok(section.controls.some((control) => control.path === path), path);
+    const controls = flatten(section.controls);
+    for (const path of paths) assert.ok(controls.some((control) => control.path === path), path);
   }
-  const ruleIds = sections.flatMap(({ controls }) => controls.map((control) => control.ruleId).filter(Boolean));
-  assert.deepEqual(ruleIds.sort(), RULES.map(ruleId).sort());
+  const ruleIds = flatten(sections.flatMap(({ controls }) => controls))
+    .map((control) => control.ruleId)
+    .filter(Boolean);
+  assert.deepEqual(
+    ruleIds.sort(),
+    RULES.filter((rule) => !rule.masterOnly).map(ruleId).sort(),
+  );
+});
+
+test('the Header group follows Clean-up and precedes the Sidebar', () => {
+  const sections = interfaceTab().sections;
+  const header = sections.findIndex(({ titleKey }) => titleKey === 'interface.group.header');
+  const nav = sections.findIndex(({ titleKey }) => titleKey === 'interface.group.nav');
+  assert.ok(header > 0, 'Header section');
+  assert.ok(header < nav, 'Header comes before the Sidebar');
+});
+
+test('the Sidebar block mirrors the guide with a master switch per section', () => {
+  const nav = interfaceTab().sections.find(({ titleKey }) => titleKey === 'interface.group.nav');
+  assert.equal(nav.open, true, 'the guide is open by default');
+  const groups = nav.controls.filter((control) => control.type === 'group');
+  assert.deepEqual(
+    groups.map((group) => group.titleKey),
+    NAV_GROUPS.map(navGroupTitleKey),
+  );
+  for (const group of groups) {
+    assert.ok(group.descKey, `${group.titleKey} needs a description`);
+    const switches = flatten(group.controls).filter((control) => control.path);
+    assert.ok(switches.length, `${group.titleKey} needs switches`);
+    if (group.master) {
+      for (const control of switches) assert.ok(group.master.paths.includes(control.path));
+      const sectionRule = NAV_GROUPS.find((item) => navGroupTitleKey(item) === group.titleKey).section;
+      if (sectionRule) assert.ok(group.master.paths.includes(`nav.${sectionRule}`));
+    }
+  }
 });
 
 test('Interface search distinguishes the three feature switches and their groups', () => {
@@ -68,6 +109,43 @@ test('tab ids, titles and icons', () => {
   }
 });
 
+test('expanding a section closes the open ones beside it and leaves other parents alone', () => {
+  const parent = {};
+  const elsewhere = {};
+  const make = (parentElement, open) => {
+    const entry = {
+      open,
+      closed: false,
+      closedWith: null,
+      box: { parentElement },
+      isOpen: () => entry.open,
+      close: (options) => {
+        entry.closed = true;
+        entry.closedWith = options ?? {};
+        entry.open = false;
+      },
+    };
+    return entry;
+  };
+  const first = make(parent, true);
+  const second = make(parent, true);
+  const third = make(parent, false);
+  const foreign = make(elsewhere, true);
+  const disclosures = [first, second, third, foreign];
+
+  closeOpenSiblings(disclosures, second.box);
+
+  assert.equal(first.closed, true, 'the other open section closes');
+  assert.equal(second.closed, false, 'the section being opened stays open');
+  assert.equal(third.closed, false, 'an already closed section is untouched');
+  assert.equal(foreign.closed, false, 'a section under another parent is untouched');
+  assert.deepEqual(first.closedWith, { instant: false });
+
+  const fourth = make(parent, true);
+  closeOpenSiblings([fourth], second.box, { instant: true });
+  assert.deepEqual(fourth.closedWith, { instant: true }, 'search closes instantly');
+});
+
 test('spec tabs have titled sections and unique control paths', () => {
   for (const tab of tabs) {
     if (!tab.sections) continue; // custom render() tabs
@@ -75,7 +153,7 @@ test('spec tabs have titled sections and unique control paths', () => {
     for (const section of tab.sections) {
       assert.ok(section.titleKey in en, `${tab.id} section`);
       if (section.descKey) assert.ok(section.descKey in en, `${tab.id} ${section.descKey}`);
-      for (const control of section.controls || []) {
+      for (const control of flatten(section.controls)) {
         if (control.hintKey) assert.ok(control.hintKey in en, control.hintKey);
         if (control.path) paths.push(`${control.featureId ?? tab.id}:${control.path}`);
       }

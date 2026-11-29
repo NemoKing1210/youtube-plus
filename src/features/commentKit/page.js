@@ -7,11 +7,12 @@ import { debounce, isOwnNode } from '../../utils/dom.js';
 import { getFilterAction, getFilterRevision, isFilterActive } from '../commentFilter/filter.js';
 import { openSettings } from '../settings/panel.js';
 import { createCommentsView } from './comments-view.js';
-import { commentLoadNode, commentSection, extractComments, nativeReplyTarget } from './extract.js';
-import { createCommentLoader, createCommentLoadPlacement } from './load-comments.js';
+import { commentLoadNode, commentSection, commentTotal, extractComments, nativeReplyTarget } from './extract.js';
+import { createCommentLoader, createCommentLoadPlacement, loadTargetFor } from './load-comments.js';
 import { createPanel, createToggle } from './panel.js';
 import { panelHeightFor } from './panel-height.js';
 import { isPlayerFullscreen } from './fullscreen.js';
+import { isLiveStream } from './live.js';
 import { createPlayerOverlays } from './player-overlays.js';
 import { createReplyThreads } from './reply-threads.js';
 import { indexReplies } from './results.js';
@@ -129,6 +130,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   function syncPanel() {
     if (!panel) return;
+    // The header count renders after the section, so resolve the shown target
+    // here instead of freezing it when loading starts.
+    const target = loadingTarget > 0 ? loadTargetFor(loadingTarget, commentTotal(section)) : 0;
+    const count = target > 0 ? Math.min(commentNodes.size, target) : commentNodes.size;
     panel.update({
       settings, watch, comments, commentNodes, duration, segments, canOpenTranscript,
       repliesByParent, replyRevision,
@@ -136,7 +141,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       filterActive: isFilterActive('panel'),
       video: watch ? page.querySelector(SEL.player)?.querySelector('video') : null,
       commentsAvailable: Boolean(section), canLoadComments: Boolean(loadState().targetNode),
-      loading: loadingTarget > 0, loadingTarget, loadingCount: commentNodes.size, loadStalled, commentError,
+      loading: loadingTarget > 0, loadingTarget: target, loadingCount: count, loadStalled, commentError,
     });
   }
 
@@ -338,16 +343,20 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   function syncChrome() {
     const player = watch ? page.querySelector(SEL.player) : null;
+    const video = player?.querySelector('video');
     // Fullscreen belongs to the video: the panel and its opener stay hidden
     // instead of floating over the player.
-    const fullscreen = watch && isPlayerFullscreen({ player, video: player?.querySelector('video') });
+    const fullscreen = watch && isPlayerFullscreen({ player, video });
+    // Live streams discuss in chat: YouTube shows no comment list for the
+    // panel to read, so neither the opener nor the panel belongs on the page.
+    const live = watch && isLiveStream({ page, player, video });
     const nativeHeader = section?.querySelector(COMMENT_HEADER) || section?.querySelector('#header') || section;
     const headerVisible = sectionVisible && visible(nativeHeader);
     // The panel is a watch-page feature: channel pages must never get the
     // opener, not even next to a post's comments section.
-    const sort = watch && headerVisible
+    const sort = watch && !live && headerVisible
       && [...nativeHeader.querySelectorAll(COMMENT_SORT)].find(visible);
-    const anchor = watch ? headerVisible ? nativeHeader
+    const anchor = watch && !live ? headerVisible ? nativeHeader
       : [...page.querySelectorAll(WATCH_HEADER)].find(visible) || page : null;
     const placeable = Boolean(sort || anchor);
     if (!placeable) {

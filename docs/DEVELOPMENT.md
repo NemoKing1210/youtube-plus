@@ -71,10 +71,37 @@ focuses the control. Disable element hiding and confirm Layout and Shorts can
 still be configured. Toggle conditional controls, then confirm Reset previews
 the defaults and Save persists them.
 
+Point at rows in every tab — including Backup, About, the nested groups and
+the page-specific Interface blocks — and confirm each shows the same soft
+accent wash, fading in and out without moving the row. The row a live preview
+explains stays lit while its control is hovered or focused.
+
+In **Interface → Header**, confirm the miniature follows the masthead order
+(menu, logo, country on the left; search, voice and AI in the middle; Create,
+notifications and avatar on the right). Toggle each rule on live YouTube and
+confirm only that element disappears; the Create switch must not hide the
+signed-out Sign in button. The three cluster masters show a mixed state when
+only some of their switches are on. Repeat in light and dark, and at the
+narrowest rail width where the miniature still fits on one row.
+
+In **Interface → Sidebar**, confirm the groups follow the real guide (Top of
+the guide, You, Explore, More from YouTube, Footer) and that a group master
+hides the whole block while each entry keeps its own switch; an edited group
+shows the mixed state. Scroll a group and confirm its miniature stays pinned
+at the top of the card (the Sidebar miniature keeps its own scroll). Close and
+open a group and confirm the body animates and the chevron turns, that the
+open section carries a primary outline and accent edge without a different
+background, and that opening a second group closes the first. Repeat with
+reduced motion enabled and confirm both are instant.
+
 Resize the rail by dragging its left edge and with Left/Right/Home/End: widths
 340, 640 and 800, windows 1024, 1280, 1366 and 1920. Confirm the width survives
 a reload, the rail switches to icons below 400 px, and the page never scrolls
 horizontally. Open and close rapidly and confirm only one rail exists.
+Switch tabs, close the panel and reopen it from the gear, the guide row and
+`Ctrl+M`, then reload: it returns to the tab you used last. Open it from the
+Comments panel and confirm it jumps to the Comments tab even when another tab
+was remembered.
 Navigate with the SPA (home, search, a video, Shorts) while the panel is open
 and confirm it stays and the page stays shifted. On live YouTube with audio
 muted, check watch (default and theater), home and search: the masthead, the

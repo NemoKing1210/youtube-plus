@@ -75,9 +75,46 @@ test('a previewed rule is returned even when it is off', () => {
   assert.deepEqual(previewSelectors, ['ytd-comments#comments']);
 });
 
+const headerAll = {
+  menu: true,
+  logo: true,
+  country: true,
+  search: true,
+  voice: true,
+  ai: true,
+  create: true,
+  notifications: true,
+  avatar: true,
+};
+
+test('header rules target the masthead and stay off by default', () => {
+  assert.doesNotMatch(buildInterfaceCss(RULES, config()).css, /ytd-masthead/);
+
+  const { css } = buildInterfaceCss(RULES, config({ header: headerAll }));
+  assert.match(css, /ytd-masthead #guide-button/);
+  assert.match(css, /ytd-masthead a#logo/);
+  assert.match(css, /ytd-masthead #country-code/);
+  assert.match(css, /ytd-masthead yt-searchbox/);
+  assert.match(css, /ytd-masthead ytd-searchbox/);
+  assert.match(css, /ytd-masthead #search-button-narrow/);
+  assert.match(css, /ytd-masthead #voice-search-button/);
+  assert.match(css, /ytd-masthead #ai-companion-button/);
+  assert.match(css, /ytd-masthead #end #buttons > ytd-button-renderer:not\(:has\(a\[href\*="accounts\.google\.com"\]\)\)/);
+  assert.match(css, /ytd-masthead ytd-notification-topbar-button-renderer/);
+  assert.match(css, /ytd-masthead #avatar-btn/);
+});
+
+test('the Create rule never matches the logged-out Sign in button', () => {
+  const create = RULES.find((rule) => ruleId(rule) === 'header.create');
+  assert.ok(create.css.some((selector) => selector.includes('accounts.google.com')));
+});
+
 const navAll = {
   shorts: true,
   premium: true,
+  youtubeMusic: true,
+  youtubeKids: true,
+  storefront: true,
   home: true,
   subscriptions: true,
   history: true,
@@ -85,6 +122,7 @@ const navAll = {
   watchLater: true,
   liked: true,
   downloads: true,
+  youSection: true,
   explore: true,
   moreFromYouTube: true,
   footer: true,
@@ -107,7 +145,21 @@ test('guide rules match by href instead of localized titles', () => {
   assert.match(css, /a#endpoint\[href="\/feed\/history"\]/);
   assert.match(css, /a#endpoint\[href\*="list=WL"\]/);
   assert.match(css, /a#endpoint\[href\*="list=LL"\]/);
+  assert.match(css, /a#endpoint\[href="\/premium"\]/);
+  assert.match(css, /a#endpoint\[href\^="https:\/\/music\.youtube\.com"\]/);
+  assert.match(css, /a#endpoint\[href\^="https:\/\/www\.youtubekids\.com"\]/);
+  assert.match(css, /a#endpoint\[href\^="\/feed\/storefront"\]/);
+  assert.match(css, /ytd-guide-section-renderer:has\(a#endpoint\[href="\/feed\/history"\]\)/);
   assert.match(css, /ytd-guide-renderer #footer/);
+});
+
+test('the More from YouTube group can hide its header separately from its links', () => {
+  const onlyHeader = config({
+    nav: { ...navAll, premium: false, youtubeMusic: false, youtubeKids: false, storefront: false },
+  });
+  const { css } = buildInterfaceCss(RULES, onlyHeader);
+  assert.match(css, /ytd-guide-section-renderer:has\(a#endpoint\[href="\/premium"\]\)/);
+  assert.doesNotMatch(css, /a#endpoint\[href="\/premium"\]\{display:none/);
 });
 
 test('the desktop Shorts guide entry can be hidden when it has no href', () => {

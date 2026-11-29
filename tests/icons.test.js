@@ -7,3 +7,9 @@ test('settings and tab icons exist', () => {
     assert.ok(ICON_NAMES.includes(name), name);
   }
 });
+
+test('header preview icons exist', () => {
+  for (const name of ['menu', 'bell', 'microphone', 'plus']) {
+    assert.ok(ICON_NAMES.includes(name), name);
+  }
+});
