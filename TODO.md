@@ -366,6 +366,288 @@ _None._
 
 ## Done
 
+### YP-T-061 — Add a Header group to Interface settings
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** interface
+- **Depends on:** —
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Let people declutter YouTube's masthead from **Settings →
+  Interface**. Add a **Header** group with a live miniature and a switch for
+  each top-bar element: menu button, logo, country code, search box, voice
+  search, AI assistant button, Create, notifications and profile picture.
+- **Plan:**
+  1. `src/features/interface/rules.js`: add the `header` group and nine rules.
+     Use stable element ids and tags (`#guide-button`, `a#logo`, `#country-code`,
+     `yt-searchbox`/`ytd-searchbox`, `#voice-search-button`,
+     `#ai-companion-button`, the right-cluster Create button,
+     `ytd-notification-topbar-button-renderer`, `#avatar-btn`) and mark the AI
+     button experimental. The Create selectors must exclude the logged-out
+     Sign in anchor (`accounts.google.com`).
+  2. `src/features/interface/settings.js`: add a collapsible **Header** card
+     between Clean-up and Sidebar, with the preview first and three nested
+     groups (left side, search area, right side) whose masters toggle every
+     path in the cluster.
+  3. `src/features/interface/settings-preview.js`: draw a miniature masthead
+     and register each element, so the existing ghosting and hover outlines
+     work unchanged.
+  4. `src/ui/icons.js` and `src/styles/settings.css`: add menu, bell,
+     microphone and plus icons plus the masthead board styles, with compact
+     behaviour at rail widths and no motion dependency.
+  5. Locales: all eight languages get the group, cluster, rule and hint
+     strings, and `updates.v0160.header` joins the 0.16.0 highlights.
+  6. Tests: extend `interface-rules`, `interface-css`, `settings-tabs`,
+     `settings-css` and `icons` coverage.
+  7. Docs: README Interface list, CHANGELOG Added, ARCHITECTURE header note and
+     the manual DEVELOPMENT checklist. Keep version 0.16.0 with the unreleased
+     batch, rebuild the artifacts.
+- **Acceptance criteria:**
+  - [x] Interface shows a Header group with a live masthead preview and nine
+        switches grouped as left side, search area and right side.
+  - [x] Enabling a switch hides exactly that element on the live header; the
+        Create rule never hides the logged-out Sign in button.
+  - [x] The preview ghosts enabled elements and outlines the hovered switch's
+        target, following the draft before save.
+  - [x] All strings exist in en, ru, zh, es, pt, de, fr and ja.
+  - [x] `npm test && npm run ci` passes and the artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; `node dev/interface-settings-qa.mjs`
+  with the new group, its 12 switches and the cluster master states in its
+  expected list; harness screenshots of the opened Header group in light and
+  dark; a live YouTube check of each selector, signed in and signed out.
+- **Result:** the Interface tab opens with **Заголовок / Header** between
+  Clean-up and Sidebar. The preview is one miniature masthead (menu, logo and
+  country; search, voice and AI; Create, bell and avatar). Nine rules map to
+  `#guide-button`, `a#logo`, `#country-code`, `yt-searchbox`/`ytd-searchbox`,
+  `#voice-search-button`, `#ai-companion-button`, the right-cluster Create
+  button, `ytd-notification-topbar-button-renderer` and the `#avatar-btn`
+  wrapper; the logo rule leaves the country code visible. The Create selectors
+  exclude the `accounts.google.com` Sign in anchor, and all header rules stay
+  off by default. Live checks on signed-in and signed-out YouTube hid every
+  targeted element and left Sign in visible. The QA harness verifies the
+  preview rows, ghosting, the three cluster masters (including the mixed
+  state) and both themes.
+
+### YP-T-060 — Fade the hover wash in on every settings row
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** settings
+- **Depends on:** —
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** The soft accent wash on a setting row only appeared for controls a
+  live preview explains. Show it on every row of every tab, and make the fade
+  in and out smoother.
+- **Plan:**
+  1. `src/styles/settings.css`: reveal `.yp-row::before` on `:hover` as well as
+     `.is-sample-source`, and lengthen the opacity transition from the fast
+     token to the standard one. Add the pseudo-element to the reduced-motion
+     override.
+  2. Tests: `tests/settings-css.test.js` guards the hover reveal, the
+     transition duration and the reduced-motion override.
+  3. Docs: README, `docs/DEVELOPMENT.md`, CHANGELOG.
+- **Acceptance criteria:**
+  - [x] Every settings row on every tab lights up on hover, including nested
+        Interface groups, Backup and About.
+  - [x] The wash fades in and out smoothly and never moves the row.
+  - [x] Reduced motion removes the fade.
+  - [x] `npm test` and `npm run ci` pass and the artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; headless check of hover on
+  General, Interface (nested), Backup and About in both themes.
+- **Result:** the hover selector shares the `.is-sample-source` rule, the
+  transition runs at `--yp-duration` and the reduced-motion block disables it;
+  `tests/settings-css.test.js` covers all three. Version stays 0.16.0 with the
+  rest of the unreleased batch.
+
+### YP-T-059 — Highlight the expanded settings section
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** settings
+- **Depends on:** YP-T-058
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** With an accordion, the open section has to be obvious at a glance.
+  Mark it distinctly from the closed cards without breaking either theme.
+- **Plan:**
+  1. `src/styles/settings.css`: an open `.yp-card--collapsible` gets a primary
+     border, a soft outer ring and an absolute inline-start accent bar. The
+     card surface and the header keep their normal fill, and the title keeps
+     its normal colour. The outline transition follows the tokens and is
+     disabled with reduced motion.
+  2. Tests: `tests/settings-css.test.js` guards the outline, the accent bar,
+     the unchanged background and the reduced-motion override.
+  3. Docs: README, `docs/DEVELOPMENT.md`, CHANGELOG.
+- **Acceptance criteria:**
+  - [x] The expanded section is visibly different from the closed ones.
+  - [x] Only the outline changes; the card and header backgrounds stay as
+        they are in a closed card.
+  - [x] The highlight uses the theme tokens and reads correctly in light and
+        dark themes.
+  - [x] Reduced motion removes the colour transition.
+  - [x] `npm test` and `npm run ci` pass and the artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; headless screenshots of the
+  Interface tab in both themes with the Sidebar expanded.
+- **Result:** the open card shows a primary border, a 1 px outer ring and a
+  3 px accent bar while its fill stays unchanged; `tests/settings-css.test.js`
+  covers it and the muted headless QA screenshots confirm both themes.
+  Version stays 0.16.0 with the rest of the unreleased batch.
+
+### YP-T-058 — Close the previous section when another one opens
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** settings
+- **Depends on:** YP-T-057
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Settings sections should behave as an accordion: expanding one
+  collapses the one that was open, so only one section per tab is open at a
+  time and long tabs stay short.
+- **Plan:**
+  1. `src/features/settings/renderer.js`: `animateDisclosure` returns a
+     controller (`close`, `isOpen`) and reports every expansion through
+     `onOpen`, including a programmatic `open = true` from search.
+  2. Add the pure `closeOpenSiblings(disclosures, box)` helper: it closes the
+     other open disclosures under the same parent and leaves other tabs and
+     nested parents alone.
+  3. Wire it into the section loop so an opened card closes its open siblings
+     with the usual animation.
+  4. Tests: `tests/settings-tabs.test.js` covers the helper and the parent
+     scoping.
+  5. Docs: README, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, CHANGELOG.
+- **Acceptance criteria:**
+  - [x] Opening a section closes the open section beside it.
+  - [x] The closing section uses the same animation, and reduced motion makes
+        both changes instant.
+  - [x] A section opened by search closes the previously open one too.
+  - [x] Sections under another parent or tab are not affected.
+  - [x] `npm test` and `npm run ci` pass and the artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; open the Interface tab and
+  switch between groups by mouse, Enter and Space, then repeat with reduced
+  motion and from a closed-group search hit.
+- **Result:** `closeOpenSiblings` is exported and covered by a unit test;
+  `npm test` passes and the artifacts are rebuilt. The unreleased 0.16.0
+  batch still carries the version bump, so it stays at 0.16.0.
+
+### YP-T-057 — Rework the Interface tab: grouped sidebar, descriptions, sticky previews, animated sections
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** interface
+- **Depends on:** YP-T-050
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Make the Interface tab easier to scan and operate: subgroup the
+  switches inside a group, describe every rule, pin each group's miniature to
+  the top of its card, and mirror the real guide in the Sidebar block with a
+  master switch per section. Collapsible sections animate everywhere in the
+  settings.
+- **Plan:**
+  1. `src/features/interface/rules.js`: export `NAV_GROUPS` as the single
+     source of the guide order and split Premium, YouTube Music, YouTube Kids
+     and Storefront into separate rules; mark section rules `masterOnly` so the
+     page list keeps only the entries with their own switch.
+  2. `src/features/settings/renderer.js`: render `group` specs as
+     `.yp-subgroup` with a `master.paths` switch whose checked state is derived
+     (checked / mixed / off) and which writes every path; register control
+     bindings so all controls resync from the draft after any write. Animate
+     collapsible cards with a height transition that respects reduced motion.
+  3. `src/features/interface/settings.js`: build the Sidebar groups from
+     `NAV_GROUPS`, one master per group, preview first, and a description on
+     every rule.
+  4. `src/features/interface/settings-preview.js`: walk `NAV_GROUPS` so the
+     miniature shows the same sections and registers a sample per entry and
+     per section header.
+  5. `src/features/settings/search.js`: index nested group controls and their
+     group descriptions.
+  6. `src/styles/settings.css`: sticky `.yp-rule-demo-wrap` (with a scroll cap
+     for the Sidebar miniature), `.yp-subgroup*`, the indeterminate switch
+     dash, the animated summary and chevron, and reduced-motion overrides.
+  7. All eight locales: group titles and descriptions, new guide labels and
+     hints, a description on every rule and `interface.custom.enabledHint`.
+  8. Tests: rules, Interface CSS, tab exposure, previews, nested search and
+     the settings CSS guards.
+  9. Docs: README Interface and settings sections, `docs/ARCHITECTURE.md`,
+     `docs/DEVELOPMENT.md`, CHANGELOG; rebuild artifacts.
+- **Acceptance criteria:**
+  - [x] Sidebar groups follow the real guide and each has a master switch that
+        hides the whole block or the section header.
+  - [x] Every Interface rule has a one-line description in every locale.
+  - [x] Each group's miniature stays pinned while its switches scroll.
+  - [x] Collapsible settings sections animate open and closed and turn their
+        chevron; reduced motion disables both.
+  - [x] Search finds nested controls and opens their closed group.
+  - [x] `npm test` and `npm run ci` pass and the artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; headless harness against the
+  local page (muted): group order, masters and their mixed state, sticky
+  miniature, open/close animation, nested search, save persistence and both
+  themes.
+- **Result:** `tests/settings-tabs.test.js`, `tests/interface-rules.test.js`,
+  `tests/interface-css.test.js`, `tests/settings-previews.test.js` and
+  `tests/settings-css.test.js` cover the groups, masters, descriptions and
+  styles; `npm test` passes and `npm run ci` succeeds with rebuilt artifacts.
+  The muted headless QA confirmed the guide order, group and entry hiding,
+  sticky miniatures, animated disclosures and both themes. The unreleased
+  0.16.0 batch already carries the version bump, so it stays at 0.16.0 and
+  this work is a highlight of the same release.
+
+### YP-T-056 — Add an Updates tab with release highlights
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** settings
+- **Depends on:** —
+- **Created:** 2026-11-29
+- **Completed:** 2026-11-29
+- **Goal:** Port the sibling `x-plus` Updates tab: a settings tab that lists
+  the user-visible highlights of each release, newest first, links to the full
+  changelog, and marks the tab icon with a dot while a release newer than the
+  last visit is listed.
+- **Plan:**
+  1. `src/features/settings/updates.js`: a `RELEASES` list (version, optional
+     `date` or `upcoming`, i18n item keys), newest first, plus
+     `compareVersions`, `newestVersion` (skips upcoming) and
+     `unseenReleases(seen)`.
+  2. `src/core/constants.js`: `UPDATES_SEEN_KEY = 'yp_updates_seen_v1'`.
+  3. `src/features/settings/tabs/updates.js`: render a hint, one card per
+     release (`is-latest` on the first), an upcoming chip or a localized date,
+     and a link to `CHANGELOG.md`; write the newest released version to the
+     seen key when the tab renders. Declare `navBadge()`.
+  4. `src/features/settings/panel.js`: support `navBadge()` — a dot inside the
+     tab icon and the label appended to the tab tooltip — and refresh badges
+     after a tab renders, because rendering may consume them.
+  5. `src/features/settings/index.js`: register `updatesTab` between Backup
+     and About. Add a `sparkles` icon.
+  6. `src/styles/settings.css`: `.yp-updates`, `.yp-release*` and
+     `.yp-settings__tab-dot`, following the existing tokens and reduced-motion
+     rules.
+  7. All eight locales: `updates.*` UI keys and release item keys.
+     `scripts/check-i18n.mjs`: add the `updates` namespace.
+  8. Tests: pure helpers and tab metadata in `tests/updates.test.js`; release
+     item keys exist in every locale.
+  9. Docs: README settings list, `docs/ARCHITECTURE.md`, CHANGELOG, version
+     bump (`0.16.0`), rebuild artifacts.
+- **Acceptance criteria:**
+  - [x] The settings rail has an Updates tab after Backup and before About.
+  - [x] Each release lists its highlights; the newest card is highlighted and
+        an upcoming release shows a chip instead of a date.
+  - [x] A dot appears on the Updates tab icon while a newer released version
+        is unseen, and disappears once the tab is opened.
+  - [x] The tab links to the repository changelog and respects light/dark and
+        reduced-motion settings.
+  - [x] All locales define the new keys and `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; open the dock, check the dot
+  before and after visiting Updates, and check both themes.
+- **Result:** `tests/updates.test.js` covers the version helpers, the tab
+  metadata and the per-locale item keys; `npm test` (526 tests) and
+  `npm run ci` pass, and the rebuilt artifacts carry version 0.16.0. The local
+  headless harness (muted) confirmed the tab order, the dot before and after
+  opening the tab, the three release cards, the changelog link and both
+  themes.
+
 ### YP-T-055 — Add a settings entrance to the masthead
 
 - **Status:** Done

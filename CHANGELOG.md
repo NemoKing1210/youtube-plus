@@ -8,6 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A **Header** group in Interface settings: a live miniature of the top bar and
+  a switch for the menu button, logo, country code, search box, voice search,
+  AI assistant button, Create, notifications and profile picture. The left,
+  search and right clusters each have a master switch.
+- The settings panel reopens on the tab you looked at last, even after a
+  reload; an explicit jump into a tab, such as the Comments panel's settings
+  button, still wins.
+- An **Updates** tab listing the highlights of each release, newest first, with
+  an **Upcoming** block for work in the script, a link to the full changelog
+  and a dot on the tab while a newer release has not been opened.
 - Opt-in Shorts auto-scroll with a configurable delay and a duration limit.
 - A circular countdown over finished Shorts with a button to replay the video.
 - Opt-in dislike estimates from Return YouTube Dislike for watch pages and Shorts.
@@ -36,9 +46,18 @@ All notable changes to this project are documented here. The format follows
   `Ctrl+M` keys and a notification in the configured corner, all drawn in the
   drafted language. The language section and every option now have a
   description.
+- **Interface → Sidebar** now mirrors the real guide: **Top of the guide**,
+  **You**, **Explore**, **More from YouTube** and **Footer**. Each group has a
+  master switch that hides the whole block, and every entry keeps its own
+  switch. YouTube Premium, YouTube Music, YouTube Kids and Store are hidden
+  separately.
+- Every Interface hiding rule carries a one-line description, and the sidebar
+  groups, the You block and More from YouTube also explain what they contain.
 
 ### Fixed
 
+- The Comments panel and its opener stay off live streams, where YouTube
+  shows chat instead of the comment list.
 - The Comments panel and its opener stay out of fullscreen instead of floating
   over the player, and come back when fullscreen ends.
 - Keep existing comment rows, focus and scroll position in place while YouTube
@@ -51,7 +70,8 @@ All notable changes to this project are documented here. The format follows
 - Smooth comment timeline following and pause it during manual scrolling.
 
 - The Comments panel loads comment batches without scrolling the page or moving the
-  panel.
+  panel, and reports progress against the total YouTube shows in the comments
+  header instead of the configured limit.
 - Keep dislike estimates inside the Watch rating button.
 - Give Shorts dislike estimates their own slot below Like when the native
   dislike button is absent, using the adjacent controls' native markup and styles.
@@ -80,6 +100,16 @@ All notable changes to this project are documented here. The format follows
 - Group Interface settings by YouTube page in collapsible sections. Find grid
   columns in the relevant page group, and shared layout and Shorts settings
   in the Interface tab.
+- Every setting row now shows the same soft accent wash on hover, not only the
+  rows a live preview explains. The wash fades in and out over 180 ms, and
+  reduced motion turns the fade off.
+- The miniature at the top of each Interface rule group stays pinned to the
+  top of the card while its switches scroll, so the effect of every edit stays
+  in view.
+- Collapsible settings sections animate open and closed, and the chevron turns
+  with the section. Opening one section closes the open one beside it, and the
+  expanded section is marked by a primary outline and accent edge, leaving its
+  fill unchanged. Reduced motion turns the animation off.
 - Automatic comment cards appear at the timestamp and show author avatars and
   YouTube like counts. Entry and exit animations respect reduced-motion settings.
 - Restyled comment markers directly on the seekbar, with animated previews

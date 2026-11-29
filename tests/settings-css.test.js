@@ -117,12 +117,61 @@ test('the Comments preview board has two palettes, a wrap-safe stage and sample 
   assert.match(css, /@keyframes\s+yp-ck-demo-life/);
 });
 
+test('every setting row fades in a hover wash', () => {
+  assert.match(
+    css,
+    /\.yp-row:hover::before,\s*\.yp-row\.is-sample-source::before\s*\{[^}]*opacity:\s*1/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-row::before`),
+    /transition:\s*opacity var\(--yp-duration\)/,
+  );
+  assert.match(
+    css,
+    /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.yp-row::before[^}]*transition:\s*none/,
+  );
+});
+
 test('the live preview card stands apart from ordinary settings groups', () => {
   assert.match(css, /:has\(\.yp-tab-demo\)\s*\{[^}]*position:\s*sticky/);
   assert.match(css, /:has\(\.yp-tab-demo\)\s*\{[^}]*radial-gradient/);
   assert.match(css, /:has\(\.yp-tab-demo\)\s*\{[^}]*box-shadow:\s*0 0 0 1px/);
   assert.match(css, /:has\(\.yp-tab-demo\)::before\s*\{[^}]*linear-gradient/);
   assert.match(css, /:has\(\.yp-tab-demo\)\s*>\s*\.yp-card__title\s*\{[^}]*--yp-primary/);
+});
+
+test('rule groups have a sticky preview, master switches and animated disclosures', () => {
+  const wrap = ruleBlock(String.raw`\.yp-rule-demo-wrap`);
+  assert.match(wrap, /position:\s*sticky/);
+  assert.doesNotMatch(wrap, /border-radius/, 'the sticky preview has square corners');
+  assert.match(ruleBlock(String.raw`\.yp-rule-demo-wrap--nav`), /max-block-size/);
+  assert.match(ruleBlock(String.raw`\.yp-subgroup__items`), /border-inline-start/);
+  assert.match(
+    ruleBlock(String.raw`\.yp-switch__input:indeterminate \+ \.yp-switch__track::after`),
+    /border-radius/,
+  );
+  assert.match(ruleBlock(String.raw`\.yp-card__body`), /box-sizing:\s*border-box/);
+  assert.match(css, /\.yp-card__summary\s*\{[^}]*transition:/);
+  assert.match(css, /\.yp-card__summary:hover\s*\{[^}]*background:/);
+  assert.match(css, /\.yp-card__summary:focus-visible\s*\{[^}]*outline:/);
+  assert.match(css, /\.yp-card__summary svg\s*\{[^}]*transition:\s*transform/);
+});
+
+test('an expanded section is marked by its outline, never by a different fill', () => {
+  const open = ruleBlock(String.raw`\.yp-card--collapsible\[open\]`);
+  assert.match(open, /border-color:\s*color-mix\(/);
+  assert.match(open, /box-shadow:\s*0 0 0 1px color-mix\(/);
+  assert.doesNotMatch(open, /background/);
+  assert.doesNotMatch(css, /\.yp-card--collapsible\[open\]\s*\{[^}]*background/);
+  const bar = ruleBlock(String.raw`\.yp-card--collapsible\[open\]::before`);
+  assert.match(bar, /position:\s*absolute/);
+  assert.match(bar, /inset-inline-start:\s*0/);
+  assert.match(bar, /background:\s*var\(--yp-primary\)/);
+  assert.match(ruleBlock(String.raw`\.yp-card--collapsible`), /transition:/);
+  assert.match(
+    css,
+    /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.yp-card--collapsible[^}]*transition:\s*none/,
+  );
 });
 
 test('every tab preview board dims its off state and outlines hovered samples', () => {
@@ -154,6 +203,13 @@ test('the General preview board moves the toast to every corner', () => {
   assert.match(ruleBlock(String.raw`\.yp-general-demo__keys`), /inline-flex/);
   assert.match(ruleBlock(String.raw`\.yp-general-demo \.is-sample`), /outline:\s*2px solid/);
   assert.match(ruleBlock(String.raw`\.yp-general-demo \.is-dim`), /opacity:\s*0\.32/);
+});
+
+test('the header preview draws a compact masthead row', () => {
+  assert.match(ruleBlock(String.raw`\.yp-rule-demo__masthead`), /display:\s*flex/);
+  assert.match(ruleBlock(String.raw`\.yp-rule-demo__brand-mark`), /color:\s*var\(--yp-accent\)/);
+  assert.match(ruleBlock(String.raw`\.yp-rule-demo__bell::after`), /var\(--yp-accent\)/);
+  assert.match(ruleBlock(String.raw`\.yp-rule-demo__masthead-avatar`), /border-radius:\s*50%/);
 });
 
 test('the masthead entrance mirrors the native round icon controls', () => {

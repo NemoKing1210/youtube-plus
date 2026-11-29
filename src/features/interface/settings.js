@@ -1,7 +1,14 @@
 import { field } from '../../core/schema.js';
 import { layoutColumnsControl, layoutSection } from '../layout/settings.js';
 import { shortsSection } from '../shorts/settings.js';
-import { RULES, ruleId, ruleLabelKey } from './rules.js';
+import {
+  NAV_GROUPS,
+  RULES,
+  navGroupDescKey,
+  navGroupTitleKey,
+  ruleId,
+  ruleLabelKey,
+} from './rules.js';
 import { createRulePreview } from './settings-preview.js';
 
 /** Derive the settings fields from the rule list. */
@@ -29,23 +36,101 @@ export function interfaceFields(rules = RULES) {
 const showRules = (section) => section.enabled === true;
 const showRulesOrColumns = (section, draft) => showRules(section) || draft.layout?.enabled === true;
 
+/** One switch bound to a rule, with its explicit or experimental hint. */
+function ruleSwitch(rule) {
+  return {
+    type: 'switch',
+    path: ruleId(rule),
+    labelKey: ruleLabelKey(rule),
+    hintKey: rule.hint
+      ? `${ruleLabelKey(rule)}Hint`
+      : rule.experimental
+        ? 'interface.experimentalHint'
+        : undefined,
+    ruleId: ruleId(rule),
+    sampleId: ruleId(rule),
+    showIf: showRules,
+  };
+}
+
 /** Group existing settings by where they apply on YouTube. */
 export function interfaceTab(rules = RULES) {
-  function page(group, { controls = [], groups = [group], showIf = showRules } = {}) {
-    const groupRules = rules.filter((rule) => groups.includes(rule.group));
-    const hideControls = groupRules.map((rule) => ({
-      type: 'switch',
-      path: ruleId(rule),
-      labelKey: ruleLabelKey(rule),
-      hintKey: rule.hint
-        ? `${ruleLabelKey(rule)}Hint`
-        : rule.experimental
-          ? 'interface.experimentalHint'
-          : undefined,
-      ruleId: ruleId(rule),
-      sampleId: ruleId(rule),
+  const byKey = (group, key) => rules.find((rule) => rule.group === group && rule.key === key);
+
+  /** The Sidebar block mirrors the real guide: one group per guide section. */
+  function sidebarSection() {
+    const navRules = rules.filter((rule) => rule.group === 'nav');
+    const groups = NAV_GROUPS.map((group) => {
+      const items = group.items.map((key) => byKey('nav', key)).filter(Boolean);
+      const paths = items.map(ruleId);
+      const sectionRule = group.section ? byKey('nav', group.section) : null;
+      if (sectionRule) paths.push(ruleId(sectionRule));
+      return {
+        type: 'group',
+        titleKey: navGroupTitleKey(group),
+        descKey: navGroupDescKey(group),
+        master: items.length > 1 ? { paths } : undefined,
+        controls: items.map(ruleSwitch),
+        showIf: showRules,
+      };
+    });
+
+    return {
+      titleKey: 'interface.group.nav',
+      descKey: 'interface.group.navDesc',
+      collapsible: true,
+      open: true,
+      // The guide is always shown: the preview explains itself, and the
+      // YouTube Plus row (owned by General) is independent of hiding.
+      showIf: null,
+      controls: [
+        { type: 'custom', render: (ctx) => createRulePreview(ctx, navRules).node },
+        {
+          type: 'switch',
+          featureId: 'general',
+          path: 'navButton',
+          labelKey: 'general.navButton',
+          hintKey: 'general.navButtonHint',
+        },
+        ...groups,
+      ],
+    };
+  }
+
+  /** The masthead is global; its switches mirror the three header regions. */
+  function headerSection() {
+    const headerRules = rules.filter((rule) => rule.group === 'header');
+    if (!headerRules.length) return null;
+    const cluster = (titleKey, descKey, keys) => {
+      const items = keys.map((key) => byKey('header', key)).filter(Boolean);
+      return {
+        type: 'group',
+        titleKey,
+        descKey,
+        master: items.length > 1 ? { paths: items.map(ruleId) } : undefined,
+        controls: items.map(ruleSwitch),
+      };
+    };
+
+    return {
+      titleKey: 'interface.group.header',
+      descKey: 'interface.group.headerDesc',
+      collapsible: true,
       showIf: showRules,
-    }));
+      controls: [
+        { type: 'custom', render: (ctx) => createRulePreview(ctx, headerRules).node },
+        cluster('interface.header.left', 'interface.header.leftDesc', ['menu', 'logo', 'country']),
+        cluster('interface.header.center', 'interface.header.centerDesc', ['search', 'voice', 'ai']),
+        cluster('interface.header.right', 'interface.header.rightDesc', ['create', 'notifications', 'avatar']),
+      ],
+    };
+  }
+
+  function page(group, { controls = [], groups = [group], showIf = showRules } = {}) {
+    const groupRules = rules.filter(
+      (rule) => groups.includes(rule.group) && !rule.masterOnly,
+    );
+    const hideControls = groupRules.map(ruleSwitch);
     if (!hideControls.length && !controls.length) return null;
     return {
       titleKey: `interface.group.${group}`,
@@ -69,16 +154,8 @@ export function interfaceTab(rules = RULES) {
         { type: 'hint', textKey: 'interface.hint' },
       ],
     },
-    page('nav', {
-      showIf: null,
-      controls: [{
-        type: 'switch',
-        featureId: 'general',
-        path: 'navButton',
-        labelKey: 'general.navButton',
-        hintKey: 'general.navButtonHint',
-      }],
-    }),
+    headerSection(),
+    sidebarSection(),
     page('feed', {
       showIf: showRulesOrColumns,
       controls: [layoutColumnsControl('home', 'layout.home')],
@@ -101,7 +178,12 @@ export function interfaceTab(rules = RULES) {
       collapsible: true,
       showIf: showRules,
       controls: [
-        { type: 'switch', path: 'custom.enabled', labelKey: 'interface.custom.enabled' },
+        {
+          type: 'switch',
+          path: 'custom.enabled',
+          labelKey: 'interface.custom.enabled',
+          hintKey: 'interface.custom.enabledHint',
+        },
         {
           type: 'textarea',
           path: 'custom.selectors',

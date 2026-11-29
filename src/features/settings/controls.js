@@ -26,13 +26,15 @@ function textBlock(control, label, hint, wrapped = false) {
   return text;
 }
 
-export function createSwitch({ label, hint, checked, onChange }) {
+export function createSwitch({ label, hint, checked, onChange, role = 'switch' }) {
   const row = el('label', 'yp-row yp-row--switch');
   const control = el('span', 'yp-switch');
   const input = el('input', 'yp-switch__input');
   input.type = 'checkbox';
   input.checked = Boolean(checked);
-  input.setAttribute('role', 'switch');
+  // A group master is a checkbox: `indeterminate` is meaningful there, while
+  // `role="switch"` only allows the on/off states.
+  if (role) input.setAttribute('role', role);
   input.addEventListener('change', () => onChange(input.checked));
   const track = el('span', 'yp-switch__track');
   track.setAttribute('aria-hidden', 'true');

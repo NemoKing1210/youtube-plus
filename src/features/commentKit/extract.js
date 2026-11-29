@@ -15,6 +15,8 @@ const GIF = 'img[src*=".gif"], img[src*="giphy"], img[src*="tenor"], yt-gif-view
 const TRANSLATE = '#translate-button';
 const ACTION = 'button, [role="button"]';
 const CONTINUATION = 'ytd-continuation-item-renderer';
+const HEADER = 'ytd-comments-header-renderer, yt-comments-header-renderer, yt-comments-header-view-model';
+const HEADER_COUNT = '#count, .count-text';
 
 const ORIGIN = 'https://www.youtube.com';
 const AVATAR_HOSTS = new Set(['yt3.ggpht.com', 'yt3.googleusercontent.com']);
@@ -105,6 +107,13 @@ export function dedupeComments(comments) {
 
 export function commentSection(page) {
   return page.querySelector(SEL.comments) || page.querySelector('ytd-comments');
+}
+
+/** The total comment count YouTube shows above the list, or 0 when it is unknown. */
+export function commentTotal(section) {
+  const header = section?.querySelector?.(HEADER) || section;
+  const node = header?.querySelector?.(HEADER_COUNT);
+  return parseReplyCount(node?.textContent || '');
 }
 
 export function extractComments(section, videoId, includeReplies = true) {

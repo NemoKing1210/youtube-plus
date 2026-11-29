@@ -14,16 +14,36 @@ export function matches(text, tokens) {
   return tokens.every((token) => haystack.includes(token));
 }
 
-function controlText(control, section) {
+function controlText(control, section, group = {}) {
   const label = control.labelKey ? t(control.labelKey) : control.textKey ? t(control.textKey) : '';
   const hint = control.hintKey ? t(control.hintKey) : '';
   const sectionDesc = section?.descKey ? t(section.descKey) : '';
+  const groupTitle = group.titleKey ? t(group.titleKey) : '';
+  const groupDesc = group.descKey ? t(group.descKey) : '';
   const options = typeof control.options === 'function' ? control.options() : control.options || [];
   return {
     label,
     hint,
-    text: [label, hint, sectionDesc, ...options.map((option) => option.label ?? t(option.labelKey))].join(' '),
+    text: [
+      groupTitle,
+      groupDesc,
+      label,
+      hint,
+      sectionDesc,
+      ...options.map((option) => option.label ?? t(option.labelKey)),
+    ].join(' '),
   };
+}
+
+/** Walk controls and nested groups, carrying the enclosing group's headings. */
+function* flattenControls(controls, group = {}) {
+  for (const control of controls || []) {
+    if (control.type === 'group') {
+      yield* flattenControls(control.controls, control);
+    } else {
+      yield { control, group };
+    }
+  }
 }
 
 export function controlId(control) {
@@ -55,8 +75,8 @@ export function buildIndex(tabs) {
     for (const section of tab.sections) {
       const sectionTitle = section.titleKey ? t(section.titleKey) : '';
       const sectionId = `${tab.id}:${section.titleKey ?? ''}`;
-      for (const control of section.controls || []) {
-        const { label, hint, text } = controlText(control, section);
+      for (const { control, group } of flattenControls(section.controls)) {
+        const { label, hint, text } = controlText(control, section, group);
         if (!label) continue;
         index.push({
           kind: 'control',

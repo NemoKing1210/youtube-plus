@@ -2,7 +2,7 @@ import { getPath } from '../../core/schema.js';
 import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
-import { ruleId, ruleLabelKey } from './rules.js';
+import { NAV_GROUPS, navGroupTitleKey, ruleId, ruleLabelKey } from './rules.js';
 
 /**
  * A miniature YouTube surface for one group of hiding rules.
@@ -13,20 +13,22 @@ import { ruleId, ruleLabelKey } from './rules.js';
  * Decorative (`aria-hidden`), built from spans, and redrawn from the draft.
  */
 
-const NAV_ENTRIES = [
-  ['home', 'play'],
-  ['shorts', 'play'],
-  ['subscriptions', 'grid'],
-  ['history', 'clock'],
-  ['playlists', 'filter'],
-  ['watchLater', 'clock'],
-  ['liked', 'thumbUp'],
-  ['downloads', 'download'],
-  ['explore', 'search'],
-  ['premium', 'check'],
-  ['moreFromYouTube', 'more'],
-  ['footer', 'info'],
-];
+const NAV_ICONS = {
+  home: 'play',
+  shorts: 'play',
+  subscriptions: 'grid',
+  history: 'clock',
+  playlists: 'filter',
+  watchLater: 'clock',
+  liked: 'thumbUp',
+  downloads: 'download',
+  explore: 'search',
+  premium: 'check',
+  youtubeMusic: 'play',
+  youtubeKids: 'sparkles',
+  storefront: 'grid',
+  footer: 'info',
+};
 
 const FEED_CARDS = [
   ['posts', 'post'],
@@ -95,17 +97,104 @@ export function createRulePreview(ctx, groupRules) {
     return box;
   }
 
+  function buildHeader() {
+    const masthead = el('div', 'yp-rule-demo__masthead');
+
+    const start = el('div', 'yp-rule-demo__masthead-start');
+    const menu = byKey('header', 'menu');
+    if (menu) {
+      const button = el('span', 'yp-rule-demo__icon-btn');
+      button.append(iconNode('menu', 12));
+      register(menu, button);
+      start.append(button);
+    }
+    const logo = byKey('header', 'logo');
+    if (logo) {
+      const brand = el('span', 'yp-rule-demo__brand');
+      const mark = el('span', 'yp-rule-demo__brand-mark');
+      mark.append(iconNode('play', 9));
+      brand.append(mark, el('span', '', 'YouTube'));
+      register(logo, brand);
+      start.append(brand);
+    }
+    const country = byKey('header', 'country');
+    if (country) {
+      const code = el('span', 'yp-rule-demo__country', 'US');
+      register(country, code);
+      start.append(code);
+    }
+
+    const center = el('div', 'yp-rule-demo__masthead-center');
+    const search = byKey('header', 'search');
+    if (search) {
+      const box = el('span', 'yp-rule-demo__searchbox');
+      const go = el('span', 'yp-rule-demo__searchgo');
+      go.append(iconNode('search', 9));
+      box.append(el('span', 'yp-rule-demo__searchline'), go);
+      register(search, box);
+      center.append(box);
+    }
+    const voice = byKey('header', 'voice');
+    if (voice) {
+      const button = el('span', 'yp-rule-demo__icon-btn');
+      button.append(iconNode('microphone', 11));
+      register(voice, button);
+      center.append(button);
+    }
+    const ai = byKey('header', 'ai');
+    if (ai) {
+      const button = el('span', 'yp-rule-demo__icon-btn');
+      button.append(iconNode('sparkles', 11));
+      register(ai, button);
+      center.append(button);
+    }
+
+    const end = el('div', 'yp-rule-demo__masthead-end');
+    const create = byKey('header', 'create');
+    if (create) {
+      const button = el('span', 'yp-rule-demo__create');
+      button.append(iconNode('plus', 9));
+      register(create, button);
+      end.append(button);
+    }
+    const notifications = byKey('header', 'notifications');
+    if (notifications) {
+      const button = el('span', 'yp-rule-demo__icon-btn yp-rule-demo__bell');
+      button.append(iconNode('bell', 11));
+      register(notifications, button);
+      end.append(button);
+    }
+    const avatar = byKey('header', 'avatar');
+    if (avatar) {
+      const picture = el('span', 'yp-rule-demo__masthead-avatar');
+      register(avatar, picture);
+      end.append(picture);
+    }
+
+    masthead.append(start, center, end);
+    board.append(masthead);
+  }
+
   function buildNav() {
     const sidebar = el('div', 'yp-rule-demo__sidebar');
-    for (const [key, icon] of NAV_ENTRIES) {
-      const rule = byKey('nav', key);
-      if (!rule) continue;
-      const row = el('div', 'yp-rule-demo__entry');
-      const glyph = el('span', 'yp-rule-demo__glyph');
-      glyph.append(iconNode(icon, 12));
-      row.append(glyph, el('span', 'yp-rule-demo__label', label(rule)));
-      register(rule, row);
-      sidebar.append(row);
+    for (const group of NAV_GROUPS) {
+      const section = el('div', 'yp-rule-demo__section');
+      const sectionRule = group.section ? byKey('nav', group.section) : null;
+      if (sectionRule) register(sectionRule, section);
+      section.append(
+        el('span', 'yp-rule-demo__section-title', t(navGroupTitleKey(group))),
+      );
+      for (const key of group.items) {
+        const rule = byKey('nav', key);
+        if (!rule) continue;
+        const row = el('div', 'yp-rule-demo__entry');
+        const glyph = el('span', 'yp-rule-demo__glyph');
+        glyph.append(iconNode(NAV_ICONS[key] || 'play', 12));
+        row.append(glyph, el('span', 'yp-rule-demo__label', label(rule)));
+        register(rule, row);
+        section.append(row);
+      }
+      sidebar.append(section);
     }
     board.append(sidebar);
   }
@@ -256,7 +345,8 @@ export function createRulePreview(ctx, groupRules) {
     board.append(watch);
   }
 
-  if (groups.has('nav')) buildNav();
+  if (groups.has('header')) buildHeader();
+  else if (groups.has('nav')) buildNav();
   else if (groups.has('feed')) buildFeed();
   else if (groups.has('subscriptions')) buildSubscriptions();
   else if (groups.has('search')) buildSearch();
@@ -280,8 +370,14 @@ export function createRulePreview(ctx, groupRules) {
     for (const node of targets.get(id) || []) node.classList.add('is-sample');
   }
 
+  // The preview stays in view while the group's long list of switches scrolls
+  // underneath it.
+  const wrap = el('div', 'yp-rule-demo-wrap');
+  if (groups.has('nav')) wrap.classList.add('yp-rule-demo-wrap--nav');
+  wrap.append(board);
+
   ctx.watchDraft((draft) => render(draft[ctx.featureId] ?? {}));
   ctx.watchSample(sample);
 
-  return { node: board, render, sample };
+  return { node: wrap, render, sample };
 }

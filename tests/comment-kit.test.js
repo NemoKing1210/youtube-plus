@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { defaultsOf, normalizeFields } from '../src/core/schema.js';
 import { commentKitFields, commentKitTab, timedOverlayEnabled } from '../src/features/commentKit/settings.js';
-import { createCommentLoader } from '../src/features/commentKit/load-comments.js';
+import { createCommentLoader, loadTargetFor } from '../src/features/commentKit/load-comments.js';
 import { createPanelState } from '../src/features/commentKit/panel-state.js';
 import { panelHeightFor } from '../src/features/commentKit/panel-height.js';
 import { parseCount, parseReplyCount, parseTimestamp } from '../src/features/commentKit/parse.js';
-import { normalizeComment, dedupeComments, extractComments, nativeTranslate } from '../src/features/commentKit/extract.js';
+import { normalizeComment, dedupeComments, extractComments, commentTotal, nativeTranslate } from '../src/features/commentKit/extract.js';
 import { createCommentCache } from '../src/features/commentKit/cache.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from '../src/features/commentKit/search.js';
 import { highlightSegments } from '../src/features/commentKit/highlight.js';
@@ -220,6 +220,23 @@ test('counts support localized grouping, decimal suffixes and digits', () => {
   assert.equal(parseTimestamp('０:０５'), 5);
   assert.equal(parseTimestamp('99:99'), null);
   assert.equal(parseTimestamp('1:70:02'), null);
+});
+
+test('the progress target follows the comment total YouTube shows in its header', () => {
+  const section = (text) => ({
+    querySelector: (selector) => selector.includes('comments-header')
+      ? { querySelector: () => (text === null ? null : { textContent: text }) }
+      : null,
+  });
+  assert.equal(commentTotal(section('350 Comments')), 350);
+  assert.equal(commentTotal(section('1.2K Comments')), 1200);
+  assert.equal(commentTotal(section('1 234 комментария')), 1234);
+  assert.equal(commentTotal(section('Комментарии отключены')), 0);
+  assert.equal(commentTotal(section(null)), 0);
+  assert.equal(commentTotal(null), 0);
+  assert.equal(loadTargetFor(1000, 350), 350, 'a smaller native total replaces the limit');
+  assert.equal(loadTargetFor(1000, 1200), 1000, 'a larger native total keeps the limit');
+  assert.equal(loadTargetFor(1000, 0), 1000, 'an unknown total keeps the limit');
 });
 
 test('comments preserve Unicode and normalize the YouTube permalink identity', () => {

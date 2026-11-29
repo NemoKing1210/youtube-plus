@@ -332,6 +332,24 @@ html.yp-settings-resizing * {
   flex: none;
 }
 
+/* A tab's unseen marker; the label joins its tooltip for screen readers. */
+.yp-settings__tab-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--yp-primary);
+  box-shadow: 0 0 0 2px var(--yp-surface-2);
+  pointer-events: none;
+}
+
+@keyframes yp-tab-dot-in {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
 .yp-settings__tab-label {
   min-width: 0;
   overflow-wrap: break-word;
@@ -550,9 +568,21 @@ html.yp-settings-resizing * {
   justify-content: space-between;
   gap: 12px;
   min-height: 24px;
-  border-radius: 4px;
+  margin: -4px 0;
+  padding: 4px 2px;
+  border-radius: 8px;
   cursor: pointer;
   list-style: none;
+  transition: background var(--yp-duration-fast) var(--yp-ease);
+}
+
+.yp-card__summary:hover {
+  background: var(--yp-hover);
+}
+
+.yp-card__summary:focus-visible {
+  outline: 2px solid var(--yp-primary);
+  outline-offset: 2px;
 }
 
 .yp-card__summary::-webkit-details-marker {
@@ -563,13 +593,51 @@ html.yp-settings-resizing * {
   margin: 0;
 }
 
-.yp-card__summary svg {
+.yp-card__chevron {
+  display: flex;
   flex: none;
   color: var(--yp-muted);
 }
 
+.yp-card__summary svg {
+  flex: none;
+  color: currentColor;
+  transition: transform var(--yp-duration) var(--yp-ease);
+}
+
 .yp-card[open] > .yp-card__summary svg {
   transform: rotate(180deg);
+}
+
+/* An expanded section is marked as the active one by its outline alone: a
+   primary border, a soft outer ring and a primary edge. The surface and the
+   header keep their normal fill. */
+.yp-card--collapsible {
+  transition:
+    border-color var(--yp-duration-fast) var(--yp-ease),
+    box-shadow var(--yp-duration-fast) var(--yp-ease);
+}
+
+.yp-card--collapsible[open] {
+  border-color: color-mix(in srgb, var(--yp-primary) 52%, var(--yp-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--yp-primary) 26%, transparent);
+}
+
+.yp-card--collapsible[open]::before {
+  content: '';
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--yp-primary);
+}
+
+/* Animated disclosure body. The renderer animates its height; the border-box
+   keeps the measured height and the animated height identical. */
+.yp-card__body {
+  box-sizing: border-box;
+  padding-top: 4px;
 }
 
 .yp-card__desc {
@@ -589,7 +657,7 @@ html.yp-settings-resizing * {
   isolation: isolate;
 }
 
-:is(.yp-card, .yp-group) > .yp-row:not([hidden]) ~ .yp-row {
+:is(.yp-card, .yp-card__body, .yp-subgroup__items) > .yp-row:not([hidden]) ~ .yp-row {
   border-top: 1px solid var(--yp-border);
 }
 
@@ -611,9 +679,11 @@ html.yp-settings-resizing * {
   line-height: 1.4;
 }
 
-/* The row a visual example is explaining lights up as a soft rounded wash.
+/* Every row lights up as a soft rounded wash on hover, and the row a visual
+   example is explaining stays lit while its control is hovered or focused.
    The pseudo-element sits behind the content (the row isolates its own
-   stacking context) and fades, so hovering never shifts the row. */
+   stacking context) and fades in and out, so pointing at a row never shifts
+   it. */
 .yp-row::before {
   content: '';
   position: absolute;
@@ -625,9 +695,10 @@ html.yp-settings-resizing * {
     var(--yp-hover);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--yp-duration-fast) var(--yp-ease);
+  transition: opacity var(--yp-duration) var(--yp-ease);
 }
 
+.yp-row:hover::before,
 .yp-row.is-sample-source::before {
   opacity: 1;
 }
@@ -641,17 +712,67 @@ html.yp-settings-resizing * {
   gap: 8px;
 }
 
-.yp-row--textarea,
-.yp-group {
+.yp-row--textarea {
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
 }
 
-.yp-group {
-  gap: 0;
-  min-height: 0;
-  padding: 0;
+/* Nested groups inside a settings card: an optional header, a master switch
+   and the group's rows indented behind a guide line. */
+.yp-subgroup {
+  display: grid;
+  padding: 6px 0;
+}
+
+.yp-subgroup + .yp-subgroup {
+  border-top: 1px solid var(--yp-border);
+}
+
+.yp-subgroup__head {
+  display: grid;
+  gap: 2px;
+  padding: 6px 0 4px;
+}
+
+.yp-subgroup__title {
+  margin: 0;
+  color: var(--yp-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.yp-subgroup__desc {
+  margin: 0;
+  color: var(--yp-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.yp-subgroup__master {
+  min-height: 52px;
+}
+
+.yp-subgroup__master .yp-row__label {
+  color: var(--yp-fg);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.yp-subgroup__items {
+  display: grid;
+  margin-inline-start: 3px;
+  padding-inline-start: 13px;
+  border-inline-start: 2px solid var(--yp-border);
+}
+
+.yp-subgroup__items > .yp-row {
+  min-height: 48px;
+  padding: 8px 0;
 }
 
 .yp-row__value {
@@ -712,6 +833,105 @@ html.yp-settings-resizing * {
 }
 
 .yp-link:hover {
+  text-decoration: underline;
+}
+
+/* Updates */
+.yp-updates {
+  gap: 12px;
+}
+
+.yp-updates__hint {
+  margin: 0;
+  color: var(--yp-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.yp-release {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--yp-border);
+  border-radius: 14px;
+  background: var(--yp-surface);
+}
+
+/* The newest block is what the rail dot points at. */
+.yp-release.is-latest {
+  border-color: var(--yp-primary);
+  background: var(--yp-primary-soft);
+}
+
+.yp-release__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.yp-release__ver {
+  margin: 0;
+  color: var(--yp-fg);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.yp-release__date {
+  color: var(--yp-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.yp-release__tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--yp-primary);
+  color: var(--yp-on-primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 16px;
+}
+
+.yp-release__items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yp-release__item {
+  position: relative;
+  padding-left: 16px;
+  color: var(--yp-fg);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.yp-release__item::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--yp-primary);
+}
+
+.yp-updates__link {
+  align-self: flex-start;
+  color: var(--yp-primary);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.yp-updates__link:hover {
   text-decoration: underline;
 }
 
@@ -779,6 +999,21 @@ html.yp-settings-resizing * {
 .yp-switch__input:checked + .yp-switch__track::after {
   background: var(--yp-on-primary);
   transform: translateX(20px);
+}
+
+/* A group master with only some items hidden: filled track and a dash. */
+.yp-switch__input:indeterminate + .yp-switch__track {
+  background: var(--yp-primary);
+}
+
+.yp-switch__input:indeterminate + .yp-switch__track::after {
+  top: 11px;
+  left: 15px;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--yp-on-primary);
+  transform: none;
 }
 
 .yp-switch__input:focus-visible + .yp-switch__track {
@@ -1110,14 +1345,14 @@ html.yp-settings-resizing * {
 /* Conditional rows and cards: reveal.js toggles these classes. */
 .yp-row.is-revealing,
 .yp-hint.is-revealing,
-.yp-group.is-revealing,
+.yp-subgroup.is-revealing,
 .yp-card.is-revealing > * {
   animation: yp-reveal-in var(--yp-duration) var(--yp-ease) both;
 }
 
 .yp-row.is-hiding,
 .yp-hint.is-hiding,
-.yp-group.is-hiding,
+.yp-subgroup.is-hiding,
 .yp-card.is-hiding > * {
   animation: yp-reveal-out var(--yp-duration-fast) ease both;
 }
@@ -2258,6 +2493,39 @@ html.yp-settings-docked ytd-miniplayer {
 
 /* Interface rule preview --------------------------------------------- */
 
+/* The miniature stays in view while the group's switches scroll under it.
+   It spans the card's padding so rows never show through its edges. */
+.yp-rule-demo-wrap {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  margin: -4px -18px 6px;
+  padding: 8px 18px 10px;
+  border-bottom: 1px solid var(--yp-border);
+  background: var(--yp-surface);
+  box-shadow: 0 12px 18px -16px rgb(0 0 0 / 60%);
+}
+
+/* The guide has the most rows; keep the sticky board compact enough to leave
+   room for the switches, and let it scroll on very short windows. */
+.yp-rule-demo-wrap--nav {
+  max-block-size: min(36vh, 300px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.yp-rule-demo-wrap--nav .yp-rule-demo__legend {
+  display: none;
+}
+
+.yp-rule-demo-wrap--nav .yp-rule-demo__entry {
+  padding-block: 2px;
+}
+
+.yp-rule-demo-wrap--nav .yp-rule-demo__section-title {
+  padding-block: 1px 2px;
+}
+
 .yp-rule-demo {
   display: grid;
   gap: 8px;
@@ -2274,6 +2542,30 @@ html.yp-settings-docked ytd-miniplayer {
 
 .yp-rule-demo.is-off {
   opacity: 0.55;
+}
+
+.yp-rule-demo-wrap--nav .yp-rule-demo {
+  margin-top: 0;
+}
+
+.yp-rule-demo__section {
+  display: grid;
+  gap: 1px;
+}
+
+.yp-rule-demo__section + .yp-rule-demo__section {
+  margin-top: 3px;
+  padding-top: 5px;
+  border-top: 1px solid var(--yp-border);
+}
+
+.yp-rule-demo__section-title {
+  padding: 2px 6px 3px;
+  color: var(--yp-muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .yp-rule-demo__legend {
@@ -2626,6 +2918,130 @@ html.yp-settings-docked ytd-miniplayer {
   block-size: 4px;
   border-radius: 2px;
   background: var(--yp-surface-3);
+}
+
+/* Header preview: one miniature masthead, left to right. */
+.yp-rule-demo__masthead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--yp-border);
+  border-radius: 9px;
+  background: var(--yp-surface);
+}
+
+.yp-rule-demo__masthead-start,
+.yp-rule-demo__masthead-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.yp-rule-demo__masthead-center {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.yp-rule-demo__icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  color: var(--yp-muted);
+}
+
+.yp-rule-demo__brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.yp-rule-demo__brand-mark {
+  display: flex;
+  color: var(--yp-accent);
+}
+
+.yp-rule-demo__country {
+  flex: none;
+  color: var(--yp-muted);
+  font-size: 7px;
+}
+
+.yp-rule-demo__searchbox {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 3px;
+  min-inline-size: 30px;
+  padding: 2px 2px 2px 7px;
+  border: 1px solid var(--yp-border);
+  border-radius: 999px;
+  background: var(--yp-surface-2);
+}
+
+.yp-rule-demo__searchline {
+  flex: 1;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--yp-surface-3);
+}
+
+.yp-rule-demo__searchgo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  background: var(--yp-surface-3);
+  color: var(--yp-muted);
+}
+
+.yp-rule-demo__create {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 999px;
+  background: var(--yp-surface-3);
+  color: var(--yp-fg);
+}
+
+.yp-rule-demo__bell {
+  position: relative;
+}
+
+.yp-rule-demo__bell::after {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: var(--yp-accent);
+  content: '';
+}
+
+.yp-rule-demo__masthead-avatar {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--yp-primary) 0%, var(--yp-accent) 100%);
 }
 
 /* A rule that is on is ghosted, so the board shows its current result. */
@@ -3004,6 +3420,10 @@ html.yp-settings-docked ytd-miniplayer {
     scale: 0.97;
   }
 
+  .yp-settings__tab-dot {
+    animation: yp-tab-dot-in 240ms var(--yp-ease);
+  }
+
   .yp-hit {
     transition: background-color var(--yp-duration-fast) var(--yp-ease);
   }
@@ -3031,6 +3451,15 @@ html.yp-settings-docked ytd-miniplayer {
 
   .yp-ck-demo__cards[data-animate] .yp-ck-demo__card {
     animation: yp-ck-demo-enter var(--yp-duration) var(--yp-ease) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yp-card__summary svg,
+  .yp-card__summary,
+  .yp-card--collapsible,
+  .yp-row::before {
+    transition: none;
   }
 }
 
