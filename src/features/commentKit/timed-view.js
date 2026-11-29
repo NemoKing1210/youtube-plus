@@ -1,6 +1,7 @@
 import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
+import { filterMode, filteredCount, visibleComments } from '../commentFilter/filter.js';
 import { commentRow, replaceCommentRows } from './comment-row.js';
 import { paginate } from './results.js';
 import { buildTimedIndex, groupTimedComments, timedGroupAt } from './timestamps.js';
@@ -17,8 +18,13 @@ export function createTimedView(context) {
   const follow = input('commentKit.autoScroll', 'checkbox');
   follow.label.classList.add('yp-ck-follow');
   follow.node.checked = true;
+  const showFiltered = input('commentFilter.panelShowFiltered', 'checkbox');
+  const filterNote = button('commentFilter.panelFilteredShow', () => data?.setShowFiltered?.(true), 'yp-ck-filter-note');
+  filterNote.hidden = true;
+  const tools = el('div', 'yp-ck-timeline-tools');
+  tools.append(filterNote, showFiltered.label, follow.label);
   caption.append(iconNode('clock', 15), count);
-  toolbar.append(caption, follow.label);
+  toolbar.append(caption, tools);
   const notice = el('p', 'yp-ck-status');
   notice.setAttribute('role', 'status');
   const list = el('ol', 'yp-ck-list yp-ck-timeline-list');
@@ -54,7 +60,11 @@ export function createTimedView(context) {
 
   function rowFor(entry, through) {
     if (entry.seconds > through && !manuallyOpened.has(entry.comment.id)) return entry.placeholder;
-    return entry.content ??= commentRow(context, data, entry.comment);
+    if (!entry.content) {
+      const mode = filterMode(entry.comment, { action: data.filterAction, showFiltered: data.showFiltered });
+      entry.content = commentRow(context, data, entry.comment, undefined, mode);
+    }
+    return entry.content;
   }
 
   function updateVisibility(through, force = false) {
@@ -172,6 +182,7 @@ export function createTimedView(context) {
     revealed = undefined;
     markCurrent();
   });
+  showFiltered.node.addEventListener('change', () => data?.setShowFiltered?.(showFiltered.node.checked));
 
   function bindVideo() {
     const next = active ? data.video : null;
@@ -198,15 +209,30 @@ export function createTimedView(context) {
     update(next) {
       const previous = data;
       data = next;
-      const changed = previous?.comments !== next.comments || previous?.duration !== next.duration;
+      const filterChanged = previous?.filterRevision !== next.filterRevision
+        || previous?.filterAction !== next.filterAction
+        || previous?.showFiltered !== next.showFiltered;
+      const changed = previous?.comments !== next.comments || previous?.duration !== next.duration
+        || filterChanged;
       if (changed) {
-        entries = buildTimedIndex(next.comments, next.duration);
+        entries = buildTimedIndex(visibleComments(next.comments, { showFiltered: next.showFiltered }), next.duration);
         groups = groupTimedComments(entries);
         count.textContent = t('commentKit.timedCount', { count: groups.length });
       }
       if (changed || previous?.commentNodes !== next.commentNodes
           || previous?.replyRevision !== next.replyRevision || previous?.settings.includeReplies !== next.settings.includeReplies
           || previous?.settings.pageSize !== next.settings.pageSize) render();
+      showFiltered.label.hidden = next.filterAction !== 'hide';
+      if (showFiltered.node.checked !== Boolean(next.showFiltered)) {
+        showFiltered.node.checked = Boolean(next.showFiltered);
+      }
+      const filtered = filteredCount(next.comments);
+      const showNote = next.filterAction === 'hide' && !next.showFiltered && filtered > 0;
+      filterNote.hidden = !showNote;
+      if (showNote) {
+        const note = t('commentFilter.panelFilteredShow', { count: filtered });
+        if (filterNote.textContent !== note) filterNote.textContent = note;
+      }
       const key = next.commentError ? 'commentKit.loadFailed' : next.loading ? 'commentKit.loading'
         : !groups.length ? 'commentKit.noTimed' : '';
       const text = key ? t(key) : '';

@@ -40,3 +40,10 @@ test('panel rows blur, reveal and carry a chip with tokens', () => {
   assert.match(css, /\.yp-ck-row-filtered\s*>\s*\.yp-ck-comment-body\s*>\s*\.yp-ck-filter-chip/);
   assert.match(css, /var\(--yp-/);
 });
+
+test('the timeline builds its index from the visible filter set', () => {
+  const source = read('src', 'features', 'commentKit', 'timed-view.js');
+  assert.match(source, /visibleComments\(/);
+  assert.match(source, /filterMode\(/);
+  assert.match(source, /showFiltered/);
+});

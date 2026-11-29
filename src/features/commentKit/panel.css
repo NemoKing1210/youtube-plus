@@ -576,6 +576,15 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 
 .yp-ck-timeline-caption { display: inline-flex; align-items: center; gap: 6px; }
 
+.yp-ck-timeline-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.yp-comment-kit .yp-ck-timeline-tools .yp-ck-filter-note { margin-block: 0; padding: 2px 8px; }
+
 .yp-ck-follow { color: var(--yp-fg); font-weight: 600; }
 .yp-ck-follow input {
   position: relative;
