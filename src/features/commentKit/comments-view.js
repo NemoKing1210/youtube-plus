@@ -1,5 +1,6 @@
 import { t } from '../../i18n/index.js';
 import { debounce, el } from '../../utils/dom.js';
+import { filteredCount, visibleComments } from '../commentFilter/filter.js';
 import { updateCommentRows } from './comment-row.js';
 import { paginate, threadResults } from './results.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from './search.js';
@@ -15,12 +16,14 @@ export function createCommentsView(context, announce) {
   const link = input('commentKit.hasLink', 'checkbox');
   const reply = input('commentKit.hasReply', 'checkbox');
   const include = input('commentKit.includeReplies', 'checkbox');
+  const showFiltered = input('commentFilter.panelShowFiltered', 'checkbox');
   const sort = select('commentKit.sort', [
     ['newest', 'commentKit.newest'], ['oldest', 'commentKit.oldest'], ['likes', 'commentKit.likes'],
     ['replies', 'commentKit.replies'], ['author', 'commentKit.author'],
   ]);
   const criteria = el('div', 'yp-ck-controls yp-ck-criteria');
-  criteria.append(author.label, likes.label, regex.label, gif.label, link.label, reply.label, include.label, sort.label);
+  criteria.append(author.label, likes.label, regex.label, gif.label, link.label, reply.label, include.label,
+    showFiltered.label, sort.label);
   const filters = actionPopover('commentKit.filters', criteria, { icon: 'filter', wide: true });
   const toolbar = el('div', 'yp-ck-tool-strip');
   const tools = el('div', 'yp-ck-search-tools');
@@ -32,6 +35,8 @@ export function createCommentsView(context, announce) {
   poll.append(pollOptions.label, button('commentKit.tally', renderPoll), table);
   const notice = el('p', 'yp-ck-status');
   notice.setAttribute('role', 'status');
+  const filterNote = button('commentFilter.panelFilteredShow', () => data?.setShowFiltered?.(true), 'yp-ck-filter-note');
+  filterNote.hidden = true;
   const list = el('ol', 'yp-ck-list yp-ck-results');
   list.setAttribute('aria-label', t('commentKit.comments'));
   const skeletons = el('div', 'yp-ck-skeletons');
@@ -52,7 +57,7 @@ export function createCommentsView(context, announce) {
   tools.append(random, disclosure('commentKit.poll', poll),
     exportControls('comments', context.id, (all) => all ? allComments() : results));
   toolbar.append(filters, actionPopover('commentKit.actions', tools));
-  node.append(search.label, toolbar, notice, list, skeletons, pagination.node);
+  node.append(search.label, toolbar, notice, filterNote, list, skeletons, pagination.node);
 
   let data;
   let activePage = 0;
@@ -95,7 +100,8 @@ export function createCommentsView(context, announce) {
   function render(refilter = false) {
     if (refilter || !query) {
       query = options();
-      const filtered = filterComments(data.comments, query);
+      const filtered = filterComments(
+        visibleComments(data.comments, { showFiltered: data.showFiltered }), query);
       query.error = filtered.error;
       results = sortComments(filtered.items, sort.node.value);
       displayResults = threadResults(results);
@@ -113,10 +119,22 @@ export function createCommentsView(context, announce) {
     const loading = data.loading === true;
     skeletons.hidden = !loading;
     skeletons.classList.toggle('yp-ck-skeletons-more', displayResults.length > 0);
+    const filtered = filteredCount(data.comments);
+    const showNote = data.filterAction === 'hide' && !data.showFiltered && filtered > 0;
+    filterNote.hidden = !showNote;
+    if (showNote) {
+      const note = t('commentFilter.panelFilteredShow', { count: filtered });
+      if (filterNote.textContent !== note) filterNote.textContent = note;
+    }
+    const allFiltered = !data.showFiltered && data.filterAction === 'hide' && filtered > 0
+      && visibleComments(data.comments, { showFiltered: false }).length === 0;
     const key = data.commentError ? 'commentKit.loadFailed'
       : query.error ? 'commentKit.regexError'
         : loading ? ''
-          : !results.length ? data.comments.length ? 'commentKit.noResults' : 'commentKit.noComments' : '';
+          : !results.length
+            ? allFiltered ? 'commentFilter.panelAllFiltered'
+              : data.comments.length ? 'commentKit.noResults' : 'commentKit.noComments'
+            : '';
     const text = key ? t(key) : '';
     if (notice.textContent !== text) notice.textContent = text;
     announce(displayResults.length);
@@ -142,6 +160,7 @@ export function createCommentsView(context, announce) {
   const onInput = debounce(filter, 150);
   for (const field of [search, author, likes]) field.node.addEventListener('input', onInput);
   for (const field of [regex, gif, link, reply, include, sort]) field.node.addEventListener('change', filter);
+  showFiltered.node.addEventListener('change', () => data?.setShowFiltered?.(showFiltered.node.checked));
 
   return {
     node,
@@ -153,9 +172,16 @@ export function createCommentsView(context, announce) {
         include.node.disabled = !next.settings.includeReplies;
         include.node.checked = next.settings.includeReplies;
       }
+      showFiltered.label.hidden = next.filterAction !== 'hide';
+      if (showFiltered.node.checked !== Boolean(next.showFiltered)) {
+        showFiltered.node.checked = Boolean(next.showFiltered);
+      }
+      const filterChanged = previous?.filterRevision !== next.filterRevision
+        || previous?.filterAction !== next.filterAction
+        || previous?.showFiltered !== next.showFiltered;
       if (previous?.comments !== next.comments || previous?.commentNodes !== next.commentNodes
           || previous?.duration !== next.duration || previous?.settings.pageSize !== next.settings.pageSize
-          || previous?.settings.includeReplies !== next.settings.includeReplies) render(true);
+          || previous?.settings.includeReplies !== next.settings.includeReplies || filterChanged) render(true);
       else if (previous.replyRevision !== next.replyRevision) render();
       else renderStatus();
     },

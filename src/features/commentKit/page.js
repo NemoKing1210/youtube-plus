@@ -4,6 +4,7 @@ import { updateFeatureSettings } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
 import { debounce, isOwnNode } from '../../utils/dom.js';
+import { getFilterAction, getFilterRevision } from '../commentFilter/filter.js';
 import { openSettings } from '../settings/panel.js';
 import { createCommentsView } from './comments-view.js';
 import { commentLoadNode, commentSection, extractComments, nativeReplyTarget } from './extract.js';
@@ -131,6 +132,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     panel.update({
       settings, watch, comments, commentNodes, duration, segments, canOpenTranscript,
       repliesByParent, replyRevision,
+      filterAction: getFilterAction(), filterRevision: getFilterRevision(),
       video: watch ? page.querySelector(SEL.player)?.querySelector('video') : null,
       commentsAvailable: Boolean(section), canLoadComments: Boolean(loadState().targetNode),
       loading: loadingTarget > 0, loadingTarget, loadingCount: commentNodes.size, loadStalled, commentError,

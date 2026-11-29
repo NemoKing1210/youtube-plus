@@ -1,5 +1,5 @@
 import { SCRIPT_NAME, SCRIPT_VERSION, SETTINGS_DOCK_KEY } from '../../core/constants.js';
-import { emit } from '../../core/bus.js';
+import { emit, on } from '../../core/bus.js';
 import { getFeatures } from '../../core/features.js';
 import {
   getDefaults,
@@ -13,6 +13,7 @@ import { iconNode } from '../../ui/icons.js';
 import { attachRipple } from '../../ui/ripple.js';
 import { showToast } from '../../ui/toast.js';
 import { debounce, el } from '../../utils/dom.js';
+import { withAllowedAuthor } from '../commentFilter/filter.js';
 import { confirmDialog } from './confirm.js';
 import {
   clampDockWidth,
@@ -57,6 +58,17 @@ let state = null;
 let closing = null;
 let viewportFrame = 0;
 let previousFocus = null;
+
+// An author allowed from the live panel (or YouTube's own notice) must survive
+// the next preview tick and a later Save while the rail is open.
+on('commentFilter:allowed', (author) => {
+  if (!state) return;
+  const draft = state.draft.commentFilter;
+  const baseline = state.baseline.commentFilter;
+  if (!draft || !baseline) return;
+  draft.allowAuthors = withAllowedAuthor(draft.allowAuthors || [], author);
+  baseline.allowAuthors = withAllowedAuthor(baseline.allowAuthors || [], author);
+});
 
 const cloneSettings = (settings) => JSON.parse(JSON.stringify(settings));
 

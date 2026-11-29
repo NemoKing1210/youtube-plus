@@ -2,6 +2,8 @@ import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { showToast } from '../../ui/toast.js';
 import { el, reconcileChildren } from '../../utils/dom.js';
+import { allowAuthor } from '../commentFilter/allow.js';
+import { classifyComment, filterMode } from '../commentFilter/filter.js';
 import { nativeReplyTarget, nativeTranslate } from './extract.js';
 import { highlightText } from './highlight.js';
 import { actionsFor } from './results.js';
@@ -49,13 +51,14 @@ export function updateCommentRows(list, items, context, data, query) {
     const key = item.id;
     if (rows.has(key)) continue;
     const thread = context.replyThreads.peek(item.id);
+    const mode = filterMode(item, { action: data.filterAction, showFiltered: data.showFiltered });
     const cached = previous.get(key);
     const inputs = cached && ROW_INPUTS.get(cached);
-    const fresh = inputs && rowInputsMatch(inputs, item, data, query, thread);
-    const row = fresh ? cached : commentRow(context, data, item, query);
+    const fresh = inputs && rowInputsMatch(inputs, item, data, query, thread, mode);
+    const row = fresh ? cached : commentRow(context, data, item, query, mode);
     if (!fresh) {
       row.dataset.ypKey = key;
-      ROW_INPUTS.set(row, snapshotRowInputs(item, data, query, thread));
+      ROW_INPUTS.set(row, snapshotRowInputs(item, data, query, thread, mode));
       if (!previous.has(key)) {
         row.classList.add('yp-ck-row-enter');
         row.style.setProperty('--yp-ck-row-delay', `${Math.min(enterIndex, 8) * 18}ms`);
@@ -100,8 +103,19 @@ function replyBranch(context, data, item, query) {
 
   if (replies.length) {
     const list = el('ul', 'yp-ck-list');
-    for (const reply of replies) list.append(commentRow(context, data, reply, query));
-    content.append(list);
+    let hidden = 0;
+    for (const reply of replies) {
+      const mode = filterMode(reply, { showFiltered: data.showFiltered });
+      if (mode === 'hidden') {
+        hidden += 1;
+        continue;
+      }
+      list.append(commentRow(context, data, reply, query, mode));
+    }
+    if (list.childElementCount) content.append(list);
+    if (hidden) {
+      content.append(el('p', 'yp-ck-reply-status', t('commentFilter.panelHiddenReplies', { count: hidden })));
+    }
   }
   if (thread.loader || thread.failed && replies.length < total) {
     const status = el('p', 'yp-ck-reply-status', t(thread.loader ? 'commentKit.loadingReplies' : 'commentKit.replyLoadFailed'));
@@ -117,10 +131,36 @@ function replyBranch(context, data, item, query) {
   return branch;
 }
 
-export function commentRow(context, data, item, query) {
+/**
+ * Why a row was filtered, with the actions that make sense for the active
+ * mode: reveal a blurred row, or stop filtering the author everywhere.
+ */
+function filterChip(item, mode, row) {
+  const match = classifyComment(item);
+  const first = match.matches?.[0];
+  const extra = (match.matches?.length ?? 1) - 1;
+  const label = first
+    ? first.label || t(first.labelKey) || t('commentFilter.panelCustomMatch')
+    : t('commentFilter.panelCustomMatch');
+  const chip = el('div', 'yp-ck-filter-chip');
+  chip.append(
+    el('span', 'yp-ck-filter-chip-label', extra > 0 ? `${label} +${extra}` : label),
+    el('span', 'yp-ck-filter-chip-score', t('commentFilter.panelScore', { score: match.score })),
+  );
+  if (mode === 'blur') {
+    chip.append(button('commentFilter.panelShow', () => {
+      row.classList.toggle('yp-ck-row-revealed');
+    }, 'yp-ck-filter-chip-action'));
+  }
+  chip.append(button('commentFilter.panelAllow', () => allowAuthor(item.author), 'yp-ck-filter-chip-action'));
+  return chip;
+}
+
+export function commentRow(context, data, item, query, mode = 'normal') {
   const row = el('li', 'yp-ck-row yp-ck-comment');
   row.tabIndex = -1;
   if (item.isReply) row.classList.add('yp-ck-reply');
+  if (mode === 'blur' || mode === 'mark') row.classList.add('yp-ck-row-filtered', `yp-ck-row-${mode}`);
   const body = el('div', 'yp-ck-comment-body');
   row.append(authorAvatar(item), body);
   const meta = el('div', 'yp-ck-meta');
@@ -132,7 +172,9 @@ export function commentRow(context, data, item, query) {
   const text = el('p', 'yp-ck-text');
   if (query) highlightText(text, item.text, query.text, query.regex);
   else text.textContent = item.text;
-  body.append(meta, text);
+  body.append(meta);
+  if (mode === 'blur' || mode === 'mark') body.append(filterChip(item, mode, row));
+  body.append(text);
 
   if (query && data.watch) {
     const times = parseTimestamps(item.text, data.duration);

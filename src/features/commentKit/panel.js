@@ -66,6 +66,16 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
   let source = 'comments';
   let options = [];
   let data;
+  let showFiltered = false;
+
+  /** Reveal filtered rows without leaving the panel (owned here so it survives tab switches). */
+  function setShowFiltered(value) {
+    const next = Boolean(value);
+    if (next === showFiltered) return;
+    showFiltered = next;
+    data = { ...data, showFiltered };
+    views.get(source)?.update(data);
+  }
 
   function closePopover(event) {
     if (typeof HTMLElement.prototype.showPopover !== 'function') return;
@@ -152,7 +162,7 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
     focus() { tabButtons.get(source)?.focus(); },
     setHeight: height.update,
     update(next) {
-      data = next;
+      data = { ...next, showFiltered, setShowFiltered };
       const pinned = next.settings.pinned === true;
       node.classList.toggle('yp-ck-pinned', pinned);
       if (pin.getAttribute('aria-pressed') !== String(pinned)) pin.setAttribute('aria-pressed', String(pinned));
@@ -191,6 +201,7 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
       updateFooter();
     },
     destroy() {
+      showFiltered = false;
       window.removeEventListener('scroll', closePopover);
       window.removeEventListener('resize', closePopover);
       closePopover();

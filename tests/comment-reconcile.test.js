@@ -108,12 +108,22 @@ function data(overrides = {}) {
   return {
     watch: true,
     duration: 120,
+    filterRevision: 1,
     settings: { includeReplies: false },
     commentNodes: new Map([[item.id, { node: 1 }]]),
     repliesByParent: new Map([[item.id, []]]),
     ...overrides,
   };
 }
+
+test('a filter revision or row mode change makes the snapshot stale', () => {
+  const thread = { open: false, failed: false, loader: null };
+  const current = data();
+  const snapshot = snapshotRowInputs(item, current, query, thread, 'normal');
+  assert.equal(rowInputsMatch(snapshot, item, current, query, thread, 'normal'), true);
+  assert.equal(rowInputsMatch(snapshot, item, data({ filterRevision: 2 }), query, thread, 'normal'), false);
+  assert.equal(rowInputsMatch(snapshot, item, current, query, thread, 'mark'), false);
+});
 
 test('rowInputsMatch accepts an unchanged snapshot', () => {
   const thread = { open: false, failed: false, loader: null };
@@ -173,6 +183,7 @@ test('rowInputsMatch detects every rendered dependency', () => {
     watch: [item, { ...current, watch: false }, query, thread],
     duration: [item, { ...current, duration: 121 }, query, thread],
     includeReplies: [item, { ...current, settings: { includeReplies: true } }, query, thread],
+    showFiltered: [item, { ...current, showFiltered: true }, query, thread],
     open: [item, current, query, { ...thread, open: true }],
     failed: [item, current, query, { ...thread, failed: true }],
     loading: [item, current, query, { ...thread, loader: { stop() {} } }],

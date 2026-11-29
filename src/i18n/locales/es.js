@@ -481,6 +481,14 @@ export default {
   'commentFilter.nativeAllow': 'Permitir a este autor',
   'commentFilter.badgeLabel': 'Posible spam: {percent}%',
   'commentFilter.badgeTitle': 'Puntuación del filtro de comentarios: {score}.',
+  'commentFilter.panelShowFiltered': 'Mostrar filtrados',
+  'commentFilter.panelFilteredShow': '{count} filtrados · Mostrar',
+  'commentFilter.panelAllFiltered': 'Todos los comentarios coincidentes están filtrados.',
+  'commentFilter.panelHiddenReplies': '{count} respuestas ocultas por el filtro',
+  'commentFilter.panelScore': 'Puntuación {score}',
+  'commentFilter.panelAllow': 'Permitir autor',
+  'commentFilter.panelShow': 'Mostrar',
+  'commentFilter.panelCustomMatch': 'Regla personalizada',
 };
 
 

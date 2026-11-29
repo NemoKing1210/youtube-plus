@@ -481,6 +481,14 @@ export default {
   'commentFilter.nativeAllow': '允许此作者',
   'commentFilter.badgeLabel': '可能是垃圾评论：{percent}%',
   'commentFilter.badgeTitle': '评论过滤器分数 {score}。',
+  'commentFilter.panelShowFiltered': '显示已过滤',
+  'commentFilter.panelFilteredShow': '{count} 条已过滤 · 显示',
+  'commentFilter.panelAllFiltered': '所有匹配的评论均已过滤。',
+  'commentFilter.panelHiddenReplies': '{count} 条回复已被过滤器隐藏',
+  'commentFilter.panelScore': '分数 {score}',
+  'commentFilter.panelAllow': '允许作者',
+  'commentFilter.panelShow': '显示',
+  'commentFilter.panelCustomMatch': '自定义规则',
 };
 
 

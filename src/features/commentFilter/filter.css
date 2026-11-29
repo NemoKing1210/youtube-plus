@@ -1,0 +1,79 @@
+/**
+ * Comment filter marks inside the Comments panel. YouTube's own comment
+ * marks use the generated stylesheet in native.js; these rules only ever
+ * touch the panel's own `yp-ck-` nodes and take every color from the theme
+ * tokens so both themes are covered.
+ */
+
+.yp-ck-row-filtered .yp-ck-meta strong { color: var(--yp-warning); }
+
+.yp-ck-row-blur .yp-ck-text {
+  filter: blur(4px) grayscale(1);
+  opacity: .55;
+  transition: filter var(--yp-duration) var(--yp-ease), opacity var(--yp-duration) var(--yp-ease);
+}
+
+.yp-ck-row-blur:hover .yp-ck-text,
+.yp-ck-row-blur:focus-within .yp-ck-text,
+.yp-ck-row-revealed .yp-ck-text {
+  filter: none;
+  opacity: 1;
+}
+
+.yp-ck-row-mark .yp-ck-text {
+  padding-inline-start: 8px;
+  border-inline-start: 2px solid var(--yp-warning);
+}
+
+.yp-ck-filter-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-block: 2px 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+  background: var(--yp-surface-2);
+  color: var(--yp-muted);
+  font-size: 11px;
+}
+
+.yp-ck-filter-chip-label {
+  color: var(--yp-warning);
+  font-weight: 600;
+}
+
+.yp-ck-filter-chip-score { margin-inline-end: auto; }
+
+.yp-ck-filter-chip-action {
+  padding: 2px 8px;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+  background: var(--yp-surface-3);
+  color: var(--yp-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.yp-ck-filter-chip-action:hover { background: var(--yp-hover); }
+.yp-ck-filter-chip-action:focus-visible { outline: 2px solid var(--yp-primary); outline-offset: 1px; }
+
+.yp-comment-kit .yp-ck-filter-note {
+  margin-block: 0 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+  background: var(--yp-surface-2);
+  color: var(--yp-primary);
+  font: inherit;
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.yp-comment-kit .yp-ck-filter-note:hover { background: var(--yp-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  .yp-ck-row-blur .yp-ck-text { transition: none; }
+}

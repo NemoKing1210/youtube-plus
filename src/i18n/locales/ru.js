@@ -481,6 +481,14 @@ export default {
   'commentFilter.nativeAllow': 'Разрешить этого автора',
   'commentFilter.badgeLabel': 'Возможен спам: {percent}%',
   'commentFilter.badgeTitle': 'Балл фильтра комментариев: {score}.',
+  'commentFilter.panelShowFiltered': 'Показать отфильтрованные',
+  'commentFilter.panelFilteredShow': '{count} отфильтровано · Показать',
+  'commentFilter.panelAllFiltered': 'Все подходящие комментарии отфильтрованы.',
+  'commentFilter.panelHiddenReplies': 'Скрыто фильтром ответов: {count}',
+  'commentFilter.panelScore': 'Балл {score}',
+  'commentFilter.panelAllow': 'Разрешить автора',
+  'commentFilter.panelShow': 'Показать',
+  'commentFilter.panelCustomMatch': 'Настраиваемое правило',
 };
 
 

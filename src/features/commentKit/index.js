@@ -65,6 +65,10 @@ registerFeature({
       if (next.language !== prev?.language) session?.relocalize();
     });
     on('settings:interface', () => scan());
+    // Comment Kit registers its settings listener (order 40) before the filter
+    // feature applies its new config (order 45): scan after the current emit has
+    // reconfigured the facade, so the panel sees the new action and revision.
+    on('settings:commentFilter', () => queueMicrotask(scan));
   },
   apply(next) {
     const previous = settings;

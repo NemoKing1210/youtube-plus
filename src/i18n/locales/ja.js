@@ -481,6 +481,14 @@ export default {
   'commentFilter.nativeAllow': 'この投稿者を許可',
   'commentFilter.badgeLabel': 'スパムの可能性：{percent}%',
   'commentFilter.badgeTitle': 'コメントフィルターのスコア {score}。',
+  'commentFilter.panelShowFiltered': 'フィルター済みを表示',
+  'commentFilter.panelFilteredShow': '{count} 件フィルター済み・表示',
+  'commentFilter.panelAllFiltered': '一致するコメントはすべてフィルターされています。',
+  'commentFilter.panelHiddenReplies': 'フィルターで {count} 件の返信を非表示',
+  'commentFilter.panelScore': 'スコア {score}',
+  'commentFilter.panelAllow': '投稿者を許可',
+  'commentFilter.panelShow': '表示',
+  'commentFilter.panelCustomMatch': 'カスタムルール',
 };
 
 

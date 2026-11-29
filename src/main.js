@@ -6,6 +6,7 @@ import './styles/player.css';
 import './styles/dislikes.css';
 import './features/shorts/countdown.css';
 import './features/commentKit/panel.css';
+import './features/commentFilter/filter.css';
 
 import { emit, on } from './core/bus.js';
 import { ROOT_ATTR } from './core/constants.js';

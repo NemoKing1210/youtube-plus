@@ -481,6 +481,14 @@ export default {
   'commentFilter.nativeAllow': 'Allow this author',
   'commentFilter.badgeLabel': 'Possible spam: {percent}%',
   'commentFilter.badgeTitle': 'Comment filter score {score}.',
+  'commentFilter.panelShowFiltered': 'Show filtered',
+  'commentFilter.panelFilteredShow': '{count} filtered · Show',
+  'commentFilter.panelAllFiltered': 'All matching comments are filtered.',
+  'commentFilter.panelHiddenReplies': '{count} replies hidden by the filter',
+  'commentFilter.panelScore': 'Score {score}',
+  'commentFilter.panelAllow': 'Allow author',
+  'commentFilter.panelShow': 'Show',
+  'commentFilter.panelCustomMatch': 'Custom rule',
 };
 
 
