@@ -476,6 +476,11 @@ export default {
   'commentFilter.rule.offsiteInviteLinkHint': 'Telegram、WhatsApp、Discord、VK の招待へのリンク。',
   'commentFilter.rule.spamTldLink': 'スパムドメインへのリンク',
   'commentFilter.rule.spamTldLinkHint': 'ホスト名が悪用の多い TLD で終わるリンク。',
+  'commentFilter.nativeHidden': 'コメントフィルターにより非表示。スコア {score}。',
+  'commentFilter.nativeShow': '表示',
+  'commentFilter.nativeAllow': 'この投稿者を許可',
+  'commentFilter.badgeLabel': 'スパムの可能性：{percent}%',
+  'commentFilter.badgeTitle': 'コメントフィルターのスコア {score}。',
 };
 
 

@@ -1,6 +1,7 @@
 import { registerFeature } from '../../core/features.js';
 import { commentFilterFields } from './fields.js';
 import { configureFilter } from './filter.js';
+import { clearNative, syncNative } from './native.js';
 import { commentFilterTab } from './settings.js';
 
 registerFeature({
@@ -9,9 +10,15 @@ registerFeature({
   fields: commentFilterFields(),
   tabs: [commentFilterTab()],
   init() {},
-  apply(cfg) {
+  apply(cfg, prev) {
     configureFilter(cfg);
+    if (cfg.language !== prev?.language) clearNative(document);
+    syncNative(document);
   },
-  scan() {},
-  navigate() {},
+  scan(root) {
+    syncNative(root);
+  },
+  navigate() {
+    syncNative(document);
+  },
 });

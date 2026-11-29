@@ -1,11 +1,15 @@
+import {
+  commentAuthor,
+  commentItems,
+  commentText,
+  findCommentSection,
+  isPrivilegedComment,
+} from '../../core/comment-dom.js';
 import { SEL } from '../../core/constants.js';
 import { parseCount, parseReplyCount } from './parse.js';
 
 const THREAD = 'ytd-comment-thread-renderer';
-const COMMENT = 'ytd-comment-view-model, ytd-comment-renderer';
-const AUTHOR = '#author-text, #author-text a, #author-endpoint';
 const AVATAR = '#author-thumbnail img, #author-thumbnail-button img';
-const BODY = '#content-text, #comment-content';
 const VOTES = '#vote-count-middle, #vote-count-left';
 const PUBLISHED = '#published-time-text';
 const REPLIES = '#replies, ytd-comment-replies-renderer';
@@ -91,6 +95,7 @@ export function normalizeComment(raw) {
     permalink,
     isReply: raw.isReply === true,
     parentId: raw.isReply === true ? cleanText(raw.parentId) : '',
+    privileged: raw.privileged === true,
   };
 }
 
@@ -104,7 +109,7 @@ export function dedupeComments(comments) {
 }
 
 export function commentSection(page) {
-  return page.querySelector(SEL.comments) || page.querySelector('ytd-comments');
+  return findCommentSection(page);
 }
 
 export function extractComments(section, videoId, includeReplies = true) {
@@ -113,12 +118,11 @@ export function extractComments(section, videoId, includeReplies = true) {
   const parents = new Map();
   if (!section) return { comments, nodes };
 
-  for (const node of section.querySelectorAll(COMMENT)) {
-    if (node.closest('[hidden]') || node.parentElement?.closest(COMMENT)) continue;
+  for (const node of commentItems(section)) {
     const replyRoot = node.closest(REPLIES);
     const isReply = Boolean(replyRoot);
     if (isReply && !includeReplies) continue;
-    const body = node.querySelector(BODY);
+    const body = node.querySelector(SEL.commentText);
     if (!body) continue;
     const thread = (replyRoot || node).closest(THREAD);
     const published = node.querySelector(PUBLISHED);
@@ -126,12 +130,12 @@ export function extractComments(section, videoId, includeReplies = true) {
     const linkedVideo = youtubeUrl(permalink) && new URL(permalink, ORIGIN).searchParams.get('v');
     if (videoId && linkedVideo && linkedVideo !== videoId) continue;
     const replyLabel = !isReply && thread ? textOf(thread, REPLY_COUNT) : '';
-    const loadedReplies = !isReply && thread ? thread.querySelectorAll(`#replies :is(${COMMENT})`).length : 0;
+    const loadedReplies = !isReply && thread ? thread.querySelectorAll(`#replies :is(${SEL.commentItem})`).length : 0;
     const item = normalizeComment({
-      author: textOf(node, AUTHOR),
-      authorUrl: hrefOf(node.querySelector(AUTHOR)),
+      author: commentAuthor(node),
+      authorUrl: hrefOf(node.querySelector(SEL.commentAuthor)),
       avatarUrl: nativeAvatar(node),
-      text: body.textContent,
+      text: commentText(node),
       likeText: textOf(node, VOTES),
       publishedText: published?.textContent,
       order: comments.length,
@@ -141,6 +145,7 @@ export function extractComments(section, videoId, includeReplies = true) {
       permalink,
       isReply,
       parentId: isReply ? parents.get(thread) : '',
+      privileged: isPrivilegedComment(node),
     });
     if (!item || nodes.has(item.id)) continue;
     if (!isReply && thread) parents.set(thread, item.id);

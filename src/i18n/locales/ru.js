@@ -476,6 +476,11 @@ export default {
   'commentFilter.rule.offsiteInviteLinkHint': 'Ссылки на приглашения в Telegram, WhatsApp, Discord или VK.',
   'commentFilter.rule.spamTldLink': 'Ссылки на спам-домены',
   'commentFilter.rule.spamTldLinkHint': 'Ссылки, хост которых заканчивается на часто злоупотребляемый TLD.',
+  'commentFilter.nativeHidden': 'Скрыто фильтром комментариев. Баллов: {score}.',
+  'commentFilter.nativeShow': 'Показать',
+  'commentFilter.nativeAllow': 'Разрешить этого автора',
+  'commentFilter.badgeLabel': 'Возможен спам: {percent}%',
+  'commentFilter.badgeTitle': 'Балл фильтра комментариев: {score}.',
 };
 
 

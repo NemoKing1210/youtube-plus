@@ -476,6 +476,11 @@ export default {
   'commentFilter.rule.offsiteInviteLinkHint': '指向 Telegram、WhatsApp、Discord 或 VK 邀请的链接。',
   'commentFilter.rule.spamTldLink': '垃圾域名链接',
   'commentFilter.rule.spamTldLinkHint': '主机名以常被滥用的 TLD 结尾的链接。',
+  'commentFilter.nativeHidden': '已被评论过滤器隐藏。分数 {score}。',
+  'commentFilter.nativeShow': '显示',
+  'commentFilter.nativeAllow': '允许此作者',
+  'commentFilter.badgeLabel': '可能是垃圾评论：{percent}%',
+  'commentFilter.badgeTitle': '评论过滤器分数 {score}。',
 };
 
 

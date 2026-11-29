@@ -476,6 +476,11 @@ export default {
   'commentFilter.rule.offsiteInviteLinkHint': 'Links para convites do Telegram, WhatsApp, Discord ou VK.',
   'commentFilter.rule.spamTldLink': 'Links para domínios de spam',
   'commentFilter.rule.spamTldLinkHint': 'Links cujo host termina num TLD muito abusado.',
+  'commentFilter.nativeHidden': 'Ocultado pelo filtro de comentários. Pontuação {score}.',
+  'commentFilter.nativeShow': 'Mostrar',
+  'commentFilter.nativeAllow': 'Permitir este autor',
+  'commentFilter.badgeLabel': 'Possível spam: {percent}%',
+  'commentFilter.badgeTitle': 'Pontuação do filtro de comentários: {score}.',
 };
 
 
