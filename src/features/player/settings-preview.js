@@ -1,6 +1,8 @@
 import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
+import { formatChord } from '../../utils/keys.js';
+import { ACTIONS } from './keymap.js';
 import { qualityLabel } from './labels.js';
 
 /**
@@ -72,12 +74,21 @@ export function createPlayerPreview(ctx) {
     for (const label of labels) group.append(el('kbd', 'yp-player-demo__key', label));
     return group;
   };
-  keys.append(
-    keyPair('Alt', 'P'),
-    el('span', 'yp-player-demo__keys-label', t('player.pip')),
-    keyPair('[', ']'),
-    el('span', 'yp-player-demo__keys-label', t('player.speed')),
-  );
+  const chordParts = (chord) => {
+    const text = formatChord(chord);
+    return text ? text.split('+') : ['—'];
+  };
+  const renderKeys = (settings) => {
+    const bindings = settings.hotkeys || {};
+    keys.replaceChildren(
+      keyPair(...chordParts(bindings.pip)),
+      el('span', 'yp-player-demo__keys-label', t('player.pip')),
+      keyPair(...chordParts(bindings.speedDown)),
+      keyPair(...chordParts(bindings.speedUp)),
+      el('span', 'yp-player-demo__keys-label', t('player.speed')),
+    );
+    keys.classList.toggle('is-dim', settings.hotkeysEnabled !== true);
+  };
   board.append(keys);
 
   /* State ------------------------------------------------------------- */
@@ -99,7 +110,7 @@ export function createPlayerPreview(ctx) {
     loopIcon.classList.toggle('is-dim', settings.loop !== true);
     resumeChip.classList.toggle('is-dim', settings.resume !== true);
     pipIcon.classList.toggle('is-dim', settings.pip !== true);
-    keys.classList.toggle('is-dim', settings.hotkeys !== true);
+    renderKeys(settings);
   }
 
   /* Hover samples ----------------------------------------------------- */
@@ -114,7 +125,8 @@ export function createPlayerPreview(ctx) {
     loop: [loopIcon],
     resume: [resumeChip],
     pip: [pipIcon],
-    hotkeys: [keys],
+    hotkeysEnabled: [keys],
+    ...Object.fromEntries(ACTIONS.map((action) => [`hotkeys.${action.id}`, [keys]])),
   };
 
   function sample(id) {

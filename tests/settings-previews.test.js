@@ -45,7 +45,11 @@ test('the Player tab opens with a described live preview', () => {
     assert.ok(section.descKey, `${section.titleKey} needs a card description`);
   }
   for (const control of pathControls(sections)) {
-    assert.ok(control.hintKey, `${control.path} needs a hint`);
+    // Shortcut rows share one section-level explanation instead of repeating
+    // the same hint eighteen times.
+    if (control.type !== 'shortcut') {
+      assert.ok(control.hintKey, `${control.path} needs a hint`);
+    }
     assert.equal(control.sampleId, control.path, `${control.path} needs a preview sample`);
   }
   assert.equal(byPath(sections, 'rememberVolume').hintKey, 'player.rememberVolumeHint');

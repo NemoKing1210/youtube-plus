@@ -1,6 +1,7 @@
 import { t } from '../../i18n/index.js';
 import { normalizeHex } from '../../utils/color.js';
 import { el } from '../../utils/dom.js';
+import { formatChord, normalizeChord } from '../../utils/keys.js';
 import { iconNode } from '../../ui/icons.js';
 import { attachRipple } from '../../ui/ripple.js';
 
@@ -217,6 +218,82 @@ export function createColorInput({ label, hint, value, presets = [], onChange })
   if (buttons.length) wrap.append(swatches);
   row.append(wrap);
   return { row, input: native, hex, swatches, setValue };
+}
+
+/**
+ * Shortcut recorder. The control is a button that captures exactly one keydown:
+ * Escape leaves it, Tab moves focus, Backspace/Delete unbinds, modifier-only
+ * presses are ignored, and Ctrl/⌘ combinations are rejected because the
+ * browser reserves them and a preventDefault cannot reliably win. Focus shows
+ * a "press a key" placeholder instead of the current chord.
+ */
+export function createShortcut({ label, hint, value, onChange }) {
+  const row = createRow('yp-row--shortcut');
+  const control = el('button', 'yp-shortcut');
+  control.type = 'button';
+  let current = String(value ?? '');
+  let rejectTimer = 0;
+
+  function paint() {
+    const chord = formatChord(current);
+    control.textContent = chord || t('player.hotkey.unbound');
+    control.classList.toggle('is-unbound', !chord);
+    const name = label || t('player.section.keys');
+    control.setAttribute(
+      'aria-label',
+      chord ? t('player.hotkey.current', { action: name, chord }) : t('player.hotkey.unbound'),
+    );
+    control.title = chord ? formatChord(current) : t('player.hotkey.unbound');
+  }
+
+  function commit(next) {
+    current = next;
+    paint();
+    onChange(current);
+  }
+
+  control.addEventListener('focus', () => {
+    control.textContent = t('player.hotkey.press');
+    control.classList.remove('is-unbound');
+  });
+  control.addEventListener('blur', () => {
+    clearTimeout(rejectTimer);
+    control.classList.remove('is-rejected');
+    paint();
+  });
+  control.addEventListener('keydown', (event) => {
+    // Tab must keep its native focus move; Escape drops out without changes.
+    if (event.key === 'Tab') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === 'Escape') {
+      control.blur();
+      return;
+    }
+    if (event.key === 'Backspace' || event.key === 'Delete') {
+      commit('');
+      return;
+    }
+    if (event.ctrlKey || event.metaKey) {
+      control.classList.add('is-rejected');
+      clearTimeout(rejectTimer);
+      rejectTimer = setTimeout(() => control.classList.remove('is-rejected'), 900);
+      return;
+    }
+    const chord = normalizeChord(event);
+    if (!chord) return;
+    commit(chord);
+  });
+
+  /** Repaint from outside (Reset, import) without notifying. */
+  function setValue(next) {
+    current = String(next ?? '');
+    if (document.activeElement !== control) paint();
+  }
+
+  paint();
+  row.append(textBlock(control, label, hint), control);
+  return { row, control, setValue };
 }
 
 export function createHint(text) {

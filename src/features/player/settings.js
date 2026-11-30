@@ -1,4 +1,6 @@
 import { field } from '../../core/schema.js';
+import { ACTIONS, actionLabelKey, hotkeyFields } from './keymap.js';
+import { createHotkeyConflicts, resetHotkeys } from './keymap-ui.js';
 import { qualityLabel } from './labels.js';
 import { createPlayerPreview } from './settings-preview.js';
 
@@ -16,13 +18,15 @@ export function playerFields() {
     loop: field.bool(false),
     resume: field.bool(false),
     pip: field.bool(true),
-    hotkeys: field.bool(true),
+    hotkeysEnabled: field.bool(true),
+    hotkeys: field.record(hotkeyFields()),
   };
 }
 
 export function playerTab() {
   const showPlayer = (section) => section.enabled === true;
   const showVolume = (section) => showPlayer(section) && section.volumeEnabled === true;
+  const showHotkeys = (section) => showPlayer(section) && section.hotkeysEnabled === true;
 
   return {
     id: 'player',
@@ -131,14 +135,35 @@ export function playerTab() {
       {
         titleKey: 'player.section.keys',
         descKey: 'player.section.keysDesc',
+        collapsible: true,
         showIf: showPlayer,
         controls: [
           {
             type: 'switch',
-            path: 'hotkeys',
-            labelKey: 'player.hotkeys',
-            hintKey: 'player.hotkeysHint',
-            sampleId: 'hotkeys',
+            path: 'hotkeysEnabled',
+            labelKey: 'player.hotkey.enabled',
+            hintKey: 'player.hotkey.enabledHint',
+            sampleId: 'hotkeysEnabled',
+          },
+          { type: 'hint', textKey: 'player.hotkey.browserHint', showIf: showHotkeys },
+          ...ACTIONS.map((action) => ({
+            type: 'shortcut',
+            path: `hotkeys.${action.id}`,
+            labelKey: actionLabelKey(action.id),
+            sampleId: `hotkeys.${action.id}`,
+            showIf: showHotkeys,
+          })),
+          {
+            type: 'custom',
+            render: (ctx) => createHotkeyConflicts(ctx),
+            showIf: showHotkeys,
+          },
+          {
+            type: 'button',
+            labelKey: 'player.hotkey.reset',
+            variant: 'ghost',
+            showIf: showHotkeys,
+            onClick: resetHotkeys,
           },
         ],
       },

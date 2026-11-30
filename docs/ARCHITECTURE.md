@@ -32,7 +32,7 @@ src/
 │   ├── cards/               # card CSS, watched styles, live miniature
 │   ├── appearance/          # color palette, generated sheet, theme/accent/font settings
 │   ├── dislikes/            # votes, session cache and rating presentation
-│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, hotkeys
+│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, keymap
 │   ├── shorts/              # active reel, advance timer and settings
 │   ├── commentKit/          # local comment and transcript tools
 │   ├── commentFilter/       # weighted rules, detector, native marks and settings
@@ -211,9 +211,12 @@ Declared tabs appear in the settings panel.
   `descKey` sentence shown under the title, and its controls. Search indexes
   the section description together with the control labels. Sections marked
   `collapsible` render as native `details` elements, closed initially.
-- Controls: `switch`, `select`, `number`, `text`, `textarea`, `color`,
-  `group`, `hint`, `button`, `custom`. `path` is relative to the feature's
-  section and may be dotted. `color` renders a native swatch, a validated hex
+- Controls: `switch`, `select`, `number`, `text`, `textarea`, `shortcut`,
+  `color`, `group`, `hint`, `button`, `custom`. `path` is relative to the
+  feature's section and may be dotted. `shortcut` records one keydown into a
+  canonical chord (`event.code` plus modifiers); Escape leaves the field, Tab
+  moves focus, Backspace/Delete unbinds and Ctrl/⌘ presses are rejected with a
+  short shake because the browser owns them. `color` renders a native swatch, a validated hex
   field and optional preset swatches whose labels join the search index. An
   explicit control `featureId` selects a different draft section,
   which is also passed to its `showIf(section, root)` predicate. `hintKey`
@@ -500,6 +503,20 @@ mirrors the browser's `enterpictureinpicture` /
 `leavepictureinpicture` events. Disabling the feature removes the button,
 unbinds hotkeys, and resets `playbackRate = 1` and `loop = false`.
 
+Shortcuts are a keymap, not a list of `if`s. `player/keymap.js` owns the
+action ids and their defaults (`Alt+KeyP` for PiP, `[` / `]` for speed, every
+other action unbound), and stores one canonical chord per action in
+`player.hotkeys`; `player.hotkeysEnabled` is the master switch.
+`normalizeChord` uses `event.code` plus modifiers, so a binding follows the
+physical key across layouts, and `resolveAction` returns the first action
+whose chord matches. `conflicts` reports chords shared by two actions and the
+settings section renders that warning live. `hotkeys.js` keeps the page
+guards (repeat, Ctrl/⌘, typing targets, open settings or confirmation) and
+calls `preventDefault()` only for a matched action; every action runs inside
+a try/catch (`YP-1203`). The old boolean value is migrated once by
+`migrateSettings`: `true` restores the shipped defaults, `false` keeps the
+shortcuts enabled with nothing bound.
+
 ## Shorts feature
 
 The Shorts group in Interface exposes independent end-of-video and long-video rules
@@ -733,6 +750,7 @@ harmless there; JS `find` passes are scoped to the active `#page-manager`.
 | `YP-1101` | interface rule threw while previewing |
 | `YP-1201` | player apply failed |
 | `YP-1202` | position storage failed |
+| `YP-1203` | a player shortcut action threw |
 | `YP-1301` | layout render failed |
 | `YP-1302` | video card render failed |
 | `YP-1401` | Shorts auto-scroll failed |

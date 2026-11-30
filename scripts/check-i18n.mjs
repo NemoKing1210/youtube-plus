@@ -21,6 +21,7 @@ import {
   ruleHintKey as commentFilterHintKey,
   ruleLabelKey as commentFilterLabelKey,
 } from '../src/features/commentFilter/rules.js';
+import { ACTIONS as PLAYER_ACTIONS } from '../src/features/player/keymap.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
@@ -130,6 +131,8 @@ async function dynamicKeys() {
   for (const key of ['button', 'translating', 'hide', 'showOriginal', 'retry']) {
     keys.add(`translate.${key}`);
   }
+  // One label per bindable player action.
+  for (const action of PLAYER_ACTIONS) keys.add(`player.hotkey.${action.id}`);
   return keys;
 }
 

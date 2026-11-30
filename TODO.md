@@ -54,62 +54,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-### YP-T-073 — Add configurable keyboard shortcuts for the player
-
-- **Status:** Planned
-- **Priority:** P1
-- **Area:** player, settings, i18n, docs
-- **Depends on:** —
-- **Created:** 2026-11-30
-- **Goal:** Replace the two hard-coded shortcuts (`Alt+P`, `[` / `]`) with a
-  configurable keymap covering playback, speed, volume, seeking, navigation,
-  fullscreen and theater, PiP, loop, captions, like/dislike and copy actions.
-  Today's defaults keep working out of the box; every other action starts
-  unbound so no native YouTube shortcut is shadowed.
-- **Plan:**
-  1. `src/features/player/keymap.js` (pure): action ids, default bindings,
-     `normalizeChord(event)` using `event.code` plus modifiers,
-     `resolveAction(bindings, event)`, `conflicts(bindings)` and
-     `isTypingTarget(target)`. Defaults: PiP `Alt+KeyP`, speed
-     `BracketLeft` / `BracketRight`; all other actions `''` (unbound).
-  2. `src/features/player/hotkeys.js`: replace the inline handler with the
-     keymap. Keep the existing guards (`event.repeat`, Ctrl/Meta, typing,
-     settings/dialog open), call `preventDefault()` only for a matched action,
-     and route actions to small handlers (`stepSpeed`, `togglePip`, the player
-     API for seek/volume, `video.play()` / `pause()`, the loop toggle, the
-     caption button, the like/dislike buttons).
-  3. Schema: turn `player.hotkeys` into a `record` of action → chord string
-     (trimmed, max length) plus a `player.hotkeysEnabled` bool. Migrate the old
-     boolean: `true` keeps today's defaults, `false` unbinds both. Leave
-     `general.hotkey` (the `Ctrl+M` panel shortcut) untouched.
-  4. Settings UI: add a `shortcut` control type in
-     `src/features/settings/controls.js` that captures one keydown and renders
-     the chord (Escape/Tab ignored, Backspace unbinds). Add a collapsible
-     **Keyboard shortcuts** section to `playerTab()` with one row per action, a
-     conflict hint when two actions share a chord, and a **Reset** button.
-  5. Locales: `player.hotkey.<action>` labels and hints, the section title and
-     description in every locale; README Player section, ARCHITECTURE keymap
-     notes, CHANGELOG and rebuilt artifacts.
-- **Acceptance criteria:**
-  - [ ] With defaults, `Alt+P` and `[` / `]` behave exactly as today.
-  - [ ] Every action can be bound, unbound and reset in settings; bindings
-        persist and survive a settings backup round-trip.
-  - [ ] Typing fields, settings/dialogs, key repeat, modifier-only presses and
-        conflicts are verified.
-  - [ ] Unit tests cover normalization, resolution, conflicts and the legacy
-        boolean migration.
-  - [ ] Strings exist in all locales; docs and artifacts are updated.
-  - [ ] `npm test && npm run ci` passes.
-- **Verification:** `npm test`; manual muted Chrome pass on a watch page,
-  Shorts, a live stream and in fullscreen with the settings panel open; export
-  and re-import a backup and confirm the bindings.
-- **Notes:** Do not bind by default anything YouTube already uses (Space,
-  arrows, `k`, `j`, `l`, `f`, `m`, `c`, `i`, digits). Browser-reserved combos
-  (`Ctrl+W`, `Ctrl+T`) cannot be captured; show that as a hint rather than
-  silently doing nothing. Add the screenshot action only once YP-T-074 lands.
-  Rejected: a separate Shortcuts tab (keeps the feature next to the player
-  settings) and a global command palette (out of scope).
-
 ### YP-T-074 — Add a screenshot button with file and clipboard save
 
 - **Status:** Planned
@@ -796,6 +740,65 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-073 — Add configurable keyboard shortcuts for the player
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** player, settings, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Replace the two hard-coded shortcuts (`Alt+P`, `[` / `]`) with a
+  configurable keymap covering playback, speed, volume, seeking, navigation,
+  fullscreen and theater, PiP, loop, captions, like/dislike and copy actions.
+  Today's defaults keep working out of the box; every other action starts
+  unbound so no native YouTube shortcut is shadowed.
+- **Plan:**
+  1. `src/features/player/keymap.js` (pure): action ids, default bindings,
+     `normalizeChord(event)` using `event.code` plus modifiers,
+     `resolveAction(bindings, event)`, `conflicts(bindings)` and
+     `isTypingTarget(target)`. Defaults: PiP `Alt+KeyP`, speed
+     `BracketLeft` / `BracketRight`; all other actions `''` (unbound).
+  2. `src/features/player/hotkeys.js`: replace the inline handler with the
+     keymap. Keep the existing guards (`event.repeat`, Ctrl/Meta, typing,
+     settings/dialog open), call `preventDefault()` only for a matched action,
+     and route actions to small handlers (`stepSpeed`, `togglePip`, the player
+     API for seek/volume, `video.play()` / `pause()`, the loop toggle, the
+     caption button, the like/dislike buttons).
+  3. Schema: turn `player.hotkeys` into a `record` of action → chord string
+     (trimmed, max length) plus a `player.hotkeysEnabled` bool. Migrate the old
+     boolean: `true` keeps today's defaults, `false` unbinds both. Leave
+     `general.hotkey` (the `Ctrl+M` panel shortcut) untouched.
+  4. Settings UI: add a `shortcut` control type in
+     `src/features/settings/controls.js` that captures one keydown and renders
+     the chord (Escape/Tab ignored, Backspace unbinds). Add a collapsible
+     **Keyboard shortcuts** section to `playerTab()` with one row per action, a
+     conflict hint when two actions share a chord, and a **Reset** button.
+  5. Locales: `player.hotkey.<action>` labels and hints, the section title and
+     description in every locale; README Player section, ARCHITECTURE keymap
+     notes, CHANGELOG and rebuilt artifacts.
+- **Acceptance criteria:**
+  - [x] With defaults, `Alt+P` and `[` / `]` behave exactly as today.
+  - [x] Every action can be bound, unbound and reset in settings; bindings
+        persist and survive a settings backup round-trip.
+  - [x] Typing fields, settings/dialogs, key repeat, modifier-only presses and
+        conflicts are verified.
+  - [x] Unit tests cover normalization, resolution, conflicts and the legacy
+        boolean migration.
+  - [x] Strings exist in all locales; docs and artifacts are updated.
+  - [x] `npm test && npm run ci` passes.
+- **Verification:** `npm test`; manual muted Chrome pass on a watch page,
+  Shorts, a live stream and in fullscreen with the settings panel open; export
+  and re-import a backup and confirm the bindings.
+- **Results:** Harness QA (`tmp/qa-hotkeys.mjs`) verified the 18 rows, default `Alt+P`/`[`/`]`, rebinding, the live conflict hint, Ctrl rejection, Backspace, Reset, Save/reopen persistence, and the typing/repeat/Ctrl guards on the watch page with the settings panel open. Unit tests cover chords, resolution, conflicts, schema defaults and the legacy boolean migration. Live Shorts/fullscreen/PiP remain for the manual matrix.
+- **Notes:** Do not bind by default anything YouTube already uses (Space,
+  arrows, `k`, `j`, `l`, `f`, `m`, `c`, `i`, digits). Browser-reserved combos
+  (`Ctrl+W`, `Ctrl+T`) cannot be captured; show that as a hint rather than
+  silently doing nothing. Add the screenshot action only once YP-T-074 lands.
+  Rejected: a separate Shortcuts tab (keeps the feature next to the player
+  settings) and a global command palette (out of scope).
+
 
 ### YP-T-086 — Keep pane layout out of settings input handlers
 

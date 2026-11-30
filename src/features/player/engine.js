@@ -301,7 +301,7 @@ export function applyPlayerSettings(next, prev) {
   if (cfg.pip) ensurePipButton();
   else removePipButton();
 
-  if (cfg.hotkeys) bindPlayerHotkeys();
+  if (cfg.hotkeysEnabled) bindPlayerHotkeys(cfg);
   else unbindPlayerHotkeys();
 
   applyForVideo();

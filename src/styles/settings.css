@@ -1112,6 +1112,71 @@ html.yp-settings-resizing * {
   min-height: 40px;
 }
 
+/* Shortcut recorder: a button that displays one chord. */
+.yp-row--shortcut {
+  gap: 12px;
+}
+
+.yp-shortcut {
+  flex: 0 0 auto;
+  min-inline-size: 96px;
+  min-block-size: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+  background: var(--yp-surface-2);
+  color: var(--yp-fg);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.yp-shortcut:hover {
+  border-color: var(--yp-accent-border, var(--yp-border));
+}
+
+.yp-shortcut:focus-visible {
+  outline: 2px solid var(--yp-accent);
+  outline-offset: 2px;
+}
+
+.yp-shortcut.is-unbound {
+  color: var(--yp-muted);
+}
+
+.yp-shortcut.is-rejected {
+  border-color: var(--yp-danger);
+  animation: yp-shortcut-reject 0.32s ease;
+}
+
+@keyframes yp-shortcut-reject {
+  25% {
+    translate: -3px 0;
+  }
+
+  75% {
+    translate: 3px 0;
+  }
+}
+
+.yp-hotkeys__conflict {
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--yp-warning);
+  border-radius: var(--yp-radius-sm);
+  background: color-mix(in srgb, var(--yp-warning) 12%, transparent);
+  color: var(--yp-fg);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.yp-hotkeys__conflict[hidden] {
+  display: none;
+}
+
 /* Colour picker: native swatch + hex field + preset dots. */
 .yp-row--color {
   flex-direction: column;

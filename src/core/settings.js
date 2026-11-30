@@ -4,6 +4,7 @@ import { Codes, logError } from './debug.js';
 import { getFeatures } from './features.js';
 import { defaultsOf, normalizeFields } from './schema.js';
 import { getValue, setValue } from './storage.js';
+import { ACTIONS, DEFAULT_BINDINGS } from '../features/player/keymap.js';
 
 /**
  * Single source of truth for user settings.
@@ -57,8 +58,7 @@ const LEGACY_CARD_FIELDS = {
  * @param {unknown} raw
  * @returns {unknown}
  */
-export function migrateSettings(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+function migrateCards(raw) {
   const cards = raw.cards;
   const hasCards =
     cards && typeof cards === 'object' && !Array.isArray(cards) && Object.keys(cards).length > 0;
@@ -73,6 +73,38 @@ export function migrateSettings(raw) {
   }
   if (!Object.keys(migrated).length) return raw;
   return { ...raw, cards: migrated };
+}
+
+/**
+ * The player hotkeys setting used to be one boolean for the two built-in
+ * shortcuts and is now a record of action → chord plus `hotkeysEnabled`. A
+ * stored `true` keeps today's defaults; a stored `false` now means "enabled,
+ * nothing bound", so turning the shortcuts off is preserved instead of being
+ * reset to defaults.
+ */
+function migratePlayerHotkeys(raw) {
+  const player = raw.player;
+  if (!player || typeof player !== 'object' || Array.isArray(player)) return raw;
+  if (typeof player.hotkeys !== 'boolean') return raw;
+
+  const enabled = player.hotkeys;
+  const hotkeys = Object.fromEntries(
+    ACTIONS.map((action) => [action.id, enabled ? DEFAULT_BINDINGS[action.id] : '']),
+  );
+  return { ...raw, player: { ...player, hotkeys, hotkeysEnabled: enabled } };
+}
+
+/**
+ * Upgrade a stored or imported blob whose shape predates a schema change.
+ * Every migration is idempotent and only touches the keys it owns, so the
+ * result can be fed back through it on every load and save.
+ *
+ * @param {unknown} raw
+ * @returns {unknown}
+ */
+export function migrateSettings(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  return migratePlayerHotkeys(migrateCards(raw));
 }
 
 /** Normalize a raw (stored / imported / edited) settings blob. */

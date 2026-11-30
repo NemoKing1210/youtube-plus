@@ -153,7 +153,15 @@ the miniature it changes.
 - **Remember position** (opt-in): resumes where you stopped, 10 s to 15 s
   before the end
 - **Picture-in-picture button** in the player controls
-- **Hotkeys**: `Alt+P` toggles PiP, `[` and `]` change speed by 0.25
+- **Keyboard shortcuts**: bind any player action — play/pause, seek, speed,
+  volume, previous/next video, fullscreen, theater, PiP, loop, captions,
+  like/dislike and copying the link or video ID — to your own keys. The
+  shipped defaults keep `Alt+P` for PiP and `[` / `]` for speed; everything
+  else starts unbound so no native YouTube shortcut is taken over. Click a
+  field and press a key to bind it, Backspace to unbind, and use **Reset to
+  defaults** to return to the shipped map. A shared chord is called out under
+  the list, and Ctrl/⌘ combinations belong to the browser, so they are
+  rejected instead of silently doing nothing.
 
 Speed is applied once per video: a speed you pick by hand is not overwritten
 until the next video. The Player tab opens with a live example of the player

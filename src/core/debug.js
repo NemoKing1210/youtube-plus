@@ -24,6 +24,8 @@ export const Codes = {
   PLAYER_APPLY: 'YP-1201',
   /** Reading or writing saved video positions failed. */
   PLAYER_POSITIONS: 'YP-1202',
+  /** A player shortcut action threw. */
+  PLAYER_HOTKEY: 'YP-1203',
   /** The layout feature failed to apply its settings. */
   LAYOUT_APPLY: 'YP-1301',
   /** The video-card feature failed to apply its settings. */

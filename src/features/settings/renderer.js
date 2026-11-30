@@ -9,6 +9,7 @@ import {
   createHint,
   createNumber,
   createSelect,
+  createShortcut,
   createSwitch,
   createTextInput,
   createTextarea,
@@ -179,6 +180,7 @@ function resolveOptions(spec) {
  *   { type: 'select', path, labelKey, hintKey?, options | () => options }
  *   { type: 'number', path, labelKey, hintKey?, min?, max?, step? }
  *   { type: 'text', path, labelKey, hintKey?, placeholder?, maxLength? }
+ *   { type: 'shortcut', path, labelKey, hintKey? }
  *   { type: 'color', path, labelKey, hintKey?, presets?: [{ value, labelKey }] }
  *   { type: 'textarea', path, labelKey, hintKey?, placeholder?, rows?, parse? }
  *   { type: 'hint', textKey }
@@ -326,6 +328,16 @@ export function renderTab(tab, ctx) {
         bindings.push(() => {
           if (control !== document.activeElement) control.value = String(get(spec) ?? '');
         });
+        return row;
+      }
+      case 'shortcut': {
+        const { row, setValue } = createShortcut({
+          label: label(spec.labelKey),
+          hint: label(spec.hintKey),
+          value: get(spec),
+          onChange: (value) => set(spec, value),
+        });
+        bindings.push(() => setValue(get(spec)));
         return row;
       }
       case 'color': {

@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.30.0] - 2026-11-30
+
+### Added
+
+- **Configurable player shortcuts**: every player action can now be bound to a
+  key from **Player → Keyboard shortcuts** — play/pause, seek, speed, volume,
+  previous/next video, fullscreen, theater, PiP, loop, captions, like/dislike
+  and copying the current link or video ID. `Alt+P` and `[` / `]` keep working
+  out of the box and everything else starts unbound, so no native YouTube
+  shortcut is shadowed. Bindings persist, survive a settings backup, warn
+  about shared chords and can be reset to the shipped defaults.
+
 ## [0.29.3] - 2026-11-30
 
 ### Fixed
