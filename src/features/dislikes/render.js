@@ -3,7 +3,7 @@ import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
 import { createRatingBar } from './bar.js';
 import { formatCount } from './format.js';
-import { appendShortsButton, findShortsButtonTemplate } from './shorts-appearance.js';
+import { appendShortsButton, applyShortsLook, findShortsButtonTemplate, findShortsLook } from './shorts-appearance.js';
 import { createLikeTextOverride } from './watch.js';
 
 export function createDislikesRenderer() {
@@ -50,6 +50,13 @@ export function createDislikesRenderer() {
       if (host.firstElementChild !== count.node) host.prepend(count.node);
     } else if (count.node.parentElement !== host) {
       host.append(count.node);
+    }
+
+    // The template carries the native look; without one (and for a native
+    // dislike control) take the colours from the action column itself so the
+    // estimate stays readable over the video in the overlay layout.
+    if (placement.shorts && (!placement.readOnly || !template)) {
+      applyShortsLook(count.node, findShortsLook(placement, count.node));
     }
 
     const formatted = formatCount(votes.dislikes, cfg.format, locale);

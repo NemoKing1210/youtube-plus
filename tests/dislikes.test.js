@@ -9,6 +9,7 @@ import { createVoteSession } from '../src/features/dislikes/session.js';
 import { countPlacement, shortsVideoId, watchVideoId } from '../src/features/dislikes/targets.js';
 import { createLikeTextOverride } from '../src/features/dislikes/watch.js';
 import { findShortsTarget } from '../src/features/dislikes/shorts.js';
+import { applyShortsLook, findShortsLook } from '../src/features/dislikes/shorts-appearance.js';
 
 const firstId = 'dQw4w9WgXcQ';
 const secondId = 'jNQXAC9IVRw';
@@ -260,6 +261,82 @@ test('Shorts places its estimate with the native dislike or Like control', () =>
   controls.clear();
   assert.deepEqual(findShortsTarget(page, url).placement, {
     host: actionBar, readOnly: true, shorts: true, prepend: true,
+  });
+});
+
+test('Shorts estimates take their colours from the native action column', () => {
+  const original = globalThis.getComputedStyle;
+  const button = {};
+  const bar = { querySelector: (selector) => selector === 'button' ? button : null };
+  const placement = {
+    host: { closest: (selector) => selector === 'reel-action-bar-view-model' ? bar : null },
+  };
+  try {
+    globalThis.getComputedStyle = () => ({
+      color: 'rgb(255, 255, 255)',
+      backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    });
+    assert.deepEqual(findShortsLook(placement), {
+      color: 'rgb(255, 255, 255)', background: 'rgba(0, 0, 0, 0.3)',
+    });
+    globalThis.getComputedStyle = () => ({
+      color: 'rgb(15, 15, 15)',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+    });
+    assert.deepEqual(findShortsLook(placement), {
+      color: 'rgb(15, 15, 15)', background: null,
+    });
+  } finally {
+    if (original === undefined) delete globalThis.getComputedStyle;
+    else globalThis.getComputedStyle = original;
+  }
+});
+
+test('a Shorts estimate without a native action follows the surface behind it', () => {
+  const original = globalThis.document;
+  const placement = { host: { closest: () => null, querySelector: () => null } };
+  const player = {
+    getBoundingClientRect: () => ({
+      width: 399, height: 709, left: 51, right: 450, top: 64, bottom: 773,
+    }),
+  };
+  const over = {
+    getBoundingClientRect: () => ({
+      width: 48, height: 70, left: 389, right: 437, top: 327, bottom: 397,
+    }),
+  };
+  const beside = {
+    getBoundingClientRect: () => ({
+      width: 48, height: 70, left: 1035, right: 1083, top: 473, bottom: 543,
+    }),
+  };
+  try {
+    globalThis.document = {
+      querySelector: (selector) => selector === '#shorts-player, #movie_player' ? player : null,
+    };
+    assert.deepEqual(findShortsLook(placement, over), {
+      color: '#fff', background: 'rgba(0, 0, 0, 0.3)',
+    });
+    assert.equal(findShortsLook(placement, beside), null);
+  } finally {
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  }
+});
+
+test('the Shorts look is written as CSS variables and ignores an empty look', () => {
+  const properties = {};
+  const node = { style: { setProperty: (name, value) => { properties[name] = value; } } };
+  applyShortsLook(node, { color: '#fff', background: 'rgba(0, 0, 0, 0.3)' });
+  assert.deepEqual(properties, {
+    '--yp-shorts-fg': '#fff',
+    '--yp-shorts-icon-bg': 'rgba(0, 0, 0, 0.3)',
+  });
+  applyShortsLook(node, null);
+  applyShortsLook(node, { color: null, background: null });
+  assert.deepEqual(properties, {
+    '--yp-shorts-fg': '#fff',
+    '--yp-shorts-icon-bg': 'rgba(0, 0, 0, 0.3)',
   });
 });
 

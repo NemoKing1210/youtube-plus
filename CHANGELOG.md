@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.39.2] - 2026-12-01
+
+### Fixed
+
+- Shorts dislike estimates keep the action column's colours. YouTube's overlay
+  layout draws white labels over the video in both themes, while the estimate
+  fell back to the page theme and could turn dark or invisible; it now reads
+  the adjacent action's colours, or the video surface when the actions have not
+  rendered yet.
+
 ## [0.39.1] - 2026-12-01
 
 ### Fixed
