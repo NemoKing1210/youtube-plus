@@ -60,11 +60,15 @@ export function createPlayerPreview(ctx) {
   rememberIcon.append(iconNode('refresh', 13));
   volume.append(volumeTrack, volumeValue, rememberIcon);
 
+  const shotIcon = el('span', 'yp-player-demo__icon');
+  shotIcon.title = t('player.screenshot');
+  shotIcon.append(iconNode('camera', 13));
+
   const pipIcon = el('span', 'yp-player-demo__icon');
   pipIcon.title = t('player.pip');
   pipIcon.append(iconNode('pip', 13));
 
-  controls.append(play, clock, track, loopIcon, volume, pipIcon);
+  controls.append(play, clock, track, loopIcon, volume, shotIcon, pipIcon);
   frame.append(controls);
   board.append(frame);
 
@@ -110,6 +114,7 @@ export function createPlayerPreview(ctx) {
     loopIcon.classList.toggle('is-dim', settings.loop !== true);
     resumeChip.classList.toggle('is-dim', settings.resume !== true);
     pipIcon.classList.toggle('is-dim', settings.pip !== true);
+    shotIcon.classList.toggle('is-dim', settings.screenshot !== true);
     renderKeys(settings);
   }
 
@@ -125,6 +130,8 @@ export function createPlayerPreview(ctx) {
     loop: [loopIcon],
     resume: [resumeChip],
     pip: [pipIcon],
+    screenshot: [shotIcon],
+    screenshotSaveAs: [shotIcon],
     hotkeysEnabled: [keys],
     ...Object.fromEntries(ACTIONS.map((action) => [`hotkeys.${action.id}`, [keys]])),
   };

@@ -45,7 +45,7 @@ test('formatChord renders a readable shortcut', () => {
 });
 
 test('defaults keep today’s three shortcuts and bind nothing else', () => {
-  assert.equal(ACTIONS.length, 18);
+  assert.equal(ACTIONS.length, 19);
   assert.equal(new Set(ACTIONS.map((action) => action.id)).size, ACTIONS.length);
   assert.equal(DEFAULT_BINDINGS.pip, 'Alt+KeyP');
   assert.equal(DEFAULT_BINDINGS.speedDown, 'BracketLeft');

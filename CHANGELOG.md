@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.31.0] - 2026-11-30
+
+### Added
+
+- **Screenshot button**: **Player → Screenshots** adds a camera button to the
+  player controls that saves the current frame as a PNG named after the video
+  and its position (`youtube-dQw4w9WgXcQ-0105.png`). Choose whether it downloads
+  a file or copies the image to the clipboard; when the browser denies the
+  clipboard write the file is downloaded instead. The capture is local and
+  nothing is uploaded. The button hides during ads, a frame the browser
+  refuses to read shows a toast instead of an error, and the action can also
+  be bound to a key like any other player shortcut. The PiP and screenshot
+  buttons now share one mount helper, so neither can be duplicated by a
+  control-bar rebuild.
+
 ## [0.30.0] - 2026-11-30
 
 ### Added

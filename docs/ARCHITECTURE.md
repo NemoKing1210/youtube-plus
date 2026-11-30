@@ -32,7 +32,7 @@ src/
 │   ├── cards/               # card CSS, watched styles, live miniature
 │   ├── appearance/          # color palette, generated sheet, theme/accent/font settings
 │   ├── dislikes/            # votes, session cache and rating presentation
-│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, keymap
+│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, screenshot, keymap
 │   ├── shorts/              # active reel, advance timer and settings
 │   ├── commentKit/          # local comment and transcript tools
 │   ├── commentFilter/       # weighted rules, detector, native marks and settings
@@ -517,6 +517,22 @@ a try/catch (`YP-1203`). The old boolean value is migrated once by
 `migrateSettings`: `true` restores the shipped defaults, `false` keeps the
 shortcuts enabled with nothing bound.
 
+Player buttons share one mount helper. `player/buttons.js` inserts a
+`.ytp-button` before YouTube's settings gear, marks it as our own UI and keeps
+mounting idempotent, so a control-bar rebuild never duplicates it; PiP and the
+screenshot button are built on it. `player/screenshot.js` draws the current
+frame into a canvas at the video's intrinsic size and resolves a PNG blob —
+no network involved. The file name comes from the video id and the rounded
+position (`youtube-<id>-0105.png`), with every character the filesystem might
+reject collapsed to `-`. The blob is either downloaded through an object URL
+or written to the clipboard as a `ClipboardItem`; when the browser denies the
+clipboard write the download runs instead, and when the canvas itself is
+tainted (`drawImage` or `toBlob` throws, e.g. during an ad) one toast reports
+it under `YP-1204`. The button is hidden while the player carries the
+`ad-showing` / `ad-interrupting` classes: engine.js observes the player's class
+list for that and re-attaches if YouTube swaps the element, because ads fire
+no event of their own.
+
 ## Shorts feature
 
 The Shorts group in Interface exposes independent end-of-video and long-video rules
@@ -751,6 +767,7 @@ harmless there; JS `find` passes are scoped to the active `#page-manager`.
 | `YP-1201` | player apply failed |
 | `YP-1202` | position storage failed |
 | `YP-1203` | a player shortcut action threw |
+| `YP-1204` | a screenshot capture or save failed |
 | `YP-1301` | layout render failed |
 | `YP-1302` | video card render failed |
 | `YP-1401` | Shorts auto-scroll failed |

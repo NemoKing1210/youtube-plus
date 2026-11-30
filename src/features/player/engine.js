@@ -2,6 +2,11 @@ import { SEL, VOLUME_KEY } from '../../core/constants.js';
 import { Codes, logError, logInfo } from '../../core/debug.js';
 import { getValue, setValue } from '../../core/storage.js';
 import { ensurePipButton, removePipButton } from './pip.js';
+import {
+  ensureScreenshotButton,
+  removeScreenshotButton,
+  syncScreenshotVisibility,
+} from './screenshot.js';
 import { bindPlayerHotkeys, unbindPlayerHotkeys } from './hotkeys.js';
 import { applyLoop } from './loop.js';
 import { qualityLevel } from './quality.js';
@@ -26,6 +31,10 @@ let boundVideo = null;
 let lastSave = 0;
 let qualityTimer = 0;
 let volumeTimer = 0;
+// Ad state lives on the player's class list, which fires no event; the
+// screenshot button follows it through this observer.
+let adObserver = null;
+let adTarget = null;
 // Value we assigned to the element ourselves; its `volumechange` must not be
 // mistaken for a hand-set volume and persisted.
 let suppressedVolume = null;
@@ -103,6 +112,25 @@ function isAdPlaying(player) {
   }
 }
 
+/** Follow the player's ad classes and re-attach if YouTube swaps the element. */
+function watchPlayerAds() {
+  const player = playerEl();
+  if (!player) return;
+  if (player !== adTarget) {
+    adObserver?.disconnect();
+    adTarget = player;
+    adObserver = new MutationObserver(() => syncScreenshotVisibility(player));
+    adObserver.observe(player, { attributes: true, attributeFilter: ['class'] });
+  }
+  syncScreenshotVisibility(player);
+}
+
+function stopAdWatch() {
+  adObserver?.disconnect();
+  adObserver = null;
+  adTarget = null;
+}
+
 function applyResume(player, video) {
   const duration = Number(player?.getDuration?.() ?? video?.duration);
   // Do not latch while an ad is on: the ad reuses this <video> with its own
@@ -173,6 +201,7 @@ function applyCurrentVideo() {
   applyResume(player, video);
   applyVolume(video);
   applyLoop(video, cfg.loop);
+  if (cfg.screenshot) watchPlayerAds();
 }
 
 function onTimeUpdate() {
@@ -263,7 +292,9 @@ function teardown() {
   clearTimeout(qualityTimer);
   clearTimeout(volumeTimer);
   volumeTimer = 0;
+  stopAdWatch();
   removePipButton();
+  removeScreenshotButton();
   unbindPlayerHotkeys();
   unbindVideo();
   const video = videoEl();
@@ -301,6 +332,14 @@ export function applyPlayerSettings(next, prev) {
   if (cfg.pip) ensurePipButton();
   else removePipButton();
 
+  if (cfg.screenshot) {
+    ensureScreenshotButton();
+    watchPlayerAds();
+  } else {
+    removeScreenshotButton();
+    stopAdWatch();
+  }
+
   if (cfg.hotkeysEnabled) bindPlayerHotkeys(cfg);
   else unbindPlayerHotkeys();
 
@@ -314,6 +353,10 @@ export function playerScan() {
   if (!video) return;
   bindVideo(video);
   if (cfg.pip) ensurePipButton();
+  if (cfg.screenshot) {
+    ensureScreenshotButton();
+    watchPlayerAds();
+  }
   applyForVideo();
 }
 

@@ -26,6 +26,8 @@ export const Codes = {
   PLAYER_POSITIONS: 'YP-1202',
   /** A player shortcut action threw. */
   PLAYER_HOTKEY: 'YP-1203',
+  /** Capturing or saving a screenshot failed. */
+  PLAYER_SCREENSHOT: 'YP-1204',
   /** The layout feature failed to apply its settings. */
   LAYOUT_APPLY: 'YP-1301',
   /** The video-card feature failed to apply its settings. */

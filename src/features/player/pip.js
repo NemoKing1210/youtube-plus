@@ -1,7 +1,6 @@
 import { SEL } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
-import { el } from '../../utils/dom.js';
-import { iconNode } from '../../ui/icons.js';
+import { ensurePlayerButton, removePlayerButton } from './buttons.js';
 
 const BUTTON_CLASS = 'yp-pip';
 
@@ -11,32 +10,20 @@ export function ensurePipButton() {
     removePipButton();
     return;
   }
-  const controls = document.querySelector(SEL.rightControls);
-  if (!controls) return;
-  if (controls.querySelector(`.${BUTTON_CLASS}`)) return;
-
-  const button = el('button', `${BUTTON_CLASS} ytp-button`);
-  button.type = 'button';
-  const label = t('player.pip');
-  button.title = label;
-  button.setAttribute('aria-label', label);
-  button.append(iconNode('pip'));
-  button.addEventListener('click', () => {
-    const video = document.querySelector(SEL.video);
-    if (video) togglePip(video);
+  const button = ensurePlayerButton({
+    className: BUTTON_CLASS,
+    icon: 'pip',
+    label: t('player.pip'),
+    onClick: () => {
+      const video = document.querySelector(SEL.video);
+      if (video) togglePip(video);
+    },
   });
-
-  const settingsButton = controls.querySelector('.ytp-settings-button');
-  if (settingsButton?.parentElement) {
-    settingsButton.parentElement.insertBefore(button, settingsButton);
-  } else {
-    controls.append(button);
-  }
-  syncButton();
+  if (button) syncButton();
 }
 
 export function removePipButton() {
-  for (const node of document.querySelectorAll(`.${BUTTON_CLASS}`)) node.remove();
+  removePlayerButton(BUTTON_CLASS);
 }
 
 export function togglePip(video) {

@@ -33,6 +33,7 @@ export const ACTIONS = Object.freeze([
   { id: 'dislike', default: '' },
   { id: 'copyUrl', default: '' },
   { id: 'copyId', default: '' },
+  { id: 'screenshot', default: '' },
 ]);
 
 export const DEFAULT_BINDINGS = Object.freeze(

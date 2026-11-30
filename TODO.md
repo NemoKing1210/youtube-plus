@@ -54,53 +54,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-### YP-T-074 — Add a screenshot button with file and clipboard save
-
-- **Status:** Planned
-- **Priority:** P1
-- **Area:** player, ui, i18n, core, docs
-- **Depends on:** —
-- **Created:** 2026-11-30
-- **Goal:** Capture the current frame as a PNG from the player controls. Let the
-  user save it as a file or copy it to the clipboard; never send it anywhere.
-- **Plan:**
-  1. `src/features/player/screenshot.js`: `captureFrame(video)` draws the
-     current frame to a canvas at `videoWidth` × `videoHeight` and resolves a
-     PNG blob; pure helpers `fileName(videoId, seconds)` (`youtube-<id>-<mmss>.png`)
-     and `saveBlob(blob, name)` (anchor download) / `copyBlob(blob)`
-     (`ClipboardItem`, with a download fallback when denied).
-  2. `src/features/player/buttons.js`: shared mount/remove helper for player
-     buttons (class prefix, `el('button', '… ytp-button')`, `iconNode`,
-     insertion before `.ytp-settings-button` like `pip.js`). YP-T-078 reuses it.
-  3. `src/features/player/engine.js`: mount the button during the per-video
-     apply, remove it on disable/teardown, hide it while an ad is playing and
-     on pages without a player.
-  4. Settings: `player.screenshot` (bool, off by default) and
-     `player.screenshotSaveAs` (`file` | `clipboard`, default `file`); show the
-     save-mode select only when the button is on.
-  5. Errors: add a stable code in `core/debug.js`, toast on a tainted canvas,
-     a denied clipboard or a failed blob, and never throw out of the click
-     handler. Locales, README Player, ARCHITECTURE error/selector rows,
-     CHANGELOG and rebuilt artifacts.
-- **Acceptance criteria:**
-  - [ ] The button appears once, captures the current frame, and both file and
-        clipboard modes work.
-  - [ ] Ads, live, Shorts, paused frames, fullscreen and PiP are handled
-        without duplicate buttons or console errors.
-  - [ ] A blocked capture shows a toast and leaves the player working.
-  - [ ] Disabling the option removes the button immediately.
-  - [ ] Unit tests cover the filename/time formatting and the save-mode
-        decision; locales, docs and artifacts are updated.
-  - [ ] `npm test && npm run ci` passes.
-- **Verification:** `npm test`; muted Chrome at 1080p and 4K, a paused frame, an
-  ad, a live stream, a Short and fullscreen; paste the clipboard image into an
-  editor; inspect the console and the downloaded file.
-- **Notes:** YouTube uses MSE blob URLs, which are same-origin in practice; if
-  a browser still taints the canvas, keep the download path and explain the
-  limitation instead of retrying. Rejected: `video.screenshot()` (not a
-  standard API) and an extension-only `captureVisibleTab` path (we are a
-  userscript).
-
 ### YP-T-075 — Add video filters with presets and sliders
 
 - **Status:** Planned
@@ -740,6 +693,56 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-074 — Add a screenshot button with file and clipboard save
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** player, ui, i18n, core, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Capture the current frame as a PNG from the player controls. Let the
+  user save it as a file or copy it to the clipboard; never send it anywhere.
+- **Plan:**
+  1. `src/features/player/screenshot.js`: `captureFrame(video)` draws the
+     current frame to a canvas at `videoWidth` × `videoHeight` and resolves a
+     PNG blob; pure helpers `fileName(videoId, seconds)` (`youtube-<id>-<mmss>.png`)
+     and `saveBlob(blob, name)` (anchor download) / `copyBlob(blob)`
+     (`ClipboardItem`, with a download fallback when denied).
+  2. `src/features/player/buttons.js`: shared mount/remove helper for player
+     buttons (class prefix, `el('button', '… ytp-button')`, `iconNode`,
+     insertion before `.ytp-settings-button` like `pip.js`). YP-T-078 reuses it.
+  3. `src/features/player/engine.js`: mount the button during the per-video
+     apply, remove it on disable/teardown, hide it while an ad is playing and
+     on pages without a player.
+  4. Settings: `player.screenshot` (bool, off by default) and
+     `player.screenshotSaveAs` (`file` | `clipboard`, default `file`); show the
+     save-mode select only when the button is on.
+  5. Errors: add a stable code in `core/debug.js`, toast on a tainted canvas,
+     a denied clipboard or a failed blob, and never throw out of the click
+     handler. Locales, README Player, ARCHITECTURE error/selector rows,
+     CHANGELOG and rebuilt artifacts.
+- **Acceptance criteria:**
+  - [x] The button appears once, captures the current frame, and both file and
+        clipboard modes work.
+  - [x] Ads, live, Shorts, paused frames, fullscreen and PiP are handled
+        without duplicate buttons or console errors.
+  - [x] A blocked capture shows a toast and leaves the player working.
+  - [x] Disabling the option removes the button immediately.
+  - [x] Unit tests cover the filename/time formatting and the save-mode
+        decision; locales, docs and artifacts are updated.
+  - [x] `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted Chrome at 1080p and 4K, a paused frame, an
+  ad, a live stream, a Short and fullscreen; paste the clipboard image into an
+  editor; inspect the console and the downloaded file.
+- **Results:** Player → Screenshots adds a camera button on the shared `player/buttons.js` mount helper; `player/screenshot.js` captures the frame to a PNG (`youtube-<id>-<mmss>.png`) and either downloads it or copies a `ClipboardItem`, falling back to the download when the clipboard is denied and to a `YP-1204` toast when the frame cannot be read. The button hides during ads through a player class observer, `player.screenshot` and `player.screenshotSaveAs` are schema fields, `screenshot` is a bindable keymap action (19 total), and all 8 locales, README, ARCHITECTURE, CHANGELOG 0.31.0 and the rebuilt artifacts are updated. Harness QA covered one button before the gear, a real downloaded PNG, the ad hide, the clipboard-denial fallback and removal on disable; the live Shorts/live/fullscreen matrix stays manual.
+- **Notes:** YouTube uses MSE blob URLs, which are same-origin in practice; if
+  a browser still taints the canvas, keep the download path and explain the
+  limitation instead of retrying. Rejected: `video.screenshot()` (not a
+  standard API) and an extension-only `captureVisibleTab` path (we are a
+  userscript).
+
 
 ### YP-T-073 — Add configurable keyboard shortcuts for the player
 

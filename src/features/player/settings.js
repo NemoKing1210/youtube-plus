@@ -1,4 +1,5 @@
 import { field } from '../../core/schema.js';
+import { t } from '../../i18n/index.js';
 import { ACTIONS, actionLabelKey, hotkeyFields } from './keymap.js';
 import { createHotkeyConflicts, resetHotkeys } from './keymap-ui.js';
 import { qualityLabel } from './labels.js';
@@ -6,6 +7,7 @@ import { createPlayerPreview } from './settings-preview.js';
 
 export const SPEEDS = ['0.25', '0.5', '0.75', '1', '1.25', '1.5', '1.75', '2'];
 export const QUALITIES = ['auto', '4320', '2160', '1440', '1080', '720', '480', '360', '240', '144'];
+export const SAVE_AS = ['file', 'clipboard'];
 
 export function playerFields() {
   return {
@@ -18,6 +20,8 @@ export function playerFields() {
     loop: field.bool(false),
     resume: field.bool(false),
     pip: field.bool(true),
+    screenshot: field.bool(false),
+    screenshotSaveAs: field.enum(SAVE_AS, 'file'),
     hotkeysEnabled: field.bool(true),
     hotkeys: field.record(hotkeyFields()),
   };
@@ -27,6 +31,7 @@ export function playerTab() {
   const showPlayer = (section) => section.enabled === true;
   const showVolume = (section) => showPlayer(section) && section.volumeEnabled === true;
   const showHotkeys = (section) => showPlayer(section) && section.hotkeysEnabled === true;
+  const showScreenshot = (section) => showPlayer(section) && section.screenshot === true;
 
   return {
     id: 'player',
@@ -129,6 +134,33 @@ export function playerTab() {
             labelKey: 'player.pip',
             hintKey: 'player.pipHint',
             sampleId: 'pip',
+          },
+        ],
+      },
+      {
+        titleKey: 'player.section.capture',
+        descKey: 'player.section.captureDesc',
+        collapsible: true,
+        showIf: showPlayer,
+        controls: [
+          {
+            type: 'switch',
+            path: 'screenshot',
+            labelKey: 'player.screenshot',
+            hintKey: 'player.screenshotHint',
+            sampleId: 'screenshot',
+          },
+          {
+            type: 'select',
+            path: 'screenshotSaveAs',
+            labelKey: 'player.screenshotSaveAs',
+            hintKey: 'player.screenshotSaveAsHint',
+            sampleId: 'screenshotSaveAs',
+            showIf: showScreenshot,
+            options: () => [
+              { value: 'file', label: t('player.screenshotSaveAsFile') },
+              { value: 'clipboard', label: t('player.screenshotSaveAsClipboard') },
+            ],
           },
         ],
       },

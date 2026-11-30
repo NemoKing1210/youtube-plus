@@ -153,9 +153,14 @@ the miniature it changes.
 - **Remember position** (opt-in): resumes where you stopped, 10 s to 15 s
   before the end
 - **Picture-in-picture button** in the player controls
+- **Screenshot button**: captures the current frame as a PNG named after the
+  video and its position (`youtube-<id>-0105.png`). Save it as a file or copy
+  it to the clipboard; nothing is uploaded. The capture is local, so a frame
+  the browser refuses to read (an ad, a cross-origin stream) shows a toast and
+  leaves the player working
 - **Keyboard shortcuts**: bind any player action — play/pause, seek, speed,
   volume, previous/next video, fullscreen, theater, PiP, loop, captions,
-  like/dislike and copying the link or video ID — to your own keys. The
+  like/dislike, copying the link or video ID and screenshots — to your own keys. The
   shipped defaults keep `Alt+P` for PiP and `[` / `]` for speed; everything
   else starts unbound so no native YouTube shortcut is taken over. Click a
   field and press a key to bind it, Backspace to unbind, and use **Reset to

@@ -6,6 +6,7 @@ import { showToast } from '../../ui/toast.js';
 import { copyText } from '../../utils/clipboard.js';
 import { isTypingTarget, resolveAction } from './keymap.js';
 import { togglePip } from './pip.js';
+import { takeScreenshot } from './screenshot.js';
 import { SPEED_STEP, stepSpeed } from './speed.js';
 
 /**
@@ -147,6 +148,10 @@ function runAction(action, player, video) {
       if (id) copy(id, 'player.copied', 'player.copyFailed');
       return;
     }
+    case 'screenshot':
+      // The capture reports its own outcome; a failure never escapes the keydown.
+      takeScreenshot();
+      return;
     default:
       /* new action without a handler yet: keep the key from doing nothing weird */
       logInfo('player', 'unhandled shortcut action', { action });
