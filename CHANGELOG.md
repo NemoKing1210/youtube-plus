@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.38.3] - 2026-11-30
+
+### Fixed
+
+- Our player control-bar icons sit dead center in their buttons on every
+  layout. YouTube's narrow control-bar CSS overrides the button's
+  `display: inline-flex`, which quietly turned flex centering off and pushed
+  the glyph to the button's left edge; the icon is now centered absolutely
+  and does not depend on the button's computed display.
+
 ## [0.38.2] - 2026-11-30
 
 ### Fixed

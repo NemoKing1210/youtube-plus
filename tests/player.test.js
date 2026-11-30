@@ -150,3 +150,16 @@ test('player control buttons draw icons through a mask, not an inline SVG', () =
   assert.match(source, /iconMaskNode\(/u);
   assert.doesNotMatch(source, /iconNode\(/u);
 });
+
+test('the masked player icon centers itself regardless of button display', () => {
+  // YouTube swaps the control bar's layout at narrow widths and wins the
+  // `display` cascade, which silently turned our flex centering off and left
+  // the icon at the button's left edge. Absolute centering does not care.
+  const css = readFileSync(new URL('../src/styles/player.css', import.meta.url), 'utf8');
+  const iconRule = /\.yp-player-button \.yp-icon-mask \{([^}]*)\}/u.exec(css)?.[1] ?? '';
+  assert.match(iconRule, /position:\s*absolute/u);
+  assert.match(iconRule, /inset:\s*0/u);
+  assert.match(iconRule, /margin:\s*auto/u);
+  const buttonRule = /\.ytp-button\.yp-player-button \{([^}]*)\}/u.exec(css)?.[1] ?? '';
+  assert.match(buttonRule, /position:\s*relative/u);
+});

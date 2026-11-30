@@ -1,5 +1,7 @@
 /* Buttons we add to YouTube's control bar. */
 .ytp-button.yp-player-button {
+  /* Anchors the absolutely centered icon below. */
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -27,9 +29,17 @@
   display: none;
 }
 
-/* The icon is a masked span, not an inline SVG (see `iconMask`). */
+/*
+ * The icon is a masked span, not an inline SVG (see `iconMask`). It is
+ * centered absolutely: YouTube's narrow control-bar layout overrides our
+ * `display: inline-flex`, which silently killed flex centering and left the
+ * glyph at the button's left edge. Absolute centering survives that.
+ */
 .yp-player-button .yp-icon-mask {
+  position: absolute;
+  inset: 0;
   display: block;
+  margin: auto;
   flex: none;
   background-color: currentColor;
 }
