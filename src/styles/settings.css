@@ -3380,16 +3380,64 @@ html.yp-settings-docked ytd-miniplayer {
   position: absolute;
   inset: 0;
   background: inherit;
+  filter: blur(var(--yp-demo-thumb-blur, 0px));
   transition: filter var(--yp-duration-fast) var(--yp-ease);
 }
 
+.yp-card-demo__card.is-square .yp-card-demo__thumb {
+  border-radius: 0;
+}
+
+.yp-card-demo__card.is-no-dots .yp-card-demo__dots,
+.yp-card-demo__card.is-no-overlay .yp-card-demo__overlay {
+  display: none;
+}
+
+.yp-card-demo__dots {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: flex;
+  gap: 2px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: rgb(15 15 15 / 72%);
+  z-index: 3;
+}
+
+.yp-card-demo__dots > span {
+  inline-size: 2px;
+  block-size: 2px;
+  border-radius: 50%;
+  background: #f1f1f1;
+}
+
+.yp-card-demo__overlay {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 30px;
+  display: flex;
+  gap: 3px;
+  z-index: 3;
+}
+
+.yp-card-demo__chip {
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 14px;
+  border-radius: 3px;
+  background: rgb(15 15 15 / 72%);
+  color: #f1f1f1;
+}
+
 .yp-card-demo__card.is-watched-blur .yp-card-demo__picture {
-  filter: blur(var(--yp-demo-blur, 8px));
+  filter: blur(calc(var(--yp-demo-blur, 8px) + var(--yp-demo-thumb-blur, 0px)));
 }
 
 .yp-card-demo__card.is-watched-blur:hover .yp-card-demo__picture,
 .yp-card-demo__card.is-watched-blur:focus-within .yp-card-demo__picture {
-  filter: none;
+  filter: blur(var(--yp-demo-thumb-blur, 0px));
 }
 
 .yp-card-demo__preview {

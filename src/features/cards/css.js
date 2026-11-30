@@ -1,4 +1,7 @@
 import { WATCHED_BLUR, WATCHED_STRENGTH } from './settings.js';
+import { CARD_ROOTS, THUMB_SELECTOR, WATCHED_SELECTOR } from './selectors.js';
+
+export { CARD_ROOTS, THUMB_SELECTOR, WATCHED_MARKERS, WATCHED_SELECTOR } from './selectors.js';
 
 /**
  * Build the video-card stylesheet. Everything here is CSS-only: YouTube's
@@ -6,29 +9,6 @@ import { WATCHED_BLUR, WATCHED_STRENGTH } from './settings.js';
  * scan pass. The selectors cover the rich grid, search results, related
  * lockups (watch page and sidebar) and compact rows.
  */
-
-/** One selector list for every element that renders a video card. */
-export const CARD_ROOTS = [
-  'ytd-rich-item-renderer',
-  'ytd-video-renderer',
-  'ytd-grid-video-renderer',
-  'ytd-compact-video-renderer',
-  'ytd-playlist-video-renderer',
-  'yt-lockup-view-model',
-];
-
-/** The thumbnail surface in both the old and the new card markup. */
-export const THUMB_SELECTOR = ':is(ytd-thumbnail, yt-thumbnail-view-model)';
-
-/** YouTube shows one of these when it remembers a playback position. */
-export const WATCHED_MARKERS =
-  ':has(ytd-thumbnail-overlay-resume-playback-renderer, yt-thumbnail-overlay-progress-bar-view-model)';
-
-/** Card roots that carry a resume marker or a tracked-history mark. */
-export const WATCHED_SELECTOR = [
-  ...CARD_ROOTS.map((root) => `${root}${WATCHED_MARKERS}`),
-  ...CARD_ROOTS.map((root) => `${root}[data-yp-watched]`),
-].join(', ');
 
 /**
  * The base selectors are wrapped in `:is()` on purpose: `A, B .child` would
@@ -78,6 +58,21 @@ const HOVER_PREVIEW_CHROME = [
   '.ytp-inline-preview-ui',
 ].join(', ');
 
+/** The "…" action button, in both the renderer and the view-model markup. */
+const THUMB_DOTS = [
+  'ytd-thumbnail-overlay-more-button-renderer',
+  'yt-thumbnail-overlay-more-button-view-model',
+  ':is(#hover-overlays, ytd-thumbnail-overlay-hover-text-renderer) [aria-haspopup]',
+].join(', ');
+
+/** Watch later / Add to queue style buttons over the thumbnail. */
+const THUMB_OVERLAY_BUTTONS = [
+  'ytd-thumbnail-overlay-toggle-button-renderer',
+  'yt-thumbnail-overlay-toggle-button-view-model',
+  '#hover-overlays button',
+  '#hover-overlays ytd-button-renderer',
+].join(', ');
+
 function clampStrength(value) {
   const number = Math.round(Number(value));
   if (!Number.isFinite(number)) return WATCHED_STRENGTH.default;
@@ -90,6 +85,18 @@ function clampBlur(value) {
   return Math.min(WATCHED_BLUR.max, Math.max(WATCHED_BLUR.min, number));
 }
 
+/** The global thumbnail blur, 0–20 px; 0 means "leave them sharp". */
+export function thumbBlurRadius(value) {
+  const number = Math.round(Number(value));
+  if (!Number.isFinite(number) || number <= 0) return 0;
+  return Math.min(20, number);
+}
+
+/** Join the filter functions that apply to the same thumbnail image. */
+function filterChain(...parts) {
+  return parts.filter(Boolean).join(' ');
+}
+
 /**
  * The watched mark for one style. `badge` draws a check, `dim` darkens only
  * the image (so the resume bar and duration stay readable), `fade` lowers the
@@ -99,7 +106,7 @@ function clampBlur(value) {
  * content of the card, so an empty one has nothing to clip; `off` adds
  * nothing.
  */
-function watchedCss(watched, label) {
+function watchedCss(watched, label, thumbFilter = '') {
   const style = watched?.style;
   if (!style || style === 'off') return '';
   const strength = clampStrength(watched.strength);
@@ -119,22 +126,26 @@ function watchedCss(watched, label) {
 
   if (style === 'dim') {
     // Dim the picture itself. An overlay would sit over YouTube's duration
-    // chip and resume bar; a filter keeps both crisp.
+    // chip and resume bar; a filter keeps both crisp. A global thumbnail blur
+    // is part of the same filter chain, never a second rule that would win.
     const brightness = Math.max(25, 100 - strength);
-    return `${WATCHED} ${THUMB_SELECTOR} img{filter:brightness(${brightness}%)!important}`;
+    return `${WATCHED} ${THUMB_SELECTOR} img{filter:${filterChain(thumbFilter, `brightness(${brightness}%)`)}!important}`;
   }
 
   if (style === 'blur') {
     // Blur the picture only, for the same reason dim does: the duration chip
     // and resume bar are siblings of the image, not part of it. Every image in
     // the thumbnail is blurred (the placeholder is a second `<img>`), and the
-    // card restores on hover or focus like the other low-contrast marks.
+    // card restores on hover or focus like the other low-contrast marks; a
+    // global thumbnail blur stays applied through that restore.
     const radius = clampBlur(watched.blur);
+    const combined = filterChain(thumbFilter, `blur(${radius}px)`);
+    const restored = thumbFilter || 'none';
     return `${WATCHED} ${THUMB_SELECTOR}{overflow:hidden!important}` +
       `${WATCHED} ${THUMB_SELECTOR} img{` +
-      `filter:blur(${radius}px)!important;transition:filter .18s ease}` +
+      `filter:${combined}!important;transition:filter .18s ease}` +
       `${WATCHED}:hover ${THUMB_SELECTOR} img,` +
-      `${WATCHED}:focus-within ${THUMB_SELECTOR} img{filter:none!important}`;
+      `${WATCHED}:focus-within ${THUMB_SELECTOR} img{filter:${restored}!important}`;
   }
 
   if (style === 'fade') {
@@ -224,12 +235,29 @@ export function buildCardsCss(cfg, { label = '' } = {}) {
         '-webkit-line-clamp:unset!important;white-space:normal!important;}',
     );
   }
-  if (cfg.hoverPreview) {
+  if (cfg.hoverPreview === 'hide') {
     chunks.push(`${HOVER_PREVIEW}{opacity:0!important}`);
     chunks.push(`${HOVER_PREVIEW_CHROME}{display:none!important}`);
   }
 
-  const watched = watchedCss(cfg.watched, label);
+  if (cfg.hideThumbnailDots) chunks.push(`${CARD} :is(${THUMB_DOTS}){display:none!important}`);
+  if (cfg.hideThumbnailOverlay) {
+    chunks.push(`${CARD} :is(${THUMB_OVERLAY_BUTTONS}){display:none!important}`);
+  }
+  if (cfg.squareThumbnails) {
+    chunks.push(
+      `${CARD} ${THUMB_SELECTOR},${CARD} ${THUMB_SELECTOR} img{border-radius:0!important}`,
+    );
+  }
+  const thumbBlur = thumbBlurRadius(cfg.blurThumbnails);
+  const thumbFilter = thumbBlur > 0 ? `blur(${thumbBlur}px)` : '';
+  if (thumbFilter) {
+    chunks.push(
+      `${CARD} ${THUMB_SELECTOR} img{filter:${thumbFilter}!important;transition:filter .18s ease}`,
+    );
+  }
+
+  const watched = watchedCss(cfg.watched, label, thumbFilter);
   if (watched) chunks.push(watched);
   if (cfg.lastWatched) chunks.push(LAST_WATCHED_CSS);
   return chunks.join('\n');

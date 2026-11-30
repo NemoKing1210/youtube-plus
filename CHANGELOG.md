@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.36.0] - 2026-11-30
+
+### Added
+
+- **Preview and thumbnail chrome**: the hover preview is now a three-way
+  choice — **Allow**, **Play muted** (keeps the moving preview, silences it,
+  and never touches the main player) or **Hide** — and a new **Thumbnail
+  chrome** group hides the thumbnail's **“…”** button and hover buttons, gives
+  thumbnails **square corners**, **blurs** every thumbnail by 0–20 px, and
+  replaces **animated thumbnails** with their still image (experimental; it
+  also catches the in-place source swap YouTube makes when a preview starts).
+  The global thumbnail blur composes with the watched dim and blur instead of
+  overriding them. A stored boolean for the old hover-preview switch migrates
+  to the matching mode without losing the choice.
+
 ## [0.35.0] - 2026-11-30
 
 ### Added

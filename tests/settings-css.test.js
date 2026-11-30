@@ -225,14 +225,17 @@ test('the Video card preview mirrors every switch and watched style', () => {
     ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-grayscale`),
     /filter:\s*grayscale\(1\)/,
   );
+  // Watched blur composes with the global thumbnail blur instead of replacing
+  // it, so both settings stay visible at once.
   assert.match(
     ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-blur \.yp-card-demo__picture`),
-    /filter:\s*blur\(var\(--yp-demo-blur/,
+    /filter:\s*blur\(calc\(var\(--yp-demo-blur[^)]*\) \+ var\(--yp-demo-thumb-blur/,
   );
-  // The hover rule lists two selectors; only the last one touches `{`.
+  // The hover rule lists two selectors; only the last one touches `{`. Hover
+  // clears the watched part only and keeps the thumbnail blur.
   assert.match(
     ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-blur:focus-within \.yp-card-demo__picture`),
-    /filter:\s*none/,
+    /filter:\s*blur\(var\(--yp-demo-thumb-blur/,
   );
   assert.match(
     ruleBlock(String.raw`\.yp-card-demo__strip`),

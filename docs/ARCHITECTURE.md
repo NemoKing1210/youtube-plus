@@ -32,7 +32,7 @@ src/
 │   ├── general/             # UI language, guide row, hotkey, toasts
 │   ├── interface/           # rules.js, finders.js, custom.js, css.js, engine.js
 │   ├── layout/              # grid.js, engine.js, derived settings
-│   ├── cards/               # card CSS, watched styles, watched history scan, live miniature
+│   ├── cards/               # card CSS, preview/thumbnail helpers, watched styles, history scan, live miniature
 │   ├── appearance/          # color palette, generated sheet, theme/accent/font settings
 │   ├── dislikes/            # votes, session cache and rating presentation
 │   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, actions, buttons-spec, extra-buttons, screenshot, filters, filter-style, theater, cinema, fit, keymap
@@ -391,15 +391,39 @@ removes the resize listener.
 
 The `cards` feature owns everything that changes how an individual video card
 looks, independent of the grid. It emits one generated stylesheet
-(`#yp-cards-style`) from `features/cards/css.js` and needs no scan pass:
-`:has()` follows YouTube's cards as they are added or re-rendered.
+(`#yp-cards-style`) from `features/cards/css.js` and needs no scan pass for
+layout: `:has()` follows YouTube's cards as they are added or re-rendered.
 
 Every selector starts from `CARD_ROOTS` — the rich grid, search results,
 subscriptions and channel grids, the watch sidebar, playlist rows and the new
 `yt-lockup-view-model` markup — wrapped in a single `:is()` so a comma list
-cannot attach a descendant only to its last member. Avatar, metadata, title
-and hover-preview rules are pure `display: none` / line-clamp rules and never
-cancel YouTube events.
+cannot attach a descendant only to its last member. Avatar, metadata, title,
+thumbnail-chrome and watched rules are CSS-only and never cancel YouTube
+events. The hover preview is removed with `opacity: 0` (never `display: none`),
+because YouTube can route the thumbnail's click through the preview surface.
+
+The thumbnail-chrome group emits `.ytp`-free rules for the "…" button
+(`ytd-thumbnail-overlay-more-button-renderer` and its view-model twin), the
+hover toggle buttons, `border-radius: 0` on the thumbnail and its image, and
+one `filter: blur()` rule for the image. Its radius is clamped by
+`thumbBlurRadius` (0–20, 0 = off), and the watched `dim` / `blur` styles fold
+that filter into their own chain through `filterChain` rather than adding a
+second rule that could win — hover restores only the watched part and leaves
+the global blur in place.
+
+Two behaviours need runtime code, in `features/cards/preview.js`:
+
+- **Muted preview** (`hoverPreview: 'mute'`) installs capture listeners for
+  `pointerover`, `focusin`, `play` and `loadeddata` and silences the inline
+  preview video (`muted = true`, `volume = 0`). `isPreviewVideo` excludes
+  `#movie_player` and `#shorts-player`, so the main player's audio is never
+  touched; the listeners are removed when the mode changes.
+- **Static thumbnails** (`animatedThumbnails: 'disable'`) rewrite an
+  `an_webp` source to the `/vi/…jpg` still and remember the original in
+  `data-yp-animated-src`, so turning the option off restores it. YouTube also
+  swaps the source in place when a hover preview starts, which the shared
+  added-node scan cannot see, so while the option is on a narrow
+  `MutationObserver` watches `src` attributes and swaps those too.
 
 Watched detection uses YouTube's own resume marker:
 `ytd-thumbnail-overlay-resume-playback-renderer` or

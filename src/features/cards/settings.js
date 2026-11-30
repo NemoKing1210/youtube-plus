@@ -1,4 +1,5 @@
 import { field } from '../../core/schema.js';
+import { PREVIEW_MODES } from './preview.js';
 import { createCardPreview } from './settings-preview.js';
 import { createWatchedHistory } from './watched-controls.js';
 
@@ -35,13 +36,33 @@ export const WATCHED_STRENGTH = Object.freeze({ min: 15, max: 90, default: 55 })
  */
 export const WATCHED_BLUR = Object.freeze({ min: 1, max: 24, default: 8 });
 
+/** Literal keys keep `check:i18n` able to see every option. */
+export const PREVIEW_MODE_OPTIONS = [
+  { value: 'off', labelKey: 'cards.hoverPreviewOff' },
+  { value: 'mute', labelKey: 'cards.hoverPreviewMute' },
+  { value: 'hide', labelKey: 'cards.hoverPreviewHide' },
+];
+
+export const ANIMATED_OPTIONS = [
+  { value: 'allow', labelKey: 'cards.animatedAllow' },
+  { value: 'disable', labelKey: 'cards.animatedDisable' },
+];
+
+/** The global thumbnail blur, 0–20 px, 0 = off. */
+export const THUMB_BLUR = Object.freeze({ min: 0, max: 20, step: 1 });
+
 export function cardsFields() {
   return {
     enabled: field.bool(true),
     hideAvatar: field.bool(false),
     fullTitles: field.bool(false),
     hideMetadata: field.bool(false),
-    hoverPreview: field.bool(false),
+    hoverPreview: field.enum(PREVIEW_MODES, 'off'),
+    animatedThumbnails: field.enum(['allow', 'disable'], 'allow'),
+    hideThumbnailDots: field.bool(false),
+    hideThumbnailOverlay: field.bool(false),
+    squareThumbnails: field.bool(false),
+    blurThumbnails: field.int(0, { min: THUMB_BLUR.min, max: THUMB_BLUR.max }),
     // Device-local watched history (see core/watched.js). Off by default: it
     // needs a scan pass, and the mark already follows YouTube's resume marker.
     trackWatched: field.bool(false),
@@ -118,10 +139,11 @@ export function videoCardSection() {
         showIf: showCards,
       }),
       control({
-        type: 'switch',
+        type: 'select',
         path: 'hoverPreview',
         labelKey: 'cards.hoverPreview',
         hintKey: 'cards.hoverPreviewHint',
+        options: () => PREVIEW_MODE_OPTIONS,
         showIf: showCards,
       }),
       control({
@@ -175,6 +197,53 @@ export function videoCardSection() {
             max: WATCHED_BLUR.max,
             step: 1,
             showIf: showBlur,
+          }),
+        ],
+      }),
+      control({
+        type: 'group',
+        titleKey: 'cards.thumbnails.title',
+        descKey: 'cards.thumbnails.desc',
+        controls: [
+          control({
+            type: 'switch',
+            path: 'hideThumbnailDots',
+            labelKey: 'cards.hideDots',
+            hintKey: 'cards.hideDotsHint',
+            showIf: showCards,
+          }),
+          control({
+            type: 'switch',
+            path: 'hideThumbnailOverlay',
+            labelKey: 'cards.hideOverlay',
+            hintKey: 'cards.hideOverlayHint',
+            showIf: showCards,
+          }),
+          control({
+            type: 'switch',
+            path: 'squareThumbnails',
+            labelKey: 'cards.square',
+            hintKey: 'cards.squareHint',
+            showIf: showCards,
+          }),
+          control({
+            type: 'range',
+            path: 'blurThumbnails',
+            labelKey: 'cards.thumbBlur',
+            hintKey: 'cards.thumbBlurHint',
+            min: THUMB_BLUR.min,
+            max: THUMB_BLUR.max,
+            step: THUMB_BLUR.step,
+            suffix: 'px',
+            showIf: showCards,
+          }),
+          control({
+            type: 'select',
+            path: 'animatedThumbnails',
+            labelKey: 'cards.animated',
+            hintKey: 'cards.animatedHint',
+            options: () => ANIMATED_OPTIONS,
+            showIf: showCards,
           }),
         ],
       }),

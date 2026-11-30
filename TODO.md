@@ -54,55 +54,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-### YP-T-079 — Add preview and thumbnail chrome controls
-
-- **Status:** Planned
-- **Priority:** P2
-- **Area:** cards, i18n, docs
-- **Depends on:** —
-- **Created:** 2026-11-30
-- **Goal:** Go beyond "hide the hover preview": let the preview play muted,
-  disable animated thumbnails, hide the thumbnail action chrome, and square or
-  blur thumbnails. Extend the existing Video card block instead of adding a
-  second card feature.
-- **Plan:**
-  1. `cardsFields()`: replace the `hoverPreview` bool with a mode enum
-     `off | mute | hide` (migrate `true` → `hide`, `false` → `off`), and add
-     `animatedThumbnails` (allow/disable), `hideThumbnailDots`,
-     `hideThumbnailOverlay`, `squareThumbnails` and `blurThumbnails`
-     (0–20 px; 0 is off).
-  2. `cards/css.js`: CSS for the "…" action button, the thumbnail overlay
-     buttons, `border-radius: 0` on the thumbnail surfaces and
-     `filter: blur()` on the image. Compose the blur with the watched `dim`
-     filter instead of letting one override the other.
-  3. `src/features/cards/preview.js`: on `pointerover` / `focusin` of a card,
-     find the inline preview video (`ytd-video-preview`, `yt-video-preview`,
-     `#inline-preview-player`) and set `muted = true`, `volume = 0`; re-apply
-     when YouTube swaps the element, and remove listeners when the mode is not
-     `mute`. Do not touch the main player.
-  4. Animated thumbnails: verify how YouTube serves them on the live page. If
-     a stable hook exists, disable them; otherwise mark the switch experimental
-     and document the limitation rather than shipping a no-op.
-  5. Locales, README Video card section, ARCHITECTURE, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] `mute` keeps the preview visible and silent; `hide` still removes it;
-        a click on the thumbnail still opens the video (YP-T-071 regression).
-  - [ ] The chrome, squared and blur options apply on Home, search,
-        subscriptions, the watch sidebar and channel pages.
-  - [ ] Watched dim + blur compose correctly; hover/focus still restores the
-        card where the mark says so.
-  - [ ] The old boolean migrates without losing the user's choice.
-  - [ ] Unit tests cover the migration, CSS output and filter composition;
-        locales, docs and artifacts are updated; `npm test && npm run ci`
-        passes.
-- **Verification:** `npm test`; muted live hover tests on each surface, with
-  keyboard focus and in light/dark themes; click-through regression; check the
-  main player audio stays untouched.
-- **Notes:** Coordinate with YP-T-077 (same settings block and the
-  `data-yp-watched` CSS). Rejected: a global capture-phase listener that mutes
-  every video (it would mute the player) and hiding the preview by zeroing its
-  size (breaks click routing).
-
 ### YP-T-080 — Add night dimming, blue-light filter and a schedule
 
 - **Status:** Planned
@@ -504,6 +455,58 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-079 — Add preview and thumbnail chrome controls
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** cards, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Go beyond "hide the hover preview": let the preview play muted,
+  disable animated thumbnails, hide the thumbnail action chrome, and square or
+  blur thumbnails. Extend the existing Video card block instead of adding a
+  second card feature.
+- **Plan:**
+  1. `cardsFields()`: replace the `hoverPreview` bool with a mode enum
+     `off | mute | hide` (migrate `true` → `hide`, `false` → `off`), and add
+     `animatedThumbnails` (allow/disable), `hideThumbnailDots`,
+     `hideThumbnailOverlay`, `squareThumbnails` and `blurThumbnails`
+     (0–20 px; 0 is off).
+  2. `cards/css.js`: CSS for the "…" action button, the thumbnail overlay
+     buttons, `border-radius: 0` on the thumbnail surfaces and
+     `filter: blur()` on the image. Compose the blur with the watched `dim`
+     filter instead of letting one override the other.
+  3. `src/features/cards/preview.js`: on `pointerover` / `focusin` of a card,
+     find the inline preview video (`ytd-video-preview`, `yt-video-preview`,
+     `#inline-preview-player`) and set `muted = true`, `volume = 0`; re-apply
+     when YouTube swaps the element, and remove listeners when the mode is not
+     `mute`. Do not touch the main player.
+  4. Animated thumbnails: verify how YouTube serves them on the live page. If
+     a stable hook exists, disable them; otherwise mark the switch experimental
+     and document the limitation rather than shipping a no-op.
+  5. Locales, README Video card section, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] `mute` keeps the preview visible and silent; `hide` still removes it;
+        a click on the thumbnail still opens the video (YP-T-071 regression).
+  - [x] The chrome, squared and blur options apply on Home, search,
+        subscriptions, the watch sidebar and channel pages.
+  - [x] Watched dim + blur compose correctly; hover/focus still restores the
+        card where the mark says so.
+  - [x] The old boolean migrates without losing the user's choice.
+  - [x] Unit tests cover the migration, CSS output and filter composition;
+        locales, docs and artifacts are updated; `npm test && npm run ci`
+        passes.
+- **Verification:** `npm test`; muted live hover tests on each surface, with
+  keyboard focus and in light/dark themes; click-through regression; check the
+  main player audio stays untouched.
+- **Results:** Shipped the three-mode hover preview (off/mute/hide, with a boolean migration), a Thumbnail chrome group (dots, hover buttons, square corners, 0–20 px blur, experimental static thumbnails) and the filter composition with the watched dim/blur marks. New modules: cards/preview.js (mute listeners, static thumbnail swap plus an in-place src observer) and cards/selectors.js; cards.css and the live miniature follow every new option; 18 new locale keys in 8 languages. Tests 474 pass (cards, settings-css, settings-tabs, i18n) and harness QA covered mute/hide, chrome, composition, swap/restore and the migration; npm run ci and verify:artifacts pass.
+- **Notes:** Coordinate with YP-T-077 (same settings block and the
+  `data-yp-watched` CSS). Rejected: a global capture-phase listener that mutes
+  every video (it would mute the player) and hiding the preview by zeroing its
+  size (breaks click routing).
+
 
 ### YP-T-078 — Add extra player buttons for seeking, speed, copy and transcript
 

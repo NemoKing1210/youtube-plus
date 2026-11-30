@@ -11,6 +11,12 @@ const { WATCHED_STYLES, cardsFields, videoCardSection } = await import(
   '../src/features/cards/settings.js'
 );
 const { CARD_ROOTS, buildCardsCss } = await import('../src/features/cards/css.js');
+const { PREVIEW_MODES, mutePreviewVideo, staticThumbnailUrl } = await import(
+  '../src/features/cards/preview.js'
+);
+const { disableAnimatedThumbnails, restoreAnimatedThumbnails } = await import(
+  '../src/features/cards/preview.js'
+);
 
 const flatten = (controls) =>
   (controls || []).flatMap((control) =>
@@ -22,7 +28,12 @@ const base = () => ({
   hideAvatar: false,
   fullTitles: false,
   hideMetadata: false,
-  hoverPreview: false,
+  hoverPreview: 'off',
+  animatedThumbnails: 'allow',
+  hideThumbnailDots: false,
+  hideThumbnailOverlay: false,
+  squareThumbnails: false,
+  blurThumbnails: 0,
   trackWatched: false,
   lastWatched: false,
   watched: { style: 'off', strength: 55, blur: 8 },
@@ -36,7 +47,12 @@ test('cards defaults and normalization', () => {
     hideAvatar: false,
     fullTitles: false,
     hideMetadata: false,
-    hoverPreview: false,
+    hoverPreview: 'off',
+    animatedThumbnails: 'allow',
+    hideThumbnailDots: false,
+    hideThumbnailOverlay: false,
+    squareThumbnails: false,
+    blurThumbnails: 0,
     trackWatched: false,
     lastWatched: false,
     watched: { style: 'off', strength: 55, blur: 8 },
@@ -44,16 +60,30 @@ test('cards defaults and normalization', () => {
 
   const next = normalizeFields(cardsFields(), {
     watched: { style: 'fade', strength: 500 },
-    hoverPreview: true,
+    hoverPreview: 'mute',
   });
   assert.equal(next.watched.style, 'fade');
   assert.equal(next.watched.strength, 90);
-  assert.equal(next.hoverPreview, true);
+  assert.equal(next.hoverPreview, 'mute');
+  assert.equal(normalizeFields(cardsFields(), { hoverPreview: 'loud' }).hoverPreview, 'off');
+  assert.equal(normalizeFields(cardsFields(), { animatedThumbnails: 'nope' }).animatedThumbnails, 'allow');
+  assert.equal(normalizeFields(cardsFields(), { blurThumbnails: 99 }).blurThumbnails, 20);
+  assert.equal(normalizeFields(cardsFields(), { blurThumbnails: -4 }).blurThumbnails, 0);
   assert.equal(normalizeFields(cardsFields(), { watched: { style: 'nope' } }).watched.style, 'off');
   assert.equal(normalizeFields(cardsFields(), { watched: { strength: 1 } }).watched.strength, 15);
   assert.equal(normalizeFields(cardsFields(), { watched: { style: 'collapse' } }).watched.style, 'collapse');
   assert.equal(normalizeFields(cardsFields(), { watched: { style: 'hide' } }).watched.style, 'hide');
   assert.equal(normalizeFields(cardsFields(), { watched: { style: 'blur' } }).watched.style, 'blur');
+});
+
+test('the old hover-preview boolean migrates to the mode enum', () => {
+  assert.equal(migrateSettings({ cards: { hoverPreview: true } }).cards.hoverPreview, 'hide');
+  assert.equal(migrateSettings({ cards: { hoverPreview: false } }).cards.hoverPreview, 'off');
+  assert.equal(migrateSettings({ cards: { hoverPreview: 'mute' } }).cards.hoverPreview, 'mute');
+  assert.equal('hoverPreview' in migrateSettings({ cards: { hideAvatar: true } }).cards, false);
+  // Idempotent: a migrated blob fed back through the migration is unchanged.
+  const once = migrateSettings({ cards: { hoverPreview: true } });
+  assert.deepEqual(migrateSettings(once), once);
 });
 
 test('the blur radius has its own default and clamps to 1–24 px', () => {
@@ -82,7 +112,7 @@ test('each card option produces its own rule and never hides the whole card', ()
   assert.match(titles, /-webkit-line-clamp:unset!important/);
   assert.match(titles, /white-space:normal!important/);
 
-  const preview = css({ hoverPreview: true });
+  const preview = css({ hoverPreview: 'hide' });
   assert.match(preview, /ytd-video-preview/);
   assert.match(preview, /yt-video-preview/);
   assert.match(preview, /ytd-thumbnail-overlay-loading-preview-renderer/);
@@ -90,6 +120,46 @@ test('each card option produces its own rule and never hides the whole card', ()
     'the preview wrapper stays clickable instead of leaving the layout');
   assert.doesNotMatch(preview, /ytd-video-preview[^{]*\{display:none/);
   assert.doesNotMatch(preview, /ytd-rich-item-renderer\{display:none/);
+
+  // Mute keeps the preview on screen; the muting is done in preview.js, not CSS.
+  assert.equal(css({ hoverPreview: 'mute' }), '');
+  assert.equal(css({ hoverPreview: 'off' }), '');
+});
+
+test('thumbnail chrome options each produce their own rule', () => {
+  const dots = css({ hideThumbnailDots: true });
+  assert.match(dots, /ytd-thumbnail-overlay-more-button-renderer/);
+  assert.match(dots, /yt-thumbnail-overlay-more-button-view-model/);
+  assert.match(dots, /display:none!important/);
+
+  const overlay = css({ hideThumbnailOverlay: true });
+  assert.match(overlay, /ytd-thumbnail-overlay-toggle-button-renderer/);
+  assert.match(overlay, /yt-thumbnail-overlay-toggle-button-view-model/);
+  assert.match(overlay, /#hover-overlays button/);
+
+  const square = css({ squareThumbnails: true });
+  assert.match(square, /:is\(ytd-thumbnail, yt-thumbnail-view-model\)[^{]*\{border-radius:0!important\}/);
+  assert.match(square, /:is\(ytd-thumbnail, yt-thumbnail-view-model\) img/);
+
+  const blur = css({ blurThumbnails: 12 });
+  assert.match(blur, /:is\(ytd-thumbnail, yt-thumbnail-view-model\) img\{filter:blur\(12px\)!important/);
+  assert.equal(css({ blurThumbnails: 0 }), '');
+});
+
+test('the thumbnail blur composes with the watched dim and blur', () => {
+  const dim = css({ blurThumbnails: 6, watched: { style: 'dim', strength: 55 } });
+  assert.match(dim, /img\{filter:blur\(6px\) brightness\(45%\)!important\}/);
+
+  const watchedBlur = css({ blurThumbnails: 6, watched: { style: 'blur', blur: 8 } });
+  assert.match(watchedBlur, /img\{filter:blur\(6px\) blur\(8px\)!important/);
+  // Hover restores the watched blur but keeps the global thumbnail blur.
+  assert.match(watchedBlur, /:hover .*img,.*:focus-within .*img\{filter:blur\(6px\)!important\}/);
+
+  // With the global blur off, the watched filter is exactly what it was.
+  assert.match(
+    css({ watched: { style: 'dim', strength: 55 } }),
+    /img\{filter:brightness\(45%\)!important\}/,
+  );
 });
 
 test('the card prefixes cover every renderer through :is()', () => {
@@ -256,7 +326,7 @@ test('the Video card section exposes the miniature, switches and watched group',
   assert.ok(en[section.titleKey] && en[section.descKey]);
 
   const controls = flatten(section.controls).filter((control) => control.path);
-  for (const path of ['enabled', 'hideAvatar', 'fullTitles', 'hideMetadata', 'hoverPreview', 'trackWatched', 'lastWatched', 'watched.style', 'watched.strength', 'watched.blur']) {
+  for (const path of ['enabled', 'hideAvatar', 'fullTitles', 'hideMetadata', 'hoverPreview', 'animatedThumbnails', 'hideThumbnailDots', 'hideThumbnailOverlay', 'squareThumbnails', 'blurThumbnails', 'trackWatched', 'lastWatched', 'watched.style', 'watched.strength', 'watched.blur']) {
     const control = controls.find((item) => item.path === path);
     assert.ok(control, path);
     assert.equal(control.featureId, 'cards', path);
@@ -264,6 +334,24 @@ test('the Video card section exposes the miniature, switches and watched group',
     assert.ok(en[control.labelKey], control.labelKey);
     assert.ok(en[control.hintKey], control.hintKey);
   }
+
+  const previewMode = controls.find((item) => item.path === 'hoverPreview');
+  assert.equal(previewMode.type, 'select');
+  const previewOptions = typeof previewMode.options === 'function' ? previewMode.options() : previewMode.options;
+  assert.deepEqual(previewOptions.map((option) => option.value), PREVIEW_MODES);
+  for (const option of previewOptions) assert.ok(en[option.labelKey], option.labelKey);
+
+  const animated = controls.find((item) => item.path === 'animatedThumbnails');
+  assert.equal(animated.type, 'select');
+  const animatedOptions = typeof animated.options === 'function' ? animated.options() : animated.options;
+  assert.deepEqual(animatedOptions.map((option) => option.value), ['allow', 'disable']);
+  for (const option of animatedOptions) assert.ok(en[option.labelKey], option.labelKey);
+
+  const thumbBlur = controls.find((item) => item.path === 'blurThumbnails');
+  assert.equal(thumbBlur.type, 'range');
+  assert.equal(thumbBlur.min, 0);
+  assert.equal(thumbBlur.max, 20);
+  assert.equal(thumbBlur.suffix, 'px');
 
   const style = controls.find((item) => item.path === 'watched.style');
   const options = typeof style.options === 'function' ? style.options() : style.options;
@@ -288,4 +376,56 @@ test('the Video card section exposes the miniature, switches and watched group',
   assert.equal(blur.showIf({ enabled: true, watched: { style: 'dim' } }), false);
   assert.equal(blur.showIf({ enabled: true, watched: { style: 'collapse' } }), false);
   assert.equal(blur.showIf({ enabled: false, watched: { style: 'blur' } }), false);
+});
+
+test('preview modes and the thumbnail media helpers', () => {
+  assert.deepEqual(PREVIEW_MODES, ['off', 'mute', 'hide']);
+  assert.equal(
+    staticThumbnailUrl('https://i.ytimg.com/an_webp/dQw4w9WgXcQ/mqdefault_6s.webp?du=3000'),
+    'https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg',
+  );
+  assert.equal(
+    staticThumbnailUrl('https://i.ytimg.com/an_webp/dQw4w9WgXcQ/hqdefault_6s.webp'),
+    'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+  );
+  assert.equal(staticThumbnailUrl('https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg'), '');
+  assert.equal(staticThumbnailUrl(''), '');
+  assert.equal(staticThumbnailUrl(null), '');
+
+  const video = { muted: false, volume: 1 };
+  mutePreviewVideo(video);
+  assert.equal(video.muted, true);
+  assert.equal(video.volume, 0);
+  assert.doesNotThrow(() => mutePreviewVideo(null));
+});
+
+test('animated thumbnails swap in place and restore their source', () => {
+  // A minimal element: `src` lives in the attribute map, as on the page.
+  const img = (src) => {
+    const attrs = new Map([['src', src]]);
+    return {
+      nodeType: 1,
+      attrs,
+      getAttribute: (name) => attrs.get(name) ?? null,
+      setAttribute: (name, value) => attrs.set(name, value),
+      removeAttribute: (name) => attrs.delete(name),
+    };
+  };
+  // An element handed in directly (YouTube swaps `src` on an existing card
+  // image) is swapped, and the original source is kept for the restore.
+  const live = img('https://i.ytimg.com/an_webp/abc123def45/hqdefault_6s.webp');
+  assert.equal(disableAnimatedThumbnails(live), true);
+  assert.equal(live.attrs.get('src'), 'https://i.ytimg.com/vi/abc123def45/hqdefault.jpg');
+  assert.equal(live.attrs.get('data-yp-animated-src'), 'https://i.ytimg.com/an_webp/abc123def45/hqdefault_6s.webp');
+  assert.equal(disableAnimatedThumbnails(live), false, 'a static image is left alone');
+
+  const still = img('https://i.ytimg.com/vi/abc123def45/hqdefault.jpg');
+  const root = {
+    nodeType: 1,
+    querySelectorAll: (selector) => (selector === 'img[data-yp-animated-src]' ? [live] : [still]),
+  };
+  assert.equal(restoreAnimatedThumbnails(root), true);
+  assert.equal(live.attrs.get('src'), 'https://i.ytimg.com/an_webp/abc123def45/hqdefault_6s.webp');
+  assert.equal(live.attrs.has('data-yp-animated-src'), false);
+  assert.equal(still.attrs.get('src'), 'https://i.ytimg.com/vi/abc123def45/hqdefault.jpg', 'static images stay');
 });

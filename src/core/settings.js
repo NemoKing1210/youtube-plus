@@ -76,6 +76,18 @@ function migrateCards(raw) {
 }
 
 /**
+ * The hover preview used to be one boolean. It is now an `off | mute | hide`
+ * mode, so a stored `true` must keep hiding the preview instead of being
+ * normalized back to the default.
+ */
+function migrateCardsPreview(raw) {
+  const cards = raw.cards;
+  if (!cards || typeof cards !== 'object' || Array.isArray(cards)) return raw;
+  if (typeof cards.hoverPreview !== 'boolean') return raw;
+  return { ...raw, cards: { ...cards, hoverPreview: cards.hoverPreview ? 'hide' : 'off' } };
+}
+
+/**
  * The player hotkeys setting used to be one boolean for the two built-in
  * shortcuts and is now a record of action → chord plus `hotkeysEnabled`. A
  * stored `true` keeps today's defaults; a stored `false` now means "enabled,
@@ -104,7 +116,7 @@ function migratePlayerHotkeys(raw) {
  */
 export function migrateSettings(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
-  return migratePlayerHotkeys(migrateCards(raw));
+  return migrateCardsPreview(migratePlayerHotkeys(migrateCards(raw)));
 }
 
 /** Normalize a raw (stored / imported / edited) settings blob. */

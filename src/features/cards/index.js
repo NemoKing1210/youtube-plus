@@ -1,9 +1,17 @@
 import { emit, on } from '../../core/bus.js';
 import { registerFeature } from '../../core/features.js';
+import { getFeatureSettings } from '../../core/settings.js';
 import { watchedStore } from '../../core/watched.js';
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
 import { applyCards, relocalizeCards } from './engine.js';
+import {
+  disableAnimatedThumbnails,
+  restoreAnimatedThumbnails,
+  syncPreviewMode,
+  unwatchAnimatedThumbnails,
+  watchAnimatedThumbnails,
+} from './preview.js';
 import { cardsFields } from './settings.js';
 import { useWatchedStore } from './watched-controls.js';
 import { scanWatched } from './watched-scan.js';
@@ -46,6 +54,20 @@ registerFeature({
 
   apply(next, prev) {
     applyCards(next);
+    // The mute listeners exist only in the `mute` preview mode; a new page or
+    // a saved change toggles them here. Static thumbnails replace themselves
+    // again as YouTube re-renders, through `scan` and the `src` observer.
+    syncPreviewMode(next.enabled === false ? 'off' : next.hoverPreview);
+    if (next.enabled === false) {
+      unwatchAnimatedThumbnails();
+      restoreAnimatedThumbnails(document);
+    } else if (next.animatedThumbnails === 'disable') {
+      disableAnimatedThumbnails(document);
+      watchAnimatedThumbnails();
+    } else if (prev?.animatedThumbnails === 'disable') {
+      unwatchAnimatedThumbnails();
+      restoreAnimatedThumbnails(document);
+    }
     const rescan =
       !prev ||
       prev.enabled !== next.enabled ||
@@ -55,6 +77,9 @@ registerFeature({
   },
 
   scan(root) {
+    if (getFeatureSettings('cards')?.animatedThumbnails === 'disable') {
+      disableAnimatedThumbnails(root);
+    }
     refreshWatched(root);
   },
 });

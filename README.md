@@ -96,8 +96,14 @@ switch, so it works with the grid on or off:
 
 - **Hide channel avatars**, hide the view/date **metadata**, or show video
   **titles in full** instead of truncating them.
-- **No hover preview**: the muted preview that plays when you point at a
-  thumbnail stays hidden.
+- **Hover preview**: **Allow** keeps YouTube's preview as it is, **Play
+  muted** keeps the moving preview but makes it silent (the main player is
+  never touched), and **Hide** removes it while the thumbnail stays clickable.
+- **Thumbnail chrome** (its own group): hide the **“…” action button**, hide
+  the **hover buttons** (Watch later, Add to queue), use **square corners**,
+  **blur every thumbnail** by 0–20 px, and replace **animated thumbnails** with
+  their still image (experimental — YouTube swaps the source in place, so the
+  switch reacts to that swap).
 - **Watched videos**: YouTube's resume marker (a partially played video) gets
   a check **badge**, a **dimmed** thumbnail, a **faded** card, a
   **black-and-white** card, a **blurred** thumbnail with its own radius
