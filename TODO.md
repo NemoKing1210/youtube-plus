@@ -54,7 +54,438 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-_None._
+### YP-T-073 — Add configurable keyboard shortcuts for the player
+
+- **Status:** Planned
+- **Priority:** P1
+- **Area:** player, settings, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Goal:** Replace the two hard-coded shortcuts (`Alt+P`, `[` / `]`) with a
+  configurable keymap covering playback, speed, volume, seeking, navigation,
+  fullscreen and theater, PiP, loop, captions, like/dislike and copy actions.
+  Today's defaults keep working out of the box; every other action starts
+  unbound so no native YouTube shortcut is shadowed.
+- **Plan:**
+  1. `src/features/player/keymap.js` (pure): action ids, default bindings,
+     `normalizeChord(event)` using `event.code` plus modifiers,
+     `resolveAction(bindings, event)`, `conflicts(bindings)` and
+     `isTypingTarget(target)`. Defaults: PiP `Alt+KeyP`, speed
+     `BracketLeft` / `BracketRight`; all other actions `''` (unbound).
+  2. `src/features/player/hotkeys.js`: replace the inline handler with the
+     keymap. Keep the existing guards (`event.repeat`, Ctrl/Meta, typing,
+     settings/dialog open), call `preventDefault()` only for a matched action,
+     and route actions to small handlers (`stepSpeed`, `togglePip`, the player
+     API for seek/volume, `video.play()` / `pause()`, the loop toggle, the
+     caption button, the like/dislike buttons).
+  3. Schema: turn `player.hotkeys` into a `record` of action → chord string
+     (trimmed, max length) plus a `player.hotkeysEnabled` bool. Migrate the old
+     boolean: `true` keeps today's defaults, `false` unbinds both. Leave
+     `general.hotkey` (the `Ctrl+M` panel shortcut) untouched.
+  4. Settings UI: add a `shortcut` control type in
+     `src/features/settings/controls.js` that captures one keydown and renders
+     the chord (Escape/Tab ignored, Backspace unbinds). Add a collapsible
+     **Keyboard shortcuts** section to `playerTab()` with one row per action, a
+     conflict hint when two actions share a chord, and a **Reset** button.
+  5. Locales: `player.hotkey.<action>` labels and hints, the section title and
+     description in every locale; README Player section, ARCHITECTURE keymap
+     notes, CHANGELOG and rebuilt artifacts.
+- **Acceptance criteria:**
+  - [ ] With defaults, `Alt+P` and `[` / `]` behave exactly as today.
+  - [ ] Every action can be bound, unbound and reset in settings; bindings
+        persist and survive a settings backup round-trip.
+  - [ ] Typing fields, settings/dialogs, key repeat, modifier-only presses and
+        conflicts are verified.
+  - [ ] Unit tests cover normalization, resolution, conflicts and the legacy
+        boolean migration.
+  - [ ] Strings exist in all locales; docs and artifacts are updated.
+  - [ ] `npm test && npm run ci` passes.
+- **Verification:** `npm test`; manual muted Chrome pass on a watch page,
+  Shorts, a live stream and in fullscreen with the settings panel open; export
+  and re-import a backup and confirm the bindings.
+- **Notes:** Do not bind by default anything YouTube already uses (Space,
+  arrows, `k`, `j`, `l`, `f`, `m`, `c`, `i`, digits). Browser-reserved combos
+  (`Ctrl+W`, `Ctrl+T`) cannot be captured; show that as a hint rather than
+  silently doing nothing. Add the screenshot action only once YP-T-074 lands.
+  Rejected: a separate Shortcuts tab (keeps the feature next to the player
+  settings) and a global command palette (out of scope).
+
+### YP-T-074 — Add a screenshot button with file and clipboard save
+
+- **Status:** Planned
+- **Priority:** P1
+- **Area:** player, ui, i18n, core, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Goal:** Capture the current frame as a PNG from the player controls. Let the
+  user save it as a file or copy it to the clipboard; never send it anywhere.
+- **Plan:**
+  1. `src/features/player/screenshot.js`: `captureFrame(video)` draws the
+     current frame to a canvas at `videoWidth` × `videoHeight` and resolves a
+     PNG blob; pure helpers `fileName(videoId, seconds)` (`youtube-<id>-<mmss>.png`)
+     and `saveBlob(blob, name)` (anchor download) / `copyBlob(blob)`
+     (`ClipboardItem`, with a download fallback when denied).
+  2. `src/features/player/buttons.js`: shared mount/remove helper for player
+     buttons (class prefix, `el('button', '… ytp-button')`, `iconNode`,
+     insertion before `.ytp-settings-button` like `pip.js`). YP-T-078 reuses it.
+  3. `src/features/player/engine.js`: mount the button during the per-video
+     apply, remove it on disable/teardown, hide it while an ad is playing and
+     on pages without a player.
+  4. Settings: `player.screenshot` (bool, off by default) and
+     `player.screenshotSaveAs` (`file` | `clipboard`, default `file`); show the
+     save-mode select only when the button is on.
+  5. Errors: add a stable code in `core/debug.js`, toast on a tainted canvas,
+     a denied clipboard or a failed blob, and never throw out of the click
+     handler. Locales, README Player, ARCHITECTURE error/selector rows,
+     CHANGELOG and rebuilt artifacts.
+- **Acceptance criteria:**
+  - [ ] The button appears once, captures the current frame, and both file and
+        clipboard modes work.
+  - [ ] Ads, live, Shorts, paused frames, fullscreen and PiP are handled
+        without duplicate buttons or console errors.
+  - [ ] A blocked capture shows a toast and leaves the player working.
+  - [ ] Disabling the option removes the button immediately.
+  - [ ] Unit tests cover the filename/time formatting and the save-mode
+        decision; locales, docs and artifacts are updated.
+  - [ ] `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted Chrome at 1080p and 4K, a paused frame, an
+  ad, a live stream, a Short and fullscreen; paste the clipboard image into an
+  editor; inspect the console and the downloaded file.
+- **Notes:** YouTube uses MSE blob URLs, which are same-origin in practice; if
+  a browser still taints the canvas, keep the download path and explain the
+  limitation instead of retrying. Rejected: `video.screenshot()` (not a
+  standard API) and an extension-only `captureVisibleTab` path (we are a
+  userscript).
+
+### YP-T-075 — Add video filters with presets and sliders
+
+- **Status:** Planned
+- **Priority:** P1
+- **Area:** player, settings, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Goal:** Let the user adjust the picture of the current video:
+  brightness, contrast, saturation and hue, through presets (`normal`,
+  `vivid`, `cinema`, `warm`, `cool`, `custom`) and, in custom mode, sliders.
+- **Plan:**
+  1. `src/features/player/filters.js` (pure): `FILTER_PRESETS`, `FILTER_RANGES`
+     and `filterCss(cfg)` returning `brightness() contrast() saturate()
+     hue-rotate()` or `''`. Custom values apply only for `preset: 'custom'`;
+     every value is clamped.
+  2. Settings: `player.filtersEnabled`, `player.filterPreset` (enum),
+     `player.brightness` (50–150, default 100), `player.contrast` (50–150),
+     `player.saturation` (0–200), `player.hue` (−180–180). Show sliders only
+     for custom; extend `player/settings-preview.js` so the miniature follows
+     the values.
+  3. Apply from `engine.js` or a small `applyFilters` helper: write
+     `#yp-player-filter-style` with `#movie_player video.html5-main-video{
+     filter: … }`, re-render on apply/navigate, remove the sheet when the
+     option is off. Keep it off thumbnails and inline previews.
+  4. Test on Shorts and ads: the same `<video>` element is reused, so decide
+     whether the filter applies there and document it.
+  5. Locales, README Player, ARCHITECTURE (style id and ownership), CHANGELOG,
+     rebuilt artifacts.
+- **Acceptance criteria:**
+  - [ ] Each preset produces the documented filter; sliders clamp and update
+        live.
+  - [ ] Turning the option off restores the original picture immediately.
+  - [ ] Thumbnails, hover previews and player controls are never tinted.
+  - [ ] Unit tests cover presets, ranges and custom resolution.
+  - [ ] Locales, docs and artifacts are updated; `npm test && npm run ci`
+        passes.
+- **Verification:** `npm test`; muted live pass through every preset at
+  windowed, theater and fullscreen sizes; an ad and a Short; confirm the
+  stylesheet is gone when disabled.
+- **Notes:** Sharpness and gamma need an SVG/WebGL filter and are out of scope
+  for this task; file them separately. Rejected: filtering the whole player
+  (tints controls and captions) and a canvas pipeline (costly and breaks
+  fullscreen/PiP).
+
+### YP-T-076 — Add forced theater, cinema dimming and fit-to-window
+
+- **Status:** Planned
+- **Priority:** P1
+- **Area:** player, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Goal:** Give the watch page three related viewing modes: enter theater
+  automatically, dim everything around the player (cinema), and fill the
+  browser window without browser fullscreen. Each is independent.
+- **Plan:**
+  1. `src/features/player/theater.js` (pure decisions):
+     `shouldForceTheater({ enabled, page, isTheater, videoId, latched })` and
+     `cinemaState({ enabled, playing, fullscreen })`.
+  2. Force theater on watch navigation only: if the player is not in theater,
+     click YouTube's `.ytp-size-button` once per video and latch, so a manual
+     exit by the user is never overridden; reset the latch when the video
+     changes. Verify the selector against the live page and add it to `SEL`
+     when shared.
+  3. Cinema: set `data-yp-cinema` on `ytd-watch-flexy` and show a fixed,
+     `pointer-events: none` scrim below the player, or dim the non-player
+     surfaces with CSS. Optional auto-enter on play and exit on pause. Exclude
+     Shorts, fullscreen and non-watch pages; remove the scrim and attribute on
+     teardown.
+  4. Fit-to-window: a button that toggles `data-yp-fill` on the player,
+     sizing `#movie_player` to the viewport with `position: fixed; inset: 0`,
+     and restores the previous layout on exit, navigation, fullscreen or
+     disable. Keep the player controls working.
+  5. Settings: `player.theater`, `player.cinema`, `player.cinemaAuto`,
+     `player.fitToWindow`; locales, README, ARCHITECTURE, CHANGELOG, rebuilt
+     artifacts.
+- **Acceptance criteria:**
+  - [ ] Theater is forced once per video and a manual exit stays respected.
+  - [ ] Cinema appears only on watch pages, survives navigation, and leaves
+        no scrim after disable or when entering fullscreen.
+  - [ ] Fit-to-window fills the viewport and restores exactly on exit and on
+        navigation.
+  - [ ] Shorts, live, ads and fullscreen are unaffected or explicitly handled.
+  - [ ] Unit tests cover the decision helpers; locales, docs and artifacts are
+        updated; `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted Chrome matrix: windowed, theater,
+  fullscreen, F11, playlist navigation, live, Shorts, settings open, disable
+  while active.
+- **Notes:** Prefer YouTube's own class and size button over a CSS-only fake
+  theater. Do not patch the router or cancel YouTube events. Rejected:
+  forcing theater through a stored YouTube preference (it does not exist) and
+  a CSS-only player resize (breaks control layout and fullscreen).
+
+### YP-T-077 — Track watched videos locally and make the watched mark reliable
+
+- **Status:** Planned
+- **Priority:** P1
+- **Area:** cards, player, interface, core, settings, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Goal:** Fix the known limitation of the watched mark: YouTube only exposes
+  a resume marker for partially played videos, so fully watched videos are
+  never marked or hidden. Keep a local, opt-in history of finished videos and
+  use it for the mark, the "hide watched" rules and a last-watched overlay.
+- **Plan:**
+  1. `src/core/watched.js` (pure): `WATCHED_KEY`, `MAX_WATCHED` (5000),
+     `TTL_MS` (180 days), `pruneWatched`, `isWatched`, `markWatched`,
+     `unmarkWatched` and `createWatchedStore(read, write, now)` modelled on
+     `player/positions.js`. Store `{ at }` per video id, prune on write.
+  2. `src/features/player/engine.js`: mark the current video on `ended` and
+     when `currentTime / duration >= 0.9` (one constant, documented), only
+     while the option is on; ignore ads, live streams and non-video pages.
+  3. `cards`: add `trackWatched` (off by default) and a bounded scan that runs
+     only when it is on: read `v=` from each card link, set
+     `data-yp-watched` on the card root, and reconcile marks (remove them when
+     the entry expires or history is cleared). Extend the watched CSS so the
+     stored mark uses the same badge/dim/fade/grayscale path, and add an
+     optional last-watched overlay with the stored date.
+  4. `interface/finders.js`: make `findWatched` include tracked cards that
+     have no resume marker (read the store by video id, or fall back to the
+     `data-yp-watched` mark). Keep `syncMarks`'s remove behaviour.
+  5. Settings: a **Watched history** group in the Video card block with the
+     track switch, the stored count and a **Clear history** button. Decide and
+     document that this history stays device-local and is not part of the
+     settings backup. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [ ] A fully watched video is marked after it ends and with the 90% rule.
+  - [ ] "Hide watched" removes tracked cards on Home, Subscriptions and
+        Search, while partially watched videos keep working through the
+        resume marker.
+  - [ ] Clearing history removes marks immediately; expiry and the 5000-entry
+        cap are verified with fake time.
+  - [ ] Tracking off means no scan, no writes and no marks.
+  - [ ] Ads, live, Shorts, private/deleted videos and SPA navigation do not
+        create wrong entries.
+  - [ ] Unit tests cover the store, threshold and pruning; locales, docs and
+        artifacts are updated; `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted live: watch a video to the end, reload
+  Home and check the mark/hide; stop another at 50%; clear history; inspect
+  `yp_watched` in storage; navigate between pages and tabs.
+- **Notes:** This is the one deliberate departure from the CSS-only card
+  design; keep the scan opt-in and bounded, and coordinate with YP-T-079
+  (same settings block). Rejected: per-id CSS selectors (too many), reading
+  YouTube's account history (network, login and not local).
+
+### YP-T-078 — Add extra player buttons for seeking, speed, copy and transcript
+
+- **Status:** Planned
+- **Priority:** P2
+- **Area:** player, commentKit, core, ui, i18n, docs
+- **Depends on:** YP-T-074
+- **Created:** 2026-11-30
+- **Goal:** Add the small player actions ImprovedTube users expect: seek
+  ±10 seconds, speed ±0.25, copy the URL at the current time, copy the video
+  id, copy or download the transcript, and open "Stats for nerds".
+- **Plan:**
+  1. Reuse `player/buttons.js` from YP-T-074, then add
+     `src/features/player/extra-buttons.js` with a descriptor list and one
+     mount/remove pass per video.
+  2. Actions: `seekBy(±10)`, `stepSpeed(±0.25)` with the existing speed toast,
+     `copyVideoUrl` (`?t=` at the current second), `copyVideoId`,
+     `copyTranscript`, `downloadTranscript` and `toggleStats`. Use the
+     clipboard API with the existing toast for success/failure.
+  3. Transcript: move the DOM parser out of `commentKit/transcript.js` into a
+     shared `core/transcript.js` (or import the existing pure functions) and
+     reuse the TXT formatter from `commentKit/export.js`; update Comment Kit
+     imports and tests so one parser serves both surfaces.
+  4. Stats: open the player's own "Stats for nerds" settings item when it
+     exists; hide the button when the menu or item is absent. Mark it
+     experimental and off by default.
+  5. Settings: a **Extra player buttons** group in Player with one switch per
+     button (seek/speed/copy URL on; transcript/stats off by default). Icons in
+     `ui/icons.js`; locales, README, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [ ] Each enabled button mounts once, acts on the current video and is
+        removed when disabled or when the player goes away.
+  - [ ] Seek, speed and both copy actions produce exact values (including the
+        timestamp); the transcript text matches the Comment Kit export.
+  - [ ] Ads, live streams, Shorts, fullscreen, PiP and SPA navigation do not
+        duplicate buttons or throw.
+  - [ ] Comment Kit tests still pass with the shared transcript parser.
+  - [ ] Unit tests cover the timestamp/clipboard payloads; locales, docs and
+        artifacts are updated; `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted live watch page, live stream, Short,
+  fullscreen; paste the clipboard values; compare a copied and an exported
+  transcript; open and close Stats for nerds.
+- **Notes:** Depends on YP-T-074's mount helper; do not create a second
+  button-mounting pattern. Rejected: scraping the transcript twice and one
+  module per button (duplicate mounting logic).
+
+### YP-T-079 — Add preview and thumbnail chrome controls
+
+- **Status:** Planned
+- **Priority:** P2
+- **Area:** cards, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Goal:** Go beyond "hide the hover preview": let the preview play muted,
+  disable animated thumbnails, hide the thumbnail action chrome, and square or
+  blur thumbnails. Extend the existing Video card block instead of adding a
+  second card feature.
+- **Plan:**
+  1. `cardsFields()`: replace the `hoverPreview` bool with a mode enum
+     `off | mute | hide` (migrate `true` → `hide`, `false` → `off`), and add
+     `animatedThumbnails` (allow/disable), `hideThumbnailDots`,
+     `hideThumbnailOverlay`, `squareThumbnails` and `blurThumbnails`
+     (0–20 px; 0 is off).
+  2. `cards/css.js`: CSS for the "…" action button, the thumbnail overlay
+     buttons, `border-radius: 0` on the thumbnail surfaces and
+     `filter: blur()` on the image. Compose the blur with the watched `dim`
+     filter instead of letting one override the other.
+  3. `src/features/cards/preview.js`: on `pointerover` / `focusin` of a card,
+     find the inline preview video (`ytd-video-preview`, `yt-video-preview`,
+     `#inline-preview-player`) and set `muted = true`, `volume = 0`; re-apply
+     when YouTube swaps the element, and remove listeners when the mode is not
+     `mute`. Do not touch the main player.
+  4. Animated thumbnails: verify how YouTube serves them on the live page. If
+     a stable hook exists, disable them; otherwise mark the switch experimental
+     and document the limitation rather than shipping a no-op.
+  5. Locales, README Video card section, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [ ] `mute` keeps the preview visible and silent; `hide` still removes it;
+        a click on the thumbnail still opens the video (YP-T-071 regression).
+  - [ ] The chrome, squared and blur options apply on Home, search,
+        subscriptions, the watch sidebar and channel pages.
+  - [ ] Watched dim + blur compose correctly; hover/focus still restores the
+        card where the mark says so.
+  - [ ] The old boolean migrates without losing the user's choice.
+  - [ ] Unit tests cover the migration, CSS output and filter composition;
+        locales, docs and artifacts are updated; `npm test && npm run ci`
+        passes.
+- **Verification:** `npm test`; muted live hover tests on each surface, with
+  keyboard focus and in light/dark themes; click-through regression; check the
+  main player audio stays untouched.
+- **Notes:** Coordinate with YP-T-077 (same settings block and the
+  `data-yp-watched` CSS). Rejected: a global capture-phase listener that mutes
+  every video (it would mute the player) and hiding the preview by zeroing its
+  size (breaks click routing).
+
+### YP-T-080 — Add night dimming, blue-light filter and a schedule
+
+- **Status:** Planned
+- **Priority:** P2
+- **Area:** appearance, settings, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Goal:** Dim the page, warm its colours and switch both on a schedule.
+  Today Appearance themes only our own UI and the optional YouTube skin; this
+  adds a display-level night mode that works with either theme.
+- **Plan:**
+  1. `src/features/appearance/night.js` (pure): `NIGHT_SCHEDULES = ['off',
+     'system', 'fixed']` (sunset/sunrise needs geolocation — rejected),
+     `nightActive({ schedule, from, to, now, systemDark })` with midnight
+     wrap, and `nightLayers({ dim, blueLight })` returning the overlay
+     colours/opacities.
+  2. Apply through a fixed, `pointer-events: none` overlay (or two stacked
+     overlays) with `mix-blend-mode: multiply`, not `filter` on `<html>`: a
+     filter creates a containing block for fixed descendants and breaks the
+     masthead and player layering. Verify fullscreen (the top-layer video sits
+     above a normal overlay) and decide whether to dim the player separately.
+  3. Fields: `appearance.dim` (0–80, default 0), `appearance.blueLight`
+     (0–80, default 0), `appearance.nightSchedule`, `appearance.nightFrom`
+     and `appearance.nightTo` (`HH:MM`, validated with a fallback). Add a
+     **Night** section to the Appearance tab and extend the miniature.
+  4. Timer: recompute every minute while a schedule is active and on
+     `visibilitychange`; clear the timer and overlays on disable, theme change
+     and teardown. No network and no geolocation.
+  5. Locales, README Appearance section, ARCHITECTURE (attribute/style id),
+     CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [ ] Fixed schedules (including a window across midnight) activate and
+        deactivate at the boundaries, verified with fake time.
+  - [ ] 0% dim/blue light is a no-op; disabling removes the overlay and the
+        timer.
+  - [ ] The masthead, player, settings panel and dropdowns keep their fixed
+        positioning in light, dark and fullscreen.
+  - [ ] Invalid times fall back safely and never throw.
+  - [ ] Unit tests cover schedule windows and layer values; locales, docs and
+        artifacts are updated; `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted live pass with a one-minute fixed window,
+  light/dark themes, fullscreen, PiP and the settings panel open; check CPU
+  while idle.
+- **Notes:** Rejected: geolocation sunset/sunrise (permission and privacy),
+  `filter: brightness()` on `<html>` (fixed-position breakage) and `invert()`
+  colour hacks (they invert images and video). Coordinate with YP-T-063's
+  existing `#yp-appearance-style` ownership: emit a separate sheet so the
+  theme sheet stays untouched.
+
+### YP-T-081 — Open channels on the Videos tab by default
+
+- **Status:** Planned
+- **Priority:** P2
+- **Area:** general, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Goal:** Channel links currently open on Home; let the user choose Videos
+  (or another tab) as the landing tab. Default stays unchanged (`default`).
+- **Plan:**
+  1. `src/features/general/channel.js` (pure): a matcher for channel roots
+     (`/@handle`, `/channel/ID`, `/c/name`, `/user/name`, with an optional
+     trailing slash and `/featured`), and `channelTabTarget(pathname, tab)`
+     returning the target path or `null` when the page is already a tab or is
+     not a channel root. Preserve the query and hash.
+  2. General field `channelTab` enum (`default`, `videos`, `shorts`,
+     `playlists`, `streams`, `community`, `about`), default `default`.
+  3. Apply on `init` and `navigate`: when the target is non-null, use
+     `location.replace(target + search + hash)` once. A full reload is
+     acceptable for a channel entry; do not patch YouTube's router.
+  4. Guards: never touch `/watch`, `/results`, `/feed`, `/playlist`,
+     `/shorts`, `/post`, `/channel/ID/live`, channel tab subpaths, handles with
+     dots or percent-encoding, or external links. No redirect loop: the target
+     is a tab path that the matcher excludes.
+  5. Locales, README General section, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [ ] With Videos selected, all four channel-root forms land on `/videos`;
+        with `default`, nothing changes.
+  - [ ] Channel tabs, live pages, videos, search and every non-channel path
+        are untouched; no redirect loop.
+  - [ ] Query strings and hashes survive; the back button does not re-trigger
+        a redirect (replace, not push).
+  - [ ] The choice persists and survives a backup round-trip.
+  - [ ] Unit tests cover the matcher and target for every case above;
+        locales, docs and artifacts are updated; `npm test && npm run ci`
+        passes.
+- **Verification:** `npm test`; muted live pass over `/@handle`,
+  `/channel/ID`, `/c/name`, `/user/name`, `/@handle/featured`, a channel tab,
+  a channel live page and a video; navigate from a video to a channel.
+- **Notes:** Rejected: intercepting every channel link click (misses direct
+  URLs and external navigation) and patching the SPA router (forbidden by the
+  repository conventions).
 
 ## In progress
 
