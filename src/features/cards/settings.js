@@ -1,7 +1,6 @@
 import { field } from '../../core/schema.js';
 import { PREVIEW_MODES } from './preview.js';
 import { createCardPreview } from './settings-preview.js';
-import { createWatchedHistory } from './watched-controls.js';
 
 /**
  * Video card appearance: one feature owns every style that changes how a video
@@ -165,11 +164,6 @@ export function videoCardSection() {
             hintKey: 'cards.watched.lastWatchedHint',
             showIf: showTracked,
           }),
-          {
-            type: 'custom',
-            render: () => createWatchedHistory().node,
-            showIf: showTracked,
-          },
           control({
             type: 'select',
             path: 'watched.style',

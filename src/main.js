@@ -35,6 +35,7 @@ import './features/shorts/index.js';
 import './features/commentKit/index.js';
 import './features/commentFilter/index.js';
 import './features/translate/index.js';
+import './features/cache/index.js';
 import './features/settings/index.js';
 
 function boot() {

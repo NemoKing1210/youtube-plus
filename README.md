@@ -118,10 +118,10 @@ switch, so it works with the grid on or off:
   on, the script keeps a list of finished videos on this device — written when
   a video ends or reaches 90% — and the same badge/dim/fade/grayscale/blur/
   collapse/hide styles and the **Hide watched** rules apply to it too.
-  **Show when it was watched** adds the stored date to the thumbnail. The group
-  shows how many videos are remembered and can **Clear history**; entries
-  expire after 180 days, the list is capped at 5000 ids, and it stays on this
-  device (it is not part of a settings backup).
+  **Show when it was watched** adds the stored date to the thumbnail. The
+  **Cache** tab shows how many videos are remembered and clears the history;
+  entries expire after 180 days, the list is capped at 5000 ids, and it stays
+  on this device (it is not part of a settings backup).
 
 The block opens with a miniature that follows your edits, and hovering a
 switch outlines the part it changes in the example.
@@ -388,9 +388,10 @@ messages** keeps provider failures silent; the Translate button stays available
 for a retry.
 
 Translations are cached for 24 hours by default, so returning to a video or
-scrolling back to a comment is instant. The **Cache** section of the
-Translation tab shows how much space the cache uses and clears it; 0 hours
-turns the cache off. Google Translate is used without a key; DeepL, Microsoft
+scrolling back to a comment is instant. The **Cache** tab shows how much space
+the translation cache uses next to the watched-videos history, and clears
+either one on its own or both together; 0 hours turns the cache off. Google
+Translate is used without a key; DeepL, Microsoft
 Translator, OpenAI, Yandex Translate and a self-hosted LibreTranslate are
 available with your own credentials, which stay in this browser. Text is sent
 to the selected provider only when you translate or automatic mode runs;
@@ -442,7 +443,11 @@ rejected, as are empty and duplicate entries.
   and effects, previewed on a miniature as you edit.
 - The Translation tab sets the provider, the target language, manual or
   automatic translation, where the result appears and which surfaces get a
-  button; it also previews a translated comment and measures the cache.
+  button; it also previews a translated comment.
+- The Cache tab gathers what the script keeps on this device: the translation
+  cache and the watched-videos history share one meter, with a colour and a
+  value for each entity, and can be configured, cleared one at a time or
+  cleared together.
 - Backup tab: download or copy the **saved** settings as JSON — never the
   previewed draft — then restore from a file or pasted text
 - Updates tab: the highlights of each release, newest first, with the full

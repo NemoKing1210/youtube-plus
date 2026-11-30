@@ -142,9 +142,10 @@ test('translation defaults stay manual, inline and enabled without a key', () =>
   assert.deepEqual(defaults.langBlocklist, []);
 });
 
-test('the settings tabs expose every referenced label and unique section ids', () => {
-  const tabs = translateTabs();
-  assert.deepEqual(tabs.map((tab) => tab.id), ['translate', 'translateCache']);
+test('the settings tabs expose every referenced label and unique section ids', async () => {
+  const { cacheTab } = await import('../src/features/cache/settings.js');
+  const tabs = [...translateTabs(), cacheTab()];
+  assert.deepEqual(tabs.map((tab) => tab.id), ['translate', 'cache']);
   assert.equal(tabs[0].icon, 'translate');
   assert.equal(tabs[1].icon, 'clock');
   const sections = new Set();

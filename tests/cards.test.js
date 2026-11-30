@@ -284,15 +284,6 @@ test('the tracked switches default to off and gate the date overlay', () => {
   assert.equal(last.showIf({ enabled: false, trackWatched: true }), false);
 });
 
-test('the history row is a custom control in the watched group', () => {
-  const group = videoCardSection().controls.find((control) => control.type === 'group');
-  const history = group.controls.find((control) => control.type === 'custom' && !control.path);
-  assert.ok(history, 'the group needs the history row');
-  assert.equal(typeof history.render, 'function');
-  assert.equal(history.showIf({ enabled: true, trackWatched: true }), true);
-  assert.equal(history.showIf({ enabled: true, trackWatched: false }), false);
-});
-
 test('old layout card choices migrate into the cards section', () => {
   const migrated = migrateSettings({
     layout: { compact: { hideAvatars: true, fullTitles: true, hideMetadata: false } },

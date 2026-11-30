@@ -40,6 +40,7 @@ src/
 │   ├── commentKit/          # local comment and transcript tools
 │   ├── commentFilter/       # weighted rules, detector, native marks and settings
 │   ├── translate/           # shared button/result controller, providers, cache, filters
+│   ├── cache/               # Cache tab: translation cache + watched history meter and clears
 │   └── settings/            # docked panel + geometry, renderer, controls, search, tabs
 ├── ui/                      # icons, toast
 ├── utils/                   # dom, format, keys
@@ -499,9 +500,22 @@ blur/collapse/hide path, and `interface/finders.js` counts a marked card as
 watched for the hide rules. Because the interface feature runs before cards,
 the scan emits `watched:marks` when a mark changed and the interface re-runs its
 finders; clearing the history from settings writes immediately and takes the
-same path. The settings row gets its store through `useWatchedStore`, injected
-by `cards/index.js`, so the settings tab can be imported without a userscript
-manager.
+same path. The **Cache** tab (`features/cache/`) reads `watchedStore` and the
+translation cache directly and clears either one — or both — from there.
+
+## Cache feature
+
+`features/cache/` owns no settings and no page behaviour: it contributes the
+Cache tab, which gathers the two things the script keeps on the device. Each
+control binds to another feature's section through `featureId`
+(`translate.cacheHours`, `cards.trackWatched`), so saving goes through the
+normal panel flow. `cacheEntities(draft)` is the meter model — the translation
+cache's byte usage from `translate/cache.js` and the watched count against
+`MAX_WATCHED` — and the tab draws one coloured lane per entity with a legend
+below. Clearing writes immediately: `clearCache()` and `watchedStore.clear()`
+persist on the spot, `watched:changed` reconciles the cards on screen, and the
+tab repaints through `ctx.refresh()`. The feature registers at order 55, right
+after Translation.
 
 ## Appearance feature
 
@@ -853,8 +867,8 @@ language (a block always wins); `languages.js` maps locale codes to provider
 codes.
 
 `settings.js` renders the Translation tab (provider fields rebuilt on provider
-change, language chip editors, cache meter with a confirm-clear) and the Cache
-tab; `settings-preview.js` is the live miniature at the top of the tab. The
+change and language chip editors); `settings-preview.js` is the live miniature
+at the top of the tab. The
 feature registers at order 50. `apply()` resets sessions only when the target
 language, the provider or the language filters change (editing the current
 provider's key does not), stops the automatic queue when leaving automatic

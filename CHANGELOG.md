@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.39.0] - 2026-12-01
+
+### Added
+
+- A **Cache** tab that gathers what the script keeps on this device. The
+  translation cache and the watched-videos history share one meter — a colour
+  and a legend value per entity — and can be configured in place, cleared one
+  at a time, or cleared together.
+
+### Changed
+
+- The watched-history row (stored count and clearing) moved from the
+  video-card group to the Cache tab. The card group keeps the tracking switch
+  and the watched mark styles.
+
 ## [0.38.4] - 2026-11-30
 
 ### Fixed

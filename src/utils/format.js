@@ -32,3 +32,11 @@ export function normalizeClock(value, fallback = '00:00') {
   const minutes = parseClock(value);
   return minutes == null ? fallback : formatClock(minutes);
 }
+
+/** A byte count as `B` / `KB` / `MB`, for storage meters and cache labels. */
+export function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}

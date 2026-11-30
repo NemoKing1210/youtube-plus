@@ -2,20 +2,13 @@ import { field } from '../../core/schema.js';
 import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
-import { confirmDialog } from '../settings/confirm.js';
 import {
   createButton,
-  createButtonRow,
   createHint,
   createSelect,
   createTextInput,
 } from '../settings/controls.js';
-import {
-  CACHE_HOURS_MAX,
-  cacheFillLevel,
-  clearCache,
-  getCacheUsageStats,
-} from './cache.js';
+import { CACHE_HOURS_MAX } from './cache.js';
 import { providerConfigSchema, PROVIDER_IDS, TRANSLATION_PROVIDERS, getProvider } from './providers/registry.js';
 import { TARGET_LANGUAGES, normalizeCode, targetLanguageRow } from './languages.js';
 import { createTranslatePreview } from './settings-preview.js';
@@ -51,13 +44,6 @@ export function translateFields() {
 /* ------------------------------------------------------------------ */
 /* Controls                                                            */
 /* ------------------------------------------------------------------ */
-
-function formatBytes(bytes) {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-  if (bytes < 1024) return `${Math.round(bytes)} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
 
 function targetLanguageOptions() {
   return [
@@ -198,48 +184,6 @@ function languageFilter(ctx, path, titleKey, hintKey) {
   return box;
 }
 
-function cacheMeter(ctx) {
-  const box = el('div', 'yp-tr-cache');
-  const label = el('p', 'yp-tr-cache__label');
-  const track = el('div', 'yp-tr-cache__track');
-  const fill = el('span', 'yp-tr-cache__fill');
-  track.append(fill);
-  track.setAttribute('aria-hidden', 'true');
-  const clear = createButton({
-    label: t('translate.cacheClear'),
-    variant: 'danger',
-    onClick: async () => {
-      const ok = await confirmDialog({
-        title: t('translate.cacheClear'),
-        message: t('translate.cacheClearConfirm'),
-        confirmLabel: t('translate.cacheClear'),
-        danger: true,
-      });
-      if (!ok) return;
-      clearCache();
-      ctx.refresh();
-    },
-  });
-  box.append(label, track, createButtonRow(clear));
-
-  function paint() {
-    const stats = getCacheUsageStats(ctx.section.cacheHours);
-    fill.style.inlineSize = `${stats.pct.toFixed(1)}%`;
-    box.dataset.level = cacheFillLevel(stats);
-    label.textContent = stats.enabled
-      ? t('translate.cacheUsage', {
-        used: formatBytes(stats.usedBytes),
-        limit: formatBytes(stats.limitBytes),
-        count: stats.entryCount,
-      })
-      : t('translate.cacheOff');
-    clear.disabled = stats.entryCount === 0;
-  }
-
-  ctx.watchDraft(paint);
-  return box;
-}
-
 /* ------------------------------------------------------------------ */
 /* Tabs                                                                */
 /* ------------------------------------------------------------------ */
@@ -317,25 +261,6 @@ export function translateTab() {
   };
 }
 
-export function translateCacheTab() {
-  return {
-    id: 'translateCache',
-    titleKey: 'translate.cache',
-    icon: 'clock',
-    sections: [
-      {
-        titleKey: 'translate.cache',
-        descKey: 'translate.cacheDesc',
-        controls: [
-          { type: 'number', path: 'cacheHours', labelKey: 'translate.cacheHours',
-            hintKey: 'translate.cacheHoursHint', min: 0, max: CACHE_HOURS_MAX },
-          { type: 'custom', render: (ctx) => cacheMeter(ctx) },
-        ],
-      },
-    ],
-  };
-}
-
 export function translateTabs() {
-  return [translateTab(), translateCacheTab()];
+  return [translateTab()];
 }

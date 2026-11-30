@@ -48,6 +48,7 @@ const NAMESPACES = [
   'commentKit',
   'commentFilter',
   'translate',
+  'cache',
 ];
 
 function* walk(dir) {

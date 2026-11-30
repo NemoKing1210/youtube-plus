@@ -16,8 +16,10 @@ import en from '../src/i18n/locales/en.js';
 
 register('./stubs/gm-loader.mjs', import.meta.url);
 const { translateTabs } = await import('../src/features/translate/settings.js');
+const { cacheTab } = await import('../src/features/cache/settings.js');
 
-const tabs = [generalTab(), interfaceTab(), dislikesTab(), playerTab(), commentKitTab(), commentFilterTab(), ...translateTabs(), aboutTab];
+const tabs = [generalTab(), interfaceTab(), dislikesTab(), playerTab(), commentKitTab(), commentFilterTab(),
+  ...translateTabs(), cacheTab(), aboutTab];
 
 /** Flatten nested `group` controls into the switches and fields they contain. */
 const flatten = (controls) =>

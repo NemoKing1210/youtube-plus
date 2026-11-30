@@ -530,50 +530,6 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
 }
 
 /* ------------------------------------------------------------------
-   Settings: cache meter
-   ------------------------------------------------------------------ */
-
-.yp-tr-cache {
-  display: grid;
-  gap: 8px;
-  padding-block: 10px;
-}
-
-.yp-tr-cache__label {
-  margin: 0;
-  color: var(--yp-muted);
-  font: 400 12px/1.45 var(--yp-font);
-}
-
-.yp-tr-cache__track {
-  overflow: hidden;
-  block-size: 8px;
-  border-radius: 999px;
-  background: var(--yp-surface-3);
-}
-
-.yp-tr-cache__fill {
-  display: block;
-  block-size: 100%;
-  inline-size: 0;
-  border-radius: inherit;
-  background: var(--yp-primary);
-  transition: inline-size var(--yp-duration) var(--yp-ease), background var(--yp-transition);
-}
-
-.yp-tr-cache[data-level='warn'] .yp-tr-cache__fill {
-  background: var(--yp-warning);
-}
-
-.yp-tr-cache[data-level='high'] .yp-tr-cache__fill {
-  background: var(--yp-danger);
-}
-
-.yp-tr-cache[data-level='off'] .yp-tr-cache__fill {
-  background: var(--yp-muted);
-}
-
-/* ------------------------------------------------------------------
    Motion
    ------------------------------------------------------------------ */
 
@@ -596,9 +552,5 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
   .yp-tr-result,
   .yp-tr-button.is-loading::before {
     animation: none;
-  }
-
-  .yp-tr-cache__fill {
-    transition: none;
   }
 }
