@@ -1,14 +1,15 @@
 /* Buttons we add to YouTube's control bar. */
-.yp-player-button {
+.ytp-button.yp-player-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 100%;
   padding: 0;
   border: 0;
   background: transparent;
   color: #fff;
+  line-height: normal;
   opacity: 0.9;
   cursor: pointer;
 }
@@ -26,9 +27,11 @@
   display: none;
 }
 
-.yp-player-button svg {
-  width: 24px;
-  height: 24px;
+/* The icon is a masked span, not an inline SVG (see `iconMask`). */
+.yp-player-button .yp-icon-mask {
+  display: block;
+  flex: none;
+  background-color: currentColor;
 }
 
 /*

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { stepSpeed } from '../src/features/player/speed.js';
 import { qualityLevel } from '../src/features/player/quality.js';
 import {
@@ -138,4 +139,14 @@ test('createPositionStore keeps one in-memory map and writes through', () => {
   const before = Object.keys(stored).length;
   store.save('c', 4);
   assert.equal(Object.keys(stored).length, before);
+});
+
+test('player control buttons draw icons through a mask, not an inline SVG', () => {
+  // A paint bug, not a DOM one: Chromium never paints an inline <svg> inside a
+  // button mounted while the player renders its own control bar. No DOM-less
+  // test can see paint, so guard the code path itself (see `iconMask`).
+  const source = readFileSync(new URL('../src/features/player/buttons.js', import.meta.url), 'utf8');
+  assert.match(source, /import \{[^}]*iconMaskNode[^}]*\} from '\.\.\/\.\.\/ui\/icons\.js'/u);
+  assert.match(source, /iconMaskNode\(/u);
+  assert.doesNotMatch(source, /iconNode\(/u);
 });

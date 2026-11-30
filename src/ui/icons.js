@@ -72,3 +72,35 @@ export function iconNode(name, size = 20) {
   svg.append(shape);
   return svg;
 }
+
+/**
+ * The same icon as a CSS `mask` value: an SVG data URI over a colour box.
+ *
+ * The player's control-bar buttons mount while YouTube is still building the
+ * player, and Chromium then never paints their inline `<svg>` children — the
+ * button background and HTML children paint, a freshly created sibling
+ * button's SVG paints, and replacing the icon does not help. A masked span
+ * paints in exactly that context, so the player uses this form.
+ * @param {string} name
+ * @returns {string} a `mask` shorthand, or '' for an unknown icon
+ */
+export function iconMask(name) {
+  const path = PATHS[name];
+  if (!path) return '';
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${path}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / contain no-repeat`;
+}
+
+/** A span that paints an icon through `iconMask`. */
+export function iconMaskNode(name, size = 20) {
+  const mask = iconMask(name);
+  if (!mask) return null;
+  const span = document.createElement('span');
+  span.className = 'yp-icon-mask';
+  span.setAttribute('aria-hidden', 'true');
+  span.style.mask = mask;
+  span.style.webkitMask = mask;
+  span.style.inlineSize = `${size}px`;
+  span.style.blockSize = `${size}px`;
+  return span;
+}

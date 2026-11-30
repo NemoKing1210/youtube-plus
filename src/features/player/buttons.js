@@ -1,6 +1,6 @@
 import { SEL } from '../../core/constants.js';
 import { el } from '../../utils/dom.js';
-import { iconNode } from '../../ui/icons.js';
+import { iconMaskNode } from '../../ui/icons.js';
 
 /**
  * Player control buttons.
@@ -25,7 +25,10 @@ export function ensurePlayerButton({ className, icon, label, onClick }) {
   button.type = 'button';
   button.title = label;
   button.setAttribute('aria-label', label);
-  const glyph = icon ? iconNode(icon) : null;
+  // A masked span, not an inline SVG: Chromium never paints an SVG child of a
+  // control-bar button that was mounted during the player's own render (see
+  // `iconMask`). The span paints in that exact context.
+  const glyph = icon ? iconMaskNode(icon, 24) : null;
   if (glyph) button.append(glyph);
   button.addEventListener('click', (event) => {
     // Keep the click from reaching the player surface, which would toggle

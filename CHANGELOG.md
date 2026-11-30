@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.38.2] - 2026-11-30
+
+### Fixed
+
+- The icons of the buttons we add to the player control bar — seek, speed,
+  copy, transcript, stats, screenshot, picture-in-picture and fill — render
+  again. Chromium never paints an inline `<svg>` inside a button that was
+  mounted while the player drew its own control bar (the button background
+  and sibling buttons paint, the icon does not); the glyph is now drawn as a
+  CSS mask on a span, which paints in that exact context.
+
 ## [0.38.1] - 2026-11-30
 
 ### Fixed
