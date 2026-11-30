@@ -489,7 +489,7 @@ Copy this block into the appropriate section and fill every field.
 
 ## In progress
 
-_None._
+Nothing in progress.
 
 ## Blocked
 
@@ -796,6 +796,146 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-085 — Build settings panes on hover instead of in the background
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** settings, docs
+- **Depends on:** YP-T-084
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** The laggy switching survived YP-T-084. Measure the remaining
+  stalls, find what still blocks a tab click, and remove it without moving the
+  cost into the click handler.
+- **Plan:**
+  1. Reproduce on the live site with real CDP input: instrument `pointerdown`
+     to the next two frames, `PerformanceObserver` long tasks, `Performance`
+     metrics and a CPU profile; compare prefetch enabled vs disabled and with
+     hover dwell.
+  2. Replace `schedulePrefetch` (idle callbacks, deadline, focus guard) with
+     `prebuild(tabId)`: render and warm a tab's pane on `pointerover` /
+     `focusin` of its button, deduped per hovered tab and reset on
+     `pointerleave` so a re-hover re-warms the invalidated layout.
+  3. Re-warm the hovered tab after `rerenderAll` (reset, import, language
+     switch), since no new pointer event is guaranteed while the pointer
+     rests on the button.
+  4. Rename the tab opt-out to `prebuild: false` (Updates) and update the
+     tests, ARCHITECTURE, CHANGELOG; bump `package.json` (PATCH) and rebuild.
+- **Acceptance criteria:**
+  - [x] No background render runs after the rail opens; only the active pane
+        exists until the pointer or keyboard asks for another.
+  - [x] A hovered tab's click costs a visibility toggle (measured ≤ 11 ms
+        click-to-frame on live, was up to 107 ms).
+  - [x] No idle prefetch remains; the Updates tab is never built on hover.
+  - [x] Switching, editing, search and reopen still behave correctly; the
+        stale-pane refresh and first-mount animation still apply.
+  - [x] `npm test && npm run ci` passes; artifacts rebuilt.
+- **Verification:** Muted headless Chrome (`--mute-audio`) on live YouTube and
+  `dev/harness`, real CDP mouse events, `Performance.getMetrics`, long-task
+  observer and `Profiler`; functional QA over all twelve tabs, search,
+  round-trip edit, close/reopen and dock shift.
+- **Results:** With idle prefetch disabled, first visits cost 3–6 ms in the
+  click handler (Interface 41 ms); with it enabled, clicks landing while a
+  background render ran waited up to 107.5 ms (commentKit) and produced
+  85–118 ms long tasks. Hover+focus builds removed both: twelve live clicks
+  measured 3.6–6.5 ms click-to-first-frame in the final run (2.5–11.3 ms
+  across runs) and the next frame 3–17 ms, with no long task from the script. Hover builds themselves
+  take 2–31 ms (translate 5.5 ms, interface 31 ms) plus the pane's first
+  layout; the panel is warmed in the same task, so the click only paints.
+  `npm test` (416 tests) and `npm run ci` pass; artifacts rebuilt at 0.29.2;
+  functional QA over all twelve tabs, search, edit round-trip and reopen
+  printed `QA OK`.
+- **Notes:** Idle prefetch was measured, not assumed: the profile showed
+  `warmPanel` and the render tasks interleaving with input, and the 107 ms
+  click disappeared as soon as `requestIdleCallback` was stubbed out. A timed
+  hover delay was rejected: it delays the pane the user actually wants and
+  only saves work on tabs merely crossed.
+
+### YP-T-084 — Make first visits and repeated switches between settings tabs instant
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** settings, commentKit, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Switching between settings tabs stalls because the first visit
+  renders the whole pane and forces a full-document layout inside the click
+  handler, and every later visit restarts the pane entrance animation even
+  though the pane was already built. Build unvisited tabs in idle time and
+  animate a pane only when it is first mounted, so a switch is a visibility
+  toggle. While auditing the recent performance work, fix the two regressions
+  it left behind: a comment-cache read rewrites the whole video payload, and
+  the transcript observer ignores the text/selection changes it watches.
+- **Plan:**
+  1. `src/features/settings/panel.js` — after the rail's open animation, build
+     the not-yet-rendered tabs one per `requestIdleCallback` (a `setTimeout`
+     fallback; a cut-off time so a busy page still gets there). Skip while a
+     field has focus, stop when the rail closes, and let a tab opt out with
+     `prefetch: false` when rendering has a side effect.
+  2. Track a draft revision: every edit stamps the active pane, and
+     `ensurePanel` refreshes a pane built before the edit through
+     `view.refresh()` (rebuild it when a custom tab has no refresh hook), so a
+     prefetched pane can never show stale values.
+  3. Add `is-entering` to a pane the first time it is shown and animate only
+     that class in `src/styles/settings.css`; measure the ink pill before the
+     new pane is unhidden so the click no longer forces layout of the pane.
+  4. `src/features/settings/tabs/updates.js` — `prefetch: false`: rendering the
+     tab marks releases as seen, so it must wait for a real visit.
+  5. `src/features/commentKit/cache.js` — a read refreshes only the LRU index,
+     never the comment payload; `loadIndex` deletes the per-video key of an
+     entry that expired out of the index instead of leaving it in storage.
+  6. `src/features/commentKit/changes.js` + `page.js` — the transcript observer
+     also follows character data and `aria-selected`, so it uses a guard that
+     accepts those non-structural records instead of the comments guard that
+     rejects them.
+  7. Tests — settings source/CSS assertions for prefetch, the revision refresh
+     and the first-mount animation; comment-cache read/LRU/expiry-key and
+     transcript-guard cases. Docs: ARCHITECTURE, CHANGELOG; bump
+     `package.json` (PATCH) and rebuild artifacts.
+- **Acceptance criteria:**
+  - [x] A tab visited for the first time after the rail settles opens without
+        rendering or forcing layout in the click handler.
+  - [x] Repeated switches do not restart the pane entrance animation; a pane
+        still fades in on its first mount.
+  - [x] A prefetched pane reflects every edit made before it is opened, and a
+        side-effecting tab is never built in the background.
+  - [x] A cache read writes only the index, and an expired video's payload is
+        deleted from storage.
+  - [x] Transcript text and selected-language changes still refresh the panel.
+  - [x] `npm test && npm run ci` passes; locales unchanged; artifacts rebuilt.
+- **Verification:** `npm test && npm run ci`; muted headless Chrome
+  (`--mute-audio`) against `dev/harness`, measuring click-to-painted time for
+  a first visit and a repeat visit before and after the change, plus a live
+  YouTube pass opening several tabs and editing a field before visiting
+  another tab.
+- **Results:** A switch is now a visibility toggle. After the rail's 420 ms
+  slide-in, unvisited panes are rendered one per idle period (120 ms deadline)
+  in two phases — build every pane, then lay every cold pane out invisibly in
+  one task — so the frame that first shows a pane only paints. Headless Chrome
+  (`--mute-audio`, `dev/harness`, no CPU throttling) first-visit click to
+  painted: Translate 8–13 ms (was 50–65), Interface 9–12 (was 18–28),
+  Comment Kit 4.5–18, layout duration 1–5 ms; warm switches 4–13 ms. Live
+  YouTube, two runs: Translate 21.4 / 21.8 ms (was 80–91), Interface
+  18.9 / 20.8 (was 33–37), Comment Kit 10.5 / 7.1 (was 13–16), warm switches
+  ~8–12 ms. Only `is-entering` animates, so a built pane no longer re-runs the
+  180 ms fade, and `moveInk`, `scrollIntoView` and the scroll reset are
+  measured before the new pane is unhidden. A pane prefetched before an edit
+  is refreshed through `view.refresh()` (or rebuilt) on open; the Updates tab
+  is never built in the background because rendering marks releases as seen.
+  Notes from the measurement: the minifier drops a bare `void offsetHeight`
+  (the read must be used), only a forced layout stays cached until the next
+  layout-changing task (hence the single warming task), and warming had to use
+  the real pane width, so `.yp-settings__body` is now `position: relative`.
+  `npm test` (793 tests) and `npm run ci` pass; 784 keys in eight locales;
+  artifacts rebuilt at 0.29.1.
+- **Notes:** Rendering all tabs at open was rejected: it moves the cost into
+  the open animation. Prefetching while a field is focused is deferred because
+  an idle callback cannot preempt typing and a heavy pane would land between
+  keystrokes.
+- **Superseded by:** YP-T-085. The idle prefetch met the goal on an idle
+  harness but stalled real clicks on a busy page.
 
 ### YP-T-083 — Add a blurred watched-card style with its own strength
 

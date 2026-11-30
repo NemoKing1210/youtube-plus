@@ -162,3 +162,64 @@ test('a UI language switch re-translates the open rail', () => {
   assert.match(panelSource, /setText\(button\.querySelector\('\.yp-settings__tab-label'\)/);
   assert.match(panelSource, /input\.placeholder = t\('panel\.search'\)/);
 });
+
+test('a tab is built when the pointer or keyboard focus reaches it', () => {
+  // A background (idle) prefetch looks free, but a click arriving while one
+  // of its heavy renders is running waits for it — measured at ~100 ms on a
+  // live page. Hover and focus are the only signals that arrive before the
+  // click, so the build happens there and nothing runs otherwise.
+  assert.match(panelSource, /function prebuild\(tabId\)/);
+  assert.match(panelSource, /strip\.addEventListener\('pointerover'/);
+  assert.match(panelSource, /strip\.addEventListener\('pointerleave', resetHover\)/);
+  assert.match(panelSource, /strip\.addEventListener\('focusin'/);
+  assert.match(panelSource, /prebuild\(button\.dataset\.ypTab\)/);
+  assert.match(panelSource, /tabId === state\.active \|\| tabId === state\.hoverTab/);
+  assert.match(panelSource, /tab\.prebuild === false/);
+  assert.doesNotMatch(panelSource, /requestIdleCallback/);
+  assert.doesNotMatch(panelSource, /schedulePrefetch/);
+  // Rebuilding every pane (reset, import, language switch) re-warms the tab
+  // the pointer rests on, since no new pointer event is guaranteed.
+  assert.match(panelSource, /if \(hovered\) prebuild\(hovered\)/);
+});
+
+test('a hover-built pane is laid out once while invisible', () => {
+  // Rendering the pane on hover is not enough: the frame that shows it would
+  // still lay it out (the bulk of a first visit). Laying it out while hidden
+  // and invisible moves that cost too, and Chrome keeps the result.
+  const css = readFileSync(new URL('../src/styles/settings.css', import.meta.url), 'utf8');
+  assert.match(panelSource, /function warmPanel\(panel\)/);
+  assert.match(panelSource, /return Boolean\(panel\.offsetHeight\)/);
+  assert.match(panelSource, /panel\.style\.visibility = 'hidden'/);
+  assert.match(panelSource, /warmPanel\(entry\.panel\)/);
+  assert.match(panelSource, /is-searching/);
+  // The scroll body is the containing block of the absolutely positioned
+  // warm-up copy, so it lays out at the real pane width.
+  assert.match(css, /\.yp-settings__body\s*\{[^}]*position:\s*relative/);
+});
+
+test('a pane built before an edit is refreshed when it is opened', () => {
+  // Hover-built panes hold the draft object but were laid out before later
+  // edits; opening one must refresh bindings, visibility and draft watchers.
+  assert.match(panelSource, /draftRevision: 0/);
+  assert.match(panelSource, /state\.draftRevision \+= 1/);
+  assert.match(panelSource, /entry\.revision === state\.draftRevision/);
+  assert.match(panelSource, /entry\.view\.refresh\(\)/);
+  assert.match(panelSource, /state\.rendered\.delete\(tab\.id\)/);
+  assert.match(panelSource, /entry = \{ panel, view, revision: state\.draftRevision, entered: false, warmed: false \}/);
+});
+
+test('geometry is measured before the new pane is unhidden', () => {
+  const activate = panelSource.indexOf('function activateTab');
+  const ink = panelSource.indexOf('moveInk({ force: true })', activate);
+  const shown = panelSource.indexOf('showPanel(entry, id === tabId)', activate);
+  assert.ok(ink > activate, 'the pill is moved in activateTab');
+  assert.ok(shown > ink, 'the pane is shown only after the forced-layout reads');
+});
+
+test('a pane animates only on its first mount', () => {
+  const css = readFileSync(new URL('../src/styles/settings.css', import.meta.url), 'utf8');
+  assert.match(panelSource, /entry\.panel\.classList\.add\('is-entering'\)/);
+  assert.match(panelSource, /if \(!prefersReducedMotion\(\)\) \{/);
+  assert.match(css, /\.yp-settings__panel\.is-entering,/);
+  assert.doesNotMatch(css, /\.yp-settings__panel,\s*\n\s*\.yp-hits/);
+});

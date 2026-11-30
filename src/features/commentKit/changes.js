@@ -25,3 +25,15 @@ export function nativeRelevantChanges(records) {
   }
   return false;
 }
+
+/**
+ * Whether a batch touched any native node at all, including text rewritten in
+ * place and watched attributes. The transcript view needs this: YouTube
+ * rewrites segment text (`characterData`) and moves the active line
+ * (`aria-selected`), neither of which is structural. Never use it for the
+ * comment list, where those rewrites are the noise the guard exists to ignore.
+ */
+export function nativeTextChanges(records) {
+  for (const { target } of records) if (!isOwn(target)) return true;
+  return false;
+}

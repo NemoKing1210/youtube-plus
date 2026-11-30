@@ -420,6 +420,8 @@ html.yp-settings-resizing * {
 }
 
 .yp-settings__body {
+  /* Containing block for the invisible layout warm-up in panel.js. */
+  position: relative;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
@@ -3898,7 +3900,9 @@ html.yp-settings-docked ytd-miniplayer {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .yp-settings__panel,
+  /* First mount only: switching back to an already built pane must not replay
+     the fade, which re-runs style work on every tab click. */
+  .yp-settings__panel.is-entering,
   .yp-hits:not([hidden]),
   .yp-hits__empty:not(:empty) {
     animation: yp-content-in var(--yp-duration) var(--yp-ease);

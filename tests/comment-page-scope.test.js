@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nativeRelevantChanges } from '../src/features/commentKit/changes.js';
+import { nativeRelevantChanges, nativeTextChanges } from '../src/features/commentKit/changes.js';
 
 /**
  * The observer scope is the difference between one re-extraction per loaded
@@ -41,4 +41,20 @@ test('our own injected nodes never trigger a rescan', () => {
 
 test('an empty batch is ignored', () => {
   assert.equal(nativeRelevantChanges([]), false);
+});
+
+test('the transcript guard accepts text and selection rewrites the comments guard ignores', () => {
+  // The transcript observer also watches characterData and aria-selected: a
+  // streamed line can be rewritten and the active language can move without a
+  // node being added or removed. Losing those records leaves the panel stale.
+  const records = [
+    record({ type: 'characterData' }),
+    record({ type: 'attributes', attributeName: 'aria-selected' }),
+  ];
+  assert.equal(nativeRelevantChanges(records), false);
+  assert.equal(nativeTextChanges(records), true);
+  assert.equal(nativeTextChanges([record({ target: native(true), type: 'characterData' })]), false);
+  assert.equal(nativeTextChanges([record({ addedNodes: [native(true)] })]), true,
+    'a child added to a native node is a touch even when the child is ours');
+  assert.equal(nativeTextChanges([]), false);
 });

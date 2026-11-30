@@ -4,6 +4,42 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.29.2] - 2026-11-30
+
+### Changed
+
+- **Settings tabs are built when you point at them, not in the background**:
+  the rail no longer renders unopened tabs during idle time. A tab's pane is
+  built and laid out once the pointer rests on it (or keyboard focus reaches
+  it), so the click that follows only swaps visibility. Idle prefetching was
+  removed after measuring it on a live page: a click arriving while a
+  background pane render was running waited for that render (up to ~107 ms),
+  which made switching feel randomly laggy. Hover has no such failure mode; a
+  tab whose render has a side effect (Updates marks releases as seen) is still
+  built only by a real visit.
+
+## [0.29.1] - 2026-11-30
+
+### Changed
+
+- **Settings tabs open without a stall**: the rail now renders and lays out
+  the tabs you have not opened yet in idle time, shortly after it slides in,
+  so a first visit no longer builds the whole pane and forces a page layout
+  inside the click. Switching back to a pane that is already built no longer
+  replays its entrance animation. A background build never runs while you are
+  typing in the rail, is cancelled by closing it, and the Updates tab (which
+  marks releases as seen when it renders) keeps rendering only on a real
+  visit.
+
+### Fixed
+
+- **Comments**: reading a cached video no longer rewrites its stored comment
+  list — only the small index that tracks the 20 most recently used videos —
+  and a video that expires out of that index now has its payload deleted
+  instead of left in storage. The transcript view now notices segments whose
+  text or selected state changes in place, not only segments that are added
+  or removed.
+
 ## [0.29.0] - 2026-11-30
 
 ### Added

@@ -71,6 +71,11 @@ export const updatesTab = {
   id: 'updates',
   titleKey: 'updates.title',
   icon: 'sparkles',
+  /**
+   * Rendering marks releases as seen, so it must wait for a real visit — not
+   * a hover that only builds the pane.
+   */
+  prebuild: false,
   /** Rail dot while a release newer than the last visit is listed. */
   navBadge: () => (unseenReleases(seenVersion()).length ? t('updates.new') : ''),
   render,

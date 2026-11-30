@@ -93,7 +93,10 @@ test('new settings entrances and press effects require full motion', () => {
   const end = css.indexOf('@media (prefers-reduced-motion: reduce)', start);
   assert.ok(start >= 0 && end > start);
   const motion = css.slice(start, end);
-  assert.match(motion, /\.yp-settings__panel\b/);
+  // The pane fades only when it is first mounted; repeating that animation on
+  // every tab click was a measurable cost with no visual value.
+  assert.match(motion, /\.yp-settings__panel\.is-entering\b/);
+  assert.doesNotMatch(motion, /\.yp-settings__panel,\s*\n\s*\.yp-hits/);
   assert.match(motion, /\.yp-hits:not\(\[hidden\]\)/);
   assert.match(motion, /\.yp-confirm\s*\{[^}]*animation:/);
   assert.match(motion, /\.yp-settings__tab:active/);

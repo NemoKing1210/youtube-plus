@@ -192,6 +192,18 @@ Declared tabs appear in the settings panel.
   tab; otherwise `resolveActiveTab` (`settings/active-tab.js`) uses the tab
   stored under `SETTINGS_TAB_KEY`, then the first tab. Switching tabs stores
   the new id immediately, so each open returns to the last page looked at.
+- Panes are built ahead of the first visit from intent, never from a
+  background timer: when the pointer enters a tab (or keyboard focus reaches
+  one), its pane is rendered and laid out once while absolute and invisible,
+  with the scroll body as its containing block. The click that follows only
+  toggles visibility, so neither the render nor the layout runs in the click
+  handler. Idle prefetching was removed on purpose: a click arriving while a
+  background render was running waited for it (~100 ms on a live page), while
+  hover has no such failure mode. A tab whose render has a side effect opts
+  out with `prebuild: false` (Updates marks releases seen). Each edit stamps
+  the active pane with a draft revision; opening a pane built before that edit
+  refreshes its bindings, visibility and draft watchers (`view.refresh()`), or
+  rebuilds a custom pane that has no refresh hook.
 - Each section renders as a `.yp-card` with an optional `titleKey`, a
   `descKey` sentence shown under the title, and its controls. Search indexes
   the section description together with the control labels. Sections marked
@@ -223,8 +235,10 @@ Declared tabs appear in the settings panel.
   stick. Repeating the same visibility leaves the current animation alone.
   Reduced motion toggles `hidden` instantly.
 - Settings pane, search and confirmation entrances use CSS opacity and
-  movement on the heading or panel. These effects and control press
-  transitions are enabled only when reduced motion is off.
+  movement on the heading or panel. A pane fades in on its first mount only:
+  switching back to a pane that is already built shows it at once instead of
+  replaying the fade. These effects and control press transitions are enabled
+  only when reduced motion is off.
 - `ui/ripple.js` adds the Material-style pointer ripple to buttons. It ignores
   keyboard activation and prefers-reduced-motion.
 - Search (`settings/search.js`) builds its index from the tab specs, so a

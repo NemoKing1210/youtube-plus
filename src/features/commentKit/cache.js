@@ -53,7 +53,16 @@ export function createCommentCache(read, write, now = Date.now) {
     const raw = read(COMMENT_CACHE_INDEX_KEY);
     const videos = raw?.version === VERSION && raw.videos && typeof raw.videos === 'object'
       && !Array.isArray(raw.videos) ? raw.videos : null;
-    return pruneIndex(videos, time);
+    const kept = pruneIndex(videos, time);
+    if (videos && kept.size !== Object.keys(videos).length) {
+      // An id pruned from the index can never be looked up again, so its
+      // payload must not stay in storage for the life of the script.
+      for (const videoId of Object.keys(videos)) {
+        if (!kept.has(videoId)) write(commentCacheKey(videoId), null);
+      }
+      write(COMMENT_CACHE_INDEX_KEY, { version: VERSION, videos: Object.fromEntries(kept) });
+    }
+    return kept;
   }
 
   function saveIndex(videos) {
@@ -87,10 +96,11 @@ export function createCommentCache(read, write, now = Date.now) {
         dropEntry(videoId, videos);
         return null;
       }
-      // Sliding TTL: remember this use without rewriting the payload every read.
+      // Reading counts as a use for the LRU order. The payload's own age (and
+      // so its absolute TTL) is unchanged: only the small index is written,
+      // never the comments just read.
       if (videos.get(videoId) < time) {
         videos.set(videoId, time);
-        write(commentCacheKey(videoId), { at: entry.at, usedAt: time, comments });
         saveIndex(videos);
       }
       return comments;

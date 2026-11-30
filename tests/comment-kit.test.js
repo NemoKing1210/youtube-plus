@@ -491,6 +491,36 @@ test('a single-video cache entry stays independent of the index', () => {
   assert.deepEqual(cache.get('video').map(({ id }) => id), comments.map(({ id }) => id));
 });
 
+test('reading a cached video writes only the index, never the comment payload', () => {
+  const store = memoryStorage();
+  const writes = [];
+  let now = 10;
+  const cache = createCommentCache(store.read, (key, value) => {
+    writes.push(key);
+    return store.write(key, value);
+  }, () => now);
+  cache.put('video', comments);
+  now += 5;
+  writes.length = 0;
+  assert.equal(cache.get('video').length, comments.length);
+  // The read refreshes LRU recency; the payload keeps its original `at` and is
+  // not re-serialised on every read.
+  assert.deepEqual(writes, ['yp_comment_cache_index_v1']);
+  assert.equal(store.values['yp_comment_cache_index_v1'].videos.video, now);
+  assert.equal(store.values['yp_comment_cache_v1_video'].at, 10);
+});
+
+test('a video that expired out of the index also loses its stored payload', () => {
+  let now = 10;
+  const store = memoryStorage();
+  const cache = createCommentCache(store.read, store.write, () => now);
+  cache.put('old', comments);
+  now += 86400001;
+  assert.equal(cache.get('other'), null);
+  assert.equal(store.values['yp_comment_cache_v1_old'], null, 'the orphan payload is deleted');
+  assert.deepEqual(store.values['yp_comment_cache_index_v1'].videos, {});
+});
+
 test('an old single-blob cache document is ignored instead of trusted', () => {
   const store = memoryStorage({
     yp_comment_cache_v1: { version: 1, videos: { legacy: { at: 5, usedAt: 5, comments } } },

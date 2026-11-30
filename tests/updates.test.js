@@ -78,7 +78,17 @@ test('the panel draws a dot for nav badges and refreshes it after a tab renders'
   assert.match(panelSource, /function applyNavBadge\(button, tab\)/);
   assert.match(panelSource, /yp-settings__tab-dot/);
   assert.match(panelSource, /function syncNavBadges\(\)/);
-  assert.match(panelSource, /syncNavBadges\(\);\n  state\.strip/);
+  const activate = panelSource.indexOf('function activateTab');
+  const shown = panelSource.indexOf('showPanel(entry, id === tabId)', activate);
+  const refreshed = panelSource.indexOf('syncNavBadges();', activate);
+  assert.ok(shown > activate && refreshed > shown, 'the badge is re-read after the pane renders');
   assert.match(css, /\.yp-settings__tab-dot\s*\{[^}]*position:\s*absolute/);
   assert.match(css, /\.yp-release\.is-latest\s*\{[^}]*var\(--yp-primary\)/);
+});
+
+test('the Updates tab is never built on hover', () => {
+  // Rendering marks the newest release as seen, so a hover build would clear
+  // the rail dot without the user ever opening the tab.
+  assert.equal(updatesTab.prebuild, false);
+  assert.match(panelSource, /tab\.prebuild === false/);
 });

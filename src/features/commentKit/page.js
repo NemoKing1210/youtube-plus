@@ -5,7 +5,7 @@ import { updateFeatureSettings } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
 import { debounce } from '../../utils/dom.js';
-import { nativeRelevantChanges } from './changes.js';
+import { nativeRelevantChanges, nativeTextChanges } from './changes.js';
 import { getFilterAction, getFilterRevision, isFilterActive } from '../commentFilter/filter.js';
 import { openSettings } from '../settings/panel.js';
 import { disposeTargetsWithin } from '../translate/controller.js';
@@ -298,7 +298,11 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       return;
     }
     transcript.addEventListener('change', scanTranscript, { passive: true });
-    transcriptObserver = new MutationObserver((records) => { if (nativeRelevantChanges(records)) scanTranscript(); });
+    transcriptObserver = new MutationObserver((records) => {
+      // Text and `aria-selected` matter here: both can change the transcript
+      // without adding or removing a node.
+      if (nativeTextChanges(records)) scanTranscript();
+    });
     transcriptObserver.observe(transcript, { childList: true, subtree: true, characterData: true,
       attributes: true, attributeFilter: ['aria-selected'] });
     getTranscript();
