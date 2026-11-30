@@ -4604,13 +4604,14 @@ textarea.yp-cf-input {
   background: var(--yp-surface-3);
 }
 
-/* A faint tint keeps each entity identifiable even while its fill is tiny. */
+/* Each entity keeps its own colour, also in the empty part of the track, so a
+   tiny fill never looks like a plain grey bar. */
 .yp-cache__lane[data-entity='translate'] {
-  background: color-mix(in srgb, var(--yp-primary) 16%, var(--yp-surface-3));
+  background: color-mix(in srgb, var(--yp-cache-translations) 30%, var(--yp-surface-3));
 }
 
 .yp-cache__lane[data-entity='watched'] {
-  background: color-mix(in srgb, var(--yp-success) 16%, var(--yp-surface-3));
+  background: color-mix(in srgb, var(--yp-cache-watched) 30%, var(--yp-surface-3));
 }
 
 .yp-cache__fill {
@@ -4622,11 +4623,11 @@ textarea.yp-cf-input {
 }
 
 .yp-cache__lane[data-entity='translate'] .yp-cache__fill {
-  background: var(--yp-primary);
+  background: var(--yp-cache-translations);
 }
 
 .yp-cache__lane[data-entity='watched'] .yp-cache__fill {
-  background: var(--yp-success);
+  background: var(--yp-cache-watched);
 }
 
 .yp-cache__legend {
@@ -4655,11 +4656,11 @@ textarea.yp-cf-input {
 }
 
 .yp-cache__item[data-entity='translate'] .yp-cache__dot {
-  background: var(--yp-primary);
+  background: var(--yp-cache-translations);
 }
 
 .yp-cache__item[data-entity='watched'] .yp-cache__dot {
-  background: var(--yp-success);
+  background: var(--yp-cache-watched);
 }
 
 .yp-cache__name {

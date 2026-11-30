@@ -35,6 +35,9 @@
   --yp-danger: #ff4e45;
   --yp-success: #66d899;
   --yp-warning: #f6c462;
+  /* Storage entities: deliberately outside the accent family. */
+  --yp-cache-translations: #b388ff;
+  --yp-cache-watched: #ffb74d;
 }
 
 :root[data-yp-theme='light'] {
@@ -53,6 +56,8 @@
   --yp-danger: #cc0000;
   --yp-success: #137b48;
   --yp-warning: #905800;
+  --yp-cache-translations: #6a1b9a;
+  --yp-cache-watched: #c2410c;
   --yp-toast-shadow: 0 8px 28px rgb(0 0 0 / 16%);
 }
 
@@ -72,4 +77,6 @@
   --yp-danger: #ff4e45;
   --yp-success: #66d899;
   --yp-warning: #f6c462;
+  --yp-cache-translations: #b388ff;
+  --yp-cache-watched: #ffb74d;
 }

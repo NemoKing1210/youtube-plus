@@ -277,6 +277,23 @@ test('the header preview draws a compact masthead row', () => {
   assert.match(ruleBlock(String.raw`\.yp-rule-demo__masthead-avatar`), /border-radius:\s*50%/);
 });
 
+test('cache entities keep their own colours, never the accent', () => {
+  const tokens = { translate: '--yp-cache-translations', watched: '--yp-cache-watched' };
+  for (const [entity, token] of Object.entries(tokens)) {
+    const fill = ruleBlock(String.raw`\.yp-cache__lane\[data-entity='${entity}'\] \.yp-cache__fill`);
+    assert.match(fill, new RegExp(`background:\\s*var\\(${token}\\)`), `${entity} fill`);
+    assert.doesNotMatch(fill, /--yp-primary|--yp-success/, `${entity} fill is not the accent`);
+    const dot = ruleBlock(String.raw`\.yp-cache__item\[data-entity='${entity}'\] \.yp-cache__dot`);
+    assert.match(dot, new RegExp(`background:\\s*var\\(${token}\\)`), `${entity} dot`);
+    // A tinted track keeps the entity readable in the empty part of the bar.
+    const lane = ruleBlock(String.raw`\.yp-cache__lane\[data-entity='${entity}'\]`);
+    const mix = lane.match(/color-mix\(in srgb,\s*var\((--yp-cache-[a-z]+)\)\s*(\d+)%/);
+    assert.ok(mix, `${entity} lane tint`);
+    assert.equal(mix[1], token);
+    assert.ok(Number(mix[2]) >= 25, `${entity} lane tint is strong enough to see`);
+  }
+});
+
 test('the masthead entrance mirrors the native round icon controls', () => {
   const block = ruleBlock(String.raw`\.yp-masthead-button`);
   assert.match(block, /width:\s*40px/);

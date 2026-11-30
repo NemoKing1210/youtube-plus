@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.39.1] - 2026-12-01
+
+### Fixed
+
+- The Cache meter uses dedicated storage colours instead of the accent, so its
+  lanes no longer blend into the panel. Translations are violet and the watched
+  history is orange; each entity also tints the empty part of its lane, which
+  keeps a small fill identifiable. Both palettes are tuned per theme.
+
 ## [0.39.0] - 2026-12-01
 
 ### Added
