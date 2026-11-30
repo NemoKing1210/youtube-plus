@@ -29,6 +29,10 @@ export function playerFields() {
     contrast: field.int(FILTER_RANGES.contrast.default, FILTER_RANGES.contrast),
     saturation: field.int(FILTER_RANGES.saturation.default, FILTER_RANGES.saturation),
     hue: field.int(FILTER_RANGES.hue.default, FILTER_RANGES.hue),
+    theater: field.bool(false),
+    cinema: field.bool(false),
+    cinemaAuto: field.bool(true),
+    fitToWindow: field.bool(true),
     hotkeysEnabled: field.bool(true),
     hotkeys: field.record(hotkeyFields()),
   };
@@ -41,6 +45,7 @@ export function playerTab() {
   const showScreenshot = (section) => showPlayer(section) && section.screenshot === true;
   const showFilters = (section) => showPlayer(section) && section.filtersEnabled === true;
   const showCustom = (section) => showFilters(section) && section.filterPreset === 'custom';
+  const showCinema = (section) => showPlayer(section) && section.cinema === true;
 
   return {
     id: 'player',
@@ -245,6 +250,43 @@ export function playerTab() {
             step: 1,
             suffix: '°',
             showIf: showCustom,
+          },
+        ],
+      },
+      {
+        titleKey: 'player.section.viewing',
+        descKey: 'player.section.viewingDesc',
+        collapsible: true,
+        showIf: showPlayer,
+        controls: [
+          {
+            type: 'switch',
+            path: 'theater',
+            labelKey: 'player.theater',
+            hintKey: 'player.theaterHint',
+            sampleId: 'theater',
+          },
+          {
+            type: 'switch',
+            path: 'cinema',
+            labelKey: 'player.cinema',
+            hintKey: 'player.cinemaHint',
+            sampleId: 'cinema',
+          },
+          {
+            type: 'switch',
+            path: 'cinemaAuto',
+            labelKey: 'player.cinemaAuto',
+            hintKey: 'player.cinemaAutoHint',
+            sampleId: 'cinemaAuto',
+            showIf: showCinema,
+          },
+          {
+            type: 'switch',
+            path: 'fitToWindow',
+            labelKey: 'player.fitToWindow',
+            hintKey: 'player.fitToWindowHint',
+            sampleId: 'fitToWindow',
           },
         ],
       },

@@ -19,7 +19,7 @@ export function ensurePlayerButton({ className, icon, label, onClick }) {
   const existing = controls.querySelector(`.${className}`);
   if (existing) return existing;
 
-  const button = el('button', `${className} ytp-button`);
+  const button = el('button', `${className} yp-player-button ytp-button`);
   button.type = 'button';
   button.title = label;
   button.setAttribute('aria-label', label);

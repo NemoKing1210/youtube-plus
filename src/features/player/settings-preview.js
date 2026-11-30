@@ -74,7 +74,11 @@ export function createPlayerPreview(ctx) {
   pipIcon.title = t('player.pip');
   pipIcon.append(iconNode('pip', 13));
 
-  controls.append(play, clock, track, loopIcon, volume, filterIcon, shotIcon, pipIcon);
+  const fitIcon = el('span', 'yp-player-demo__icon');
+  fitIcon.title = t('player.fitToWindow');
+  fitIcon.append(iconNode('expand', 13));
+
+  controls.append(play, clock, track, loopIcon, volume, filterIcon, shotIcon, fitIcon, pipIcon);
   frame.append(controls);
   board.append(frame);
 
@@ -122,6 +126,7 @@ export function createPlayerPreview(ctx) {
     pipIcon.classList.toggle('is-dim', settings.pip !== true);
     shotIcon.classList.toggle('is-dim', settings.screenshot !== true);
     filterIcon.classList.toggle('is-dim', settings.filtersEnabled !== true);
+    fitIcon.classList.toggle('is-dim', settings.fitToWindow !== true);
     // The miniature wears the same filter the sheet puts on the real video.
     screen.style.filter = filterCss(settings);
     renderKeys(settings);
@@ -147,6 +152,10 @@ export function createPlayerPreview(ctx) {
     contrast: [screen],
     saturation: [screen],
     hue: [screen],
+    theater: [screen],
+    cinema: [screen],
+    cinemaAuto: [screen],
+    fitToWindow: [fitIcon],
     hotkeysEnabled: [keys],
     ...Object.fromEntries(ACTIONS.map((action) => [`hotkeys.${action.id}`, [keys]])),
   };

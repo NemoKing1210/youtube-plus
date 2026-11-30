@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.33.0] - 2026-11-30
+
+### Added
+
+- **Viewing modes**: **Player → Viewing** can open every video in theater
+  automatically — once per video, so leaving theater yourself is respected —
+  and add **cinema dimming**, which fades the related videos and comments
+  around the player and can follow playback. A **fill-window button** in the
+  player controls stretches the video over the browser window without browser
+  fullscreen; pressing it again, leaving the page or entering fullscreen
+  restores the normal layout.
+
 ## [0.32.0] - 2026-11-30
 
 ### Added

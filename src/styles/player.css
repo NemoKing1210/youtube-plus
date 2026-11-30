@@ -1,4 +1,5 @@
-.yp-pip {
+/* Buttons we add to YouTube's control bar. */
+.yp-player-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -12,16 +13,61 @@
   cursor: pointer;
 }
 
-.yp-pip:hover,
-.yp-pip:focus-visible {
+.yp-player-button:hover,
+.yp-player-button:focus-visible {
   opacity: 1;
 }
 
-.yp-pip.is-active {
+.yp-player-button.is-active {
   color: var(--yp-accent);
 }
 
-.yp-pip svg {
+.yp-player-button[hidden] {
+  display: none;
+}
+
+.yp-player-button svg {
   width: 24px;
   height: 24px;
+}
+
+/*
+ * Cinema dimming: the surfaces around the player fade back, never the player
+ * or the controls. Only present on the watch page and never in fullscreen
+ * (cinema.js removes the attribute there).
+ */
+ytd-watch-flexy #secondary,
+ytd-watch-flexy #below {
+  transition: opacity 240ms ease, filter 240ms ease;
+}
+
+ytd-watch-flexy[data-yp-cinema] #secondary,
+ytd-watch-flexy[data-yp-cinema] #below {
+  opacity: 0.3;
+  filter: saturate(0.5) brightness(0.8);
+}
+
+ytd-watch-flexy[data-yp-cinema] #page-manager {
+  background: #000;
+}
+
+/*
+ * Fill-window mode: the player is pinned to the viewport. YouTube sizes the
+ * <video> from the player box it measures, so fit.js asks for a resize after
+ * each toggle.
+ */
+body:has(#movie_player[data-yp-fill]) {
+  overflow: hidden;
+}
+
+#movie_player[data-yp-fill] {
+  position: fixed !important;
+  inset: 0 !important;
+  inline-size: 100vw !important;
+  block-size: 100vh !important;
+  max-inline-size: none !important;
+  max-block-size: none !important;
+  margin: 0 !important;
+  z-index: 2000 !important;
+  background: #000;
 }

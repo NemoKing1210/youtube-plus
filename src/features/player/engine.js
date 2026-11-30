@@ -3,6 +3,9 @@ import { Codes, logError, logInfo } from '../../core/debug.js';
 import { getValue, setValue } from '../../core/storage.js';
 import { ensurePipButton, removePipButton } from './pip.js';
 import { applyFilterStyle } from './filter-style.js';
+import { applyCinema, resetCinema } from './cinema.js';
+import { ensureFitButton, removeFitButton, resetFit } from './fit.js';
+import { isWatchPage, shouldForceTheater } from './theater.js';
 import {
   ensureScreenshotButton,
   removeScreenshotButton,
@@ -47,6 +50,8 @@ function freshState() {
     qualityTries: 0,
     restoreAttempted: false,
     volumeApplied: false,
+    // Video id theater was attempted for; a manual exit is never overridden.
+    theaterTried: null,
   };
 }
 
@@ -132,6 +137,26 @@ function stopAdWatch() {
   adTarget = null;
 }
 
+/** Enter theater once per video, and only while the user has not left it. */
+function tryForceTheater(player) {
+  const enabled = cfg?.theater === true;
+  const page = isWatchPage(location.pathname) ? 'watch' : 'other';
+  const videoId = state.videoId;
+  const isTheater = Boolean(document.querySelector(`${SEL.watchFlexy}[theater]`));
+  if (isTheater) {
+    // Already there: remember it, so leaving theater later is not undone.
+    if (enabled && page === 'watch' && videoId) state.theaterTried = videoId;
+    return;
+  }
+  if (!shouldForceTheater({ enabled, page, isTheater, videoId, latched: state.theaterTried })) return;
+  if (isAdPlaying(player)) return;
+  const button = document.querySelector(SEL.playerSizeButton);
+  if (!button) return;
+  state.theaterTried = videoId;
+  button.click();
+  logInfo('player', 'theater forced', { videoId });
+}
+
 function applyResume(player, video) {
   const duration = Number(player?.getDuration?.() ?? video?.duration);
   // Do not latch while an ad is on: the ad reuses this <video> with its own
@@ -202,6 +227,8 @@ function applyCurrentVideo() {
   applyResume(player, video);
   applyVolume(video);
   applyLoop(video, cfg.loop);
+  applyCinema(cfg, player, video);
+  tryForceTheater(player);
   if (cfg.screenshot) watchPlayerAds();
 }
 
@@ -296,6 +323,8 @@ function teardown() {
   stopAdWatch();
   removePipButton();
   removeScreenshotButton();
+  removeFitButton();
+  resetCinema();
   applyFilterStyle(null);
   unbindPlayerHotkeys();
   unbindVideo();
@@ -315,6 +344,7 @@ export function applyPlayerSettings(next, prev) {
     return;
   }
   applyFilterStyle(cfg);
+  applyCinema(cfg, playerEl(), videoEl());
   if (!prev || prev.enabled === false) resetPlayerState();
   if (prev && prev.speed !== next.speed) state.speedApplied = false;
   if (prev && prev.quality !== next.quality) state.qualityTries = 0;
@@ -334,6 +364,9 @@ export function applyPlayerSettings(next, prev) {
 
   if (cfg.pip) ensurePipButton();
   else removePipButton();
+
+  if (cfg.fitToWindow) ensureFitButton();
+  else removeFitButton();
 
   if (cfg.screenshot) {
     ensureScreenshotButton();
@@ -356,6 +389,8 @@ export function playerScan() {
   if (!video) return;
   bindVideo(video);
   if (cfg.pip) ensurePipButton();
+  if (cfg.fitToWindow) ensureFitButton();
+  applyCinema(cfg, playerEl(), video);
   if (cfg.screenshot) {
     ensureScreenshotButton();
     watchPlayerAds();
@@ -366,6 +401,8 @@ export function playerScan() {
 export function playerNavigate() {
   if (!cfg || cfg.enabled === false) return;
   applyFilterStyle(cfg);
+  resetFit();
+  applyCinema(cfg, playerEl(), videoEl());
   const urlId = new URL(location.href).searchParams.get('v');
   if (!urlId || urlId !== state.videoId) resetPlayerState();
   setTimeout(applyForVideo, 0);

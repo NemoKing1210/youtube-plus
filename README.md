@@ -162,6 +162,14 @@ the miniature it changes.
   **Custom** with sliders for brightness, contrast, saturation and hue. The
   filter reaches the playing video only, so thumbnails, hover previews,
   captions and the controls keep their own colours, and an ad is never tinted
+- **Theater on every video** (opt-in): opens each video in theater exactly
+  once. Leaving theater yourself is respected for that video
+- **Cinema dimming** (opt-in): fades the related videos and comments around
+  the player, optionally only while the video is playing. Fullscreen always
+  wins, and pages other than a watch page are never dimmed
+- **Fill-window button**: stretches the player over the browser window without
+  browser fullscreen. Press it again, leave the page or enter fullscreen and
+  the normal layout comes back
 - **Keyboard shortcuts**: bind any player action — play/pause, seek, speed,
   volume, previous/next video, fullscreen, theater, PiP, loop, captions,
   like/dislike, copying the link or video ID and screenshots — to your own keys. The

@@ -32,7 +32,7 @@ src/
 │   ├── cards/               # card CSS, watched styles, live miniature
 │   ├── appearance/          # color palette, generated sheet, theme/accent/font settings
 │   ├── dislikes/            # votes, session cache and rating presentation
-│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, screenshot, filters, filter-style, keymap
+│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, screenshot, filters, filter-style, theater, cinema, fit, keymap
 │   ├── shorts/              # active reel, advance timer and settings
 │   ├── commentKit/          # local comment and transcript tools
 │   ├── commentFilter/       # weighted rules, detector, native marks and settings
@@ -547,6 +547,22 @@ and keeps ads unfiltered while the player carries an ad class. The sheet is
 rewritten on every settings change and removes itself when the option is off;
 the settings miniature applies the same `filterCss` to its screen, so the
 example matches the video.
+
+Viewing modes are decisions plus one attribute each. `player/theater.js` is
+pure: `isWatchPage` gates everything to `/watch`, `shouldForceTheater` allows
+exactly one size-button click per video (the engine latches the video id, so a
+manual exit is never overridden and a new video gets a fresh attempt), and
+`cinemaState` yields to fullscreen and, with `cinemaAuto`, to a paused video.
+`player/cinema.js` owns `data-yp-cinema` on `ytd-watch-flexy` and the
+play/pause/fullscreen listeners that re-evaluate it; the CSS in
+`styles/player.css` fades `#secondary` and `#below`, so the player, controls
+and captions stay untouched and nothing has to be measured or stacked.
+`player/fit.js` owns `data-yp-fill` on `#movie_player`: the CSS pins the player
+to the viewport, and because YouTube sizes its `<video>` from the player box it
+measured, every toggle dispatches a `resize` so the layout recomputes. Fill
+mode is deliberately not persisted: leaving the watch page, entering browser
+fullscreen or disabling the option calls `resetFit`, which removes the
+attribute and restores the normal layout.
 
 ## Shorts feature
 

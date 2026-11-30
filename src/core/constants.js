@@ -70,6 +70,8 @@ export const SEL = Object.freeze({
   player: '#movie_player',
   video: '#movie_player video',
   rightControls: '.ytp-right-controls',
+  playerSizeButton: '.ytp-size-button',
+  watchFlexy: 'ytd-watch-flexy',
   shortsRoot: 'ytd-shorts',
   shortsActive: 'ytd-reel-video-renderer[is-active], :is(ytd-reel-video-renderer, ytd-reel-video-renderer-cow):has(#shorts-player video)',
   shortsVideo: 'video',

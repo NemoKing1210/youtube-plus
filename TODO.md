@@ -54,54 +54,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-### YP-T-076 — Add forced theater, cinema dimming and fit-to-window
-
-- **Status:** Planned
-- **Priority:** P1
-- **Area:** player, i18n, docs
-- **Depends on:** —
-- **Created:** 2026-11-30
-- **Goal:** Give the watch page three related viewing modes: enter theater
-  automatically, dim everything around the player (cinema), and fill the
-  browser window without browser fullscreen. Each is independent.
-- **Plan:**
-  1. `src/features/player/theater.js` (pure decisions):
-     `shouldForceTheater({ enabled, page, isTheater, videoId, latched })` and
-     `cinemaState({ enabled, playing, fullscreen })`.
-  2. Force theater on watch navigation only: if the player is not in theater,
-     click YouTube's `.ytp-size-button` once per video and latch, so a manual
-     exit by the user is never overridden; reset the latch when the video
-     changes. Verify the selector against the live page and add it to `SEL`
-     when shared.
-  3. Cinema: set `data-yp-cinema` on `ytd-watch-flexy` and show a fixed,
-     `pointer-events: none` scrim below the player, or dim the non-player
-     surfaces with CSS. Optional auto-enter on play and exit on pause. Exclude
-     Shorts, fullscreen and non-watch pages; remove the scrim and attribute on
-     teardown.
-  4. Fit-to-window: a button that toggles `data-yp-fill` on the player,
-     sizing `#movie_player` to the viewport with `position: fixed; inset: 0`,
-     and restores the previous layout on exit, navigation, fullscreen or
-     disable. Keep the player controls working.
-  5. Settings: `player.theater`, `player.cinema`, `player.cinemaAuto`,
-     `player.fitToWindow`; locales, README, ARCHITECTURE, CHANGELOG, rebuilt
-     artifacts.
-- **Acceptance criteria:**
-  - [ ] Theater is forced once per video and a manual exit stays respected.
-  - [ ] Cinema appears only on watch pages, survives navigation, and leaves
-        no scrim after disable or when entering fullscreen.
-  - [ ] Fit-to-window fills the viewport and restores exactly on exit and on
-        navigation.
-  - [ ] Shorts, live, ads and fullscreen are unaffected or explicitly handled.
-  - [ ] Unit tests cover the decision helpers; locales, docs and artifacts are
-        updated; `npm test && npm run ci` passes.
-- **Verification:** `npm test`; muted Chrome matrix: windowed, theater,
-  fullscreen, F11, playlist navigation, live, Shorts, settings open, disable
-  while active.
-- **Notes:** Prefer YouTube's own class and size button over a CSS-only fake
-  theater. Do not patch the router or cancel YouTube events. Rejected:
-  forcing theater through a stored YouTube preference (it does not exist) and
-  a CSS-only player resize (breaks control layout and fullscreen).
-
 ### YP-T-077 — Track watched videos locally and make the watched mark reliable
 
 - **Status:** Planned
@@ -649,6 +601,57 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-076 — Add forced theater, cinema dimming and fit-to-window
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** player, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Give the watch page three related viewing modes: enter theater
+  automatically, dim everything around the player (cinema), and fill the
+  browser window without browser fullscreen. Each is independent.
+- **Plan:**
+  1. `src/features/player/theater.js` (pure decisions):
+     `shouldForceTheater({ enabled, page, isTheater, videoId, latched })` and
+     `cinemaState({ enabled, playing, fullscreen })`.
+  2. Force theater on watch navigation only: if the player is not in theater,
+     click YouTube's `.ytp-size-button` once per video and latch, so a manual
+     exit by the user is never overridden; reset the latch when the video
+     changes. Verify the selector against the live page and add it to `SEL`
+     when shared.
+  3. Cinema: set `data-yp-cinema` on `ytd-watch-flexy` and show a fixed,
+     `pointer-events: none` scrim below the player, or dim the non-player
+     surfaces with CSS. Optional auto-enter on play and exit on pause. Exclude
+     Shorts, fullscreen and non-watch pages; remove the scrim and attribute on
+     teardown.
+  4. Fit-to-window: a button that toggles `data-yp-fill` on the player,
+     sizing `#movie_player` to the viewport with `position: fixed; inset: 0`,
+     and restores the previous layout on exit, navigation, fullscreen or
+     disable. Keep the player controls working.
+  5. Settings: `player.theater`, `player.cinema`, `player.cinemaAuto`,
+     `player.fitToWindow`; locales, README, ARCHITECTURE, CHANGELOG, rebuilt
+     artifacts.
+- **Acceptance criteria:**
+  - [x] Theater is forced once per video and a manual exit stays respected.
+  - [x] Cinema appears only on watch pages, survives navigation, and leaves
+        no scrim after disable or when entering fullscreen.
+  - [x] Fit-to-window fills the viewport and restores exactly on exit and on
+        navigation.
+  - [x] Shorts, live, ads and fullscreen are unaffected or explicitly handled.
+  - [x] Unit tests cover the decision helpers; locales, docs and artifacts are
+        updated; `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted Chrome matrix: windowed, theater,
+  fullscreen, F11, playlist navigation, live, Shorts, settings open, disable
+  while active.
+- **Results:** Player → Viewing adds opt-in theater (pure `shouldForceTheater` plus an engine latch: one attempt per video, a manual exit is respected, and the latch resets on navigation), cinema dimming (`data-yp-cinema` on `ytd-watch-flexy` with CSS fading `#secondary`/`#below`; yields to fullscreen and, with `cinemaAuto`, to pause) and a fill-window control button (`data-yp-fill` on `#movie_player` with a resize nudge and reset on navigation, fullscreen and disable). Shared player buttons now carry a common `yp-player-button` class, and `SEL` gained `watchFlexy`/`playerSizeButton`. All 8 locales, README, ARCHITECTURE, CHANGELOG 0.33.0 and artifacts are updated; harness QA covered one theater attempt per video, a respected manual exit, cinema on play/pause/fullscreen, fill toggle and its resets, and no console errors. The live 4K/live/Shorts matrix stays manual.
+- **Notes:** Prefer YouTube's own class and size button over a CSS-only fake
+  theater. Do not patch the router or cancel YouTube events. Rejected:
+  forcing theater through a stored YouTube preference (it does not exist) and
+  a CSS-only player resize (breaks control layout and fullscreen).
+
 
 ### YP-T-075 — Add video filters with presets and sliders
 
