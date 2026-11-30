@@ -158,6 +158,10 @@ the miniature it changes.
   it to the clipboard; nothing is uploaded. The capture is local, so a frame
   the browser refuses to read (an ad, a cross-origin stream) shows a toast and
   leaves the player working
+- **Picture filter**: presets (**Vivid**, **Cinema**, **Warm**, **Cool**) or
+  **Custom** with sliders for brightness, contrast, saturation and hue. The
+  filter reaches the playing video only, so thumbnails, hover previews,
+  captions and the controls keep their own colours, and an ad is never tinted
 - **Keyboard shortcuts**: bind any player action — play/pause, seek, speed,
   volume, previous/next video, fullscreen, theater, PiP, loop, captions,
   like/dislike, copying the link or video ID and screenshots — to your own keys. The

@@ -2,6 +2,7 @@ import { SEL, VOLUME_KEY } from '../../core/constants.js';
 import { Codes, logError, logInfo } from '../../core/debug.js';
 import { getValue, setValue } from '../../core/storage.js';
 import { ensurePipButton, removePipButton } from './pip.js';
+import { applyFilterStyle } from './filter-style.js';
 import {
   ensureScreenshotButton,
   removeScreenshotButton,
@@ -295,6 +296,7 @@ function teardown() {
   stopAdWatch();
   removePipButton();
   removeScreenshotButton();
+  applyFilterStyle(null);
   unbindPlayerHotkeys();
   unbindVideo();
   const video = videoEl();
@@ -312,6 +314,7 @@ export function applyPlayerSettings(next, prev) {
     teardown();
     return;
   }
+  applyFilterStyle(cfg);
   if (!prev || prev.enabled === false) resetPlayerState();
   if (prev && prev.speed !== next.speed) state.speedApplied = false;
   if (prev && prev.quality !== next.quality) state.qualityTries = 0;
@@ -362,6 +365,7 @@ export function playerScan() {
 
 export function playerNavigate() {
   if (!cfg || cfg.enabled === false) return;
+  applyFilterStyle(cfg);
   const urlId = new URL(location.href).searchParams.get('v');
   if (!urlId || urlId !== state.videoId) resetPlayerState();
   setTimeout(applyForVideo, 0);

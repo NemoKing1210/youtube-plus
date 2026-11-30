@@ -1100,6 +1100,37 @@ html.yp-settings-resizing * {
   text-align: right;
 }
 
+/* Range slider with its value spelled out beside it. */
+.yp-slider__wrap {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 56%;
+}
+
+.yp-slider {
+  inline-size: 128px;
+  min-inline-size: 88px;
+  accent-color: var(--yp-accent);
+  cursor: pointer;
+}
+
+.yp-slider:focus-visible {
+  outline: 2px solid var(--yp-accent);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.yp-slider__value {
+  min-inline-size: 42px;
+  color: var(--yp-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 /* Full-width single-line input (custom font family and similar). */
 .yp-row--text {
   flex-direction: column;
@@ -2395,6 +2426,7 @@ html.yp-settings-docked ytd-miniplayer {
     radial-gradient(120% 150% at 18% 12%, rgb(86 118 168 / 55%) 0%, transparent 58%),
     radial-gradient(90% 120% at 88% 92%, rgb(145 78 148 / 40%) 0%, transparent 62%),
     linear-gradient(150deg, #1b2b3f 0%, #0b1220 100%);
+  transition: filter var(--yp-duration-fast) var(--yp-ease);
 }
 
 .yp-player-demo__screen::after {

@@ -1,5 +1,6 @@
 import { field } from '../../core/schema.js';
 import { t } from '../../i18n/index.js';
+import { FILTER_PRESET_IDS, FILTER_RANGES } from './filters.js';
 import { ACTIONS, actionLabelKey, hotkeyFields } from './keymap.js';
 import { createHotkeyConflicts, resetHotkeys } from './keymap-ui.js';
 import { qualityLabel } from './labels.js';
@@ -22,6 +23,12 @@ export function playerFields() {
     pip: field.bool(true),
     screenshot: field.bool(false),
     screenshotSaveAs: field.enum(SAVE_AS, 'file'),
+    filtersEnabled: field.bool(false),
+    filterPreset: field.enum(FILTER_PRESET_IDS, 'normal'),
+    brightness: field.int(FILTER_RANGES.brightness.default, FILTER_RANGES.brightness),
+    contrast: field.int(FILTER_RANGES.contrast.default, FILTER_RANGES.contrast),
+    saturation: field.int(FILTER_RANGES.saturation.default, FILTER_RANGES.saturation),
+    hue: field.int(FILTER_RANGES.hue.default, FILTER_RANGES.hue),
     hotkeysEnabled: field.bool(true),
     hotkeys: field.record(hotkeyFields()),
   };
@@ -32,6 +39,8 @@ export function playerTab() {
   const showVolume = (section) => showPlayer(section) && section.volumeEnabled === true;
   const showHotkeys = (section) => showPlayer(section) && section.hotkeysEnabled === true;
   const showScreenshot = (section) => showPlayer(section) && section.screenshot === true;
+  const showFilters = (section) => showPlayer(section) && section.filtersEnabled === true;
+  const showCustom = (section) => showFilters(section) && section.filterPreset === 'custom';
 
   return {
     id: 'player',
@@ -161,6 +170,81 @@ export function playerTab() {
               { value: 'file', label: t('player.screenshotSaveAsFile') },
               { value: 'clipboard', label: t('player.screenshotSaveAsClipboard') },
             ],
+          },
+        ],
+      },
+      {
+        titleKey: 'player.section.picture',
+        descKey: 'player.section.pictureDesc',
+        collapsible: true,
+        showIf: showPlayer,
+        controls: [
+          {
+            type: 'switch',
+            path: 'filtersEnabled',
+            labelKey: 'player.filtersEnabled',
+            hintKey: 'player.filtersEnabledHint',
+            sampleId: 'filtersEnabled',
+          },
+          {
+            type: 'select',
+            path: 'filterPreset',
+            labelKey: 'player.filterPreset',
+            hintKey: 'player.filterPresetHint',
+            sampleId: 'filterPreset',
+            showIf: showFilters,
+            options: () => FILTER_PRESET_IDS.map((id) => ({
+              value: id,
+              label: t(`player.filterPreset.${id}`),
+            })),
+          },
+          {
+            type: 'range',
+            path: 'brightness',
+            labelKey: 'player.brightness',
+            hintKey: 'player.brightnessHint',
+            sampleId: 'brightness',
+            min: FILTER_RANGES.brightness.min,
+            max: FILTER_RANGES.brightness.max,
+            step: 1,
+            suffix: '%',
+            showIf: showCustom,
+          },
+          {
+            type: 'range',
+            path: 'contrast',
+            labelKey: 'player.contrast',
+            hintKey: 'player.contrastHint',
+            sampleId: 'contrast',
+            min: FILTER_RANGES.contrast.min,
+            max: FILTER_RANGES.contrast.max,
+            step: 1,
+            suffix: '%',
+            showIf: showCustom,
+          },
+          {
+            type: 'range',
+            path: 'saturation',
+            labelKey: 'player.saturation',
+            hintKey: 'player.saturationHint',
+            sampleId: 'saturation',
+            min: FILTER_RANGES.saturation.min,
+            max: FILTER_RANGES.saturation.max,
+            step: 1,
+            suffix: '%',
+            showIf: showCustom,
+          },
+          {
+            type: 'range',
+            path: 'hue',
+            labelKey: 'player.hue',
+            hintKey: 'player.hueHint',
+            sampleId: 'hue',
+            min: FILTER_RANGES.hue.min,
+            max: FILTER_RANGES.hue.max,
+            step: 1,
+            suffix: '°',
+            showIf: showCustom,
           },
         ],
       },

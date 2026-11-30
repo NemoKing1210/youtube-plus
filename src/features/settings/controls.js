@@ -94,6 +94,56 @@ export function createNumber({ label, hint, value, min, max, step, onChange }) {
   return { row, control };
 }
 
+/**
+ * A range slider with the value spelled out next to it. `onChange` fires on
+ * every `input`, so the live previews follow the drag instead of waiting for
+ * the pointer to be released.
+ */
+export function createSlider({
+  label,
+  hint,
+  value,
+  min,
+  max,
+  step = 1,
+  suffix = '',
+  onChange,
+}) {
+  const row = createRow('yp-row--slider');
+  const wrapper = el('span', 'yp-slider__wrap');
+  const control = el('input', 'yp-slider');
+  control.type = 'range';
+  control.min = String(min);
+  control.max = String(max);
+  control.step = String(step);
+  const output = el('output', 'yp-slider__value');
+
+  const snap = (number) => {
+    const clamped = Math.min(max, Math.max(min, number));
+    const stepped = Math.round((clamped - min) / step) * step + min;
+    return Number(stepped.toFixed(4));
+  };
+  const paint = () => {
+    const number = Number(control.value);
+    output.textContent = `${number}${suffix}`;
+  };
+  const setValue = (next) => {
+    const number = Number(next);
+    control.value = String(snap(Number.isFinite(number) ? number : min));
+    paint();
+  };
+
+  control.addEventListener('input', () => {
+    paint();
+    onChange(snap(Number(control.value)));
+  });
+  setValue(value);
+
+  wrapper.append(control, output);
+  row.append(textBlock(control, label, hint), wrapper);
+  return { row, control, setValue };
+}
+
 export function createTextarea({ label, hint, value, placeholder, rows = 4, onChange }) {
   const row = createRow('yp-row--textarea');
   const control = el('textarea', 'yp-textarea');

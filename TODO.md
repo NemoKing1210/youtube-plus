@@ -54,50 +54,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-### YP-T-075 — Add video filters with presets and sliders
-
-- **Status:** Planned
-- **Priority:** P1
-- **Area:** player, settings, i18n, docs
-- **Depends on:** —
-- **Created:** 2026-11-30
-- **Goal:** Let the user adjust the picture of the current video:
-  brightness, contrast, saturation and hue, through presets (`normal`,
-  `vivid`, `cinema`, `warm`, `cool`, `custom`) and, in custom mode, sliders.
-- **Plan:**
-  1. `src/features/player/filters.js` (pure): `FILTER_PRESETS`, `FILTER_RANGES`
-     and `filterCss(cfg)` returning `brightness() contrast() saturate()
-     hue-rotate()` or `''`. Custom values apply only for `preset: 'custom'`;
-     every value is clamped.
-  2. Settings: `player.filtersEnabled`, `player.filterPreset` (enum),
-     `player.brightness` (50–150, default 100), `player.contrast` (50–150),
-     `player.saturation` (0–200), `player.hue` (−180–180). Show sliders only
-     for custom; extend `player/settings-preview.js` so the miniature follows
-     the values.
-  3. Apply from `engine.js` or a small `applyFilters` helper: write
-     `#yp-player-filter-style` with `#movie_player video.html5-main-video{
-     filter: … }`, re-render on apply/navigate, remove the sheet when the
-     option is off. Keep it off thumbnails and inline previews.
-  4. Test on Shorts and ads: the same `<video>` element is reused, so decide
-     whether the filter applies there and document it.
-  5. Locales, README Player, ARCHITECTURE (style id and ownership), CHANGELOG,
-     rebuilt artifacts.
-- **Acceptance criteria:**
-  - [ ] Each preset produces the documented filter; sliders clamp and update
-        live.
-  - [ ] Turning the option off restores the original picture immediately.
-  - [ ] Thumbnails, hover previews and player controls are never tinted.
-  - [ ] Unit tests cover presets, ranges and custom resolution.
-  - [ ] Locales, docs and artifacts are updated; `npm test && npm run ci`
-        passes.
-- **Verification:** `npm test`; muted live pass through every preset at
-  windowed, theater and fullscreen sizes; an ad and a Short; confirm the
-  stylesheet is gone when disabled.
-- **Notes:** Sharpness and gamma need an SVG/WebGL filter and are out of scope
-  for this task; file them separately. Rejected: filtering the whole player
-  (tints controls and captions) and a canvas pipeline (costly and breaks
-  fullscreen/PiP).
-
 ### YP-T-076 — Add forced theater, cinema dimming and fit-to-window
 
 - **Status:** Planned
@@ -693,6 +649,53 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-075 — Add video filters with presets and sliders
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** player, settings, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Let the user adjust the picture of the current video:
+  brightness, contrast, saturation and hue, through presets (`normal`,
+  `vivid`, `cinema`, `warm`, `cool`, `custom`) and, in custom mode, sliders.
+- **Plan:**
+  1. `src/features/player/filters.js` (pure): `FILTER_PRESETS`, `FILTER_RANGES`
+     and `filterCss(cfg)` returning `brightness() contrast() saturate()
+     hue-rotate()` or `''`. Custom values apply only for `preset: 'custom'`;
+     every value is clamped.
+  2. Settings: `player.filtersEnabled`, `player.filterPreset` (enum),
+     `player.brightness` (50–150, default 100), `player.contrast` (50–150),
+     `player.saturation` (0–200), `player.hue` (−180–180). Show sliders only
+     for custom; extend `player/settings-preview.js` so the miniature follows
+     the values.
+  3. Apply from `engine.js` or a small `applyFilters` helper: write
+     `#yp-player-filter-style` with `#movie_player video.html5-main-video{
+     filter: … }`, re-render on apply/navigate, remove the sheet when the
+     option is off. Keep it off thumbnails and inline previews.
+  4. Test on Shorts and ads: the same `<video>` element is reused, so decide
+     whether the filter applies there and document it.
+  5. Locales, README Player, ARCHITECTURE (style id and ownership), CHANGELOG,
+     rebuilt artifacts.
+- **Acceptance criteria:**
+  - [x] Each preset produces the documented filter; sliders clamp and update
+        live.
+  - [x] Turning the option off restores the original picture immediately.
+  - [x] Thumbnails, hover previews and player controls are never tinted.
+  - [x] Unit tests cover presets, ranges and custom resolution.
+  - [x] Locales, docs and artifacts are updated; `npm test && npm run ci`
+        passes.
+- **Verification:** `npm test`; muted live pass through every preset at
+  windowed, theater and fullscreen sizes; an ad and a Short; confirm the
+  stylesheet is gone when disabled.
+- **Results:** Player → Picture adds five presets plus a Custom mode with brightness, contrast, saturation and hue sliders (a new declarative `range` control that reports on every input, so the miniature follows the drag and values clamp in the field). `player/filters.js` is pure and unit-tested; `player/filter-style.js` writes one `#yp-player-filter-style` rule scoped to `#movie_player:not(.ad-showing):not(.ad-interrupting) video.html5-main-video`, so thumbnails, hover previews, captions, controls and ads are never tinted, Shorts are out of scope, and turning the option off removes the sheet. All 8 locales, README, ARCHITECTURE, CHANGELOG 0.32.0 and artifacts are updated; harness QA covered preset and custom application, live preview, clamping, the ad guard and removal on disable.
+- **Notes:** Sharpness and gamma need an SVG/WebGL filter and are out of scope
+  for this task; file them separately. Rejected: filtering the whole player
+  (tints controls and captions) and a canvas pipeline (costly and breaks
+  fullscreen/PiP).
+
 
 ### YP-T-074 — Add a screenshot button with file and clipboard save
 

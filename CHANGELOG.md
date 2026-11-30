@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.32.0] - 2026-11-30
+
+### Added
+
+- **Picture filters**: **Player → Picture** can tint the video with the
+  **Vivid**, **Cinema**, **Warm** and **Cool** presets, or with **Custom**
+  sliders for brightness, contrast, saturation and hue. The values update the
+  settings miniature while you drag. Only the playing video is filtered —
+  thumbnails, hover previews, captions and the controls keep their colours,
+  ads are skipped, and turning the option off removes the stylesheet and
+  restores the original picture immediately.
+
 ## [0.31.0] - 2026-11-30
 
 ### Added

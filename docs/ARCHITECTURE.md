@@ -32,7 +32,7 @@ src/
 │   ├── cards/               # card CSS, watched styles, live miniature
 │   ├── appearance/          # color palette, generated sheet, theme/accent/font settings
 │   ├── dislikes/            # votes, session cache and rating presentation
-│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, screenshot, keymap
+│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, screenshot, filters, filter-style, keymap
 │   ├── shorts/              # active reel, advance timer and settings
 │   ├── commentKit/          # local comment and transcript tools
 │   ├── commentFilter/       # weighted rules, detector, native marks and settings
@@ -532,6 +532,21 @@ it under `YP-1204`. The button is hidden while the player carries the
 `ad-showing` / `ad-interrupting` classes: engine.js observes the player's class
 list for that and re-attaches if YouTube swaps the element, because ads fire
 no event of their own.
+
+Picture filters are one generated stylesheet, `#yp-player-filter-style`.
+`player/filters.js` is pure: a preset or the four custom sliders resolve to
+`filterValues`, every number is clamped to its range and rounded, and
+`filterCss` returns a complete `brightness() contrast() saturate()
+hue-rotate()` chain or `''` (the option off, or the preset `normal` — writing
+nothing leaves no trace). `player/filter-style.js` turns that into a single
+rule whose selector is
+`#movie_player:not(.ad-showing):not(.ad-interrupting) video.html5-main-video`:
+it skips thumbnails and hover previews (separate `<video>` elements outside the
+player), leaves the controls and captions alone (they are not inside the video)
+and keeps ads unfiltered while the player carries an ad class. The sheet is
+rewritten on every settings change and removes itself when the option is off;
+the settings miniature applies the same `filterCss` to its screen, so the
+example matches the video.
 
 ## Shorts feature
 

@@ -2,6 +2,7 @@ import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
 import { formatChord } from '../../utils/keys.js';
+import { filterCss } from './filters.js';
 import { ACTIONS } from './keymap.js';
 import { qualityLabel } from './labels.js';
 
@@ -18,7 +19,8 @@ export function createPlayerPreview(ctx) {
   board.setAttribute('aria-hidden', 'true');
 
   const frame = el('div', 'yp-player-demo__frame');
-  frame.append(el('div', 'yp-player-demo__screen'));
+  const screen = el('div', 'yp-player-demo__screen');
+  frame.append(screen);
 
   const speedBadge = el('span', 'yp-player-demo__badge');
   speedBadge.title = t('player.speed');
@@ -60,6 +62,10 @@ export function createPlayerPreview(ctx) {
   rememberIcon.append(iconNode('refresh', 13));
   volume.append(volumeTrack, volumeValue, rememberIcon);
 
+  const filterIcon = el('span', 'yp-player-demo__icon');
+  filterIcon.title = t('player.filtersEnabled');
+  filterIcon.append(iconNode('filter', 13));
+
   const shotIcon = el('span', 'yp-player-demo__icon');
   shotIcon.title = t('player.screenshot');
   shotIcon.append(iconNode('camera', 13));
@@ -68,7 +74,7 @@ export function createPlayerPreview(ctx) {
   pipIcon.title = t('player.pip');
   pipIcon.append(iconNode('pip', 13));
 
-  controls.append(play, clock, track, loopIcon, volume, shotIcon, pipIcon);
+  controls.append(play, clock, track, loopIcon, volume, filterIcon, shotIcon, pipIcon);
   frame.append(controls);
   board.append(frame);
 
@@ -115,6 +121,9 @@ export function createPlayerPreview(ctx) {
     resumeChip.classList.toggle('is-dim', settings.resume !== true);
     pipIcon.classList.toggle('is-dim', settings.pip !== true);
     shotIcon.classList.toggle('is-dim', settings.screenshot !== true);
+    filterIcon.classList.toggle('is-dim', settings.filtersEnabled !== true);
+    // The miniature wears the same filter the sheet puts on the real video.
+    screen.style.filter = filterCss(settings);
     renderKeys(settings);
   }
 
@@ -132,6 +141,12 @@ export function createPlayerPreview(ctx) {
     pip: [pipIcon],
     screenshot: [shotIcon],
     screenshotSaveAs: [shotIcon],
+    filtersEnabled: [screen],
+    filterPreset: [screen],
+    brightness: [screen],
+    contrast: [screen],
+    saturation: [screen],
+    hue: [screen],
     hotkeysEnabled: [keys],
     ...Object.fromEntries(ACTIONS.map((action) => [`hotkeys.${action.id}`, [keys]])),
   };

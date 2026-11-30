@@ -10,6 +10,7 @@ import {
   createNumber,
   createSelect,
   createShortcut,
+  createSlider,
   createSwitch,
   createTextInput,
   createTextarea,
@@ -295,6 +296,20 @@ export function renderTab(tab, ctx) {
         bindings.push(() => {
           control.value = String(get(spec) ?? '');
         });
+        return row;
+      }
+      case 'range': {
+        const { row, setValue } = createSlider({
+          label: label(spec.labelKey),
+          hint: label(spec.hintKey),
+          value: get(spec),
+          min: spec.min,
+          max: spec.max,
+          step: spec.step,
+          suffix: spec.suffix,
+          onChange: (value) => set(spec, value),
+        });
+        bindings.push(() => setValue(get(spec)));
         return row;
       }
       case 'textarea': {
