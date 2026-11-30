@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.38.4] - 2026-11-30
+
+### Fixed
+
+- "Fit to window" now shows only the video. YouTube's `#player-container`
+  is a stacking context because of its `view-transition-name`, so the
+  player's own z-index was scoped inside it and the related list, metadata
+  and comments painted over the pinned player; the container is lifted
+  above YouTube's page chrome while fill mode is on.
+
 ## [0.38.3] - 2026-11-30
 
 ### Fixed

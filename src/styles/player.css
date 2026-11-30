@@ -73,6 +73,18 @@ body:has(#movie_player[data-yp-fill]) {
   overflow: hidden;
 }
 
+/*
+ * YouTube keeps `#player-container` a stacking context (`view-transition-name:
+ * player-resize`), so the player's own z-index is scoped inside it and page
+ * content — related videos, metadata, comments — paints over the pinned
+ * player. Lift that container above YouTube's chrome while fill is on. The
+ * value sits above every YouTube layer (masthead 2020, guide 2030, snackbar
+ * 20000) and below ours (settings 2147483600, toasts, night mode).
+ */
+ytd-watch-flexy:has(#movie_player[data-yp-fill]) #player-container {
+  z-index: 2147483000;
+}
+
 #movie_player[data-yp-fill] {
   position: fixed !important;
   inset: 0 !important;

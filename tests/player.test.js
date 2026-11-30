@@ -163,3 +163,17 @@ test('the masked player icon centers itself regardless of button display', () =>
   const buttonRule = /\.ytp-button\.yp-player-button \{([^}]*)\}/u.exec(css)?.[1] ?? '';
   assert.match(buttonRule, /position:\s*relative/u);
 });
+
+test('fill mode lifts the player above YouTube page chrome', () => {
+  // `#player-container` is a stacking context (view-transition-name), so the
+  // player's own z-index is trapped inside it and the related list, metadata
+  // and comments paint over the pinned player. The container must be lifted.
+  const css = readFileSync(new URL('../src/styles/player.css', import.meta.url), 'utf8');
+  const rule = /ytd-watch-flexy:has\(#movie_player\[data-yp-fill\]\) #player-container \{([^}]*)\}/u.exec(css)?.[1] ?? '';
+  const z = Number(/z-index:\s*(\d+)/u.exec(rule)?.[1]);
+  assert.ok(Number.isFinite(z), 'fill mode raises the player container');
+  // Above YouTube's own chrome: masthead 2020, guide 2030, snackbar 20000.
+  assert.ok(z > 20000, `z-index ${z} must outrank YouTube's page chrome`);
+  // Below our own overlays, so settings, toasts and night mode stay usable.
+  assert.ok(z < 2147483600, `z-index ${z} must stay below our settings layer`);
+});
