@@ -167,6 +167,12 @@ the miniature it changes.
   it to the clipboard; nothing is uploaded. The capture is local, so a frame
   the browser refuses to read (an ad, a cross-origin stream) shows a toast and
   leaves the player working
+- **Extra player buttons**: seek back or forward 10 seconds, step the speed by
+  0.25×, copy the link at the current second or just the video ID, and — off by
+  default — copy the transcript (Shift-click downloads the same TXT Comment Kit
+  exports). Each button has its own switch. **Stats for nerds** is experimental
+  and off by default: it opens YouTube's own menu item when the player has one
+  and hides itself when it does not
 - **Picture filter**: presets (**Vivid**, **Cinema**, **Warm**, **Cool**) or
   **Custom** with sliders for brightness, contrast, saturation and hue. The
   filter reaches the playing video only, so thumbnails, hover previews,

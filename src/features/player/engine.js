@@ -5,6 +5,11 @@ import { getFeatureSettings } from '../../core/settings.js';
 import { getValue, setValue } from '../../core/storage.js';
 import { reachedWatched, watchedStore } from '../../core/watched.js';
 import { ensurePipButton, removePipButton } from './pip.js';
+import {
+  removeExtraButtons,
+  resetExtraButtonState,
+  syncExtraButtons,
+} from './extra-buttons.js';
 import { applyFilterStyle } from './filter-style.js';
 import { applyCinema, resetCinema } from './cinema.js';
 import { ensureFitButton, removeFitButton, resetFit } from './fit.js';
@@ -362,6 +367,7 @@ function teardown() {
   volumeTimer = 0;
   stopAdWatch();
   removePipButton();
+  removeExtraButtons();
   removeScreenshotButton();
   removeFitButton();
   resetCinema();
@@ -405,6 +411,8 @@ export function applyPlayerSettings(next, prev) {
   if (cfg.pip) ensurePipButton();
   else removePipButton();
 
+  syncExtraButtons(cfg);
+
   if (cfg.fitToWindow) ensureFitButton();
   else removeFitButton();
 
@@ -429,6 +437,7 @@ export function playerScan() {
   if (!video) return;
   bindVideo(video);
   if (cfg.pip) ensurePipButton();
+  syncExtraButtons(cfg);
   if (cfg.fitToWindow) ensureFitButton();
   applyCinema(cfg, playerEl(), video);
   if (cfg.screenshot) {
@@ -442,6 +451,8 @@ export function playerNavigate() {
   if (!cfg || cfg.enabled === false) return;
   applyFilterStyle(cfg);
   resetFit();
+  resetExtraButtonState();
+  syncExtraButtons(cfg);
   applyCinema(cfg, playerEl(), videoEl());
   const urlId = new URL(location.href).searchParams.get('v');
   if (!urlId || urlId !== state.videoId) resetPlayerState();

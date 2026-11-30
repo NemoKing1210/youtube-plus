@@ -20,6 +20,8 @@ src/
 │   ├── theme.js             # Mirrors YouTube's dark/light, supports a forced theme
 │   ├── storage.js           # Safe GM_getValue / GM_setValue
 │   ├── watched.js           # Local watched history: store, TTL, 90% rule
+│   ├── parse.js             # Pure timestamp/count helpers shared with Comment Kit
+│   ├── transcript.js        # Shared transcript DOM parser (Comment Kit + player)
 │   ├── http.js              # GM_xmlhttpRequest wrapper
 │   └── debug.js             # YP-#### codes, verbose mode
 ├── i18n/
@@ -33,7 +35,7 @@ src/
 │   ├── cards/               # card CSS, watched styles, watched history scan, live miniature
 │   ├── appearance/          # color palette, generated sheet, theme/accent/font settings
 │   ├── dislikes/            # votes, session cache and rating presentation
-│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, screenshot, filters, filter-style, theater, cinema, fit, keymap
+│   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, actions, buttons-spec, extra-buttons, screenshot, filters, filter-style, theater, cinema, fit, keymap
 │   ├── shorts/              # active reel, advance timer and settings
 │   ├── commentKit/          # local comment and transcript tools
 │   ├── commentFilter/       # weighted rules, detector, native marks and settings
@@ -559,6 +561,26 @@ it under `YP-1204`. The button is hidden while the player carries the
 list for that and re-attaches if YouTube swaps the element, because ads fire
 no event of their own.
 
+Extra control buttons are described once. `player/buttons-spec.js` lists each
+button (id, settings field, class, icon, label and hint keys) and is kept free
+of runtime imports, so the settings tab and the runtime can both read it
+without a userscript manager; `player/settings.js` turns the list into one
+switch per button and `player/extra-buttons.js` mounts the enabled ones through
+the same helper. `player/actions.js` holds the seek, speed-step and
+timestamped-link actions the keyboard shortcuts already used, so a button and
+its shortcut can never disagree. The transcript button reads the shared
+`core/transcript.js` parser; when the description's transcript panel is closed
+it clicks YouTube's own "Show transcript" button and polls briefly for the
+segments. Copy uses the TXT formatter from Comment Kit's export, which is what
+makes the copied text and an exported `transcript.txt` identical; Shift-click
+drives a hidden anchor through the same formatter. The stats button is
+deliberately heuristic: the menu item has no stable class, so it is matched by
+its localized label (the eight shipped languages plus English), the menu is
+opened only when the item is not already in the DOM, and a player without the
+item hides the button for that page instead of showing a dead control. A
+failure in any button action is logged under `YP-1205` and never escapes the
+click handler.
+
 Picture filters are one generated stylesheet, `#yp-player-filter-style`.
 `player/filters.js` is pure: a preset or the four custom sliders resolve to
 `filterValues`, every number is clamped to its range and rounded, and
@@ -825,6 +847,7 @@ harmless there; JS `find` passes are scoped to the active `#page-manager`.
 | `YP-1202` | position storage failed |
 | `YP-1203` | a player shortcut action threw |
 | `YP-1204` | a screenshot capture or save failed |
+| `YP-1205` | an extra player button action (transcript, stats) failed |
 | `YP-1301` | layout render failed |
 | `YP-1302` | video card render failed |
 | `YP-1401` | Shorts auto-scroll failed |

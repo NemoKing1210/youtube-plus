@@ -6,7 +6,7 @@ import {
   isPrivilegedComment,
 } from '../../core/comment-dom.js';
 import { SEL } from '../../core/constants.js';
-import { parseCount, parseReplyCount } from './parse.js';
+import { parseCount, parseReplyCount } from '../../core/parse.js';
 
 const THREAD = 'ytd-comment-thread-renderer';
 const AVATAR = '#author-thumbnail img, #author-thumbnail-button img';

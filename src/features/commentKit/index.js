@@ -9,7 +9,7 @@ import { createCommentCache } from './cache.js';
 import { createCommentPage, resolvePage } from './page.js';
 import { createPanelState } from './panel-state.js';
 import { commentKitFields, commentKitTab } from './settings.js';
-import { createTranscriptCache } from './transcript.js';
+import { createTranscriptCache } from '../../core/transcript.js';
 
 let settings;
 let panelState;

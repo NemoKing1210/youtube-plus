@@ -4,7 +4,7 @@ import { showToast } from '../../ui/toast.js';
 import { el } from '../../utils/dom.js';
 import { downloadExport } from './export.js';
 import { likeAccentLevel } from './like-accent.js';
-import { timeLabel } from './parse.js';
+import { timeLabel } from '../../core/parse.js';
 import { seekTo } from './timestamps.js';
 
 export function button(key, action, className = '') {

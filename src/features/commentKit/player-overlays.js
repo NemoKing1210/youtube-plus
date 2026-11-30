@@ -4,7 +4,7 @@ import { debounce, el } from '../../utils/dom.js';
 import { isPlayerFullscreen } from './fullscreen.js';
 import { maxLikeCount } from './like-accent.js';
 import { createMarkerPreview } from './marker-preview.js';
-import { timeLabel } from './parse.js';
+import { timeLabel } from '../../core/parse.js';
 import { timedCardHeld, timedCardsVisible, timedOverlayEnabled } from './settings.js';
 import { createTimedOverlay } from './timed-overlay.js';
 import { buildTimedIndex, findTimedComments, heatmapBuckets, heatmapSlots, seekTo } from './timestamps.js';

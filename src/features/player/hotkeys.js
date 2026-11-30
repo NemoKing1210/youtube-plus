@@ -5,9 +5,9 @@ import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
 import { copyText } from '../../utils/clipboard.js';
 import { isTypingTarget, resolveAction } from './keymap.js';
+import { seekBy, SEEK_STEP, stepRate, timestampedUrl } from './actions.js';
 import { togglePip } from './pip.js';
 import { takeScreenshot } from './screenshot.js';
-import { SPEED_STEP, stepSpeed } from './speed.js';
 
 /**
  * Player shortcuts. The handler only guards the page and resolves the action;
@@ -16,7 +16,6 @@ import { SPEED_STEP, stepSpeed } from './speed.js';
  * rebind, unbind or reset them in settings.
  */
 
-const SEEK_STEP = 10;
 const VOLUME_STEP = 0.1;
 const SHORTS_LIKE = 'reel-action-bar-view-model like-button-view-model';
 const SHORTS_DISLIKE = 'reel-action-bar-view-model dislike-button-view-model';
@@ -30,11 +29,6 @@ const videoEl = () => document.querySelector(SEL.video);
 
 function videoIdOf(player) {
   return player?.getVideoData?.()?.video_id || new URL(location.href).searchParams.get('v') || '';
-}
-
-function applyRate(player, video, rate) {
-  if (typeof player?.setPlaybackRate === 'function') player.setPlaybackRate(rate);
-  else if (video) video.playbackRate = rate;
 }
 
 function isPlaying(player, video) {
@@ -59,14 +53,6 @@ function toggleFullscreen(player) {
     return;
   }
   clickInside(document.querySelector('.ytp-fullscreen-button'));
-}
-
-function seekBy(player, video, delta) {
-  const duration = Number(player?.getDuration?.() ?? video?.duration);
-  if (!video || !Number.isFinite(duration)) return;
-  const target = Math.min(Math.max(0, video.currentTime + delta), duration);
-  if (typeof player?.seekTo === 'function') player.seekTo(target, true);
-  else video.currentTime = target;
 }
 
 async function copy(value, successKey, failureKey) {
@@ -94,8 +80,7 @@ function runAction(action, player, video) {
       return;
     case 'speedDown':
     case 'speedUp': {
-      const rate = stepSpeed(video.playbackRate, action === 'speedUp' ? SPEED_STEP : -SPEED_STEP);
-      applyRate(player, video, rate);
+      const rate = stepRate(player, video, action === 'speedUp' ? 1 : -1);
       showToast(`${rate.toFixed(2)}×`, { type: 'info', duration: 1.2, force: false });
       return;
     }
@@ -139,8 +124,7 @@ function runAction(action, player, video) {
     case 'copyUrl': {
       const id = videoIdOf(player);
       if (!id) return;
-      const seconds = Math.max(0, Math.floor(Number(video?.currentTime) || 0));
-      copy(`${location.origin}/watch?v=${id}&t=${seconds}s`, 'player.copied', 'player.copyFailed');
+      copy(timestampedUrl(id, video?.currentTime, location.origin), 'player.copied', 'player.copyFailed');
       return;
     }
     case 'copyId': {

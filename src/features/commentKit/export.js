@@ -1,6 +1,6 @@
 import { t } from '../../i18n/index.js';
 import { downloadText } from '../../utils/download.js';
-import { timeLabel } from './parse.js';
+import { timeLabel } from '../../core/parse.js';
 
 const FIELDS = {
   comments: ['author', 'text', 'likeCount', 'publishedText', 'permalink', 'replyCount'],

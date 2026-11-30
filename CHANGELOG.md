@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.35.0] - 2026-11-30
+
+### Added
+
+- **Extra player buttons**: the control bar can now carry seek −10 s / +10 s,
+  speed −0.25× / +0.25×, **copy link at the current time**, **copy video ID**,
+  a **transcript** button and **Stats for nerds**, each with its own switch.
+  The transcript button copies the text and Shift-clicks download the same TXT
+  that Comment Kit exports; it asks YouTube to open the transcript panel when
+  it is closed and reports when no transcript exists. **Stats for nerds** is
+  experimental and off by default: it opens YouTube's own menu item when the
+  player has one and hides the button when it does not. The transcript parser
+  and the timestamp/count helpers moved into `core/` so Comment Kit and the
+  player share one implementation.
+
 ## [0.34.0] - 2026-11-30
 
 ### Added

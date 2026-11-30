@@ -54,51 +54,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-### YP-T-078 — Add extra player buttons for seeking, speed, copy and transcript
-
-- **Status:** Planned
-- **Priority:** P2
-- **Area:** player, commentKit, core, ui, i18n, docs
-- **Depends on:** YP-T-074
-- **Created:** 2026-11-30
-- **Goal:** Add the small player actions ImprovedTube users expect: seek
-  ±10 seconds, speed ±0.25, copy the URL at the current time, copy the video
-  id, copy or download the transcript, and open "Stats for nerds".
-- **Plan:**
-  1. Reuse `player/buttons.js` from YP-T-074, then add
-     `src/features/player/extra-buttons.js` with a descriptor list and one
-     mount/remove pass per video.
-  2. Actions: `seekBy(±10)`, `stepSpeed(±0.25)` with the existing speed toast,
-     `copyVideoUrl` (`?t=` at the current second), `copyVideoId`,
-     `copyTranscript`, `downloadTranscript` and `toggleStats`. Use the
-     clipboard API with the existing toast for success/failure.
-  3. Transcript: move the DOM parser out of `commentKit/transcript.js` into a
-     shared `core/transcript.js` (or import the existing pure functions) and
-     reuse the TXT formatter from `commentKit/export.js`; update Comment Kit
-     imports and tests so one parser serves both surfaces.
-  4. Stats: open the player's own "Stats for nerds" settings item when it
-     exists; hide the button when the menu or item is absent. Mark it
-     experimental and off by default.
-  5. Settings: a **Extra player buttons** group in Player with one switch per
-     button (seek/speed/copy URL on; transcript/stats off by default). Icons in
-     `ui/icons.js`; locales, README, ARCHITECTURE, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] Each enabled button mounts once, acts on the current video and is
-        removed when disabled or when the player goes away.
-  - [ ] Seek, speed and both copy actions produce exact values (including the
-        timestamp); the transcript text matches the Comment Kit export.
-  - [ ] Ads, live streams, Shorts, fullscreen, PiP and SPA navigation do not
-        duplicate buttons or throw.
-  - [ ] Comment Kit tests still pass with the shared transcript parser.
-  - [ ] Unit tests cover the timestamp/clipboard payloads; locales, docs and
-        artifacts are updated; `npm test && npm run ci` passes.
-- **Verification:** `npm test`; muted live watch page, live stream, Short,
-  fullscreen; paste the clipboard values; compare a copied and an exported
-  transcript; open and close Stats for nerds.
-- **Notes:** Depends on YP-T-074's mount helper; do not create a second
-  button-mounting pattern. Rejected: scraping the transcript twice and one
-  module per button (duplicate mounting logic).
-
 ### YP-T-079 — Add preview and thumbnail chrome controls
 
 - **Status:** Planned
@@ -549,6 +504,54 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-078 — Add extra player buttons for seeking, speed, copy and transcript
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** player, commentKit, core, ui, i18n, docs
+- **Depends on:** YP-T-074
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Add the small player actions ImprovedTube users expect: seek
+  ±10 seconds, speed ±0.25, copy the URL at the current time, copy the video
+  id, copy or download the transcript, and open "Stats for nerds".
+- **Plan:**
+  1. Reuse `player/buttons.js` from YP-T-074, then add
+     `src/features/player/extra-buttons.js` with a descriptor list and one
+     mount/remove pass per video.
+  2. Actions: `seekBy(±10)`, `stepSpeed(±0.25)` with the existing speed toast,
+     `copyVideoUrl` (`?t=` at the current second), `copyVideoId`,
+     `copyTranscript`, `downloadTranscript` and `toggleStats`. Use the
+     clipboard API with the existing toast for success/failure.
+  3. Transcript: move the DOM parser out of `commentKit/transcript.js` into a
+     shared `core/transcript.js` (or import the existing pure functions) and
+     reuse the TXT formatter from `commentKit/export.js`; update Comment Kit
+     imports and tests so one parser serves both surfaces.
+  4. Stats: open the player's own "Stats for nerds" settings item when it
+     exists; hide the button when the menu or item is absent. Mark it
+     experimental and off by default.
+  5. Settings: a **Extra player buttons** group in Player with one switch per
+     button (seek/speed/copy URL on; transcript/stats off by default). Icons in
+     `ui/icons.js`; locales, README, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] Each enabled button mounts once, acts on the current video and is
+        removed when disabled or when the player goes away.
+  - [x] Seek, speed and both copy actions produce exact values (including the
+        timestamp); the transcript text matches the Comment Kit export.
+  - [x] Ads, live streams, Shorts, fullscreen, PiP and SPA navigation do not
+        duplicate buttons or throw.
+  - [x] Comment Kit tests still pass with the shared transcript parser.
+  - [x] Unit tests cover the timestamp/clipboard payloads; locales, docs and
+        artifacts are updated; `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted live watch page, live stream, Short,
+  fullscreen; paste the clipboard values; compare a copied and an exported
+  transcript; open and close Stats for nerds.
+- **Results:** Eight opt-in controls built on the shared mount helper: seek ±10 s, speed ±0.25×, copy the timestamped link, copy the video id, a transcript button (copy; Shift-click downloads the identical Comment Kit TXT) and an experimental **Stats for nerds** button that opens YouTube’s own menu item and hides itself when the player has none. `player/actions.js` now holds the seek/speed/timestamped-link logic the keyboard shortcuts already used, and the transcript parser plus timestamp/count helpers moved to `core/` so Comment Kit and the player share one implementation. One switch per button in **Player → Extra player buttons**; button failures log `YP-1205` without escaping the click. Covered by 469 unit tests and a headless harness pass (seek values, speed steps, clipboard payloads, transcript open/copy/download, stats open and missing, disable, SPA navigation), 8 locales, README/ARCHITECTURE, CHANGELOG 0.35.0.
+- **Notes:** Depends on YP-T-074's mount helper; do not create a second
+  button-mounting pattern. Rejected: scraping the transcript twice and one
+  module per button (duplicate mounting logic).
+
 
 ### YP-T-077 — Track watched videos locally and make the watched mark reliable
 

@@ -1,5 +1,5 @@
 import { SEL } from '../../core/constants.js';
-import { parseTimestamp } from './parse.js';
+import { parseTimestamp } from '../../core/parse.js';
 
 const TOKENS = /(?:https?:\/\/|www\.)[^\s]+|[\p{Nd}０-９]+(?::[\p{Nd}０-９]+){1,}/giu;
 const INVALID_NEIGHBOR = /[\p{L}\p{N}_:/=]/u;

@@ -1,5 +1,6 @@
 import { field } from '../../core/schema.js';
 import { t } from '../../i18n/index.js';
+import { EXTRA_BUTTONS } from './buttons-spec.js';
 import { FILTER_PRESET_IDS, FILTER_RANGES } from './filters.js';
 import { ACTIONS, actionLabelKey, hotkeyFields } from './keymap.js';
 import { createHotkeyConflicts, resetHotkeys } from './keymap-ui.js';
@@ -21,6 +22,14 @@ export function playerFields() {
     loop: field.bool(false),
     resume: field.bool(false),
     pip: field.bool(true),
+    btnSeekBack: field.bool(true),
+    btnSeekForward: field.bool(true),
+    btnSpeedDown: field.bool(true),
+    btnSpeedUp: field.bool(true),
+    btnCopyUrl: field.bool(true),
+    btnCopyId: field.bool(true),
+    btnTranscript: field.bool(false),
+    btnStats: field.bool(false),
     screenshot: field.bool(false),
     screenshotSaveAs: field.enum(SAVE_AS, 'file'),
     filtersEnabled: field.bool(false),
@@ -289,6 +298,19 @@ export function playerTab() {
             sampleId: 'fitToWindow',
           },
         ],
+      },
+      {
+        titleKey: 'player.section.buttons',
+        descKey: 'player.section.buttonsDesc',
+        collapsible: true,
+        showIf: showPlayer,
+        controls: EXTRA_BUTTONS.map((button) => ({
+          type: 'switch',
+          path: button.field,
+          labelKey: button.labelKey,
+          hintKey: button.hintKey,
+          sampleId: button.field,
+        })),
       },
       {
         titleKey: 'player.section.keys',

@@ -1,7 +1,7 @@
 import { THEME_ATTR } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
 import { el } from '../../utils/dom.js';
-import { timeLabel } from './parse.js';
+import { timeLabel } from '../../core/parse.js';
 import { timedOpacityFor } from './settings.js';
 import { authorAvatar, commentLikes, iconButton } from './ui.js';
 

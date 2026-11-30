@@ -16,7 +16,9 @@ export function ensurePlayerButton({ className, icon, label, onClick }) {
   const controls = document.querySelector(SEL.rightControls);
   if (!controls) return null;
 
-  const existing = controls.querySelector(`.${className}`);
+  // The first class is the identity of the button; extra classes only style it.
+  const key = className.trim().split(/\s+/u)[0];
+  const existing = controls.querySelector(`.${key}`);
   if (existing) return existing;
 
   const button = el('button', `${className} yp-player-button ytp-button`);
@@ -45,10 +47,13 @@ export function ensurePlayerButton({ className, icon, label, onClick }) {
 /** Remove every instance of our button, wherever YouTube moved it. */
 export function removePlayerButton(className) {
   if (!className) return;
-  for (const node of document.querySelectorAll(`.${className}`)) node.remove();
+  const key = className.trim().split(/\s+/u)[0];
+  for (const node of document.querySelectorAll(`.${key}`)) node.remove();
 }
 
 /** Show or hide our button without unmounting it. */
 export function setPlayerButtonHidden(className, hidden) {
-  for (const node of document.querySelectorAll(`.${className}`)) node.hidden = hidden;
+  if (!className) return;
+  const key = className.trim().split(/\s+/u)[0];
+  for (const node of document.querySelectorAll(`.${key}`)) node.hidden = hidden;
 }

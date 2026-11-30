@@ -28,6 +28,8 @@ export const Codes = {
   PLAYER_HOTKEY: 'YP-1203',
   /** Capturing or saving a screenshot failed. */
   PLAYER_SCREENSHOT: 'YP-1204',
+  /** An extra player button action (transcript, stats) failed. */
+  PLAYER_BUTTON: 'YP-1205',
   /** The layout feature failed to apply its settings. */
   LAYOUT_APPLY: 'YP-1301',
   /** The video-card feature failed to apply its settings. */

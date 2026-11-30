@@ -23,7 +23,7 @@ import { reuseCommentRecords } from './row-state.js';
 import { DEFAULT_LOAD_TARGET } from './settings.js';
 import { createTimedView } from './timed-view.js';
 import { createTranscriptView } from './transcript-view.js';
-import { nativeTranscriptButton, readTranscript, transcriptRoot } from './transcript.js';
+import { nativeTranscriptButton, readTranscript, transcriptRoot } from '../../core/transcript.js';
 
 const WATCH = 'ytd-watch-flexy, ytd-watch-grid';
 const CHANNEL = 'ytd-browse[page-subtype="channels"], ytd-browse';

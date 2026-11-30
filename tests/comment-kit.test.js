@@ -6,7 +6,7 @@ import { createCommentLoader, loadTargetFor } from '../src/features/commentKit/l
 import { likeAccentLevel, maxLikeCount } from '../src/features/commentKit/like-accent.js';
 import { createPanelState } from '../src/features/commentKit/panel-state.js';
 import { panelHeightFor } from '../src/features/commentKit/panel-height.js';
-import { parseCount, parseReplyCount, parseTimestamp } from '../src/features/commentKit/parse.js';
+import { parseCount, parseReplyCount, parseTimestamp } from '../src/core/parse.js';
 import { normalizeComment, dedupeComments, extractComments, commentTotal, nativeTranslate } from '../src/features/commentKit/extract.js';
 import { createCommentCache } from '../src/features/commentKit/cache.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from '../src/features/commentKit/search.js';
@@ -17,7 +17,7 @@ import {
 import {
   buildTimedIndex, findTimedComments, groupTimedComments, heatmapBuckets, heatmapSlots, parseTimestamps, timedGroupAt,
 } from '../src/features/commentKit/timestamps.js';
-import { createTranscriptCache, normalizeSegment } from '../src/features/commentKit/transcript.js';
+import { createTranscriptCache, normalizeSegment } from '../src/core/transcript.js';
 import { exportFilename, toCSV, toJSON, toTXT } from '../src/features/commentKit/export.js';
 
 const fresh = { author: '林', text: 'Sunrise at 0:05', order: 0 };
