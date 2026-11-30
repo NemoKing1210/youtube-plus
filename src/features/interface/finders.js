@@ -1,3 +1,4 @@
+import { CARD_ROOTS } from '../cards/selectors.js';
 import { isMostRelevantTitle } from './titles.js';
 
 /**
@@ -5,8 +6,9 @@ import { isMostRelevantTitle } from './titles.js';
  * report matches; the engine marks them with `data-yp-hide` and hides them.
  */
 
-const ITEM_SELECTOR =
-  'ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer';
+// The card stylesheet's own root list, so a new card markup is covered here
+// the moment the stylesheet learns it.
+const ITEM_SELECTOR = CARD_ROOTS.join(', ');
 const RESUME_SELECTOR =
   'ytd-thumbnail-overlay-resume-playback-renderer, yt-thumbnail-overlay-progress-bar-view-model';
 

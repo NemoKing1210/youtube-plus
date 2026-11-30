@@ -117,10 +117,13 @@ impossible: the target the matcher builds never matches the matcher again.
 The handle may contain dots; the query and hash are appended by
 `channelRedirect`.
 
-`general/index.js` runs the redirect from `init` (a direct URL, bookmark or
-external link — the case a click interceptor cannot cover) and from
-`navigate`, using `location.replace` so Back never bounces through the
-channel root. A module-level guard remembers the last attempted URL, so a
+`general/index.js` runs the redirect from the boot `apply` call (its
+`prev` argument is `null` — a direct URL, bookmark or external link, the case
+a click interceptor cannot cover) and from `navigate`, using
+`location.replace` so Back never bounces through the channel root. A settings
+announcement — a live preview draft or a saved change — never navigates, so
+the panel's unsaved draft survives; a saved tab takes effect on the next
+channel visit. A module-level guard remembers the last attempted URL, so a
 manager that blocks `replace` cannot make the script retry on every event.
 
 ## Adding a feature

@@ -1,5 +1,5 @@
 import { getFeatureSettings } from '../../core/settings.js';
-import { formatWatchedDate, watchedStore } from '../../core/watched.js';
+import { formatWatchedDate, shouldTrackWatched, watchedStore } from '../../core/watched.js';
 import { getLocale } from '../../i18n/index.js';
 import { el } from '../../utils/dom.js';
 import { CARD_ROOTS, THUMB_SELECTOR } from './css.js';
@@ -43,7 +43,7 @@ export function videoIdFromHref(href) {
 
 /** Whether this cards config wants a scan and a mark at all. */
 export function shouldScanWatched(cfg) {
-  return cfg?.enabled === true && cfg.trackWatched === true;
+  return shouldTrackWatched(cfg);
 }
 
 function removeChip(card) {

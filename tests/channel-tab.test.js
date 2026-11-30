@@ -144,3 +144,45 @@ test('the channel landing setting defaults to the current behavior and normalize
   assert.equal(normalizeFields(general.fields, { channelTab: 'videos' }).channelTab, 'videos');
   assert.equal(normalizeFields(general.fields, { channelTab: 'nope' }).channelTab, 'default');
 });
+
+test('the redirect runs at boot and on navigation, never on a live preview', () => {
+  const general = getFeatures().find((feature) => feature.id === 'general');
+  assert.ok(general, 'general feature');
+  const calls = [];
+  const previous = globalThis.location;
+  globalThis.location = {
+    origin: 'https://www.youtube.com',
+    pathname: '/@boot',
+    search: '',
+    hash: '',
+    replace: (url) => {
+      calls.push(url);
+    },
+  };
+  try {
+    // A settings draft is announced with the previous section. Navigating here
+    // would drop the user's unsaved changes, so a preview must never redirect.
+    general.apply(
+      { language: 'en', channelTab: 'videos', navButton: true },
+      { language: 'en', channelTab: 'default', navButton: true },
+    );
+    assert.deepEqual(calls, [], 'a live preview must not navigate');
+
+    // The boot apply carries no previous section.
+    general.apply({ language: 'en', channelTab: 'videos', navButton: true }, null);
+    assert.deepEqual(calls, ['/@boot/videos'], 'boot redirects a channel root');
+
+    // A later YouTube navigation is redirected by the navigate hook.
+    general.navigate('https://www.youtube.com/@second');
+    assert.deepEqual(calls, ['/@boot/videos', '/@second/videos']);
+
+    // Changing or saving the setting mid-page takes effect on the next visit.
+    general.apply(
+      { language: 'en', channelTab: 'shorts', navButton: true },
+      { language: 'en', channelTab: 'videos', navButton: true },
+    );
+    assert.equal(calls.length, 2, 'a saved change does not yank the current page');
+  } finally {
+    globalThis.location = previous;
+  }
+});

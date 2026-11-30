@@ -14,7 +14,7 @@ const { CARD_ROOTS, buildCardsCss } = await import('../src/features/cards/css.js
 const { PREVIEW_MODES, mutePreviewVideo, staticThumbnailUrl } = await import(
   '../src/features/cards/preview.js'
 );
-const { disableAnimatedThumbnails, restoreAnimatedThumbnails } = await import(
+const { disableAnimatedThumbnails, restoreAnimatedThumbnails, shouldSwapAnimated } = await import(
   '../src/features/cards/preview.js'
 );
 
@@ -397,6 +397,17 @@ test('preview modes and the thumbnail media helpers', () => {
   assert.equal(video.muted, true);
   assert.equal(video.volume, 0);
   assert.doesNotThrow(() => mutePreviewVideo(null));
+});
+
+test('static thumbnails are only swapped while the cards feature is on', () => {
+  // The master switch must win over the option: a disabled feature never
+  // rewrites a thumbnail, including through the shared scan pass.
+  assert.equal(shouldSwapAnimated(null), false);
+  assert.equal(shouldSwapAnimated({}), false);
+  assert.equal(shouldSwapAnimated({ animatedThumbnails: 'disable' }), false);
+  assert.equal(shouldSwapAnimated({ enabled: false, animatedThumbnails: 'disable' }), false);
+  assert.equal(shouldSwapAnimated({ enabled: true, animatedThumbnails: 'allow' }), false);
+  assert.equal(shouldSwapAnimated({ enabled: true, animatedThumbnails: 'disable' }), true);
 });
 
 test('animated thumbnails swap in place and restore their source', () => {

@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findWatched, findMostRelevant } from '../src/features/interface/finders.js';
+import { CARD_ROOTS } from '../src/features/cards/selectors.js';
+
+test('findWatched covers every card root the card stylesheet knows', () => {
+  // Playlist rows and the new lockup markup are cards too; a rule that hides
+  // watched videos must not skip them just because the lists drifted apart.
+  let selector = '';
+  findWatched({
+    querySelectorAll: (value) => {
+      selector = value;
+      return [];
+    },
+  });
+  for (const root of CARD_ROOTS) assert.ok(selector.includes(root), root);
+});
 
 test('findWatched returns only items with a resume overlay', () => {
   const watched = { querySelector: () => ({}) };

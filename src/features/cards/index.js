@@ -8,6 +8,7 @@ import { applyCards, relocalizeCards } from './engine.js';
 import {
   disableAnimatedThumbnails,
   restoreAnimatedThumbnails,
+  shouldSwapAnimated,
   syncPreviewMode,
   unwatchAnimatedThumbnails,
   watchAnimatedThumbnails,
@@ -58,15 +59,15 @@ registerFeature({
     // a saved change toggles them here. Static thumbnails replace themselves
     // again as YouTube re-renders, through `scan` and the `src` observer.
     syncPreviewMode(next.enabled === false ? 'off' : next.hoverPreview);
-    if (next.enabled === false) {
+    const swapping = shouldSwapAnimated(next);
+    if (!swapping) {
+      // The feature or the option is off: undo a previous swap and stop the
+      // observer, or a disabled feature keeps rewriting thumbnails.
       unwatchAnimatedThumbnails();
       restoreAnimatedThumbnails(document);
-    } else if (next.animatedThumbnails === 'disable') {
+    } else {
       disableAnimatedThumbnails(document);
       watchAnimatedThumbnails();
-    } else if (prev?.animatedThumbnails === 'disable') {
-      unwatchAnimatedThumbnails();
-      restoreAnimatedThumbnails(document);
     }
     const rescan =
       !prev ||
@@ -77,7 +78,7 @@ registerFeature({
   },
 
   scan(root) {
-    if (getFeatureSettings('cards')?.animatedThumbnails === 'disable') {
+    if (shouldSwapAnimated(getFeatureSettings('cards'))) {
       disableAnimatedThumbnails(root);
     }
     refreshWatched(root);

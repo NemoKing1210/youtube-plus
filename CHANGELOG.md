@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.38.1] - 2026-11-30
+
+### Fixed
+
+- The **Video cards** master switch now also stops the animated-thumbnail
+  swap and the local watched-history write, not just the card styling: a
+  disabled feature no longer rewrites thumbnails or records finished videos.
+- The **channel landing tab** no longer navigates while the settings panel is
+  open. The redirect runs on a direct channel URL and on YouTube navigation
+  only, so a live preview draft is never discarded; a saved tab applies to the
+  next channel visit.
+- **Hide watched** now also covers playlist rows and the new lockup markup,
+  which the interface finder had been skipping.
+
 ## [0.38.0] - 2026-11-30
 
 ### Added

@@ -88,6 +88,15 @@ export function syncPreviewMode(mode) {
   document[method]('loadeddata', onPlay, true);
 }
 
+/**
+ * Whether this cards config replaces animated thumbnails. The option is only
+ * honored while the feature itself is on.
+ * @param {Record<string, unknown> | null | undefined} cfg
+ */
+export function shouldSwapAnimated(cfg) {
+  return cfg?.enabled === true && cfg.animatedThumbnails === 'disable';
+}
+
 /** Swap one animated thumbnail for its static image, if it is one. */
 function swapAnimated(img) {
   const src = img.getAttribute?.('src') || img.src;

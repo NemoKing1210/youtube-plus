@@ -3,7 +3,7 @@ import { Codes, logError, logInfo } from '../../core/debug.js';
 import { emit } from '../../core/bus.js';
 import { getFeatureSettings } from '../../core/settings.js';
 import { getValue, setValue } from '../../core/storage.js';
-import { reachedWatched, watchedStore } from '../../core/watched.js';
+import { reachedWatched, shouldTrackWatched, watchedStore } from '../../core/watched.js';
 import { ensurePipButton, removePipButton } from './pip.js';
 import {
   removeExtraButtons,
@@ -273,7 +273,7 @@ function onEnded() {
 function markCurrentWatched() {
   if (!cfg?.enabled || !state.videoId) return;
   if (state.watchedMarked === state.videoId) return;
-  if (getFeatureSettings('cards')?.trackWatched !== true) return;
+  if (!shouldTrackWatched(getFeatureSettings('cards'))) return;
   const player = playerEl();
   if (isAdPlaying(player)) return;
   try {
@@ -289,7 +289,7 @@ function markCurrentWatched() {
 
 function maybeMarkWatched() {
   if (!cfg?.enabled || state.watchedMarked === state.videoId) return;
-  if (getFeatureSettings('cards')?.trackWatched !== true) return;
+  if (!shouldTrackWatched(getFeatureSettings('cards'))) return;
   const video = boundVideo;
   const player = playerEl();
   if (!video || isAdPlaying(player)) return;

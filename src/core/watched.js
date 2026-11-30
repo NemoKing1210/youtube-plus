@@ -53,6 +53,16 @@ export function reachedWatched(currentTime, duration) {
   return currentTime / duration >= WATCHED_AT;
 }
 
+/**
+ * Whether this cards config reads and writes the local history at all. The
+ * cards master switch owns the history: the scan pass and the player's write
+ * must ask the same question, or a disabled feature keeps recording.
+ * @param {Record<string, unknown> | null | undefined} cfg
+ */
+export function shouldTrackWatched(cfg) {
+  return cfg?.enabled === true && cfg.trackWatched === true;
+}
+
 /** A stored timestamp as a short local date, or '' when unusable. */
 export function formatWatchedDate(at, locale) {
   if (!Number.isFinite(at)) return '';

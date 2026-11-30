@@ -62,12 +62,13 @@ registerFeature({
     applyChannelTab(parsed, channelTab);
   },
 
-  apply(cfg) {
+  apply(cfg, prev) {
     configureLocale(cfg.language);
-    // `apply` runs at boot with the loaded section, so a direct channel URL
-    // (a bookmark, an external link) is redirected without a separate init
-    // path; a saved change redirects the page the panel is open on too.
     channelTab = cfg.channelTab;
-    applyChannelTab(location, channelTab);
+    // Only the boot apply (`prev === null`) redirects. A settings announcement
+    // — a live preview draft or a saved change — must not navigate the page
+    // the panel is open on: it would discard the unsaved draft. A saved tab
+    // takes effect on the next channel visit, through `navigate`.
+    if (prev === null) applyChannelTab(location, channelTab);
   },
 });
