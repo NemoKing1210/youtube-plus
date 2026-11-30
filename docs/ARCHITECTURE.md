@@ -194,16 +194,19 @@ Declared tabs appear in the settings panel.
   the new id immediately, so each open returns to the last page looked at.
 - Panes are built ahead of the first visit from intent, never from a
   background timer: when the pointer enters a tab (or keyboard focus reaches
-  one), its pane is rendered and laid out once while absolute and invisible,
-  with the scroll body as its containing block. The click that follows only
-  toggles visibility, so neither the render nor the layout runs in the click
-  handler. Idle prefetching was removed on purpose: a click arriving while a
-  background render was running waited for it (~100 ms on a live page), while
-  hover has no such failure mode. A tab whose render has a side effect opts
-  out with `prebuild: false` (Updates marks releases seen). Each edit stamps
-  the active pane with a draft revision; opening a pane built before that edit
-  refreshes its bindings, visibility and draft watchers (`view.refresh()`), or
-  rebuilds a custom pane that has no refresh hook.
+  one), its pane is rendered. The click that follows only toggles visibility,
+  so the render never runs in the click handler. Idle prefetching was removed
+  on purpose: a click arriving while a background render was running waited
+  for it (~100 ms on a live page), while hover has no such failure mode. The
+  pane is *not* laid out on hover: a synchronous layout read there forced a
+  flush of the whole page from inside the input handler and blocked the click
+  already on its way (measured at ~0.5 s on a slow machine). Layout belongs to
+  the frame that shows the pane, and the geometry the click needs (the rail
+  pill) is read before the pane is built or shown. A tab whose render has a
+  side effect opts out with `prebuild: false` (Updates marks releases seen).
+  Each edit stamps the active pane with a draft revision; opening a pane built
+  before that edit refreshes its bindings, visibility and draft watchers
+  (`view.refresh()`), or rebuilds a custom pane that has no refresh hook.
 - Each section renders as a `.yp-card` with an optional `titleKey`, a
   `descKey` sentence shown under the title, and its controls. Search indexes
   the section description together with the control labels. Sections marked

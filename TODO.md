@@ -797,6 +797,64 @@ _None._
 
 ## Done
 
+### YP-T-086 — Keep pane layout out of settings input handlers
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** settings, docs
+- **Depends on:** YP-T-085
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** The click delay survived YP-T-085. Find what still stalls a tab
+  switch in 0.29.2 and remove it without moving the cost into another handler.
+- **Plan:**
+  1. Reproduce on `dev/harness` under CPU throttling with a `devtools.timeline`
+     trace, a CPU profile and `Performance.getMetrics`; read the call stack of
+     the slowest layout (`warmPanel`'s `panel.offsetHeight` inside the
+     pointerover handler) and compare v0.29.2 with the change.
+  2. Delete `warmPanel` and `entry.warmed`: hover/focus builds the pane's DOM
+     only. The frame that shows the pane lays it out once, outside the input
+     handler.
+  3. In `activateTab`, read the pill geometry (`moveInk`) with the target
+     button *before* `ensurePanel` and before any visibility toggle, so the
+     handler never forces a layout that includes the fresh pane.
+  4. Stop soft-wrapping the exported JSON in the Backup tab: the wrapped
+     multi-kilobyte text made that pane's first layout shape every line.
+  5. Update tests, ARCHITECTURE, CHANGELOG; bump `package.json` (PATCH) and
+     rebuild.
+- **Acceptance criteria:**
+  - [x] No `offsetHeight`/`offsetTop`/`scrollHeight` read runs in the
+        pointerover, focus or click path before the pane is shown.
+  - [x] The slowest input event of a cold first visit is small (measured
+        ≤ 35 ms at 6× throttle on the harness, was 533 ms).
+  - [x] Live YouTube at 1×: hover builds 1.5–11.8 ms, click-to-first-frame
+        2.5–23.4 ms with no script long task.
+  - [x] All twelve tabs, search, edit round-trip, close/reopen and dock shift
+        still behave correctly.
+  - [x] `npm test && npm run ci` passes; artifacts rebuilt.
+- **Verification:** Muted headless Chrome (`--mute-audio`), real CDP mouse
+  events, 1×/6× CPU throttling, `Tracing` (`Layout` roots and dirty counts),
+  `Profiler`, `Performance.getMetrics`; `tmp/harness-click-trace.mjs` and
+  `tmp/live-watch-hover.mjs`; `tmp/qa-settings-switch.mjs`.
+- **Results:** The 0.29.2 trace showed one pointerover dispatch lasting 533 ms
+  at 6×, containing a 484 ms `Layout` with `dirty=238` — `warmPanel` forcing
+  the freshly built pane (and the page under it) — while the click itself was
+  11.7 ms. After removing the warm-up and reordering the geometry read, the
+  input events measure 21.8 + 12.8 ms and the pane's layout is a browser frame
+  step (400 ms at 6×, ~50 ms at 1×, not inside the handler). Live 1× switching
+  measured 2.5–23.4 ms click-to-first-frame, the next frame 2.6–41.7 ms, and
+  hover builds 1.5–11.8 ms; at 6× the numbers were dominated by YouTube's own
+  long tasks (50–1500 ms). The nowrap backup textarea cut a 4 KB text layout
+  from 25.6 ms to 2 ms at 6×. `npm test` (417 tests) and `npm run ci` pass;
+  functional QA printed `QA OK`; artifacts rebuilt at 0.29.3.
+- **Notes:** The layout warm-up was added by YP-T-085 to move the pane's first
+  layout off the click, but it ran synchronously inside the hover handler and
+  forced a whole-page flush there. Deferring the layout with
+  `content-visibility` for one paint was measured and discarded: Chrome
+  coalesced the frame and ran the full layout before the paint anyway, while
+  placeholder heights made the scroll height inaccurate. Building on hover
+  stays; laying out on hover does not.
+
 ### YP-T-085 — Build settings panes on hover instead of in the background
 
 - **Status:** Done
@@ -850,7 +908,9 @@ _None._
   `warmPanel` and the render tasks interleaving with input, and the 107 ms
   click disappeared as soon as `requestIdleCallback` was stubbed out. A timed
   hover delay was rejected: it delays the pane the user actually wants and
-  only saves work on tabs merely crossed.
+  only saves work on tabs merely crossed. **Superseded by YP-T-086:** the
+  synchronous `warmPanel` layout introduced here was the remaining ~0.5 s
+  stall, so the hover path now builds the DOM without laying it out.
 
 ### YP-T-084 — Make first visits and repeated switches between settings tabs instant
 

@@ -13,6 +13,10 @@ import {
 
 const panelSource = readFileSync(new URL('../src/features/settings/panel.js', import.meta.url), 'utf8');
 const indexSource = readFileSync(new URL('../src/features/settings/index.js', import.meta.url), 'utf8');
+const backupSource = readFileSync(
+  new URL('../src/features/settings/tabs/backup.js', import.meta.url),
+  'utf8',
+);
 
 test('the dock opens at 640 and can grow to 800', () => {
   assert.equal(DOCK_DEFAULT, 640);
@@ -182,19 +186,21 @@ test('a tab is built when the pointer or keyboard focus reaches it', () => {
   assert.match(panelSource, /if \(hovered\) prebuild\(hovered\)/);
 });
 
-test('a hover-built pane is laid out once while invisible', () => {
-  // Rendering the pane on hover is not enough: the frame that shows it would
-  // still lay it out (the bulk of a first visit). Laying it out while hidden
-  // and invisible moves that cost too, and Chrome keeps the result.
-  const css = readFileSync(new URL('../src/styles/settings.css', import.meta.url), 'utf8');
-  assert.match(panelSource, /function warmPanel\(panel\)/);
-  assert.match(panelSource, /return Boolean\(panel\.offsetHeight\)/);
-  assert.match(panelSource, /panel\.style\.visibility = 'hidden'/);
-  assert.match(panelSource, /warmPanel\(entry\.panel\)/);
+test('a hover-built pane is built but never laid out on hover', () => {
+  // Laying the pane out on hover looked helpful, but the read forced a flush
+  // of the whole page from inside the pointerover handler; a click arriving
+  // right after waited for it (measured at ~0.5 s on a slow machine). The
+  // build stays, the layout belongs to the frame that shows the pane.
+  assert.doesNotMatch(panelSource, /warmPanel/);
+  const prebuild = panelSource.slice(
+    panelSource.indexOf('function prebuild(tabId)'),
+    panelSource.indexOf('function resetHover()'),
+  );
+  assert.doesNotMatch(prebuild, /offsetHeight|offsetTop|scrollHeight|getBoundingClientRect|scrollIntoView/);
+  assert.match(panelSource, /function prebuild\(tabId\)/);
+  assert.match(panelSource, /state\.hoverTab = tabId;\s*\n\s*ensurePanel\(tab\);/);
   assert.match(panelSource, /is-searching/);
-  // The scroll body is the containing block of the absolutely positioned
-  // warm-up copy, so it lays out at the real pane width.
-  assert.match(css, /\.yp-settings__body\s*\{[^}]*position:\s*relative/);
+  assert.doesNotMatch(panelSource, /requestIdleCallback/);
 });
 
 test('a pane built before an edit is refreshed when it is opened', () => {
@@ -205,15 +211,27 @@ test('a pane built before an edit is refreshed when it is opened', () => {
   assert.match(panelSource, /entry\.revision === state\.draftRevision/);
   assert.match(panelSource, /entry\.view\.refresh\(\)/);
   assert.match(panelSource, /state\.rendered\.delete\(tab\.id\)/);
-  assert.match(panelSource, /entry = \{ panel, view, revision: state\.draftRevision, entered: false, warmed: false \}/);
+  assert.match(panelSource, /entry = \{ panel, view, revision: state\.draftRevision, entered: false \}/);
 });
 
 test('geometry is measured before the new pane is unhidden', () => {
   const activate = panelSource.indexOf('function activateTab');
-  const ink = panelSource.indexOf('moveInk({ force: true })', activate);
+  const ink = panelSource.indexOf('moveInk({ force: true, active: target })', activate);
+  const built = panelSource.indexOf('ensurePanel(tab)', activate);
   const shown = panelSource.indexOf('showPanel(entry, id === tabId)', activate);
   assert.ok(ink > activate, 'the pill is moved in activateTab');
-  assert.ok(shown > ink, 'the pane is shown only after the forced-layout reads');
+  assert.ok(ink < built, 'geometry is read before the pane is built');
+  assert.ok(shown > ink, 'the pane is shown only after the geometry reads');
+});
+
+test('the exported backup does not soft-wrap the whole JSON', () => {
+  // Wrapping a multi-kilobyte JSON document makes the browser lay out every
+  // line when the Backup pane first opens; a nowrap read-only box shapes only
+  // what is on screen.
+  assert.match(backupSource, /yp-textarea--nowrap/);
+  assert.match(backupSource, /exported\.wrap = 'off'/);
+  const css = readFileSync(new URL('../src/styles/settings.css', import.meta.url), 'utf8');
+  assert.match(css, /\.yp-textarea--nowrap\s*\{[^}]*white-space:\s*pre/);
 });
 
 test('a pane animates only on its first mount', () => {

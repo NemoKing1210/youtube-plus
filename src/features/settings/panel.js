@@ -374,7 +374,7 @@ function ensurePanel(tab) {
     .querySelector(`#yp-tab-${CSS.escape(tab.id)}`)
     ?.setAttribute('aria-controls', panel.id);
 
-  entry = { panel, view, revision: state.draftRevision, entered: false, warmed: false };
+  entry = { panel, view, revision: state.draftRevision, entered: false };
   state.rendered.set(tab.id, entry);
   return entry;
 }
@@ -402,8 +402,6 @@ function showPanel(entry, on) {
   }
   entry.panel.classList.add('is-active');
   entry.panel.hidden = false;
-  // Showing a pane lays it out anyway, so it needs no background warm-up.
-  entry.warmed = true;
 }
 
 /**
@@ -415,15 +413,15 @@ function showPanel(entry, on) {
  * the result is cached per tab and rail mode (the only two things that move it
  * — tab labels never wrap) and a drag frame is a no-op.
  */
-function moveInk({ force = false } = {}) {
+function moveInk({ force = false, active = null } = {}) {
   if (!state?.ink) return;
   const key = `${state.active}|${state.compact ? 'compact' : 'wide'}`;
   if (!force && state.inkKey === key) return;
-  const active = state.strip.querySelector('.yp-settings__tab.is-active');
-  if (!active) return;
+  const button = active || state.strip.querySelector('.yp-settings__tab.is-active');
+  if (!button) return;
   state.inkKey = key;
-  state.ink.style.height = `${active.offsetHeight}px`;
-  state.ink.style.transform = `translateY(${active.offsetTop}px)`;
+  state.ink.style.height = `${button.offsetHeight}px`;
+  state.ink.style.transform = `translateY(${button.offsetTop}px)`;
 }
 
 function activateTab(tabId) {
@@ -432,6 +430,10 @@ function activateTab(tabId) {
   // Remember the page the user last looked at, so the next open returns there.
   if (state.active !== tabId) setValue(SETTINGS_TAB_KEY, tabId);
   state.active = tabId;
+  const target = state.strip.querySelector(`[data-yp-tab="${CSS.escape(tabId)}"]`);
+  // Read geometry before anything is built or shown, so an input handler only
+  // ever writes: a layout flush here would include the freshly built pane.
+  moveInk({ force: true, active: target });
   ensurePanel(tab);
   state.strip.querySelectorAll('[data-yp-tab]').forEach((button) => {
     const on = button.dataset.ypTab === tabId;
@@ -440,14 +442,11 @@ function activateTab(tabId) {
     else button.removeAttribute('aria-current');
     button.tabIndex = on ? 0 : -1;
   });
-  // Everything that reads geometry happens before the new pane is unhidden:
-  // the pill and the strip scroll only need the rail, so the click handler
-  // never forces a layout of the freshly built pane. The browser lays the
-  // pane out once, for the frame that shows it.
-  moveInk({ force: true });
-  state.strip
-    .querySelector('.yp-settings__tab.is-active')
-    ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  // Everything that reads geometry happens before the pane is built or
+  // unhidden: the pill and the strip scroll only need the rail, so the click
+  // handler never forces a layout of the freshly built pane. The browser lays
+  // the pane out once, for the frame that shows it.
+  target?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   state.body.scrollTop = 0;
   for (const [id, entry] of state.rendered) showPanel(entry, id === tabId);
   updateHeader();
@@ -457,49 +456,21 @@ function activateTab(tabId) {
 }
 
 /**
- * Lay a hidden pane out once so its first visit does not pay for it. The pane
- * is made absolute, invisible and as wide as the scroll body for the duration
- * of one synchronous task — the browser never paints between these statements
- * — and Chrome keeps that result when the pane returns to its normal place.
- * The scroll body is the containing block (`settings.css`).
- *
- * @returns {boolean} whether the pane actually had a box to lay out.
- */
-function warmPanel(panel) {
-  if (!panel.isConnected) return false;
-  panel.hidden = false;
-  panel.style.position = 'absolute';
-  panel.style.visibility = 'hidden';
-  panel.style.insetInline = '0';
-  panel.style.insetBlockStart = '0';
-  try {
-    // A plain `void panel.offsetHeight` is dropped by the minifier, so the
-    // value is returned: an empty or still-hidden pane has nothing to warm.
-    return Boolean(panel.offsetHeight);
-  } finally {
-    panel.style.position = '';
-    panel.style.visibility = '';
-    panel.style.insetInline = '';
-    panel.style.insetBlockStart = '';
-    panel.hidden = true;
-  }
-}
-
-/**
- * Build and lay out a pane the user is about to open.
+ * Build a pane the user is about to open.
  *
  * A pointer entering a tab, or keyboard focus landing on one, is the only
  * signal that arrives *before* the click. Doing the render there keeps the
- * whole cost off the click handler without any background task: an idle
- * prefetch looks free, but it runs heavy renders between input events, and a
- * click that arrives while one is running waits for it (measured at ~100 ms on
- * a live page). Hovering has no such failure mode, and moving across several
+ * build off the click handler without any background task: an idle prefetch
+ * looks free, but it runs heavy renders between input events, and a click
+ * that arrives while one is running waits for it (measured at ~100 ms on a
+ * live page). Hovering has no such failure mode, and moving across several
  * tabs only ever builds those tabs — never the ones the user ignores.
  *
- * The pane is warmed again on every new hover because any later layout change
- * (the next hover building a sibling, a preview repaint) discards the cached
- * layout; the read costs about a millisecond and makes the click paint-only.
- * Tabs whose render has a side effect opt out with `prebuild: false`.
+ * Only the DOM is built here. Laying the pane out is deliberately left to the
+ * frame that shows it: a synchronous layout of a freshly built pane forced a
+ * flush of the whole page, measured at ~0.5 s on a slow machine, and blocked
+ * the click that was already on its way. Tabs whose render has a side effect
+ * opt out with `prebuild: false`.
  */
 function prebuild(tabId) {
   if (!state || tabId === state.active || tabId === state.hoverTab) return;
@@ -509,14 +480,13 @@ function prebuild(tabId) {
   const tab = state.tabs.find((candidate) => candidate.id === tabId);
   if (!tab || tab.prebuild === false) return;
   state.hoverTab = tabId;
-  const entry = ensurePanel(tab);
-  if (entry.panel.hidden) entry.warmed = warmPanel(entry.panel) || entry.warmed;
+  ensurePanel(tab);
 }
 
 /**
  * Forget which tab was last hovered once the pointer leaves the rail, so
- * coming back to the same tab builds (and warms) it again after the layouts in
- * between have been invalidated.
+ * returning to a tab always asks for its pane again (a no-op when it is still
+ * built, and a rebuild after a reset or import replaced the panes).
  */
 function resetHover() {
   if (state) state.hoverTab = null;

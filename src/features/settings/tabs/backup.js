@@ -17,9 +17,13 @@ export const backupTab = {
 
     const exportCard = createSection(t('backup.exportTitle'));
     exportCard.append(el('p', 'yp-card__desc', t('backup.exportHint')));
-    const exported = el('textarea', 'yp-textarea');
+    const exported = el('textarea', 'yp-textarea yp-textarea--nowrap');
     exported.readOnly = true;
     exported.spellcheck = false;
+    // The backup is a long JSON document. Soft-wrapping it makes the browser
+    // lay out every line of the whole file when the pane first opens; without
+    // wrapping it only shapes what is on screen.
+    exported.wrap = 'off';
     exported.value = exportSettings();
     exported.rows = 8;
     exported.setAttribute('aria-label', t('backup.exportTitle'));

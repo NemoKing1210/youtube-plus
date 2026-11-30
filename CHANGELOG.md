@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.29.3] - 2026-11-30
+
+### Fixed
+
+- **Settings tabs no longer freeze before they switch**: building a pane on
+  hover also laid it out synchronously, which forced the browser to lay out
+  the whole page from inside the pointer event. On a slow machine that
+  measured around half a second, and the click that was already on its way
+  waited for it. Hover and keyboard focus now only build the pane; its layout
+  belongs to the frame that shows it, and the geometry the click needs is read
+  before anything is built or unhidden. The exported settings JSON in the
+  Backup tab no longer soft-wraps, so that pane lays out only the visible
+  lines when it opens.
+
 ## [0.29.2] - 2026-11-30
 
 ### Changed
