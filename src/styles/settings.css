@@ -3269,6 +3269,24 @@ html.yp-settings-docked ytd-miniplayer {
     linear-gradient(135deg, #24344d 0%, #111a2b 55%, #070c16 100%);
 }
 
+/* The picture layer is what the blur style filters; the overlays sit above it
+   so the duration and resume bar stay readable, like on the page. */
+.yp-card-demo__picture {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  transition: filter var(--yp-duration-fast) var(--yp-ease);
+}
+
+.yp-card-demo__card.is-watched-blur .yp-card-demo__picture {
+  filter: blur(var(--yp-demo-blur, 8px));
+}
+
+.yp-card-demo__card.is-watched-blur:hover .yp-card-demo__picture,
+.yp-card-demo__card.is-watched-blur:focus-within .yp-card-demo__picture {
+  filter: none;
+}
+
 .yp-card-demo__preview {
   position: absolute;
   inset-block-start: 50%;
@@ -3422,6 +3440,89 @@ html.yp-settings-docked ytd-miniplayer {
 .yp-card-demo__card.is-watched-grayscale:hover,
 .yp-card-demo__card.is-watched-grayscale:focus-within {
   filter: none;
+}
+
+/* Collapse and hide replace the miniature's content: the strip is exactly the
+   one the page draws, and hiding shows a small placeholder instead of a blank
+   board so the effect stays understandable. */
+.yp-card-demo__strip {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  block-size: 54px;
+  padding-inline: 14px;
+  border-radius: var(--yp-radius-sm);
+  background: var(--yp-surface-3);
+  box-shadow: inset 0 0 0 1px var(--yp-border);
+}
+
+.yp-card-demo__strip-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  background: rgb(15 15 15 / 86%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%);
+  color: #fff;
+}
+
+.yp-card-demo__strip-mark::before {
+  content: '';
+  inline-size: 13px;
+  block-size: 13px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.yp-card-demo__strip-label {
+  overflow: hidden;
+  color: var(--yp-fg);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yp-card-demo__hidden {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  inline-size: min(100%, 340px);
+  padding: 10px 12px;
+  border: 1px dashed var(--yp-border);
+  border-radius: 9px;
+  background: var(--yp-surface-2);
+  color: var(--yp-muted);
+  font-size: 10px;
+}
+
+.yp-card-demo.is-watched-collapse .yp-card-demo__card > :not(.yp-card-demo__strip) {
+  display: none;
+}
+
+.yp-card-demo.is-watched-collapse .yp-card-demo__card {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.yp-card-demo.is-watched-collapse .yp-card-demo__strip {
+  display: flex;
+}
+
+.yp-card-demo.is-watched-collapse .yp-card-demo__strip.is-sample {
+  outline: 2px solid var(--yp-primary);
+  outline-offset: 2px;
+}
+
+.yp-card-demo.is-watched-hide .yp-card-demo__card {
+  display: none;
+}
+
+.yp-card-demo.is-watched-hide .yp-card-demo__hidden {
+  display: flex;
 }
 
 .yp-card-demo__off {
@@ -3852,7 +3953,8 @@ html.yp-settings-docked ytd-miniplayer {
   .yp-card--collapsible,
   .yp-row::before,
   .yp-card-demo__card,
-  .yp-card-demo__preview {
+  .yp-card-demo__preview,
+  .yp-card-demo__picture {
     transition: none;
   }
 }

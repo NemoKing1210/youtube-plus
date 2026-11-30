@@ -797,6 +797,143 @@ _None._
 
 ## Done
 
+### YP-T-083 — Add a blurred watched-card style with its own strength
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** cards, interface, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** A watched card can be marked by blurring it, with a blur radius the
+  user sets separately from the dim/fade strength. Blur hides the thumbnail's
+  content without removing the card from the feed.
+- **Plan:**
+  1. `src/features/cards/settings.js` — add `blur` to `WATCHED_STYLES` and its
+     literal label option; add `WATCHED_BLUR` (`min 1, max 24, default 8`, px)
+     and `watched.blur` in the schema. `showStrength` stays dim/fade-only;
+     add `showBlur` so the radius row appears for `blur` alone.
+  2. `src/features/cards/css.js` — `blur` rule: `filter: blur(Npx)` on the
+     thumbnail image only (like `dim`, so the duration chip and the resume
+     bar stay crisp), restored on `:hover`/`:focus-within` of the card. A
+     `clampBlur` helper mirrors the schema clamp.
+  3. `src/features/cards/settings-preview.js` — the miniature shows the blur
+     through a `--yp-demo-blur` custom property; the existing `is-watched-*`
+     class already carries the state.
+  4. `src/styles/settings.css` — the miniature's blurred thumbnail and the
+     reduced-motion guard for the new transition.
+  5. Locales — `cards.watched.style.blur`, `cards.watched.blur`,
+     `cards.watched.blurHint` in all eight languages; README, ARCHITECTURE,
+     CHANGELOG; bump `package.json` (MINOR) and rebuild artifacts.
+  6. Tests — schema accepts `blur` and clamps the radius; the CSS emits the
+     blur filter on the image, restores it on hover/focus, and reads the
+     radius; the section shows the blur row only for `blur`; the miniature CSS
+     has the blurred state.
+- **Acceptance criteria:**
+  - [x] **Mark** offers **Blur thumbnail** and a separate blur-radius row
+        (1–24 px) that appears only for it.
+  - [x] A watched card blurs its thumbnail image, the duration chip and
+        resume bar stay readable, and hover/focus restores it.
+  - [x] The miniature previews the blur at the chosen radius.
+  - [x] Strings exist in eight locales; `npm test && npm run ci` passes and
+        artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; muted headless Chrome against
+  `dev/harness` with `?cards=1&watched=blur&blur=12` on Home and Search,
+  checking the computed filter, the hover restore and an untouched unplayed
+  card.
+- **Results:** `blur` sits between grayscale and collapse in the **Mark**
+  list and has its own `watched.blur` field (1–24 px, default 8), clamped by
+  the schema and again by `clampBlur`. Only the thumbnail's `<img>` is
+  filtered, and the thumbnail itself gets `overflow: hidden` so the filter's
+  overgrown edge is clipped; `:hover` / `:focus-within` clear the filter. The
+  miniature puts the picture in its own `.yp-card-demo__picture` layer and
+  reads `--yp-demo-blur`, so the duration chip and the progress bar stay above
+  the blur, as on the page. Muted headless Chrome (`dev/watched-cards-qa.mjs`,
+  `--mute-audio`, `?watched=blur&blur=12`) confirmed `blur(12px)` on the
+  watched image only, an untouched chip and unplayed card, the hover reset,
+  the new option in the Mark list, and the radius row replacing the strength
+  row only for blur. `npm test` (407 tests) and `npm run ci` pass; 784 keys in
+  eight locales; artifacts rebuilt at 0.29.0.
+- **Notes:** Blur uses a second strength on purpose: pixels do not scale like
+  an opacity percentage, and forcing 15–90 % onto a radius would make the low
+  end useless. Kept CSS-only like the rest of the feature.
+
+### YP-T-082 — Add hide and collapse options to the watched-card mark
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** cards, interface, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** The **Watched videos** subgroup only styles a watched card (badge,
+  dim, fade, grayscale). Let the user also **collapse** a watched card into a
+  compact "Watched" strip or **hide** it entirely, using the same resume-marker
+  detection and the same CSS-only design.
+- **Plan:**
+  1. `src/features/cards/settings.js` — extend `WATCHED_STYLES` with
+     `collapse` and `hide`; add literal label keys and make the strength row
+     visible only for the styles that read it (already `showStrength`).
+  2. `src/features/cards/css.js` — build the two new rules on the existing
+     `WATCHED_SELECTOR` prefix: `hide` → `display:none!important`;
+     `collapse` → the card becomes an inline grid strip, every child except
+     the thumbnail is hidden, the thumbnail shrinks to a 72 px icon, a
+     `::after` label (`attr(data-yp-label)`) names the state, and
+     `:hover`/`:focus-within` restores the full card (`all: revert` style
+     reset scoped to the card's direct children). The label text is set from
+     CSS content, localized in the generated sheet.
+  3. `src/features/cards/engine.js` — pass the localized label string to
+     `buildCardsCss` so `content` is localized; re-render on
+     `settings:general` language change.
+  4. `src/features/cards/settings-preview.js` — mirror both states in the
+     miniature with classes `is-watched-collapse` / `is-watched-hide` and the
+     localized strip label.
+  5. `src/styles/settings.css` — styles for the two new miniature states,
+     including the reduced-motion guard.
+  6. Locales — `cards.watched.style.collapse`, `cards.watched.style.hide`,
+     `cards.watched.collapsedLabel` in all eight languages.
+  7. Tests — schema accepts both values; CSS emits `display:none` for hide
+     and the collapse strip (with the localized label and hover restore);
+     the section lists the new options; the preview CSS has both states.
+  8. Docs — README Video cards section, ARCHITECTURE watched styles list,
+     CHANGELOG entry; bump `package.json` (MINOR) and rebuild artifacts.
+- **Acceptance criteria:**
+  - [x] The **Mark** list offers **Collapse to a strip** and **Hide card**
+        next to the existing four styles; strength stays hidden for them.
+  - [x] A watched card collapses to a compact strip that names the state and
+        restores in full on hover and keyboard focus.
+  - [x] A watched card is removed with `display: none`; unplayed cards are
+        untouched.
+  - [x] Both states are previewed in the Video card miniature and labelled in
+        the current UI language.
+  - [x] Old saved settings still normalize; all strings exist in eight
+        locales; `npm test && npm run ci` passes and artifacts are rebuilt.
+- **Verification:** `npm test && npm run ci`; muted headless Chrome against
+  `dev/harness` with `?cards=1&watched=collapse` and `?watched=hide` on Home,
+  Subscriptions and Search, checking the collapsed strip, the hover restore,
+  the hidden card and an untouched unplayed card.
+- **Results:** The **Mark** list now offers all seven values; the strength
+  slider stays hidden for badge, collapse and hide. `collapse` forces the card
+  root to `display: block` (renderers differ: inline, contents, grid), a 54 px
+  box with `overflow: hidden`; its children drop to `opacity: 0` but keep their
+  place in the tab order, and `:hover` / `:focus-within` reset the box to
+  `display: revert` and full opacity. The strip's check and label are
+  `::before` / `::after`, with the label escaped into a CSS string from
+  `cards.watched.collapsedLabel`; `engine.js` rewrites the sheet when the UI
+  language changes. `hide` is `display: none`. The miniature renders both
+  states (strip and a muted "Card hidden" placeholder) and mirrors them with
+  `is-watched-collapse` / `is-watched-hide` on the board, which also makes the
+  switch sample outline the strip. Muted headless Chrome (`dev/watched-cards-qa.mjs`,
+  `--mute-audio`) confirmed the strip's height, label, hidden children and
+  hover restore on Home, `display: none` on Search with the other results
+  untouched, and both miniature states in the docked panel. `npm test`
+  (405 tests) and `npm run ci` pass; 781 keys in eight locales; artifacts
+  rebuilt at 0.28.0.
+- **Notes:** Kept CSS-only on purpose (the feature's design), so no local
+  history is involved; that stays in YP-T-077. `hide` leaves the grid slot
+  empty in the rich grid — documented rather than worked around, because
+  collapsing layout would need a scan and could fight YouTube's renderer.
+
 ### YP-T-072 — Harden the comment scan path and the small per-scan costs
 
 - **Status:** Done

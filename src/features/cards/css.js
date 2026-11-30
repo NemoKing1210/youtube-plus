@@ -1,4 +1,4 @@
-import { WATCHED_STRENGTH } from './settings.js';
+import { WATCHED_BLUR, WATCHED_STRENGTH } from './settings.js';
 
 /**
  * Build the video-card stylesheet. Everything here is CSS-only: YouTube's
@@ -81,13 +81,22 @@ function clampStrength(value) {
   return Math.min(WATCHED_STRENGTH.max, Math.max(WATCHED_STRENGTH.min, number));
 }
 
+function clampBlur(value) {
+  const number = Math.round(Number(value));
+  if (!Number.isFinite(number)) return WATCHED_BLUR.default;
+  return Math.min(WATCHED_BLUR.max, Math.max(WATCHED_BLUR.min, number));
+}
+
 /**
  * The watched mark for one style. `badge` draws a check, `dim` darkens only
  * the image (so the resume bar and duration stay readable), `fade` lowers the
  * whole card and restores it on hover, `grayscale` removes colour the same
- * way. `off` adds nothing.
+ * way, `blur` blurs the picture and `collapse` clips the card to a labelled
+ * strip and `hide` removes it. The last two use only the auto-generated
+ * content of the card, so an empty one has nothing to clip; `off` adds
+ * nothing.
  */
-function watchedCss(watched) {
+function watchedCss(watched, label) {
   const style = watched?.style;
   if (!style || style === 'off') return '';
   const strength = clampStrength(watched.strength);
@@ -112,6 +121,19 @@ function watchedCss(watched) {
     return `${WATCHED} ${THUMB_SELECTOR} img{filter:brightness(${brightness}%)!important}`;
   }
 
+  if (style === 'blur') {
+    // Blur the picture only, for the same reason dim does: the duration chip
+    // and resume bar are siblings of the image, not part of it. Every image in
+    // the thumbnail is blurred (the placeholder is a second `<img>`), and the
+    // card restores on hover or focus like the other low-contrast marks.
+    const radius = clampBlur(watched.blur);
+    return `${WATCHED} ${THUMB_SELECTOR}{overflow:hidden!important}` +
+      `${WATCHED} ${THUMB_SELECTOR} img{` +
+      `filter:blur(${radius}px)!important;transition:filter .18s ease}` +
+      `${WATCHED}:hover ${THUMB_SELECTOR} img,` +
+      `${WATCHED}:focus-within ${THUMB_SELECTOR} img{filter:none!important}`;
+  }
+
   if (style === 'fade') {
     const opacity = Math.max(10, 100 - strength);
     return [
@@ -120,18 +142,74 @@ function watchedCss(watched) {
     ].join('\n');
   }
 
-  // grayscale
+  if (style === 'grayscale') {
+    return [
+      `${WATCHED}{filter:grayscale(1)!important;transition:filter .18s ease}`,
+      `${WATCHED}:hover,${WATCHED}:focus-within{filter:none!important}`,
+    ].join('\n');
+  }
+
+  if (style === 'hide') {
+    // The card leaves the flow; its grid slot stays empty because collapsing
+    // the grid would need a scan and would fight YouTube's renderer.
+    return `${WATCHED}{display:none!important}`;
+  }
+
+  // collapse: clip the card to a labelled strip. The card's own children stay
+  // in the DOM and keep their tab order, so keyboard focus can reveal them
+  // again, and a click on the strip still reaches the thumbnail's link (the
+  // children are invisible, not inert). The strip is drawn by the root's
+  // pseudo-elements, which never capture the pointer.
   return [
-    `${WATCHED}{filter:grayscale(1)!important;transition:filter .18s ease}`,
-    `${WATCHED}:hover,${WATCHED}:focus-within{filter:none!important}`,
+    `${WATCHED}{` +
+      // The strip is the card's own box, so its geometry must not depend on
+      // the renderer YouTube chose that day (inline, contents, grid).
+      'display:block!important;box-sizing:border-box!important;' +
+      'position:relative!important;block-size:54px!important;min-block-size:0!important;' +
+      'overflow:hidden!important;border-radius:var(--yp-radius-sm,6px)!important;' +
+      'background:var(--yt-spec-badge-chip-background,rgb(255 255 255 / 10%))!important;' +
+      'box-shadow:inset 0 0 0 1px var(--yt-spec-10-percent-layer,rgb(255 255 255 / 12%))!important;' +
+      '}',
+    `${WATCHED} > *{opacity:0!important}`,
+    `${WATCHED}::before{` +
+      "content:'';position:absolute;inset-block-start:50%;inset-inline-start:14px;translate:0 -50%;" +
+      'inline-size:24px;block-size:24px;border-radius:50%;z-index:2;pointer-events:none;' +
+      'background-color:rgb(15 15 15 / 86%);' +
+      `background-image:${BADGE_GLYPH};background-position:center;background-repeat:no-repeat;background-size:14px 14px;` +
+      'box-shadow:inset 0 0 0 1px rgb(255 255 255 / 18%);' +
+      '}',
+    `${WATCHED}::after{` +
+      `content:${cssString(label)};position:absolute;inset-block-start:50%;inset-inline-start:48px;` +
+      'translate:0 -50%;z-index:2;pointer-events:none;' +
+      "font-family:'Roboto','Arial',sans-serif;font-size:13px;font-weight:500;line-height:1;" +
+      'color:var(--yt-spec-text-primary,#f1f1f1);white-space:nowrap;overflow:hidden;' +
+      'text-overflow:ellipsis;max-inline-size:calc(100% - 62px);' +
+      '}',
+    // Hover and keyboard focus restore the full card (and with it, its
+    // interactive content).
+    `${WATCHED}:hover,${WATCHED}:focus-within{` +
+      'block-size:auto!important;overflow:visible!important;' +
+      'background:transparent!important;box-shadow:none!important}' +
+      // Undo the forced block so the restored card keeps the renderer's own
+      // display instead of changing the page flow.
+      `${WATCHED}:hover,${WATCHED}:focus-within{display:revert!important}` +
+      `${WATCHED}:hover > *,${WATCHED}:focus-within > *{opacity:1!important}`,
+    `${WATCHED}:hover::before,${WATCHED}:hover::after,` +
+      `${WATCHED}:focus-within::before,${WATCHED}:focus-within::after{display:none!important}`,
   ].join('\n');
+}
+
+/** Quote a localized string for a CSS `content` value. */
+function cssString(value) {
+  return `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ')}"`;
 }
 
 /**
  * @param {object|null} cfg - the `cards` settings section
+ * @param {{ label?: string }} [texts] - localized strings used by the CSS
  * @returns {string} the full stylesheet, or '' when the feature is off
  */
-export function buildCardsCss(cfg) {
+export function buildCardsCss(cfg, { label = '' } = {}) {
   if (cfg?.enabled !== true) return '';
 
   const chunks = [];
@@ -148,7 +226,7 @@ export function buildCardsCss(cfg) {
     chunks.push(`${HOVER_PREVIEW_CHROME}{display:none!important}`);
   }
 
-  const watched = watchedCss(cfg.watched);
+  const watched = watchedCss(cfg.watched, label);
   if (watched) chunks.push(watched);
   return chunks.join('\n');
 }

@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.29.0] - 2026-11-30
+
+### Added
+
+- **Blur watched thumbnails**: the **Video card → Watched videos** mark now
+  also offers **Blur thumbnail**, with its own radius from 1 to 24 px. Only
+  the picture is blurred, so the duration chip and the resume bar stay
+  readable, and hover or keyboard focus restores the full thumbnail. The
+  video-card miniature previews it at the chosen radius.
+
+## [0.28.0] - 2026-11-30
+
+### Added
+
+- **Collapse or hide watched videos**: the **Video card → Watched videos**
+  mark now also offers **Collapse to a strip** and **Hide card**, so a video
+  with a resume bar can leave the feed instead of only being styled. The strip
+  names the state in the current UI language and restores the full card on
+  hover and keyboard focus; **Hide card** removes it with `display: none`
+  (on the home grid the slot stays empty). The video-card miniature previews
+  both states. Every other mark is unchanged.
+
 ## [0.27.2] - 2026-11-29
 
 ### Changed

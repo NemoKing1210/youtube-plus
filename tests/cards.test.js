@@ -23,7 +23,7 @@ const base = () => ({
   fullTitles: false,
   hideMetadata: false,
   hoverPreview: false,
-  watched: { style: 'off', strength: 55 },
+  watched: { style: 'off', strength: 55, blur: 8 },
 });
 
 const css = (overrides = {}) => buildCardsCss({ ...base(), ...overrides });
@@ -35,7 +35,7 @@ test('cards defaults and normalization', () => {
     fullTitles: false,
     hideMetadata: false,
     hoverPreview: false,
-    watched: { style: 'off', strength: 55 },
+    watched: { style: 'off', strength: 55, blur: 8 },
   });
 
   const next = normalizeFields(cardsFields(), {
@@ -47,6 +47,16 @@ test('cards defaults and normalization', () => {
   assert.equal(next.hoverPreview, true);
   assert.equal(normalizeFields(cardsFields(), { watched: { style: 'nope' } }).watched.style, 'off');
   assert.equal(normalizeFields(cardsFields(), { watched: { strength: 1 } }).watched.strength, 15);
+  assert.equal(normalizeFields(cardsFields(), { watched: { style: 'collapse' } }).watched.style, 'collapse');
+  assert.equal(normalizeFields(cardsFields(), { watched: { style: 'hide' } }).watched.style, 'hide');
+  assert.equal(normalizeFields(cardsFields(), { watched: { style: 'blur' } }).watched.style, 'blur');
+});
+
+test('the blur radius has its own default and clamps to 1–24 px', () => {
+  assert.equal(normalizeFields(cardsFields(), {}).watched.blur, 8);
+  assert.equal(normalizeFields(cardsFields(), { watched: { blur: 0 } }).watched.blur, 1);
+  assert.equal(normalizeFields(cardsFields(), { watched: { blur: 500 } }).watched.blur, 24);
+  assert.equal(normalizeFields(cardsFields(), { watched: { blur: '8' } }).watched.blur, 8);
 });
 
 test('the stylesheet is empty while the feature is off', () => {
@@ -114,6 +124,55 @@ test('watched grayscale removes colour and restores it on hover and focus', () =
   assert.match(sheet, /:hover,[^}]*:focus-within\{filter:none!important\}/);
 });
 
+test('watched blur filters the thumbnail image and follows the radius', () => {
+  const sheet = css({ watched: { style: 'blur', strength: 55, blur: 12 } });
+  // Only the picture is blurred, never the card: the chip and resume bar stay
+  // readable, and the thumbnail clips the overgrown edge.
+  assert.match(sheet, /:is\(ytd-thumbnail, yt-thumbnail-view-model\)\{overflow:hidden!important\}/);
+  assert.match(sheet, /ytd-thumbnail, yt-thumbnail-view-model\) img\{filter:blur\(12px\)!important/);
+  assert.match(sheet, /:hover .*img,.*:focus-within .*img\{filter:none!important\}/);
+  assert.doesNotMatch(
+    sheet,
+    /yt-thumbnail-view-model\)\{filter:blur/,
+    'the thumbnail root is not blurred',
+  );
+  assert.match(css({ watched: { style: 'blur', blur: 99 } }), /filter:blur\(24px\)/);
+  assert.match(css({ watched: { style: 'blur', blur: 0 } }), /filter:blur\(1px\)/);
+  assert.match(css({ watched: { style: 'blur' } }), /filter:blur\(8px\)/);
+});
+
+test('watched hide removes the card from the page', () => {
+  const sheet = css({ watched: { style: 'hide', strength: 55 } });
+  assert.match(sheet, /display:none!important/);
+  assert.doesNotMatch(sheet, /brightness\(|grayscale\(|::after/);
+});
+
+test('watched collapse clips the card to a labelled strip and restores it', () => {
+  const sheet = buildCardsCss(
+    { ...base(), watched: { style: 'collapse', strength: 55 } },
+    { label: 'Просмотрено' },
+  );
+  // The strip is the card itself, so every root gets the rule.
+  for (const root of CARD_ROOTS) assert.ok(sheet.includes(`${root}:has(`), root);
+  assert.match(sheet, /block-size:54px!important/);
+  assert.match(sheet, /overflow:hidden!important/);
+  // The card's content is hidden until hover/focus reveals it again.
+  assert.match(sheet, /> \*\{opacity:0!important\}/);
+  assert.match(sheet, /:hover > \*,.*:focus-within > \*\{opacity:1!important\}/);
+  // The localized label is a quoted CSS string on the strip's ::after.
+  assert.match(sheet, /::after\{content:"Просмотрено";/);
+  // No strength effect: collapse does not read the slider.
+  assert.doesNotMatch(sheet, /brightness\(|opacity:\d+%!important;transition/);
+});
+
+test('a localized label cannot break out of the CSS string', () => {
+  const sheet = buildCardsCss(
+    { ...base(), watched: { style: 'collapse', strength: 55 } },
+    { label: 'Watched "videos"\nnow' },
+  );
+  assert.match(sheet, /content:"Watched \\"videos\\" now"/);
+});
+
 test('watched off adds no mark', () => {
   const sheet = css();
   assert.doesNotMatch(sheet, /brightness\(/);
@@ -154,7 +213,7 @@ test('the Video card section exposes the miniature, switches and watched group',
   assert.ok(en[section.titleKey] && en[section.descKey]);
 
   const controls = flatten(section.controls).filter((control) => control.path);
-  for (const path of ['enabled', 'hideAvatar', 'fullTitles', 'hideMetadata', 'hoverPreview', 'watched.style', 'watched.strength']) {
+  for (const path of ['enabled', 'hideAvatar', 'fullTitles', 'hideMetadata', 'hoverPreview', 'watched.style', 'watched.strength', 'watched.blur']) {
     const control = controls.find((item) => item.path === path);
     assert.ok(control, path);
     assert.equal(control.featureId, 'cards', path);
@@ -174,5 +233,16 @@ test('the Video card section exposes the miniature, switches and watched group',
   assert.equal(strength.showIf({ enabled: true, watched: { style: 'dim' } }), true);
   assert.equal(strength.showIf({ enabled: true, watched: { style: 'fade' } }), true);
   assert.equal(strength.showIf({ enabled: true, watched: { style: 'badge' } }), false);
+  assert.equal(strength.showIf({ enabled: true, watched: { style: 'collapse' } }), false);
+  assert.equal(strength.showIf({ enabled: true, watched: { style: 'hide' } }), false);
   assert.equal(strength.showIf({ enabled: false, watched: { style: 'dim' } }), false);
+
+  const blur = controls.find((item) => item.path === 'watched.blur');
+  assert.equal(blur.min, 1);
+  assert.equal(blur.max, 24);
+  assert.equal(blur.step, 1);
+  assert.equal(blur.showIf({ enabled: true, watched: { style: 'blur' } }), true);
+  assert.equal(blur.showIf({ enabled: true, watched: { style: 'dim' } }), false);
+  assert.equal(blur.showIf({ enabled: true, watched: { style: 'collapse' } }), false);
+  assert.equal(blur.showIf({ enabled: false, watched: { style: 'blur' } }), false);
 });

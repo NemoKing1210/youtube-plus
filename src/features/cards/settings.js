@@ -11,7 +11,7 @@ import { createCardPreview } from './settings-preview.js';
  * a stored blob or an imported backup into this section once.
  */
 
-export const WATCHED_STYLES = ['off', 'badge', 'dim', 'fade', 'grayscale'];
+export const WATCHED_STYLES = ['off', 'badge', 'dim', 'fade', 'grayscale', 'blur', 'collapse', 'hide'];
 
 /** Literal keys keep `check:i18n` able to see every option. */
 export const WATCHED_STYLE_OPTIONS = [
@@ -20,9 +20,18 @@ export const WATCHED_STYLE_OPTIONS = [
   { value: 'dim', labelKey: 'cards.watched.style.dim' },
   { value: 'fade', labelKey: 'cards.watched.style.fade' },
   { value: 'grayscale', labelKey: 'cards.watched.style.grayscale' },
+  { value: 'blur', labelKey: 'cards.watched.style.blur' },
+  { value: 'collapse', labelKey: 'cards.watched.style.collapse' },
+  { value: 'hide', labelKey: 'cards.watched.style.hide' },
 ];
 
 export const WATCHED_STRENGTH = Object.freeze({ min: 15, max: 90, default: 55 });
+
+/**
+ * Blur is a radius in px, not a percentage: 15–90 % of an opaque effect would
+ * make the low end indistinguishable from no effect at all.
+ */
+export const WATCHED_BLUR = Object.freeze({ min: 1, max: 24, default: 8 });
 
 export function cardsFields() {
   return {
@@ -39,6 +48,11 @@ export function cardsFields() {
         min: WATCHED_STRENGTH.min,
         max: WATCHED_STRENGTH.max,
       }),
+      // Blur radius in px for the `blur` style, clamped the same way.
+      blur: field.int(WATCHED_BLUR.default, {
+        min: WATCHED_BLUR.min,
+        max: WATCHED_BLUR.max,
+      }),
     }),
   };
 }
@@ -46,6 +60,7 @@ export function cardsFields() {
 const showCards = (section) => section.enabled === true;
 const showStrength = (section) =>
   showCards(section) && (section.watched?.style === 'dim' || section.watched?.style === 'fade');
+const showBlur = (section) => showCards(section) && section.watched?.style === 'blur';
 
 const styleOptions = () => WATCHED_STYLE_OPTIONS;
 
@@ -124,6 +139,16 @@ export function videoCardSection() {
             max: WATCHED_STRENGTH.max,
             step: 5,
             showIf: showStrength,
+          }),
+          control({
+            type: 'number',
+            path: 'watched.blur',
+            labelKey: 'cards.watched.blur',
+            hintKey: 'cards.watched.blurHint',
+            min: WATCHED_BLUR.min,
+            max: WATCHED_BLUR.max,
+            step: 1,
+            showIf: showBlur,
           }),
         ],
       }),

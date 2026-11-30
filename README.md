@@ -99,10 +99,14 @@ switch, so it works with the grid on or off:
 - **No hover preview**: the muted preview that plays when you point at a
   thumbnail stays hidden.
 - **Watched videos**: YouTube's resume marker (a partially played video) gets
-  a check **badge**, a **dimmed** thumbnail, a **faded** card, or a
-  **black-and-white** card. Dimming and fading take a strength from 15% to
-  90%; hover and keyboard focus restore the card. Unplayed videos are never
-  marked, because YouTube exposes no reliable "fully watched" flag.
+  a check **badge**, a **dimmed** thumbnail, a **faded** card, a
+  **black-and-white** card, a **blurred** thumbnail with its own radius
+  (1–24 px), or the card is **collapsed to a labelled strip** or **hidden**
+  entirely. Dimming and fading take a strength from 15% to 90%; hover and
+  keyboard focus restore the card, including the blur and the strip. Hiding
+  uses `display: none`, so on the home grid the collapsed slot stays empty;
+  the strip is the recommended option for a tidier feed. Unplayed videos are
+  never marked, because YouTube exposes no reliable "fully watched" flag.
 
 The block opens with a miniature that follows your edits, and hovering a
 switch outlines the part it changes in the example.

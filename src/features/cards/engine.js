@@ -1,4 +1,5 @@
 import { Codes, logError } from '../../core/debug.js';
+import { t } from '../../i18n/index.js';
 import { ensureStyle } from '../../utils/style.js';
 import { buildCardsCss } from './css.js';
 
@@ -22,7 +23,9 @@ function render() {
       style?.remove();
       return;
     }
-    const css = buildCardsCss(cfg);
+    // The collapsed strip carries its state as CSS text, so a language change
+    // rewrites the sheet too (see `relocalize`).
+    const css = buildCardsCss(cfg, { label: t('cards.watched.collapsedLabel') });
     const node = ensureStyle(STYLE_ID);
     if (node.textContent !== css) node.textContent = css;
   } catch (error) {
@@ -33,4 +36,9 @@ function render() {
 export function applyCards(next) {
   cfg = next;
   render();
+}
+
+/** Rebuild the sheet after the UI language changed (localized strip label). */
+export function relocalizeCards() {
+  if (cfg) render();
 }

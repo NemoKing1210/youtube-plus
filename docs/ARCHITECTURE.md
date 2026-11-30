@@ -381,7 +381,7 @@ cancel YouTube events.
 Watched detection uses YouTube's own resume marker:
 `ytd-thumbnail-overlay-resume-playback-renderer` or
 `yt-thumbnail-overlay-progress-bar-view-model`. YouTube exposes no reliable
-"fully watched" flag, so only partially played videos are marked. The four
+"fully watched" flag, so only partially played videos are marked. The seven
 styles are:
 
 - `badge` — a 22 px check drawn with `::after` on the thumbnail (above the
@@ -390,9 +390,20 @@ styles are:
   resume bar stay readable.
 - `fade` — card opacity, restored on `:hover` and `:focus-within`.
 - `grayscale` — `grayscale(1)`, restored the same way.
+- `blur` — `blur(Npx)` on the thumbnail image only (the chip and resume bar are
+  siblings, so they stay crisp); the thumbnail clips the overgrown edge. N is
+  `watched.blur` (1–24 px, default 8) and the card restores on hover/focus.
+- `collapse` — the card root becomes a 54 px labelled strip: its children are
+  zero-opacity but stay focusable, so tabbing into one restores the card, and
+  the strip's check icon and label are `::before` / `::after` content. The
+  label is localized, so `engine.js` rewrites the sheet on a language change
+  and the string is escaped for CSS.
+- `hide` — `display: none`; the grid slot stays empty rather than reflowing
+  the page, which would need a scan and could fight YouTube's renderer.
 
-`dim` and `fade` read `watched.strength` (15–90). The schema clamps it and
-`clampStrength` clamps again, so an imported or stale value cannot escape.
+`dim` and `fade` read `watched.strength` (15–90), `blur` reads
+`watched.blur` (1–24 px). The schema clamps both and `clampStrength` /
+`clampBlur` clamp again, so an imported or stale value cannot escape.
 The old `layout.compact` card switches (`hideAvatars`, `hideMetadata`,
 `fullTitles`) are migrated into the `cards` section once by
 `migrateSettings` in `core/settings.js`; a section that already exists is

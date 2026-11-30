@@ -222,6 +222,31 @@ test('the Video card preview mirrors every switch and watched style', () => {
     ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-grayscale`),
     /filter:\s*grayscale\(1\)/,
   );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-blur \.yp-card-demo__picture`),
+    /filter:\s*blur\(var\(--yp-demo-blur/,
+  );
+  // The hover rule lists two selectors; only the last one touches `{`.
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo__card\.is-watched-blur:focus-within \.yp-card-demo__picture`),
+    /filter:\s*none/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo__strip`),
+    /display:\s*none/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo\.is-watched-collapse \.yp-card-demo__strip`),
+    /display:\s*flex/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo\.is-watched-hide \.yp-card-demo__card`),
+    /display:\s*none/,
+  );
+  assert.match(
+    ruleBlock(String.raw`\.yp-card-demo\.is-watched-hide \.yp-card-demo__hidden`),
+    /display:\s*flex/,
+  );
   assert.match(ruleBlock(String.raw`\.yp-card-demo\.is-off \.yp-card-demo__card`), /opacity:\s*0\.4/);
   assert.match(ruleBlock(String.raw`\.yp-card-demo \.is-sample`), /outline:\s*2px solid/);
 });
