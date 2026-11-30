@@ -870,4 +870,13 @@ export default {
   "player.cinemaAutoHint": "Atténue à la lecture et rétablit la page en pause.",
   "player.fitToWindow": "Bouton fenêtre entière",
   "player.fitToWindowHint": "Ajoute un bouton qui étire le lecteur sur la fenêtre du navigateur ; appuyez à nouveau pour revenir.",
+  "cards.watched.track": "Mémoriser les vidéos terminées",
+  "cards.watched.trackHint": "Garde sur cet appareil la liste des vidéos vues en entier, pour que la marque « vu » et les règles de masquage couvrent aussi celles que YouTube ne marque pas. Ne fait pas partie de la sauvegarde des réglages.",
+  "cards.watched.lastWatched": "Afficher la date de visionnage",
+  "cards.watched.lastWatchedHint": "Ajoute la date enregistrée sur la miniature.",
+  "cards.watched.history": "Historique des vidéos vues",
+  "cards.watched.historyCount": "{count} vidéos mémorisées",
+  "cards.watched.historyEmpty": "Rien de mémorisé pour le moment",
+  "cards.watched.clear": "Effacer l’historique",
+  "cards.watched.cleared": "Historique des vidéos vues effacé",
 };

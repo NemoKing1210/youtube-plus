@@ -869,4 +869,13 @@ export default {
   "player.cinemaAutoHint": "Escurece ao reproduzir e restaura a página ao pausar.",
   "player.fitToWindow": "Botão de janela inteira",
   "player.fitToWindowHint": "Adiciona um botão que estica o player pela janela do navegador; toque de novo para voltar.",
+  "cards.watched.track": "Lembrar vídeos terminados",
+  "cards.watched.trackHint": "Guarda neste dispositivo uma lista dos vídeos vistos por completo, para que a marca de visto e as regras de ocultar também cubram os que o YouTube não marca. Não faz parte do backup das configurações.",
+  "cards.watched.lastWatched": "Mostrar quando foi visto",
+  "cards.watched.lastWatchedHint": "Adiciona a data guardada à miniatura.",
+  "cards.watched.history": "Histórico de vistos",
+  "cards.watched.historyCount": "{count} vídeos lembrados",
+  "cards.watched.historyEmpty": "Nada guardado ainda",
+  "cards.watched.clear": "Limpar histórico",
+  "cards.watched.cleared": "Histórico de vistos limpo",
 };

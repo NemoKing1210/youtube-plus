@@ -868,4 +868,13 @@ export default {
   "player.cinemaAutoHint": "再生時に暗くし、一時停止で元に戻します。",
   "player.fitToWindow": "ウィンドウ全体ボタン",
   "player.fitToWindowHint": "プレーヤーをブラウザのウィンドウいっぱいに広げるボタンを追加します。もう一度押すと戻ります。",
+  "cards.watched.track": "見終わった動画を記録",
+  "cards.watched.trackHint": "この端末に最後まで見た動画の一覧を保存し、YouTube が印を付けない動画にも「視聴済み」の表示と非表示ルールを適用します。設定のバックアップには含まれません。",
+  "cards.watched.lastWatched": "視聴日時を表示",
+  "cards.watched.lastWatchedHint": "保存した日付をサムネイルに表示します。",
+  "cards.watched.history": "視聴履歴",
+  "cards.watched.historyCount": "{count} 本の動画を記録中",
+  "cards.watched.historyEmpty": "まだ記録はありません",
+  "cards.watched.clear": "履歴を消去",
+  "cards.watched.cleared": "視聴履歴を消去しました",
 };

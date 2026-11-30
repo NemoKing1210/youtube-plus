@@ -87,6 +87,8 @@ export function createCardPreview(ctx) {
   register('watched.style', strip, hidden);
   register('watched.strength', thumb);
   register('watched.blur', picture);
+  register('trackWatched', mark);
+  register('lastWatched', progress);
 
   function render(section) {
     const enabled = section.enabled === true;

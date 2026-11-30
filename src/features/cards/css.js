@@ -24,8 +24,11 @@ export const THUMB_SELECTOR = ':is(ytd-thumbnail, yt-thumbnail-view-model)';
 export const WATCHED_MARKERS =
   ':has(ytd-thumbnail-overlay-resume-playback-renderer, yt-thumbnail-overlay-progress-bar-view-model)';
 
-/** Card roots that carry a resume marker. */
-export const WATCHED_SELECTOR = CARD_ROOTS.map((root) => `${root}${WATCHED_MARKERS}`).join(', ');
+/** Card roots that carry a resume marker or a tracked-history mark. */
+export const WATCHED_SELECTOR = [
+  ...CARD_ROOTS.map((root) => `${root}${WATCHED_MARKERS}`),
+  ...CARD_ROOTS.map((root) => `${root}[data-yp-watched]`),
+].join(', ');
 
 /**
  * The base selectors are wrapped in `:is()` on purpose: `A, B .child` would
@@ -228,5 +231,20 @@ export function buildCardsCss(cfg, { label = '' } = {}) {
 
   const watched = watchedCss(cfg.watched, label);
   if (watched) chunks.push(watched);
+  if (cfg.lastWatched) chunks.push(LAST_WATCHED_CSS);
   return chunks.join('\n');
 }
+
+/**
+ * The optional "watched on" chip. `cards/watched-scan.js` creates the element
+ * inside the thumbnail; this only styles it. It never takes the pointer, so
+ * the thumbnail link stays clickable underneath.
+ */
+const LAST_WATCHED_CSS = [
+  `${CARD} ${THUMB_SELECTOR} > .yp-watched-date{` +
+    'position:absolute;inset-block-end:8px;inset-inline-start:8px;z-index:3;' +
+    'padding:2px 7px;border-radius:999px;pointer-events:none;' +
+    'background:rgb(15 15 15 / 82%);color:#f1f1f1;' +
+    "font-family:'Roboto','Arial',sans-serif;font-size:11px;font-weight:500;line-height:16px;" +
+    'white-space:nowrap;box-shadow:inset 0 0 0 1px rgb(255 255 255 / 14%)}',
+].join('\n');

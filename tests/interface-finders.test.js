@@ -22,6 +22,17 @@ test('findWatched recognizes the current thumbnail progress overlay', () => {
   assert.deepEqual(findWatched(scope), [watched]);
 });
 
+test('findWatched includes cards marked by the local history', () => {
+  // A finished video has no resume overlay; the tracked mark is all it has.
+  const tracked = {
+    hasAttribute: (name) => name === 'data-yp-watched',
+    querySelector: () => null,
+  };
+  const normal = { hasAttribute: () => false, querySelector: () => null };
+  const scope = { querySelectorAll: () => [tracked, normal] };
+  assert.deepEqual(findWatched(scope), [tracked]);
+});
+
 test('findMostRelevant marks the section containing the shelf', () => {
   const section = { id: 'section' };
   const shelf = {

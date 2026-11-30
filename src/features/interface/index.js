@@ -16,6 +16,9 @@ registerFeature({
 
   init() {
     on('interface:preview', previewRule);
+    // A tracked-history mark can make a card "watched" after the interface pass
+    // already ran (cards scans after this feature), so re-run the finders.
+    on('watched:marks', () => runFind(document));
   },
 
   apply(cfg) {

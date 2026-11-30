@@ -869,4 +869,13 @@ export default {
   "player.cinemaAutoHint": "Затемняет при воспроизведении и возвращает страницу на паузе.",
   "player.fitToWindow": "Кнопка «На всё окно»",
   "player.fitToWindowHint": "Добавляет кнопку, растягивающую плеер на всё окно браузера; нажмите ещё раз, чтобы вернуться.",
+  "cards.watched.track": "Запоминать просмотренные видео",
+  "cards.watched.trackHint": "Хранит на этом устройстве список полностью просмотренных видео, чтобы метка «просмотрено» и правила скрытия работали и для видео, которые YouTube не отмечает. В резервную копию настроек не входит.",
+  "cards.watched.lastWatched": "Показывать дату просмотра",
+  "cards.watched.lastWatchedHint": "Добавляет сохранённую дату на миниатюру.",
+  "cards.watched.history": "История просмотров",
+  "cards.watched.historyCount": "Видео в памяти: {count}",
+  "cards.watched.historyEmpty": "Пока ничего не записано",
+  "cards.watched.clear": "Очистить историю",
+  "cards.watched.cleared": "История просмотров очищена",
 };

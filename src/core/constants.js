@@ -19,6 +19,7 @@ export const SETTINGS_DOCK_KEY = 'yp_settings_dock_v1';
 export const SETTINGS_TAB_KEY = 'yp_settings_tab_v1';
 export const UPDATES_SEEN_KEY = 'yp_updates_seen_v1';
 export const POSITIONS_KEY = 'yp_positions_v1';
+export const WATCHED_KEY = 'yp_watched_v1';
 export const VOLUME_KEY = 'yp_volume_v1';
 export const TRANSLATION_CACHE_KEY = 'yp_translate_cache_v1';
 

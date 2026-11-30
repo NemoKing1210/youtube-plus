@@ -107,6 +107,15 @@ switch, so it works with the grid on or off:
   uses `display: none`, so on the home grid the collapsed slot stays empty;
   the strip is the recommended option for a tidier feed. Unplayed videos are
   never marked, because YouTube exposes no reliable "fully watched" flag.
+- **Remember finished videos** (opt-in): YouTube only marks a video you
+  stopped halfway, so a video watched to the end is never marked. With this
+  on, the script keeps a list of finished videos on this device — written when
+  a video ends or reaches 90% — and the same badge/dim/fade/grayscale/blur/
+  collapse/hide styles and the **Hide watched** rules apply to it too.
+  **Show when it was watched** adds the stored date to the thumbnail. The group
+  shows how many videos are remembered and can **Clear history**; entries
+  expire after 180 days, the list is capped at 5000 ids, and it stays on this
+  device (it is not part of a settings backup).
 
 The block opens with a miniature that follows your edits, and hovering a
 switch outlines the part it changes in the example.

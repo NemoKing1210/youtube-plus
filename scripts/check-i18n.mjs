@@ -22,6 +22,7 @@ import {
   ruleLabelKey as commentFilterLabelKey,
 } from '../src/features/commentFilter/rules.js';
 import { ACTIONS as PLAYER_ACTIONS } from '../src/features/player/keymap.js';
+import { FILTER_PRESET_IDS } from '../src/features/player/filters.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
@@ -133,6 +134,8 @@ async function dynamicKeys() {
   }
   // One label per bindable player action.
   for (const action of PLAYER_ACTIONS) keys.add(`player.hotkey.${action.id}`);
+  // One label per picture preset (the select builds its options at runtime).
+  for (const id of FILTER_PRESET_IDS) keys.add(`player.filterPreset.${id}`);
   return keys;
 }
 

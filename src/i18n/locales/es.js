@@ -869,4 +869,13 @@ export default {
   "player.cinemaAutoHint": "Atenúa al reproducir y restaura la página al pausar.",
   "player.fitToWindow": "Botón de ventana completa",
   "player.fitToWindowHint": "Añade un botón que estira el reproductor por la ventana del navegador; vuelve a pulsarlo para salir.",
+  "cards.watched.track": "Recordar los vídeos terminados",
+  "cards.watched.trackHint": "Guarda en este dispositivo una lista de los vídeos vistos por completo, para que la marca de visto y las reglas de ocultar cubran también los que YouTube no marca. No forma parte de la copia de seguridad.",
+  "cards.watched.lastWatched": "Mostrar cuándo se vio",
+  "cards.watched.lastWatchedHint": "Añade la fecha guardada a la miniatura.",
+  "cards.watched.history": "Historial de vistos",
+  "cards.watched.historyCount": "{count} vídeos recordados",
+  "cards.watched.historyEmpty": "Todavía no hay nada guardado",
+  "cards.watched.clear": "Borrar historial",
+  "cards.watched.cleared": "Historial de vistos borrado",
 };

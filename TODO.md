@@ -54,58 +54,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-### YP-T-077 — Track watched videos locally and make the watched mark reliable
-
-- **Status:** Planned
-- **Priority:** P1
-- **Area:** cards, player, interface, core, settings, i18n, docs
-- **Depends on:** —
-- **Created:** 2026-11-30
-- **Goal:** Fix the known limitation of the watched mark: YouTube only exposes
-  a resume marker for partially played videos, so fully watched videos are
-  never marked or hidden. Keep a local, opt-in history of finished videos and
-  use it for the mark, the "hide watched" rules and a last-watched overlay.
-- **Plan:**
-  1. `src/core/watched.js` (pure): `WATCHED_KEY`, `MAX_WATCHED` (5000),
-     `TTL_MS` (180 days), `pruneWatched`, `isWatched`, `markWatched`,
-     `unmarkWatched` and `createWatchedStore(read, write, now)` modelled on
-     `player/positions.js`. Store `{ at }` per video id, prune on write.
-  2. `src/features/player/engine.js`: mark the current video on `ended` and
-     when `currentTime / duration >= 0.9` (one constant, documented), only
-     while the option is on; ignore ads, live streams and non-video pages.
-  3. `cards`: add `trackWatched` (off by default) and a bounded scan that runs
-     only when it is on: read `v=` from each card link, set
-     `data-yp-watched` on the card root, and reconcile marks (remove them when
-     the entry expires or history is cleared). Extend the watched CSS so the
-     stored mark uses the same badge/dim/fade/grayscale path, and add an
-     optional last-watched overlay with the stored date.
-  4. `interface/finders.js`: make `findWatched` include tracked cards that
-     have no resume marker (read the store by video id, or fall back to the
-     `data-yp-watched` mark). Keep `syncMarks`'s remove behaviour.
-  5. Settings: a **Watched history** group in the Video card block with the
-     track switch, the stored count and a **Clear history** button. Decide and
-     document that this history stays device-local and is not part of the
-     settings backup. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] A fully watched video is marked after it ends and with the 90% rule.
-  - [ ] "Hide watched" removes tracked cards on Home, Subscriptions and
-        Search, while partially watched videos keep working through the
-        resume marker.
-  - [ ] Clearing history removes marks immediately; expiry and the 5000-entry
-        cap are verified with fake time.
-  - [ ] Tracking off means no scan, no writes and no marks.
-  - [ ] Ads, live, Shorts, private/deleted videos and SPA navigation do not
-        create wrong entries.
-  - [ ] Unit tests cover the store, threshold and pruning; locales, docs and
-        artifacts are updated; `npm test && npm run ci` passes.
-- **Verification:** `npm test`; muted live: watch a video to the end, reload
-  Home and check the mark/hide; stop another at 50%; clear history; inspect
-  `yp_watched` in storage; navigate between pages and tabs.
-- **Notes:** This is the one deliberate departure from the CSS-only card
-  design; keep the scan opt-in and bounded, and coordinate with YP-T-079
-  (same settings block). Rejected: per-id CSS selectors (too many), reading
-  YouTube's account history (network, login and not local).
-
 ### YP-T-078 — Add extra player buttons for seeking, speed, copy and transcript
 
 - **Status:** Planned
@@ -601,6 +549,61 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-077 — Track watched videos locally and make the watched mark reliable
+
+- **Status:** Done
+- **Priority:** P1
+- **Area:** cards, player, interface, core, settings, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Fix the known limitation of the watched mark: YouTube only exposes
+  a resume marker for partially played videos, so fully watched videos are
+  never marked or hidden. Keep a local, opt-in history of finished videos and
+  use it for the mark, the "hide watched" rules and a last-watched overlay.
+- **Plan:**
+  1. `src/core/watched.js` (pure): `WATCHED_KEY`, `MAX_WATCHED` (5000),
+     `TTL_MS` (180 days), `pruneWatched`, `isWatched`, `markWatched`,
+     `unmarkWatched` and `createWatchedStore(read, write, now)` modelled on
+     `player/positions.js`. Store `{ at }` per video id, prune on write.
+  2. `src/features/player/engine.js`: mark the current video on `ended` and
+     when `currentTime / duration >= 0.9` (one constant, documented), only
+     while the option is on; ignore ads, live streams and non-video pages.
+  3. `cards`: add `trackWatched` (off by default) and a bounded scan that runs
+     only when it is on: read `v=` from each card link, set
+     `data-yp-watched` on the card root, and reconcile marks (remove them when
+     the entry expires or history is cleared). Extend the watched CSS so the
+     stored mark uses the same badge/dim/fade/grayscale path, and add an
+     optional last-watched overlay with the stored date.
+  4. `interface/finders.js`: make `findWatched` include tracked cards that
+     have no resume marker (read the store by video id, or fall back to the
+     `data-yp-watched` mark). Keep `syncMarks`'s remove behaviour.
+  5. Settings: a **Watched history** group in the Video card block with the
+     track switch, the stored count and a **Clear history** button. Decide and
+     document that this history stays device-local and is not part of the
+     settings backup. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] A fully watched video is marked after it ends and with the 90% rule.
+  - [x] "Hide watched" removes tracked cards on Home, Subscriptions and
+        Search, while partially watched videos keep working through the
+        resume marker.
+  - [x] Clearing history removes marks immediately; expiry and the 5000-entry
+        cap are verified with fake time.
+  - [x] Tracking off means no scan, no writes and no marks.
+  - [x] Ads, live, Shorts, private/deleted videos and SPA navigation do not
+        create wrong entries.
+  - [x] Unit tests cover the store, threshold and pruning; locales, docs and
+        artifacts are updated; `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted live: watch a video to the end, reload
+  Home and check the mark/hide; stop another at 50%; clear history; inspect
+  `yp_watched` in storage; navigate between pages and tabs.
+- **Results:** Pure `core/watched.js` (5000-entry cap, 180-day TTL, shared in-memory map) backs an opt-in history: the player marks a video at 90% or on `ended` (ads, live and Shorts skipped), the cards scan reconciles `data-yp-watched` and an optional stored-date chip on up to 240 cards per pass, and `findWatched` now matches the mark so “Hide watched” removes finished videos without a resume bar. Settings gained a **Watched history** group with the live count and an immediate **Clear history** button; the history stays device-local and out of the settings backup. Covered by 462 unit tests plus a headless harness pass (90% write, marks and chip on Home, hide rule, clear, tracking off), 8 locales, README/ARCHITECTURE and CHANGELOG 0.34.0.
+- **Notes:** This is the one deliberate departure from the CSS-only card
+  design; keep the scan opt-in and bounded, and coordinate with YP-T-079
+  (same settings block). Rejected: per-id CSS selectors (too many), reading
+  YouTube's account history (network, login and not local).
+
 
 ### YP-T-076 — Add forced theater, cinema dimming and fit-to-window
 

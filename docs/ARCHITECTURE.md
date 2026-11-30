@@ -19,6 +19,7 @@ src/
 │   ├── scan.js              # One MutationObserver + SPA navigation watch
 │   ├── theme.js             # Mirrors YouTube's dark/light, supports a forced theme
 │   ├── storage.js           # Safe GM_getValue / GM_setValue
+│   ├── watched.js           # Local watched history: store, TTL, 90% rule
 │   ├── http.js              # GM_xmlhttpRequest wrapper
 │   └── debug.js             # YP-#### codes, verbose mode
 ├── i18n/
@@ -29,7 +30,7 @@ src/
 │   ├── general/             # UI language, guide row, hotkey, toasts
 │   ├── interface/           # rules.js, finders.js, custom.js, css.js, engine.js
 │   ├── layout/              # grid.js, engine.js, derived settings
-│   ├── cards/               # card CSS, watched styles, live miniature
+│   ├── cards/               # card CSS, watched styles, watched history scan, live miniature
 │   ├── appearance/          # color palette, generated sheet, theme/accent/font settings
 │   ├── dislikes/            # votes, session cache and rating presentation
 │   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, screenshot, filters, filter-style, theater, cinema, fit, keymap
@@ -400,9 +401,8 @@ cancel YouTube events.
 
 Watched detection uses YouTube's own resume marker:
 `ytd-thumbnail-overlay-resume-playback-renderer` or
-`yt-thumbnail-overlay-progress-bar-view-model`. YouTube exposes no reliable
-"fully watched" flag, so only partially played videos are marked. The seven
-styles are:
+`yt-thumbnail-overlay-progress-bar-view-model`, plus the opt-in local history
+mark described below. The seven styles are:
 
 - `badge` — a 22 px check drawn with `::after` on the thumbnail (above the
   duration chip and resume bar).
@@ -428,6 +428,32 @@ The old `layout.compact` card switches (`hideAvatars`, `hideMetadata`,
 `fullTitles`) are migrated into the `cards` section once by
 `migrateSettings` in `core/settings.js`; a section that already exists is
 never overwritten.
+
+### Local watched history
+
+YouTube only marks a partially played video, so a fully watched one never gets
+a resume marker. With `cards.trackWatched` on, `core/watched.js` keeps a
+device-local map of finished video ids (`yp_watched_v1`, `{ at }` per id,
+`MAX_WATCHED` 5000, `TTL_MS` 180 days) behind one in-memory store, the same
+shape as `player/positions.js`. `player/engine.js` writes an entry on `ended`
+and once playback reaches `WATCHED_AT` (90%, checked on `timeupdate`), but only
+while tracking is on and never during an ad or on a live stream. The history is
+deliberately not part of the settings backup.
+
+`features/cards/watched-scan.js` is the feature's only scan pass: it maps each
+card's link to a video id (`videoIdFromHref`), sets `data-yp-watched` and
+`data-yp-watched-at` on matches, removes stale marks and, with
+`cards.lastWatched`, adds the `.yp-watched-date` chip inside the thumbnail. It
+visits at most 240 cards per pass and returns immediately when tracking is off
+and nothing is marked. The stylesheet's `WATCHED_SELECTOR` includes
+`[data-yp-watched]`, so the stored mark uses the same badge/dim/fade/grayscale/
+blur/collapse/hide path, and `interface/finders.js` counts a marked card as
+watched for the hide rules. Because the interface feature runs before cards,
+the scan emits `watched:marks` when a mark changed and the interface re-runs its
+finders; clearing the history from settings writes immediately and takes the
+same path. The settings row gets its store through `useWatchedStore`, injected
+by `cards/index.js`, so the settings tab can be imported without a userscript
+manager.
 
 ## Appearance feature
 

@@ -1,6 +1,9 @@
 import { SEL, VOLUME_KEY } from '../../core/constants.js';
 import { Codes, logError, logInfo } from '../../core/debug.js';
+import { emit } from '../../core/bus.js';
+import { getFeatureSettings } from '../../core/settings.js';
 import { getValue, setValue } from '../../core/storage.js';
+import { reachedWatched, watchedStore } from '../../core/watched.js';
 import { ensurePipButton, removePipButton } from './pip.js';
 import { applyFilterStyle } from './filter-style.js';
 import { applyCinema, resetCinema } from './cinema.js';
@@ -52,6 +55,8 @@ function freshState() {
     volumeApplied: false,
     // Video id theater was attempted for; a manual exit is never overridden.
     theaterTried: null,
+    // Video id already written to the watched history.
+    watchedMarked: null,
   };
 }
 
@@ -233,6 +238,7 @@ function applyCurrentVideo() {
 }
 
 function onTimeUpdate() {
+  maybeMarkWatched();
   if (!cfg?.enabled || !cfg.resume) return;
   const now = Date.now();
   if (now - lastSave < SAVE_EVERY_MS) return;
@@ -250,6 +256,40 @@ function onTimeUpdate() {
 
 function onEnded() {
   clearPosition(state.videoId);
+  markCurrentWatched();
+}
+
+/**
+ * Write the current video to the local watched history. The `ended` event
+ * calls this directly; `timeupdate` calls `maybeMarkWatched`, which applies the
+ * 90% rule. Ads reuse the <video> element and live streams have no duration, so
+ * both are filtered out before anything is stored.
+ */
+function markCurrentWatched() {
+  if (!cfg?.enabled || !state.videoId) return;
+  if (state.watchedMarked === state.videoId) return;
+  if (getFeatureSettings('cards')?.trackWatched !== true) return;
+  const player = playerEl();
+  if (isAdPlaying(player)) return;
+  try {
+    if (player?.getVideoData?.()?.isLive === true) return;
+  } catch {
+    return;
+  }
+  if (!watchedStore.mark(state.videoId)) return;
+  state.watchedMarked = state.videoId;
+  emit('watched:changed');
+  logInfo('player', 'video marked watched', { videoId: state.videoId });
+}
+
+function maybeMarkWatched() {
+  if (!cfg?.enabled || state.watchedMarked === state.videoId) return;
+  if (getFeatureSettings('cards')?.trackWatched !== true) return;
+  const video = boundVideo;
+  const player = playerEl();
+  if (!video || isAdPlaying(player)) return;
+  const duration = Number(player?.getDuration?.() ?? video.duration);
+  if (reachedWatched(video.currentTime, duration)) markCurrentWatched();
 }
 
 function onSeeked() {

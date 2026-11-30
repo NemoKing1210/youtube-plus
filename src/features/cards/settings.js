@@ -1,11 +1,13 @@
 import { field } from '../../core/schema.js';
 import { createCardPreview } from './settings-preview.js';
+import { createWatchedHistory } from './watched-controls.js';
 
 /**
  * Video card appearance: one feature owns every style that changes how a video
  * card looks — avatar, title wrapping, metadata, the hover preview and the
- * "watched" mark. It emits CSS only (cards/css.js), so it never needs a scan
- * pass: `:has()` follows YouTube's DOM as it changes.
+ * "watched" mark. Almost everything is CSS only (cards/css.js) and follows the
+ * page through `:has()`; the one exception is the opt-in local watched history
+ * (cards/watched-scan.js), which needs storage and therefore a bounded scan.
  *
  * The card options used to live in layout.compact; core/settings.js migrates
  * a stored blob or an imported backup into this section once.
@@ -40,6 +42,10 @@ export function cardsFields() {
     fullTitles: field.bool(false),
     hideMetadata: field.bool(false),
     hoverPreview: field.bool(false),
+    // Device-local watched history (see core/watched.js). Off by default: it
+    // needs a scan pass, and the mark already follows YouTube's resume marker.
+    trackWatched: field.bool(false),
+    lastWatched: field.bool(false),
     watched: field.record({
       style: field.enum(WATCHED_STYLES, 'off'),
       // Effect strength: darken/fade amount. The schema clamps it, and the CSS
@@ -58,6 +64,7 @@ export function cardsFields() {
 }
 
 const showCards = (section) => section.enabled === true;
+const showTracked = (section) => showCards(section) && section.trackWatched === true;
 const showStrength = (section) =>
   showCards(section) && (section.watched?.style === 'dim' || section.watched?.style === 'fade');
 const showBlur = (section) => showCards(section) && section.watched?.style === 'blur';
@@ -122,6 +129,25 @@ export function videoCardSection() {
         titleKey: 'cards.watched.title',
         descKey: 'cards.watched.desc',
         controls: [
+          control({
+            type: 'switch',
+            path: 'trackWatched',
+            labelKey: 'cards.watched.track',
+            hintKey: 'cards.watched.trackHint',
+            showIf: showCards,
+          }),
+          control({
+            type: 'switch',
+            path: 'lastWatched',
+            labelKey: 'cards.watched.lastWatched',
+            hintKey: 'cards.watched.lastWatchedHint',
+            showIf: showTracked,
+          }),
+          {
+            type: 'custom',
+            render: () => createWatchedHistory().node,
+            showIf: showTracked,
+          },
           control({
             type: 'select',
             path: 'watched.style',

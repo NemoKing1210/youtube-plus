@@ -868,4 +868,13 @@ export default {
   "player.cinemaAutoHint": "Dims when the video plays and restores the page when it pauses.",
   "player.fitToWindow": "Fill-window button",
   "player.fitToWindowHint": "Adds a button that stretches the player over the browser window; press it again to return.",
+  "cards.watched.track": "Remember finished videos",
+  "cards.watched.trackHint": "Keeps a list of fully watched videos on this device, so the watched mark and the hide rules also cover videos YouTube does not mark. Not part of the settings backup.",
+  "cards.watched.lastWatched": "Show when it was watched",
+  "cards.watched.lastWatchedHint": "Adds the stored date to the thumbnail.",
+  "cards.watched.history": "Watched history",
+  "cards.watched.historyCount": "{count} videos remembered",
+  "cards.watched.historyEmpty": "Nothing remembered yet",
+  "cards.watched.clear": "Clear history",
+  "cards.watched.cleared": "Watched history cleared",
 };

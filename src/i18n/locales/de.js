@@ -869,4 +869,13 @@ export default {
   "player.cinemaAutoHint": "Dämpft beim Abspielen und stellt die Seite beim Pausieren wieder her.",
   "player.fitToWindow": "Ganzes-Fenster-Schaltfläche",
   "player.fitToWindowHint": "Fügt eine Schaltfläche hinzu, die den Player über das Browserfenster streckt; erneut drücken zum Zurückkehren.",
+  "cards.watched.track": "Fertige Videos merken",
+  "cards.watched.trackHint": "Speichert auf diesem Gerät eine Liste vollständig gesehener Videos, damit die Gesehen-Markierung und die Ausblendregeln auch Videos abdecken, die YouTube nicht markiert. Nicht Teil der Einstellungssicherung.",
+  "cards.watched.lastWatched": "Anzeigen, wann es gesehen wurde",
+  "cards.watched.lastWatchedHint": "Setzt das gespeicherte Datum auf die Miniatur.",
+  "cards.watched.history": "Verlauf gesehener Videos",
+  "cards.watched.historyCount": "{count} Videos gemerkt",
+  "cards.watched.historyEmpty": "Noch nichts gemerkt",
+  "cards.watched.clear": "Verlauf löschen",
+  "cards.watched.cleared": "Verlauf gesehener Videos gelöscht",
 };

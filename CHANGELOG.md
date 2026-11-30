@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.34.0] - 2026-11-30
+
+### Added
+
+- **Local watched history**: YouTube never marks a video you watched to the
+  end, so the watched badge and the **Hide watched** rules used to miss it.
+  **Interface → Video card → Remember finished videos** now keeps a list of
+  finished videos on this device — written when a video ends or reaches 90% —
+  and feeds the same badge, dim, fade, grayscale, blur, collapse and hide
+  styles plus the hide rules. **Show when it was watched** puts the stored date
+  on the thumbnail, the group shows how many videos are remembered, and
+  **Clear history** removes them immediately. Entries expire after 180 days,
+  the list is capped at 5000 ids, the scan only runs while the option is on,
+  and the history stays on this device: it is not part of a settings backup.
+
 ## [0.33.0] - 2026-11-30
 
 ### Added

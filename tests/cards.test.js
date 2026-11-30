@@ -23,6 +23,8 @@ const base = () => ({
   fullTitles: false,
   hideMetadata: false,
   hoverPreview: false,
+  trackWatched: false,
+  lastWatched: false,
   watched: { style: 'off', strength: 55, blur: 8 },
 });
 
@@ -35,6 +37,8 @@ test('cards defaults and normalization', () => {
     fullTitles: false,
     hideMetadata: false,
     hoverPreview: false,
+    trackWatched: false,
+    lastWatched: false,
     watched: { style: 'off', strength: 55, blur: 8 },
   });
 
@@ -180,6 +184,45 @@ test('watched off adds no mark', () => {
   assert.doesNotMatch(sheet, /::after/);
 });
 
+test('the tracked-history mark reuses the watched styles', () => {
+  const sheet = css({ watched: { style: 'badge', strength: 55 } });
+  for (const root of CARD_ROOTS) {
+    assert.ok(sheet.includes(`${root}[data-yp-watched]`), root);
+  }
+  assert.match(css({ watched: { style: 'hide' } }), /\[data-yp-watched\][^{]*\{display:none!important\}/);
+});
+
+test('the last-watched chip is styled but never eats the click', () => {
+  const sheet = css({ lastWatched: true });
+  assert.match(sheet, /\.yp-watched-date\{/);
+  assert.match(sheet, /pointer-events:none/);
+  assert.match(sheet, /inset-block-end:8px/);
+  assert.doesNotMatch(css({ lastWatched: false }), /yp-watched-date/);
+  assert.doesNotMatch(css({ enabled: false, lastWatched: true }), /yp-watched-date/);
+});
+
+test('the tracked switches default to off and gate the date overlay', () => {
+  assert.equal(normalizeFields(cardsFields(), {}).trackWatched, false);
+  assert.equal(normalizeFields(cardsFields(), {}).lastWatched, false);
+  assert.equal(normalizeFields(cardsFields(), { trackWatched: 'yes' }).trackWatched, false);
+  const controls = flatten(videoCardSection().controls).filter((control) => control.path);
+  const track = controls.find((control) => control.path === 'trackWatched');
+  const last = controls.find((control) => control.path === 'lastWatched');
+  assert.equal(track.type, 'switch');
+  assert.equal(last.showIf({ enabled: true, trackWatched: true }), true);
+  assert.equal(last.showIf({ enabled: true, trackWatched: false }), false);
+  assert.equal(last.showIf({ enabled: false, trackWatched: true }), false);
+});
+
+test('the history row is a custom control in the watched group', () => {
+  const group = videoCardSection().controls.find((control) => control.type === 'group');
+  const history = group.controls.find((control) => control.type === 'custom' && !control.path);
+  assert.ok(history, 'the group needs the history row');
+  assert.equal(typeof history.render, 'function');
+  assert.equal(history.showIf({ enabled: true, trackWatched: true }), true);
+  assert.equal(history.showIf({ enabled: true, trackWatched: false }), false);
+});
+
 test('old layout card choices migrate into the cards section', () => {
   const migrated = migrateSettings({
     layout: { compact: { hideAvatars: true, fullTitles: true, hideMetadata: false } },
@@ -213,7 +256,7 @@ test('the Video card section exposes the miniature, switches and watched group',
   assert.ok(en[section.titleKey] && en[section.descKey]);
 
   const controls = flatten(section.controls).filter((control) => control.path);
-  for (const path of ['enabled', 'hideAvatar', 'fullTitles', 'hideMetadata', 'hoverPreview', 'watched.style', 'watched.strength', 'watched.blur']) {
+  for (const path of ['enabled', 'hideAvatar', 'fullTitles', 'hideMetadata', 'hoverPreview', 'trackWatched', 'lastWatched', 'watched.style', 'watched.strength', 'watched.blur']) {
     const control = controls.find((item) => item.path === path);
     assert.ok(control, path);
     assert.equal(control.featureId, 'cards', path);

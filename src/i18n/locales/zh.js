@@ -865,4 +865,13 @@ export default {
   "player.cinemaAutoHint": "播放时变暗，暂停时恢复页面。",
   "player.fitToWindow": "全窗口按钮",
   "player.fitToWindowHint": "添加一个把播放器铺满浏览器窗口的按钮；再按一次即可恢复。",
+  "cards.watched.track": "记住已看完的视频",
+  "cards.watched.trackHint": "在此设备上保存完整看完的视频列表，让“已观看”标记和隐藏规则也覆盖 YouTube 不标记的视频。不包含在设置备份中。",
+  "cards.watched.lastWatched": "显示观看时间",
+  "cards.watched.lastWatchedHint": "在缩略图上显示保存的日期。",
+  "cards.watched.history": "观看历史",
+  "cards.watched.historyCount": "已记住 {count} 个视频",
+  "cards.watched.historyEmpty": "尚无记录",
+  "cards.watched.clear": "清除历史",
+  "cards.watched.cleared": "观看历史已清除",
 };

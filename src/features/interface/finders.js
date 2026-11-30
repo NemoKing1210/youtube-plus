@@ -21,14 +21,17 @@ function hidden(node) {
 
 /**
  * Videos YouTube remembers a playback position for show a resume overlay on
- * their thumbnail.
+ * their thumbnail. The opt-in local history adds `data-yp-watched` to finished
+ * videos, which YouTube does not mark at all, so both count as watched.
  *
  * @param {ParentNode} root
  * @returns {Element[]}
  */
 export function findWatched(root) {
   return [...root.querySelectorAll(ITEM_SELECTOR)].filter(
-    (item) => !hidden(item) && item.querySelector(RESUME_SELECTOR),
+    (item) =>
+      !hidden(item) &&
+      (item.hasAttribute?.('data-yp-watched') === true || item.querySelector(RESUME_SELECTOR)),
   );
 }
 
