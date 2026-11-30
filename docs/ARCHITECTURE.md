@@ -29,7 +29,7 @@ src/
 │   ├── meta.js              # Supported locales, flags, aliases
 │   └── locales/             # en ru zh es pt de fr ja — flat 'namespace.key' maps
 ├── features/
-│   ├── general/             # UI language, guide row, hotkey, toasts
+│   ├── general/             # UI language, channel landing tab, guide row, hotkey, toasts
 │   ├── interface/           # rules.js, finders.js, custom.js, css.js, engine.js
 │   ├── layout/              # grid.js, engine.js, derived settings
 │   ├── cards/               # card CSS, preview/thumbnail helpers, watched styles, history scan, live miniature
@@ -92,6 +92,7 @@ section once with `field.*` builders (`core/schema.js`):
 | `field.enum(values, def)` | must be one of `values` (array or function) |
 | `field.int(def, {min,max})` | rounded and clamped |
 | `field.string(def, {maxLength})` | must be a string; trimmed and truncated |
+| `field.time(def)` | must be an `HH:MM` clock (a `H:MM` hour is accepted and zero-padded); anything else falls back to the default |
 | `field.list(item, {maxItems})` | must be an array; each item normalized, empty and duplicate items dropped, capped at `maxItems` |
 | `field.record(fields)` | nested object, recursively normalized |
 
@@ -103,6 +104,24 @@ state), and the defaults used by Reset. `saveSettings()` persists and emits
 
 Feature code reads its section with `getFeatureSettings(id)` and changes it
 with `updateFeatureSettings(id, patch)`.
+
+### Channel landing tab
+
+`features/general/channel.js` is pure: `CHANNEL_TABS`,
+`channelTabTarget(pathname, tab)` and `channelRedirect(locationLike, tab)`.
+Only a channel root — `/@handle`, `/channel/ID`, `/c/name` or `/user/name`,
+with an optional trailing slash and the legacy `/featured` suffix — is a
+candidate. Every tab path, `/channel/ID/live`, percent-encoded roots and
+non-channel surfaces are excluded, which is also what makes a redirect loop
+impossible: the target the matcher builds never matches the matcher again.
+The handle may contain dots; the query and hash are appended by
+`channelRedirect`.
+
+`general/index.js` runs the redirect from `init` (a direct URL, bookmark or
+external link — the case a click interceptor cannot cover) and from
+`navigate`, using `location.replace` so Back never bounces through the
+channel root. A module-level guard remembers the last attempted URL, so a
+manager that blocks `replace` cannot make the script retry on every event.
 
 ## Adding a feature
 

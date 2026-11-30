@@ -431,6 +431,13 @@ rejected, as are empty and duplicate entries.
 - The General tab opens with a live example of the settings entry, the
   `Ctrl+M` hint and a notification in the chosen corner. It also shows the
   drafted language, so you can see the interface language before saving.
+- **Channels → Landing tab** opens a channel link on the tab you choose —
+  Videos, Shorts, Playlists, Live, Community or About — instead of YouTube's
+  Home. Every channel root works (`/@handle`, `/channel/ID`, `/c/name`,
+  `/user/name`, including a trailing `/featured`), and the query and hash are
+  kept. The redirect uses `replace`, so Back does not bounce through it; tabs,
+  live pages, videos and search are untouched. **Default** keeps YouTube's
+  behavior.
 - The Appearance tab styles the panel itself: theme, accent, background, font
   and effects, previewed on a miniature as you edit.
 - The Translation tab sets the provider, the target language, manual or

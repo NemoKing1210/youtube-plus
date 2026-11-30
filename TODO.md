@@ -54,49 +54,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-### YP-T-081 — Open channels on the Videos tab by default
-
-- **Status:** Planned
-- **Priority:** P2
-- **Area:** general, i18n, docs
-- **Depends on:** —
-- **Created:** 2026-11-30
-- **Goal:** Channel links currently open on Home; let the user choose Videos
-  (or another tab) as the landing tab. Default stays unchanged (`default`).
-- **Plan:**
-  1. `src/features/general/channel.js` (pure): a matcher for channel roots
-     (`/@handle`, `/channel/ID`, `/c/name`, `/user/name`, with an optional
-     trailing slash and `/featured`), and `channelTabTarget(pathname, tab)`
-     returning the target path or `null` when the page is already a tab or is
-     not a channel root. Preserve the query and hash.
-  2. General field `channelTab` enum (`default`, `videos`, `shorts`,
-     `playlists`, `streams`, `community`, `about`), default `default`.
-  3. Apply on `init` and `navigate`: when the target is non-null, use
-     `location.replace(target + search + hash)` once. A full reload is
-     acceptable for a channel entry; do not patch YouTube's router.
-  4. Guards: never touch `/watch`, `/results`, `/feed`, `/playlist`,
-     `/shorts`, `/post`, `/channel/ID/live`, channel tab subpaths, handles with
-     dots or percent-encoding, or external links. No redirect loop: the target
-     is a tab path that the matcher excludes.
-  5. Locales, README General section, ARCHITECTURE, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] With Videos selected, all four channel-root forms land on `/videos`;
-        with `default`, nothing changes.
-  - [ ] Channel tabs, live pages, videos, search and every non-channel path
-        are untouched; no redirect loop.
-  - [ ] Query strings and hashes survive; the back button does not re-trigger
-        a redirect (replace, not push).
-  - [ ] The choice persists and survives a backup round-trip.
-  - [ ] Unit tests cover the matcher and target for every case above;
-        locales, docs and artifacts are updated; `npm test && npm run ci`
-        passes.
-- **Verification:** `npm test`; muted live pass over `/@handle`,
-  `/channel/ID`, `/c/name`, `/user/name`, `/@handle/featured`, a channel tab,
-  a channel live page and a video; navigate from a video to a channel.
-- **Notes:** Rejected: intercepting every channel link click (misses direct
-  URLs and external navigation) and patching the SPA router (forbidden by the
-  repository conventions).
-
 ## In progress
 
 Nothing in progress.
@@ -406,6 +363,52 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-081 — Open channels on the Videos tab by default
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** general, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Channel links currently open on Home; let the user choose Videos
+  (or another tab) as the landing tab. Default stays unchanged (`default`).
+- **Plan:**
+  1. `src/features/general/channel.js` (pure): a matcher for channel roots
+     (`/@handle`, `/channel/ID`, `/c/name`, `/user/name`, with an optional
+     trailing slash and `/featured`), and `channelTabTarget(pathname, tab)`
+     returning the target path or `null` when the page is already a tab or is
+     not a channel root. Preserve the query and hash.
+  2. General field `channelTab` enum (`default`, `videos`, `shorts`,
+     `playlists`, `streams`, `community`, `about`), default `default`.
+  3. Apply on `init` and `navigate`: when the target is non-null, use
+     `location.replace(target + search + hash)` once. A full reload is
+     acceptable for a channel entry; do not patch YouTube's router.
+  4. Guards: never touch `/watch`, `/results`, `/feed`, `/playlist`,
+     `/shorts`, `/post`, `/channel/ID/live`, channel tab subpaths, handles with
+     dots or percent-encoding, or external links. No redirect loop: the target
+     is a tab path that the matcher excludes.
+  5. Locales, README General section, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] With Videos selected, all four channel-root forms land on `/videos`;
+        with `default`, nothing changes.
+  - [x] Channel tabs, live pages, videos, search and every non-channel path
+        are untouched; no redirect loop.
+  - [x] Query strings and hashes survive; the back button does not re-trigger
+        a redirect (replace, not push).
+  - [x] The choice persists and survives a backup round-trip.
+  - [x] Unit tests cover the matcher and target for every case above;
+        locales, docs and artifacts are updated; `npm test && npm run ci`
+        passes.
+- **Verification:** `npm test`; muted live pass over `/@handle`,
+  `/channel/ID`, `/c/name`, `/user/name`, `/@handle/featured`, a channel tab,
+  a channel live page and a video; navigate from a video to a channel.
+- **Results:** Shipped General → Channels → Landing tab: any channel root (/@handle, /channel/ID, /c/name, /user/name, with optional trailing slash and /featured) opens on Videos, Shorts, Playlists, Live, Community or About; Default keeps YouTube's Home. New pure general/channel.js (CHANNEL_TABS, channelTabTarget, channelRedirect) with tab/live/percent-encoded/non-channel exclusions that make a loop impossible; general/index.js redirects from init and navigate with location.replace and a last-attempt guard. Query and hash are preserved. 11 new locale keys in 8 languages. Tests 493 pass (new tests/channel-tab.test.js covers every root form, featured, tabs, live, dots, encoding, unknown tab, query/hash and the no-loop property), harness QA covered the panel, all four roots, featured, tabs/live/watch/results staying put, query/hash, Back not returning to the root, and Default; npm run ci and verify:artifacts pass.
+- **Notes:** Rejected: intercepting every channel link click (misses direct
+  URLs and external navigation) and patching the SPA router (forbidden by the
+  repository conventions).
+
 
 ### YP-T-080 — Add night dimming, blue-light filter and a schedule
 

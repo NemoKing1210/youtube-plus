@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.38.0] - 2026-11-30
+
+### Added
+
+- **Channel landing tab**: **General → Channels** can open a channel link on
+  **Videos**, **Shorts**, **Playlists**, **Live**, **Community** or **About**
+  instead of YouTube's Home. It works for every channel root — `/@handle`,
+  `/channel/ID`, `/c/name`, `/user/name` and the legacy `/featured` — on
+  direct URLs and SPA navigation alike, keeps the query and hash, and uses
+  `replace` so Back does not bounce through the redirect. Channel tabs, live
+  pages, videos, search and percent-encoded roots are left alone, and
+  **Default** keeps the current behavior.
+
 ## [0.37.0] - 2026-11-30
 
 ### Added

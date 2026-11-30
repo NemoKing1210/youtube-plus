@@ -6,6 +6,7 @@ import {
   SUPPORTED_LOCALES,
   t,
 } from '../../i18n/index.js';
+import { CHANNEL_TABS } from './channel.js';
 import { createGeneralPreview } from './settings-preview.js';
 
 function languageOptions() {
@@ -15,6 +16,19 @@ function languageOptions() {
       value: code,
       label: `${LOCALE_FLAGS[code]} ${LOCALE_NATIVE_NAMES[code]}`,
     })),
+  ];
+}
+
+/** Literal keys keep `check:i18n` able to see every option. */
+function channelTabOptions() {
+  return [
+    { value: 'default', labelKey: 'general.channelTab.default' },
+    { value: 'videos', labelKey: 'general.channelTab.videos' },
+    { value: 'shorts', labelKey: 'general.channelTab.shorts' },
+    { value: 'playlists', labelKey: 'general.channelTab.playlists' },
+    { value: 'streams', labelKey: 'general.channelTab.streams' },
+    { value: 'community', labelKey: 'general.channelTab.community' },
+    { value: 'about', labelKey: 'general.channelTab.about' },
   ];
 }
 
@@ -43,6 +57,20 @@ export function generalTab() {
             hintKey: 'general.languageHint',
             sampleId: 'language',
             options: () => languageOptions(),
+          },
+        ],
+      },
+      {
+        titleKey: 'general.sectionChannels',
+        descKey: 'general.sectionChannelsDesc',
+        controls: [
+          {
+            type: 'select',
+            path: 'channelTab',
+            labelKey: 'general.channelTab',
+            hintKey: 'general.channelTabHint',
+            sampleId: 'channelTab',
+            options: channelTabOptions,
           },
         ],
       },

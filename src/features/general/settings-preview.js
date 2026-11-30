@@ -7,6 +7,7 @@ import {
 import { DEFAULT_TOAST_POSITION, SCRIPT_NAME, TOAST_POSITIONS } from '../../core/constants.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
+import { CHANNEL_TABS } from './channel.js';
 
 /**
  * A miniature YouTube page for the General settings: the guide entry with its
@@ -53,7 +54,11 @@ export function createGeneralPreview(ctx) {
   const languageLabel = el('span', 'yp-general-demo__panel-label');
   const languageValue = el('span', 'yp-general-demo__panel-value');
   languageRow.append(languageLabel, languageValue);
-  panel.append(panelHead, languageRow);
+  const channelRow = el('span', 'yp-general-demo__panel-row');
+  const channelLabel = el('span', 'yp-general-demo__panel-label');
+  const channelValue = el('span', 'yp-general-demo__panel-value');
+  channelRow.append(channelLabel, channelValue);
+  panel.append(panelHead, languageRow, channelRow);
 
   const toast = el('div', 'yp-general-demo__toast');
   const toastBody = el('span', 'yp-general-demo__toast-body');
@@ -88,6 +93,9 @@ export function createGeneralPreview(ctx) {
     panelTitle.textContent = tr('menu.settings');
     languageLabel.textContent = tr('general.language');
     languageValue.textContent = `${LOCALE_FLAGS[locale] ?? ''} ${LOCALE_NATIVE_NAMES[locale] ?? locale}`.trim();
+    channelLabel.textContent = tr('general.channelTab');
+    const landing = CHANNEL_TABS.includes(settings.channelTab) ? settings.channelTab : 'default';
+    channelValue.textContent = tr(`general.channelTab.${landing}`);
     toastText.textContent = tr('panel.saved');
     off.textContent = tr('general.previewOff');
 
@@ -108,6 +116,7 @@ export function createGeneralPreview(ctx) {
 
   const targets = {
     language: [panel],
+    channelTab: [channelRow],
     hotkey: [keys],
     hotkeyHint: [tip],
     toastsEnabled: [toast, off],
