@@ -15,6 +15,7 @@ import {
   FONT_MODES,
   THEMES,
 } from '../src/features/appearance/config.js';
+import { NIGHT_SCHEDULES } from '../src/features/appearance/night.js';
 import { interfaceTab } from '../src/features/interface/settings.js';
 import {
   RULES as COMMENT_FILTER_RULES,
@@ -106,6 +107,7 @@ async function dynamicKeys() {
   for (const mode of BACKGROUND_MODES) keys.add(`appearance.background.${mode}`);
   for (const font of FONT_MODES) keys.add(`appearance.font.${font}`);
   for (const preset of ACCENT_PRESETS) keys.add(`appearance.preset.${preset.id}`);
+  for (const schedule of NIGHT_SCHEDULES) keys.add(`appearance.nightSchedule.${schedule}`);
 
   const rulesPath = join(src, 'features', 'interface', 'rules.js');
   if (existsSync(rulesPath)) {

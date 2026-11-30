@@ -7,6 +7,7 @@ import {
   FONT_MODES,
   THEMES,
 } from './config.js';
+import { NIGHT_MAX, NIGHT_SCHEDULES } from './night.js';
 import { createAppearancePreview } from './settings-preview.js';
 
 /** Settings schema of the Appearance section. */
@@ -23,6 +24,13 @@ export function appearanceFields() {
     siteSkin: field.bool(false),
     glass: field.bool(false),
     reduceMotion: field.bool(false),
+    // Night mode is a display-level overlay: a black dim and a warm filter,
+    // optionally limited to a schedule.
+    dim: field.int(0, { min: 0, max: NIGHT_MAX }),
+    blueLight: field.int(0, { min: 0, max: NIGHT_MAX }),
+    nightSchedule: field.enum(NIGHT_SCHEDULES, 'off'),
+    nightFrom: field.time('22:00'),
+    nightTo: field.time('07:00'),
   };
 }
 
@@ -39,6 +47,9 @@ export function appearanceBadge(draft) {
     cfg.siteSkin,
     cfg.glass,
     cfg.reduceMotion,
+    cfg.dim > 0,
+    cfg.blueLight > 0,
+    cfg.nightSchedule !== 'off',
   ].filter(Boolean).length;
   return active ? String(active) : '';
 }
@@ -52,6 +63,14 @@ const whenEnabled = (section) => section.enabled === true;
 const whenCustomBackground = (section) => section.enabled && section.background === 'custom';
 const whenCustomFont = (section) => section.enabled && section.font === 'custom';
 const whenSiteSkin = (section) => section.enabled && section.siteSkin;
+const whenNightWindow = (section) => section.enabled && section.nightSchedule === 'fixed';
+
+/** Literal keys keep `check:i18n` able to see every option. */
+const scheduleOptions = () => [
+  { value: 'off', labelKey: 'appearance.nightSchedule.off' },
+  { value: 'system', labelKey: 'appearance.nightSchedule.system' },
+  { value: 'fixed', labelKey: 'appearance.nightSchedule.fixed' },
+];
 
 /** Appearance tab: preview, theme, colours, typography and effects. */
 export function appearanceTab() {
@@ -193,6 +212,66 @@ export function appearanceTab() {
             hintKey: 'appearance.reduceMotionHint',
             sampleId: 'reduceMotion',
             showIf: whenEnabled,
+          },
+        ],
+      },
+      {
+        titleKey: 'appearance.sectionNight',
+        descKey: 'appearance.sectionNightDesc',
+        controls: [
+          {
+            type: 'range',
+            path: 'dim',
+            labelKey: 'appearance.dim',
+            hintKey: 'appearance.dimHint',
+            sampleId: 'dim',
+            min: 0,
+            max: NIGHT_MAX,
+            step: 5,
+            suffix: '%',
+            showIf: whenEnabled,
+          },
+          {
+            type: 'range',
+            path: 'blueLight',
+            labelKey: 'appearance.blueLight',
+            hintKey: 'appearance.blueLightHint',
+            sampleId: 'blueLight',
+            min: 0,
+            max: NIGHT_MAX,
+            step: 5,
+            suffix: '%',
+            showIf: whenEnabled,
+          },
+          {
+            type: 'select',
+            path: 'nightSchedule',
+            labelKey: 'appearance.nightSchedule',
+            hintKey: 'appearance.nightScheduleHint',
+            sampleId: 'nightSchedule',
+            options: scheduleOptions,
+            showIf: whenEnabled,
+          },
+          {
+            type: 'time',
+            path: 'nightFrom',
+            labelKey: 'appearance.nightFrom',
+            hintKey: 'appearance.nightFromHint',
+            sampleId: 'nightFrom',
+            showIf: whenNightWindow,
+          },
+          {
+            type: 'time',
+            path: 'nightTo',
+            labelKey: 'appearance.nightTo',
+            hintKey: 'appearance.nightToHint',
+            sampleId: 'nightTo',
+            showIf: whenNightWindow,
+          },
+          {
+            type: 'hint',
+            textKey: 'appearance.nightWindowHint',
+            showIf: whenNightWindow,
           },
         ],
       },

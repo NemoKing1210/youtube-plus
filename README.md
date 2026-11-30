@@ -146,6 +146,12 @@ It has its own switch and opens with a live miniature of a settings panel:
 - **Effects**: **Glass** blurs the panel, toasts and dialogs behind a
   translucent surface; **Reduce motion** removes the script's animations and
   smooth scrolling.
+- **Night**: dim the whole page (0–80 %) and add a warm **blue-light filter**
+  (0–80 %). Both are click-through overlays, so the masthead, player and panel
+  keep working; apply them always, **when the page is dark**, or **on a
+  schedule** between two times (a window such as 22:00 to 07:00 runs across
+  midnight). The overlay is re-checked every minute and when you return to the
+  tab, and the switch turns it off entirely.
 - **YouTube skin** (experimental): repaints YouTube's own surfaces, text,
   icons and call-to-action colours to match the chosen theme, accent and
   background, and tints its guide, dropdown menus, buttons and inputs with the

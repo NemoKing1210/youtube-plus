@@ -16,6 +16,7 @@ import {
   resolveFont,
 } from './config.js';
 import { basePalette, derivePalette } from './palette.js';
+import { nightActive, nightLayers } from './night.js';
 
 const THEME_VARS = [
   ['surface', '--yd-surface'],
@@ -82,6 +83,13 @@ export function createAppearancePreview(ctx) {
 
   body.append(card, video);
   frame.append(bar, body);
+  // The night overlay sits above the miniature and below nothing: it is the
+  // same two-layer multiply stack the page gets, scaled down.
+  const night = el('span', 'yp-appearance-demo__night');
+  const nightDim = el('span', 'yp-appearance-demo__night-layer is-dim');
+  const nightBlue = el('span', 'yp-appearance-demo__night-layer is-blue');
+  night.append(nightDim, nightBlue);
+  frame.append(night);
   const off = el('span', 'yp-appearance-demo__off');
   frame.append(off);
   board.append(frame);
@@ -91,6 +99,12 @@ export function createAppearancePreview(ctx) {
   function currentTheme(cfg) {
     if (cfg.theme === 'light' || cfg.theme === 'dark') return cfg.theme;
     return document.documentElement?.getAttribute(THEME_ATTR) === 'light' ? 'light' : 'dark';
+  }
+
+  function applyLayer(node, layer) {
+    node.hidden = !layer;
+    node.style.backgroundColor = layer ? layer.color : '';
+    node.style.opacity = layer ? String(layer.opacity) : '';
   }
 
   function render(cfg) {
@@ -126,6 +140,27 @@ export function createAppearancePreview(ctx) {
     board.classList.toggle('is-skin', cfg.siteSkin === true);
     off.hidden = enabled;
 
+    // Night mode: the same rule the page uses — no schedule means always,
+    // system means dark, fixed follows the two times.
+    const schedule = cfg.nightSchedule === 'system' || cfg.nightSchedule === 'fixed'
+      ? cfg.nightSchedule
+      : 'off';
+    const active =
+      enabled &&
+      (schedule === 'off' ||
+        nightActive({
+          schedule,
+          from: cfg.nightFrom,
+          to: cfg.nightTo,
+          now: new Date(),
+          systemDark: theme === 'dark',
+        }));
+    const layers = nightLayers(cfg);
+    const nightOn = active && Boolean(layers.dim || layers.blueLight);
+    board.classList.toggle('is-night', nightOn);
+    applyLayer(nightDim, layers.dim);
+    applyLayer(nightBlue, layers.blueLight);
+
     cardTitle.textContent = t('appearance.previewTitle');
     button.textContent = t('appearance.previewButton');
     off.textContent = t('appearance.previewOff');
@@ -145,6 +180,11 @@ export function createAppearancePreview(ctx) {
     siteFont: [frame],
     glass: [card],
     reduceMotion: [progress],
+    dim: [nightDim, night],
+    blueLight: [nightBlue, night],
+    nightSchedule: [night],
+    nightFrom: [night],
+    nightTo: [night],
   };
 
   function sample(id) {

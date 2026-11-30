@@ -33,7 +33,7 @@ src/
 │   ├── interface/           # rules.js, finders.js, custom.js, css.js, engine.js
 │   ├── layout/              # grid.js, engine.js, derived settings
 │   ├── cards/               # card CSS, preview/thumbnail helpers, watched styles, history scan, live miniature
-│   ├── appearance/          # color palette, generated sheet, theme/accent/font settings
+│   ├── appearance/          # color palette, generated sheet, theme/accent/font settings, night overlay
 │   ├── dislikes/            # votes, session cache and rating presentation
 │   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, actions, buttons-spec, extra-buttons, screenshot, filters, filter-style, theater, cinema, fit, keymap
 │   ├── shorts/              # active reel, advance timer and settings
@@ -532,7 +532,28 @@ once and every returned disconnect removes only its own listener.
 
 `settings-preview.js` draws the miniature: it derives the palette and writes
 the same roles as `--yd-*` variables, so the preview and the real panel cannot
-drift apart. `sampleId` links each control to a part of the board.
+drift apart. `sampleId` links each control to a part of the board; the night
+layers are mirrored there with the same `mix-blend-mode: multiply` stack.
+
+### Night overlay
+
+`appearance/night.js` is pure: `NIGHT_SCHEDULES`, `parseTime`, `nightActive`
+(a `fixed` window may cross midnight and treats equal or invalid bounds as
+off) and `nightLayers` (0–80 %; the dim is black, the blue-light layer a warm
+amber capped at half the strength). `appearance/night-mode.js` turns them into
+two fixed, `pointer-events: none` layers in `#yp-night-overlay`, with the
+static rules in their own `#yp-night-style` sheet so the theme sheet stays
+untouched.
+
+The overlay is used instead of `filter: brightness()` on `<html>`: a filter
+makes the root a containing block for fixed descendants, which would break the
+masthead and the player. Fullscreen renders its element in the top layer,
+above a normal fixed node, so the overlay is moved inside the fullscreen
+element while it is active (never into a `<video>`, which cannot host
+children). A scheduled window is re-evaluated on a one-minute timer and on
+`visibilitychange`; `applyNight` starts and stops both, and `clearNight`
+removes the overlay, the sheet, the timer and the listeners. Night mode is
+gated by `appearance.enabled`, like the rest of the section.
 
 ## Player feature
 

@@ -9,6 +9,7 @@
  */
 
 import { normalizeHex } from '../utils/color.js';
+import { normalizeClock } from '../utils/format.js';
 
 export const field = {
   /** @param {boolean} [def] */
@@ -41,6 +42,13 @@ export const field = {
    * @param {string} [def]
    */
   color: (def = '#000000') => ({ type: 'color', default: normalizeHex(def, '#000000') }),
+
+  /**
+   * A 24-hour clock value stored as `HH:MM` (a `H:MM` hour is accepted and
+   * canonicalized). Anything else falls back to the default.
+   * @param {string} [def]
+   */
+  time: (def = '00:00') => ({ type: 'time', default: normalizeClock(def, '00:00') }),
 
   list: (item, { maxItems = 50 } = {}) => ({
     type: 'list',
@@ -90,6 +98,8 @@ export function normalizeField(spec, raw) {
     }
     case 'color':
       return normalizeHex(raw, spec.default);
+    case 'time':
+      return typeof raw === 'string' ? normalizeClock(raw, spec.default) : spec.default;
     case 'list': {
       if (!Array.isArray(raw)) return [];
       const out = [];

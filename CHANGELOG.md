@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.37.0] - 2026-11-30
+
+### Added
+
+- **Night mode**: Appearance gains a **Night** section that dims the whole
+  page (0–80 %) and adds a warm **blue-light filter** (0–80 %), applied
+  always, **when the page is dark**, or **on a schedule** between two times —
+  including a window that runs across midnight. Both are click-through
+  overlays rather than a filter on the page root, so the masthead, player and
+  settings panel keep their positioning; a scheduled window is re-checked
+  every minute and when the tab becomes visible, and turning the switch off
+  removes the overlay, the timer and the generated sheet. The settings
+  miniature shows the same two layers, and `field.time` adds a native
+  `HH:MM` control whose invalid or cleared values fall back to a valid clock.
+
 ## [0.36.0] - 2026-11-30
 
 ### Added

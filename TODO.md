@@ -54,55 +54,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
-### YP-T-080 — Add night dimming, blue-light filter and a schedule
-
-- **Status:** Planned
-- **Priority:** P2
-- **Area:** appearance, settings, i18n, docs
-- **Depends on:** —
-- **Created:** 2026-11-30
-- **Goal:** Dim the page, warm its colours and switch both on a schedule.
-  Today Appearance themes only our own UI and the optional YouTube skin; this
-  adds a display-level night mode that works with either theme.
-- **Plan:**
-  1. `src/features/appearance/night.js` (pure): `NIGHT_SCHEDULES = ['off',
-     'system', 'fixed']` (sunset/sunrise needs geolocation — rejected),
-     `nightActive({ schedule, from, to, now, systemDark })` with midnight
-     wrap, and `nightLayers({ dim, blueLight })` returning the overlay
-     colours/opacities.
-  2. Apply through a fixed, `pointer-events: none` overlay (or two stacked
-     overlays) with `mix-blend-mode: multiply`, not `filter` on `<html>`: a
-     filter creates a containing block for fixed descendants and breaks the
-     masthead and player layering. Verify fullscreen (the top-layer video sits
-     above a normal overlay) and decide whether to dim the player separately.
-  3. Fields: `appearance.dim` (0–80, default 0), `appearance.blueLight`
-     (0–80, default 0), `appearance.nightSchedule`, `appearance.nightFrom`
-     and `appearance.nightTo` (`HH:MM`, validated with a fallback). Add a
-     **Night** section to the Appearance tab and extend the miniature.
-  4. Timer: recompute every minute while a schedule is active and on
-     `visibilitychange`; clear the timer and overlays on disable, theme change
-     and teardown. No network and no geolocation.
-  5. Locales, README Appearance section, ARCHITECTURE (attribute/style id),
-     CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] Fixed schedules (including a window across midnight) activate and
-        deactivate at the boundaries, verified with fake time.
-  - [ ] 0% dim/blue light is a no-op; disabling removes the overlay and the
-        timer.
-  - [ ] The masthead, player, settings panel and dropdowns keep their fixed
-        positioning in light, dark and fullscreen.
-  - [ ] Invalid times fall back safely and never throw.
-  - [ ] Unit tests cover schedule windows and layer values; locales, docs and
-        artifacts are updated; `npm test && npm run ci` passes.
-- **Verification:** `npm test`; muted live pass with a one-minute fixed window,
-  light/dark themes, fullscreen, PiP and the settings panel open; check CPU
-  while idle.
-- **Notes:** Rejected: geolocation sunset/sunrise (permission and privacy),
-  `filter: brightness()` on `<html>` (fixed-position breakage) and `invert()`
-  colour hacks (they invert images and video). Coordinate with YP-T-063's
-  existing `#yp-appearance-style` ownership: emit a separate sheet so the
-  theme sheet stays untouched.
-
 ### YP-T-081 — Open channels on the Videos tab by default
 
 - **Status:** Planned
@@ -455,6 +406,58 @@ _None._
 - YP-T-016 — Live chat capture, search and badges. Superseded by YP-T-034.
 
 ## Done
+
+### YP-T-080 — Add night dimming, blue-light filter and a schedule
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** appearance, settings, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-11-30
+- **Completed:** 2026-11-30
+- **Goal:** Dim the page, warm its colours and switch both on a schedule.
+  Today Appearance themes only our own UI and the optional YouTube skin; this
+  adds a display-level night mode that works with either theme.
+- **Plan:**
+  1. `src/features/appearance/night.js` (pure): `NIGHT_SCHEDULES = ['off',
+     'system', 'fixed']` (sunset/sunrise needs geolocation — rejected),
+     `nightActive({ schedule, from, to, now, systemDark })` with midnight
+     wrap, and `nightLayers({ dim, blueLight })` returning the overlay
+     colours/opacities.
+  2. Apply through a fixed, `pointer-events: none` overlay (or two stacked
+     overlays) with `mix-blend-mode: multiply`, not `filter` on `<html>`: a
+     filter creates a containing block for fixed descendants and breaks the
+     masthead and player layering. Verify fullscreen (the top-layer video sits
+     above a normal overlay) and decide whether to dim the player separately.
+  3. Fields: `appearance.dim` (0–80, default 0), `appearance.blueLight`
+     (0–80, default 0), `appearance.nightSchedule`, `appearance.nightFrom`
+     and `appearance.nightTo` (`HH:MM`, validated with a fallback). Add a
+     **Night** section to the Appearance tab and extend the miniature.
+  4. Timer: recompute every minute while a schedule is active and on
+     `visibilitychange`; clear the timer and overlays on disable, theme change
+     and teardown. No network and no geolocation.
+  5. Locales, README Appearance section, ARCHITECTURE (attribute/style id),
+     CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] Fixed schedules (including a window across midnight) activate and
+        deactivate at the boundaries, verified with fake time.
+  - [x] 0% dim/blue light is a no-op; disabling removes the overlay and the
+        timer.
+  - [x] The masthead, player, settings panel and dropdowns keep their fixed
+        positioning in light, dark and fullscreen.
+  - [x] Invalid times fall back safely and never throw.
+  - [x] Unit tests cover schedule windows and layer values; locales, docs and
+        artifacts are updated; `npm test && npm run ci` passes.
+- **Verification:** `npm test`; muted live pass with a one-minute fixed window,
+  light/dark themes, fullscreen, PiP and the settings panel open; check CPU
+  while idle.
+- **Results:** Shipped Appearance → Night: 0–80 % page dim and blue-light filter as two click-through multiply layers in #yp-night-overlay (own #yp-night-style sheet), applied always, on a system (dark page) schedule, or on a fixed HH:MM window that may cross midnight. New pure appearance/night.js (parseTime, nightActive, nightLayers) and appearance/night-mode.js (overlay, one-minute timer, visibilitychange, fullscreen reparenting, teardown); new field.time + native time control; the settings miniature mirrors both layers. 16 new locale keys in 8 languages, check-i18n registers the schedule options. Tests 483 pass (new tests/appearance-night.test.js covers windows, wraparound, invalid times, layer values, fields and the tab), harness QA covered live preview, layers, schedule activation/deactivation with a fake clock, invalid stored time fallback, and full removal on disable; npm run ci and verify:artifacts pass.
+- **Notes:** Rejected: geolocation sunset/sunrise (permission and privacy),
+  `filter: brightness()` on `<html>` (fixed-position breakage) and `invert()`
+  colour hacks (they invert images and video). Coordinate with YP-T-063's
+  existing `#yp-appearance-style` ownership: emit a separate sheet so the
+  theme sheet stays untouched.
+
 
 ### YP-T-079 — Add preview and thumbnail chrome controls
 

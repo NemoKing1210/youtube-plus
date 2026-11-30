@@ -1143,6 +1143,13 @@ html.yp-settings-resizing * {
   min-height: 40px;
 }
 
+/* `<input type="time">` from the time control; native pickers do the work. */
+.yp-time {
+  width: 100%;
+  min-height: 40px;
+  color-scheme: light dark;
+}
+
 /* Shortcut recorder: a button that displays one chord. */
 .yp-row--shortcut {
   gap: 12px;
@@ -4512,6 +4519,30 @@ textarea.yp-cf-input {
 }
 
 .yp-appearance-demo__off[hidden] {
+  display: none;
+}
+
+/* The night overlay mirrors the page's two multiply layers. */
+.yp-appearance-demo__night {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.yp-appearance-demo.is-night .yp-appearance-demo__night {
+  display: block;
+}
+
+.yp-appearance-demo__night-layer {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+}
+
+.yp-appearance-demo__night-layer[hidden] {
   display: none;
 }
 

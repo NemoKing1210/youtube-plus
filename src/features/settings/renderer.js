@@ -2,6 +2,7 @@ import { getPath, setPath } from '../../core/schema.js';
 import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
+import { normalizeClock } from '../../utils/format.js';
 import {
   createButton,
   createButtonRow,
@@ -342,6 +343,26 @@ export function renderTab(tab, ctx) {
         });
         bindings.push(() => {
           if (control !== document.activeElement) control.value = String(get(spec) ?? '');
+        });
+        return row;
+      }
+      case 'time': {
+        const { row, control } = createTextInput({
+          label: label(spec.labelKey),
+          hint: label(spec.hintKey),
+          value: get(spec),
+          type: 'time',
+          // A cleared or malformed native value reverts to the current draft
+          // value instead of writing an empty clock into the draft.
+          onChange: (value) => {
+            const next = normalizeClock(value, get(spec) || '00:00');
+            control.value = next;
+            set(spec, next);
+          },
+        });
+        control.classList.add('yp-time');
+        bindings.push(() => {
+          control.value = String(get(spec) ?? '');
         });
         return row;
       }
