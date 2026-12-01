@@ -61,3 +61,16 @@ test('translated READMEs keep the install URL and the shared English docs', () =
     }
   }
 });
+
+test('every README shows the same badges and the current version', () => {
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const badges = ['actions/workflows/ci.yml/badge.svg', 'Install-userscript', 'License-MIT', 'version-'];
+  for (const locale of SUPPORTED_LOCALES) {
+    const text = read(locale);
+    for (const badge of badges) {
+      assert.ok(text.includes(badge), `${readmePath(locale)} misses the ${badge} badge`);
+    }
+    assert.ok(text.includes(`version-${version}-`), `${readmePath(locale)} version badge is not ${version}`);
+    assert.ok(text.includes(`\`${version}\``), `${readmePath(locale)} status line is not ${version}`);
+  }
+});

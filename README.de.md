@@ -2,33 +2,68 @@
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português](README.pt.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
 
+[![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
+[![Userscript installieren](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+[![Lizenz: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
+[![Version](https://img.shields.io/badge/version-0.43.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+
 Ein Userscript für [YouTube](https://www.youtube.com), das die Oberfläche von
 Ballast befreit und einige Player-Verbesserungen hinzufügt — konfiguriert in
 einem Einstellungsfenster, das rechts andockt und jede Änderung sofort auf der
 Seite zeigt.
 
-> Nicht mit YouTube oder Google verbunden.
+> **Status:** `0.43.1`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
+> Seitenminiatur pro Gruppe, Raster und Videokarten, Darstellung, die YouTube
+> selbst neu einfärbt, Player-Werkzeuge und Tastenkürzel, automatisches
+> Shorts-Scrollen, Dislike-Schätzungen, ein Kommentarfenster mit Spamfilter und
+> Übersetzung sowie acht Oberflächensprachen.
 
-## Installation
+> Die `@updateURL` / `@downloadURL` des Skripts zeigen auf GitHub `main` — die
+> Raw-Installations-URL unten ist immer der neueste Build.
 
-1. Installiere einen Userscript-Manager — [Tampermonkey](https://www.tampermonkey.net/),
-   [Violentmonkey](https://violentmonkey.github.io/) oder [ScriptCat](https://scriptcat.org/).
-2. Installiere über die Raw-URL (das Skript aktualisiert sich selbst aus `main`):
+## Schnellinstallation
+
+1. Installiere einen Userscript-Manager ([Tampermonkey](https://www.tampermonkey.net/),
+   [Violentmonkey](https://violentmonkey.github.io/) oder
+   [ScriptCat](https://scriptcat.org/) empfohlen).
+2. Installiere über GitHub (Raw-URL unten).
+
+**Installations-URL (GitHub — neueste):**
 
 ```
 https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js
 ```
+
+[![Installieren](https://img.shields.io/badge/Install-GitHub_raw-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+
+### Installation über URL (Dashboard)
 
 | Manager | Weg |
 |---------|-----|
 | Tampermonkey | Dashboard → **Dienstprogramme** → **Von URL installieren** |
 | Violentmonkey | Dashboard → **+** → **Von URL installieren** |
 | ScriptCat | **Von URL installieren** mit der Raw-URL |
-| Manuell | Öffne `youtube-plus.user.js`, kopiere den Inhalt, erstelle ein neues Skript und füge ihn ein |
+
+### Manuelle Installation
+
+1. Öffne das gebaute [`youtube-plus.user.js`](https://github.com/NemoKing1210/youtube-plus/blob/main/youtube-plus.user.js) in diesem Repository (oder führe nach dem Klonen `npm run build` aus).
+2. Kopiere den gesamten Dateiinhalt.
+3. Erstelle in deinem Userscript-Manager ein neues Skript und füge den Code ein.
+4. Speichere und aktiviere das Skript.
 
 Öffne die Einstellungen über das **YouTube Plus**-Zahnrad in der Kopfzeile, über
 die **YouTube Plus**-Zeile im linken YouTube-Menü, über den Menübefehl des
 Userscript-Managers oder mit `Ctrl+M`.
+
+## Updates
+
+Unterstützte Userscript-Manager aktualisieren das Skript über seine
+`@updateURL` / `@downloadURL`-Metadaten automatisch aus der Raw-Datei auf GitHub
+— es muss nichts neu installiert werden. Jede Version und ihr Datum stehen in
+[CHANGELOG.md](CHANGELOG.md), und der Tab **Updates** in den Einstellungen listet
+die Höhepunkte jeder Version.
+
+Release-Schritte für Maintainer: siehe [AGENTS.md § Releases](AGENTS.md#releases).
 
 ## Screenshots
 
@@ -478,7 +513,11 @@ mit `{`, `}`, `;`, `@`, einem Zeilenumbruch, einem Backslash oder einem
 CSS-Kommentartrennzeichen (`/*`, `*/`) werden abgelehnt, ebenso leere und
 doppelte Einträge.
 
-### Einstellungen
+## Einstellungen
+
+Vom Userscript-Manager (GM-Speicher) unter `yp_settings_v1`
+gespeichert; jede Option unten lebt im Feature-Schema, ein alter
+Einstellungs-Blob wird beim Laden migriert und normalisiert.
 
 - Öffne die Einstellungen über das Zahnrad in der Kopfzeile, über die
   **YouTube Plus**-Zeile im erweiterten Menü, über das Menü des
@@ -566,4 +605,6 @@ Melde Sicherheitslücken privat — siehe [SECURITY.md](SECURITY.md). Eröffne k
 
 ## Lizenz
 
-[MIT](LICENSE)
+[MIT](LICENSE).
+
+Ein unabhängiges Projekt, nicht mit YouTube oder Google verbunden.

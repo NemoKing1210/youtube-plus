@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.43.1] - 2026-12-01
+
+### Changed
+
+- Every README, English and translated alike, now opens like the sibling
+  project's: status badges (CI, install, licence, version) under the language
+  switcher, a short **Status** block and an update note, a **Quick install**
+  section with dashboard and manual steps and a one-click install button, an
+  **Updates** section, and Settings promoted to a top-level section that names
+  the `yp_settings_v1` storage key. The licence headings end with the
+  no-affiliation note, and `tests/readme-localization.test.js` now also checks
+  the badges and the version line in every language.
+
 ## [0.43.0] - 2026-12-01
 
 ### Added

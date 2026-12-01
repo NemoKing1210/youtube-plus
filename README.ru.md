@@ -2,33 +2,68 @@
 
 [English](README.md) · **Русский** · [中文](README.zh.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
+[![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
+[![Установить юзерскрипт](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+[![Лицензия: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
+[![Версия](https://img.shields.io/badge/version-0.43.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+
 Юзерскрипт для [YouTube](https://www.youtube.com), который убирает лишнее из
 интерфейса и добавляет несколько улучшений плеера — всё настраивается из панели
 настроек, которая закрепляется справа и показывает каждое изменение на странице
 сразу по мере правки.
 
-> Не связан с YouTube или Google.
+> **Статус:** `0.43.1`. Чистка интерфейса с живым предпросмотром и миниатюрой
+> страницы для каждой группы, настройки сетки и карточек видео, «Оформление»,
+> которое перекрашивает сам YouTube, инструменты и горячие клавиши плеера,
+> автопрокрутка Shorts, оценки дизлайков, панель комментариев с фильтром спама и
+> переводом и восемь языков интерфейса.
 
-## Установка
+> `@updateURL` / `@downloadURL` скрипта указывают на ветку `main` в GitHub —
+> ссылка для установки ниже всегда ведёт на самую свежую сборку.
 
-1. Установите менеджер юзерскриптов — [Tampermonkey](https://www.tampermonkey.net/),
-   [Violentmonkey](https://violentmonkey.github.io/) или [ScriptCat](https://scriptcat.org/).
-2. Установите скрипт по прямой ссылке (скрипт обновляется сам из ветки `main`):
+## Быстрая установка
+
+1. Установите менеджер юзерскриптов ([Tampermonkey](https://www.tampermonkey.net/),
+   [Violentmonkey](https://violentmonkey.github.io/) или
+   [ScriptCat](https://scriptcat.org/) рекомендуются).
+2. Установите скрипт с GitHub (прямая ссылка ниже).
+
+**Ссылка для установки (GitHub — самая новая версия):**
 
 ```
 https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js
 ```
+
+[![Установить](https://img.shields.io/badge/Install-GitHub_raw-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+
+### Установка по URL (панель управления)
 
 | Менеджер | Путь |
 |----------|------|
 | Tampermonkey | Панель управления → **Утилиты** → **Установить из URL** |
 | Violentmonkey | Панель управления → **+** → **Установить из URL** |
 | ScriptCat | **Установить из URL** с прямой ссылкой |
-| Вручную | Откройте `youtube-plus.user.js`, скопируйте, создайте новый скрипт и вставьте |
+
+### Ручная установка
+
+1. Откройте собранный [`youtube-plus.user.js`](https://github.com/NemoKing1210/youtube-plus/blob/main/youtube-plus.user.js) в этом репозитории (или выполните `npm run build` после клонирования).
+2. Скопируйте всё содержимое файла.
+3. В менеджере юзерскриптов создайте новый скрипт и вставьте код.
+4. Сохраните и включите скрипт.
 
 Открыть настройки можно шестерёнкой **YouTube Plus** в шапке сайта, строкой
 **YouTube Plus** в левом меню YouTube, командой меню менеджера юзерскриптов или
 сочетанием `Ctrl+M`.
+
+## Обновления
+
+Поддерживаемые менеджеры юзерскриптов обновляют скрипт автоматически из файла
+GitHub через метаданные `@updateURL` / `@downloadURL` — переустанавливать ничего
+не нужно. Каждый релиз и его дата записаны в
+[CHANGELOG.md](CHANGELOG.md), а вкладка **Обновления** в настройках показывает
+главные новинки каждого релиза.
+
+Шаги выпуска для сопровождающих: см. [AGENTS.md § Releases](AGENTS.md#releases).
 
 ## Скриншоты
 
@@ -443,7 +478,11 @@ YouTube кнопка стоит в правом верхнем углу комм
 косую черту или разделитель CSS-комментария (`/*`, `*/`), отклоняются, как и
 пустые и повторяющиеся записи.
 
-### Настройки
+## Настройки
+
+Хранятся менеджером юзерскриптов (GM-хранилище) под ключом `yp_settings_v1`;
+каждый параметр ниже живёт в схеме функции, поэтому старый снимок настроек
+мигрируется и нормализуется при загрузке.
 
 - Откройте настройки шестерёнкой в шапке, строкой **YouTube Plus** в развёрнутом
   меню, командой меню менеджера юзерскриптов или сочетанием `Ctrl+M`.
@@ -527,4 +566,6 @@ npm run ci           # проверка i18n + сборка + проверка �
 
 ## Лицензия
 
-[MIT](LICENSE)
+[MIT](LICENSE).
+
+Независимый проект, не связанный с YouTube или Google.

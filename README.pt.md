@@ -2,33 +2,68 @@
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md) · **Português** · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
+[![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
+[![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+[![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
+[![Versão](https://img.shields.io/badge/version-0.43.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+
 Um userscript para o [YouTube](https://www.youtube.com) que remove a desordem da
 interface e adiciona algumas melhorias ao player — configurado num painel de
 configurações que se encaixa à direita e mostra cada alteração na página enquanto
 você a faz.
 
-> Sem vínculo com o YouTube ou o Google.
+> **Status:** `0.43.1`. Limpeza da interface com pré-visualização ao vivo e uma
+> miniatura da página por grupo, controles de grade e de cartões de vídeo,
+> Aparência que repinta o próprio YouTube, ferramentas e atalhos do player,
+> rolagem automática dos Shorts, estimativas de não gostei, um painel de
+> comentários com filtro de spam e tradução, e oito idiomas de interface.
 
-## Instalação
+> O `@updateURL` / `@downloadURL` do script apontam para o `main` do GitHub — a
+> URL bruta de instalação abaixo é sempre a compilação mais recente.
 
-1. Instale um gerenciador de userscripts — [Tampermonkey](https://www.tampermonkey.net/),
-   [Violentmonkey](https://violentmonkey.github.io/) ou [ScriptCat](https://scriptcat.org/).
-2. Instale pela URL bruta (o script se atualiza sozinho a partir de `main`):
+## Instalação rápida
+
+1. Instale um gerenciador de userscripts ([Tampermonkey](https://www.tampermonkey.net/),
+   [Violentmonkey](https://violentmonkey.github.io/) ou
+   [ScriptCat](https://scriptcat.org/) recomendados).
+2. Instale pelo GitHub (URL bruta abaixo).
+
+**URL de instalação (GitHub — a mais recente):**
 
 ```
 https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js
 ```
+
+[![Instalar](https://img.shields.io/badge/Install-GitHub_raw-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+
+### Instalar a partir de URL (painel)
 
 | Gerenciador | Caminho |
 |-------------|---------|
 | Tampermonkey | Painel → **Utilitários** → **Instalar a partir de URL** |
 | Violentmonkey | Painel → **+** → **Instalar a partir de URL** |
 | ScriptCat | **Instalar a partir de URL** com a URL bruta |
-| Manual | Abra `youtube-plus.user.js`, copie, crie um novo script e cole |
+
+### Instalação manual
+
+1. Abra o [`youtube-plus.user.js`](https://github.com/NemoKing1210/youtube-plus/blob/main/youtube-plus.user.js) compilado neste repositório (ou execute `npm run build` após clonar).
+2. Copie todo o conteúdo do arquivo.
+3. No seu gerenciador de userscripts, crie um novo script e cole o código.
+4. Salve e ative o script.
 
 Abra as configurações pela engrenagem **YouTube Plus** no cabeçalho, pela linha
 **YouTube Plus** no menu lateral do YouTube, pelo comando de menu do gerenciador
 ou com `Ctrl+M`.
+
+## Atualizações
+
+Os gerenciadores de userscripts compatíveis atualizam o script automaticamente a
+partir do arquivo bruto do GitHub por meio dos metadados `@updateURL` /
+`@downloadURL` — não há nada a reinstalar. Cada versão e sua data ficam registradas
+no [CHANGELOG.md](CHANGELOG.md), e a aba **Atualizações** das configurações lista
+os destaques de cada versão.
+
+Passos de release para mantenedores: veja [AGENTS.md § Releases](AGENTS.md#releases).
 
 ## Capturas de tela
 
@@ -461,7 +496,11 @@ limitada a 300 caracteres e 50 entradas; seletores contendo `{`, `}`, `;`, `@`, 
 quebra de linha, uma barra invertida ou um delimitador de comentário CSS (`/*`,
 `*/`) são rejeitados, assim como entradas vazias e duplicadas.
 
-### Configurações
+## Configurações
+
+Guardadas pelo gerenciador de userscripts (armazenamento GM) sob `yp_settings_v1`;
+cada opção abaixo vive no esquema do recurso, então um blob de configurações
+antigo é migrado e normalizado ao carregar.
 
 - Abra as configurações pela engrenagem no cabeçalho, pela linha **YouTube Plus**
   na barra lateral expandida, pelo menu do gerenciador de userscripts, ou com
@@ -543,4 +582,6 @@ abra uma issue pública para um problema de segurança.
 
 ## Licença
 
-[MIT](LICENSE)
+[MIT](LICENSE).
+
+Um projeto independente, sem vínculo com o YouTube ou o Google.

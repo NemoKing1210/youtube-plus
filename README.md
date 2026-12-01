@@ -2,33 +2,68 @@
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
+[![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
+[![Install userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
+[![Version](https://img.shields.io/badge/version-0.43.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+
 A userscript for [YouTube](https://www.youtube.com) that removes clutter from
 the interface and adds a few player improvements — configured from a settings
 panel that docks on the right and shows every change on the page as you make
 it.
 
-> Not affiliated with YouTube or Google.
+> **Status:** `0.43.1`. Interface clean-up with live preview and a page
+> miniature per group, layout and video-card controls, Appearance that repaints
+> YouTube itself, player tools and shortcuts, Shorts auto-scroll, dislike
+> estimates, a Comments panel with a spam filter and translation, and eight
+> interface languages.
 
-## Install
+> The script's `@updateURL` / `@downloadURL` point at GitHub `main` — the raw
+> install URL below is always the newest build.
 
-1. Install a userscript manager — [Tampermonkey](https://www.tampermonkey.net/),
-   [Violentmonkey](https://violentmonkey.github.io/) or [ScriptCat](https://scriptcat.org/).
-2. Install from the raw URL (the script updates itself from `main`):
+## Quick install
+
+1. Install a userscript manager ([Tampermonkey](https://www.tampermonkey.net/),
+   [Violentmonkey](https://violentmonkey.github.io/) or
+   [ScriptCat](https://scriptcat.org/) recommended).
+2. Install from GitHub (raw URL below).
+
+**Install URL (GitHub — newest):**
 
 ```
 https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js
 ```
+
+[![Install](https://img.shields.io/badge/Install-GitHub_raw-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+
+### Install from URL (dashboard)
 
 | Manager | Path |
 |---------|------|
 | Tampermonkey | Dashboard → **Utilities** → **Install from URL** |
 | Violentmonkey | Dashboard → **+** → **Install from URL** |
 | ScriptCat | **Install from URL** with the raw URL |
-| Manual | Open `youtube-plus.user.js`, copy it, create a new script and paste |
+
+### Manual install
+
+1. Open the built [`youtube-plus.user.js`](https://github.com/NemoKing1210/youtube-plus/blob/main/youtube-plus.user.js) in this repository (or run `npm run build` after cloning).
+2. Copy the entire file contents.
+3. In your userscript manager, create a new script and paste the code.
+4. Save and enable the script.
 
 Open the settings from the **YouTube Plus** gear in the masthead, from the
 **YouTube Plus** row in YouTube's left guide, from the userscript manager's
 menu command, or with `Ctrl+M`.
+
+## Updates
+
+Supported userscript managers update the script automatically from the raw
+GitHub file through its `@updateURL` / `@downloadURL` metadata — there is
+nothing to reinstall. Every release and its date is recorded in
+[CHANGELOG.md](CHANGELOG.md), and the **Updates** tab in the settings lists the
+highlights of each release.
+
+Release steps for maintainers: see [AGENTS.md § Releases](AGENTS.md#releases).
 
 ## Screenshots
 
@@ -426,7 +461,11 @@ limited to 300 characters and 50 entries; selectors containing `{`, `}`, `;`,
 `@`, a newline, a backslash or a CSS comment delimiter (`/*`, `*/`) are
 rejected, as are empty and duplicate entries.
 
-### Settings
+## Settings
+
+Stored by the userscript manager (GM storage) under `yp_settings_v1`; every
+option below lives in the feature schema, so an old settings blob is migrated
+and normalized on load.
 
 - Open settings from the gear in the masthead, from the **YouTube Plus** row
   in the expanded sidebar, from the userscript manager's menu, or with
@@ -506,4 +545,6 @@ a public issue for a security problem.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE).
+
+An independent project, not affiliated with YouTube or Google.

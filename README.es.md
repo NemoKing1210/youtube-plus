@@ -2,33 +2,69 @@
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español** · [Português](README.pt.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
+[![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
+[![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+[![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
+[![Versión](https://img.shields.io/badge/version-0.43.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+
 Un userscript para [YouTube](https://www.youtube.com) que quita el desorden de la
 interfaz y añade algunas mejoras al reproductor — configurado desde un panel de
 ajustes que se acopla a la derecha y muestra cada cambio en la página mientras lo
 haces.
 
-> Sin relación con YouTube ni con Google.
+> **Estado:** `0.43.1`. Limpieza de la interfaz con vista previa en vivo y una
+> miniatura de la página por grupo, controles de cuadrícula y de tarjetas de
+> vídeo, Apariencia que repinta el propio YouTube, herramientas y atajos del
+> reproductor, desplazamiento automático de Shorts, estimaciones de «no me gusta»,
+> un panel de comentarios con filtro de spam y traducción, y ocho idiomas de
+> interfaz.
 
-## Instalación
+> El `@updateURL` / `@downloadURL` del script apuntan a GitHub `main` — la URL
+> de instalación sin procesar de abajo es siempre la compilación más reciente.
 
-1. Instala un gestor de userscripts — [Tampermonkey](https://www.tampermonkey.net/),
-   [Violentmonkey](https://violentmonkey.github.io/) o [ScriptCat](https://scriptcat.org/).
-2. Instálalo desde la URL sin procesar (el script se actualiza solo desde `main`):
+## Instalación rápida
+
+1. Instala un gestor de userscripts ([Tampermonkey](https://www.tampermonkey.net/),
+   [Violentmonkey](https://violentmonkey.github.io/) o
+   [ScriptCat](https://scriptcat.org/) recomendados).
+2. Instálalo desde GitHub (URL sin procesar abajo).
+
+**URL de instalación (GitHub — la más reciente):**
 
 ```
 https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js
 ```
+
+[![Instalar](https://img.shields.io/badge/Install-GitHub_raw-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+
+### Instalar desde URL (panel)
 
 | Gestor | Ruta |
 |--------|------|
 | Tampermonkey | Panel → **Utilidades** → **Instalar desde URL** |
 | Violentmonkey | Panel → **+** → **Instalar desde URL** |
 | ScriptCat | **Instalar desde URL** con la URL sin procesar |
-| Manual | Abre `youtube-plus.user.js`, cópialo, crea un script nuevo y pégalo |
+
+### Instalación manual
+
+1. Abre el [`youtube-plus.user.js`](https://github.com/NemoKing1210/youtube-plus/blob/main/youtube-plus.user.js) compilado en este repositorio (o ejecuta `npm run build` tras clonarlo).
+2. Copia todo el contenido del archivo.
+3. En tu gestor de userscripts, crea un script nuevo y pega el código.
+4. Guarda y activa el script.
 
 Abre los ajustes desde el engranaje **YouTube Plus** de la cabecera, desde la fila
 **YouTube Plus** del menú lateral de YouTube, desde el comando de menú del gestor
 o con `Ctrl+M`.
+
+## Actualizaciones
+
+Los gestores de userscripts compatibles actualizan el script automáticamente
+desde el archivo sin procesar de GitHub mediante sus metadatos `@updateURL` /
+`@downloadURL` — no hay que reinstalar nada. Cada versión y su fecha se registran
+en [CHANGELOG.md](CHANGELOG.md), y la pestaña **Actualizaciones** de los ajustes
+enumera los aspectos destacados de cada versión.
+
+Pasos de publicación para mantenedores: consulta [AGENTS.md § Releases](AGENTS.md#releases).
 
 ## Capturas
 
@@ -476,7 +512,11 @@ la entrada se limita a 300 caracteres y 50 entradas; los selectores que contiene
 comentario CSS (`/*`, `*/`) se rechazan, igual que las entradas vacías y
 duplicadas.
 
-### Ajustes
+## Ajustes
+
+Guardados por el gestor de userscripts (almacenamiento GM) bajo `yp_settings_v1`;
+cada opción de abajo vive en el esquema de la función, así que un blob de ajustes
+antiguo se migra y normaliza al cargar.
 
 - Abre los ajustes desde el engranaje de la cabecera, desde la fila **YouTube
   Plus** del menú expandido, desde el menú del gestor de userscripts, o con
@@ -562,4 +602,6 @@ seguridad.
 
 ## Licencia
 
-[MIT](LICENSE)
+[MIT](LICENSE).
+
+Un proyecto independiente, sin relación con YouTube ni con Google.

@@ -2,28 +2,54 @@
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **日本語**
 
+[![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
+[![ユーザースクリプトをインストール](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+[![ライセンス: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
+[![バージョン](https://img.shields.io/badge/version-0.43.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+
 [YouTube](https://www.youtube.com) のインターフェースから不要な要素を取り除き、プレーヤーにいくつかの改善を加えるユーザースクリプトです。設定パネルは右側にドッキングし、変更するたびにページ上でその結果を即座に確認できます。
 
-> YouTube および Google とは無関係です。
+> **状態:** `0.43.1`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、そして 8 つのインターフェース言語。
 
-## インストール
+> スクリプトの `@updateURL` / `@downloadURL` は GitHub の `main` を指しています — 下の生のインストール URL は常に最新のビルドです。
 
-1. ユーザースクリプトマネージャーを導入します — [Tampermonkey](https://www.tampermonkey.net/)、
-   [Violentmonkey](https://violentmonkey.github.io/)、または [ScriptCat](https://scriptcat.org/)。
-2. 生の URL からインストールします（スクリプトは `main` から自動更新されます）:
+## クイックインストール
+
+1. ユーザースクリプトマネージャーを導入します（[Tampermonkey](https://www.tampermonkey.net/)、
+   [Violentmonkey](https://violentmonkey.github.io/)、
+   [ScriptCat](https://scriptcat.org/) を推奨）。
+2. GitHub からインストールします（生の URL は下記）。
+
+**インストール URL（GitHub — 最新）:**
 
 ```
 https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js
 ```
+
+[![インストール](https://img.shields.io/badge/Install-GitHub_raw-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+
+### URL からインストール（ダッシュボード）
 
 | マネージャー | 場所 |
 |--------------|------|
 | Tampermonkey | ダッシュボード → **ユーティリティ** → **URL からインストール** |
 | Violentmonkey | ダッシュボード → **+** → **URL からインストール** |
 | ScriptCat | 生の URL で **URL からインストール** |
-| 手動 | `youtube-plus.user.js` を開いてコピーし、新しいスクリプトを作成して貼り付けます |
+
+### 手動インストール
+
+1. このリポジトリのビルド済み [`youtube-plus.user.js`](https://github.com/NemoKing1210/youtube-plus/blob/main/youtube-plus.user.js) を開きます（またはクローン後に `npm run build` を実行します）。
+2. ファイルの内容をすべてコピーします。
+3. ユーザースクリプトマネージャーで新しいスクリプトを作成し、コードを貼り付けます。
+4. 保存してスクリプトを有効にします。
 
 設定はヘッダーの **YouTube Plus** 歯車、YouTube の左メニューの **YouTube Plus** 行、ユーザースクリプトマネージャーのメニューコマンド、または `Ctrl+M` で開けます。
+
+## 更新
+
+対応するユーザースクリプトマネージャーは、`@updateURL` / `@downloadURL` メタデータを通じて GitHub の生ファイルからスクリプトを自動更新します — 再インストールの必要はありません。各バージョンとその日付は [CHANGELOG.md](CHANGELOG.md) に記録され、設定の**更新**タブに各バージョンのハイライトが並びます。
+
+メンテナー向けのリリース手順: [AGENTS.md § Releases](AGENTS.md#releases) を参照してください。
 
 ## スクリーンショット
 
@@ -179,7 +205,11 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 
 インターフェースタブで独自の CSS セレクターを追加して、追加の要素を隠せます。各エントリは生成されたスタイルシートで `selector { display: none !important }` になります。貼り付けたセレクターがこのルールから抜け出さないよう、入力は 300 文字・50 件に制限されています。`{`、`}`、`;`、`@`、改行、バックスラッシュ、CSS コメントの区切り（`/*`、`*/`）を含むセレクターは拒否され、空や重複したエントリも同様です。
 
-### 設定
+## 設定
+
+ユーザースクリプトマネージャー（GM ストレージ）の `yp_settings_v1` に保存されます。
+以下の各オプションは機能のスキーマにあり、古い設定データは読み込み時に
+移行・正規化されます。
 
 - 設定はヘッダーの歯車、展開したサイドバーの **YouTube Plus** 行、ユーザースクリプトマネージャーのメニュー、または `Ctrl+M` で開けます。歯車、メニュー行、ショートカットはパネルを切り替えます。
 - パネルは右側にドッキングし、ページを覆うのではなく横に押しやるため、変更する間にすべての変化が見えます。ページはスクロールし続け、引き続き使用できます。パネルはモーダルではありません。
@@ -221,4 +251,6 @@ npm run ci           # i18n チェック + ビルド + 成果物検証
 
 ## ライセンス
 
-[MIT](LICENSE)
+[MIT](LICENSE).
+
+YouTube および Google とは無関係の独立したプロジェクトです。

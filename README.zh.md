@@ -2,28 +2,53 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
+[![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
+[![安装用户脚本](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+[![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
+[![版本](https://img.shields.io/badge/version-0.43.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+
 一款面向 [YouTube](https://www.youtube.com) 的用户脚本：清理界面上多余的元素，并为播放器增加一些改进——所有设置都在一个停靠在右侧的设置面板里完成，修改时页面上会立即显示效果。
 
-> 与 YouTube 或 Google 无关。
+> **状态：** `0.43.1`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板，以及八种界面语言。
 
-## 安装
+> 脚本的 `@updateURL` / `@downloadURL` 指向 GitHub 的 `main` 分支——下方的原始安装链接始终是最新构建。
 
-1. 安装用户脚本管理器——[Tampermonkey](https://www.tampermonkey.net/)、
-   [Violentmonkey](https://violentmonkey.github.io/) 或 [ScriptCat](https://scriptcat.org/)。
-2. 通过原始链接安装（脚本会从 `main` 分支自动更新）：
+## 快速安装
+
+1. 安装用户脚本管理器（推荐 [Tampermonkey](https://www.tampermonkey.net/)、
+   [Violentmonkey](https://violentmonkey.github.io/) 或 [ScriptCat](https://scriptcat.org/)）。
+2. 从 GitHub 安装（原始链接如下）。
+
+**安装链接（GitHub — 最新）：**
 
 ```
 https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js
 ```
+
+[![安装](https://img.shields.io/badge/Install-GitHub_raw-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
+
+### 从 URL 安装（管理面板）
 
 | 管理器 | 路径 |
 |--------|------|
 | Tampermonkey | 管理面板 → **实用工具** → **从 URL 安装** |
 | Violentmonkey | 管理面板 → **+** → **从 URL 安装** |
 | ScriptCat | 用原始链接 **从 URL 安装** |
-| 手动 | 打开 `youtube-plus.user.js`，复制内容，新建脚本并粘贴 |
+
+### 手动安装
+
+1. 打开本仓库中构建好的 [`youtube-plus.user.js`](https://github.com/NemoKing1210/youtube-plus/blob/main/youtube-plus.user.js)（或克隆后运行 `npm run build`）。
+2. 复制整个文件的内容。
+3. 在用户脚本管理器中新建脚本并粘贴代码。
+4. 保存并启用脚本。
 
 可以从页眉的 **YouTube Plus** 齿轮、YouTube 左侧导航中的 **YouTube Plus** 行、用户脚本管理器的菜单命令，或按 `Ctrl+M` 打开设置。
+
+## 更新
+
+受支持的用户脚本管理器会通过 `@updateURL` / `@downloadURL` 元数据从 GitHub 原始文件自动更新脚本——无需重新安装。每个版本及其日期都记录在 [CHANGELOG.md](CHANGELOG.md) 中，设置里的**更新**标签会列出每个版本的亮点。
+
+维护者的发布步骤：见 [AGENTS.md § Releases](AGENTS.md#releases)。
 
 ## 截图
 
@@ -181,7 +206,9 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 
 在「界面」标签中添加你自己的 CSS 选择器以隐藏额外元素。每个条目在生成的样式表中变成 `selector { display: none !important }`。为防止粘贴的选择器脱离该规则，输入限制为 300 个字符和 50 个条目；包含 `{`、`}`、`;`、`@`、换行、反斜杠或 CSS 注释分隔符（`/*`、`*/`）的选择器会被拒绝，空和重复的条目也会被拒绝。
 
-### 设置
+## 设置
+
+由用户脚本管理器（GM 存储）保存在 `yp_settings_v1` 下；下面的每个选项都位于功能 schema 中，因此旧的设置数据会在加载时迁移并规范化。
 
 - 从页眉的齿轮、展开的侧栏中的 **YouTube Plus** 行、用户脚本管理器的菜单，或按 `Ctrl+M` 打开设置。齿轮、导航行和快捷键都可以切换面板。
 - 面板停靠在右侧并将页面推开而不是覆盖它，因此每个更改在修改时都可见。页面保持滚动并保持可用；面板不是模态的。
@@ -223,4 +250,6 @@ npm run ci           # i18n 检查 + 构建 + 制品验证
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](LICENSE).
+
+独立项目，与 YouTube 或 Google 无关。
