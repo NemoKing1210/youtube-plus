@@ -31,18 +31,41 @@ test('versions compare numerically, part by part', () => {
   assert.equal(compareVersions('0.1.0', '0.1.1'), -1);
 });
 
-test('the release list is newest first and the newest released version skips upcoming', () => {
+test('the release list is newest first and every entry is dated', () => {
   for (let i = 1; i < RELEASES.length; i += 1) {
     assert.equal(compareVersions(RELEASES[i - 1].version, RELEASES[i].version), 1);
   }
-  assert.equal(RELEASES[0].upcoming, true);
-  assert.equal(newestVersion(), '0.2.0');
+  for (const release of RELEASES) {
+    assert.equal(release.upcoming, undefined, release.version);
+    assert.match(release.date, /^\d{4}-\d{2}-\d{2}$/, release.version);
+    assert.ok(release.items.length, release.version);
+  }
+  assert.equal(newestVersion(), RELEASES[0].version);
+  assert.equal(newestVersion(), '0.41.0');
+});
+
+test('upcoming releases are skipped by the newest-version helpers', () => {
+  const releases = [
+    { version: '0.3.0', upcoming: true, items: ['a'] },
+    { version: '0.2.0', date: '2026-01-02', items: ['b'] },
+    { version: '0.1.0', date: '2026-01-01', items: ['c'] },
+  ];
+  assert.equal(newestVersion(releases), '0.2.0');
+  assert.deepEqual(
+    unseenReleases('', releases).map((release) => release.version),
+    ['0.2.0', '0.1.0'],
+  );
+  assert.deepEqual(unseenReleases('0.2.0', releases), []);
 });
 
 test('unseen releases stop at the version the user has read', () => {
-  assert.deepEqual(unseenReleases('').map((release) => release.version), ['0.2.0', '0.1.0']);
-  assert.deepEqual(unseenReleases('0.1.0').map((release) => release.version), ['0.2.0']);
-  assert.deepEqual(unseenReleases('0.2.0'), []);
+  const released = RELEASES.map((release) => release.version);
+  assert.deepEqual(unseenReleases('').map((release) => release.version), released);
+  assert.deepEqual(
+    unseenReleases(released[1]).map((release) => release.version),
+    [released[0]],
+  );
+  assert.deepEqual(unseenReleases(released[0]), []);
   assert.deepEqual(unseenReleases('9.0.0'), []);
 });
 
@@ -57,7 +80,7 @@ test('the tab identifies itself, has an icon and a renderer', () => {
 test('the rail badge shows until the newest released version has been seen', () => {
   gm.__reset();
   assert.equal(updatesTab.navBadge(), locales.en['updates.new']);
-  gm.GM_setValue(UPDATES_SEEN_KEY, '0.2.0');
+  gm.GM_setValue(UPDATES_SEEN_KEY, newestVersion());
   assert.equal(updatesTab.navBadge(), '');
   gm.GM_setValue(UPDATES_SEEN_KEY, '0.1.0');
   assert.equal(updatesTab.navBadge(), locales.en['updates.new']);

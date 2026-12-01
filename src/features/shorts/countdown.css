@@ -1,7 +1,7 @@
 @property --yp-shorts-countdown-angle {
   syntax: '<angle>';
   inherits: false;
-  initial-value: 1turn;
+  initial-value: 0turn;
 }
 
 :where(:is(#shorts-player, #movie_player, ytd-reel-video-renderer, ytd-reel-video-renderer-cow):has(> .yp-shorts-countdown)) {
@@ -28,7 +28,7 @@
 }
 
 .yp-shorts-countdown::before {
-  --yp-shorts-countdown-progress: var(--yp-shorts-countdown-angle, 1turn);
+  --yp-shorts-countdown-progress: var(--yp-shorts-countdown-angle, 0turn);
   content: '';
   position: absolute;
   inset: 6px;
@@ -52,7 +52,8 @@
 }
 
 @keyframes yp-shorts-countdown {
-  to { --yp-shorts-countdown-angle: 0turn; }
+  from { --yp-shorts-countdown-angle: 0turn; }
+  to { --yp-shorts-countdown-angle: 1turn; }
 }
 
 @media (prefers-reduced-motion: reduce) {

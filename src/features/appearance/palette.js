@@ -322,6 +322,20 @@ export function buildAppearanceCss(palette, options = {}) {
     blocks.push(
       `html[data-yp-skin] :is(ytd-app, ytd-app #content, ytd-app #page-manager, ytd-app #columns, ytd-masthead, #masthead-container) {\n  ${decl('background-color', palette.bg)}\n  ${decl('color', palette.fg)}\n}`,
     );
+    // Shorts paints its watch-while navigation rail from an internal custom
+    // property that holds a literal colour, so the token overrides never reach
+    // it and the rail stays white beside the canvas. With our look on, drop the
+    // wash entirely: the rail then reads as part of the page, like the guide.
+    blocks.push(
+      `html[data-yp-skin] :is(ytd-shorts[is-watch-while-mode] .navigation-container, .ytd-shorts[is-watch-while-mode] .navigation-container) {\n  ${decl('background-color', 'transparent')}\n}`,
+    );
+    // Shorts draws its cinematic ambience (the blurred canvas beside the
+    // player) as canvas children of #shorts-cinematic-container, which only
+    // exists in the dark layout and holds pictures, not controls. With our look
+    // on, the page canvas is the ambience, so the layer is hidden.
+    blocks.push(
+      `html[data-yp-skin] :is(ytd-shorts #shorts-cinematic-container, .ytd-shorts #shorts-cinematic-container) {\n  ${decl('display', 'none')}\n}`,
+    );
     // The guide and the popup layer: accent-washed navigation and dropdowns.
     blocks.push(
       `html[data-yp-skin] :is(#guide-content, ytd-guide-renderer, ytd-mini-guide-renderer, ytd-mini-guide-entry-renderer) {\n  ${decl('background-color', palette.accentTint)}\n  ${decl('color', palette.fg)}\n}`,

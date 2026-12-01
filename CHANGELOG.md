@@ -4,6 +4,65 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.41.0] - 2026-12-01
+
+### Added
+
+- The Backup tab is now a guided page: a summary of what a download contains
+  (sections, options changed from the defaults, size), dated file names,
+  drag-and-drop or a file picker, and a live validity check that keeps the
+  Apply button disabled until the pasted or dropped JSON parses as a backup.
+  Nothing is written until Apply, a chosen file is shown by name, and the page
+  warns when the panel holds unsaved changes that a download would not include.
+- A guarded "Reset all settings" card restores every default; the button arms
+  on the first click and resets on the second.
+
+### Fixed
+
+- While the Shorts replay countdown is up, a click on the Short itself now
+  replays it like the countdown button. YouTube covers the paused video with
+  its cued-thumbnail overlay and stops the press at the document, so the press
+  is caught on the window in the capture phase; the player's control bars keep
+  their own clicks, and a Short paused without the countdown keeps the native
+  pause.
+- The replay countdown draws its ring from empty to full, matching the time
+  left, instead of starting full and draining.
+
+## [0.40.0] - 2026-12-01
+
+### Added
+
+- The About tab introduces the script: a hero with the version, author and
+  repository links, a tour of the six feature areas with their own icons and
+  descriptions, a details card (version, author, licence, the eight interface
+  languages and the changelog), a privacy card with its three guarantees, and
+  the non-affiliation note. Every string is translated into the eight locales,
+  the panel shortcut is shown in the hero, and the layout stacks cleanly in a
+  narrow dock.
+
+## [0.39.3] - 2026-12-01
+
+### Changed
+
+- The Updates tab is current again: every feature release through 0.39 is
+  listed with its date, including the Comments-panel refinements, translation,
+  the watched-video styles, configurable shortcuts, screenshots, picture
+  filters, viewing modes, the local watched history, extra player buttons,
+  thumbnail chrome, night mode, the channel landing tab and the Cache tab. The
+  earlier 0.17–0.20 entries no longer claim to be upcoming, and all new
+  highlights are translated into the eight locales.
+
+### Fixed
+
+- The Shorts watch-while navigation rail no longer draws its own background
+  when the site skin is on. YouTube fills that rail from an internal custom
+  property with a literal colour, which the token overrides never reached, so a
+  white strip sat beside the page; the rail is now transparent and the canvas
+  shows through.
+- The Shorts cinematic ambience layer is hidden while the site skin is on. It
+  is a blurred canvas behind the player that ignores the page's tokens and
+  reintroduces the video's colours around an otherwise tinted canvas.
+
 ## [0.39.2] - 2026-12-01
 
 ### Fixed

@@ -197,6 +197,18 @@ test('the font and the optional YouTube skin reach the generated sheet', () => {
   assert.match(skinCss, /ytd-app/);
   // The guide, the visible menu cards and the search pill follow the accent.
   assert.match(skinCss, /ytd-guide-renderer/);
+  // Shorts paints the watch-while rail from a literal internal property, so
+  // the sheet has to drop it and let the page canvas show through.
+  assert.match(
+    skinCss,
+    /html\[data-yp-skin\] :is\(ytd-shorts\[is-watch-while-mode\] \.navigation-container, \.ytd-shorts\[is-watch-while-mode\] \.navigation-container\) \{\n\s+background-color: transparent !important;\n\}/,
+  );
+  // The Shorts cinematic ambience is a canvas layer behind the player; the
+  // tinted page canvas replaces it.
+  assert.match(
+    skinCss,
+    /html\[data-yp-skin\] :is\(ytd-shorts #shorts-cinematic-container, \.ytd-shorts #shorts-cinematic-container\) \{\n\s+display: none !important;\n\}/,
+  );
   assert.match(skinCss, /ytd-menu-popup-renderer/);
   assert.match(skinCss, /tp-yt-paper-listbox\.dropdown-content/);
   assert.doesNotMatch(skinCss, /:is\(tp-yt-iron-dropdown/);

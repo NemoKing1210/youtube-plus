@@ -7,22 +7,128 @@
  *
  * Newest first. Each item is an i18n key, so the page is translated with the
  * rest of the UI. `upcoming: true` marks work that is in the script but has
- * not been released yet: the tab shows a chip instead of a date.
+ * not been released yet: the tab shows a chip instead of a date. Feature
+ * releases get a card; patch releases stay in CHANGELOG.md.
  */
 export const RELEASES = [
   {
+    version: '0.41.0',
+    date: '2026-12-01',
+    items: ['updates.v0410.backup'],
+  },
+  {
+    version: '0.40.0',
+    date: '2026-12-01',
+    items: ['updates.v0400.about'],
+  },
+  {
+    version: '0.39.0',
+    date: '2026-12-01',
+    items: ['updates.v0390.cache'],
+  },
+  {
+    version: '0.38.0',
+    date: '2026-11-30',
+    items: ['updates.v0380.channelTab'],
+  },
+  {
+    version: '0.37.0',
+    date: '2026-11-30',
+    items: ['updates.v0370.night'],
+  },
+  {
+    version: '0.36.0',
+    date: '2026-11-30',
+    items: ['updates.v0360.chrome'],
+  },
+  {
+    version: '0.35.0',
+    date: '2026-11-30',
+    items: ['updates.v0350.buttons'],
+  },
+  {
+    version: '0.34.0',
+    date: '2026-11-30',
+    items: ['updates.v0340.watched'],
+  },
+  {
+    version: '0.33.0',
+    date: '2026-11-30',
+    items: ['updates.v0330.viewing'],
+  },
+  {
+    version: '0.32.0',
+    date: '2026-11-30',
+    items: ['updates.v0320.filters'],
+  },
+  {
+    version: '0.31.0',
+    date: '2026-11-30',
+    items: ['updates.v0310.screenshot'],
+  },
+  {
+    version: '0.30.0',
+    date: '2026-11-30',
+    items: ['updates.v0300.shortcuts'],
+  },
+  {
+    version: '0.29.0',
+    date: '2026-11-30',
+    items: ['updates.v0290.blur'],
+  },
+  {
+    version: '0.28.0',
+    date: '2026-11-30',
+    items: ['updates.v0280.collapse'],
+  },
+  {
+    version: '0.27.0',
+    date: '2026-11-29',
+    items: ['updates.v0270.likes'],
+  },
+  {
+    version: '0.26.0',
+    date: '2026-11-29',
+    items: ['updates.v0260.translation'],
+  },
+  {
+    version: '0.25.0',
+    date: '2026-11-29',
+    items: ['updates.v0250.fullscreen'],
+  },
+  {
+    version: '0.24.0',
+    date: '2026-11-29',
+    items: ['updates.v0240.markers'],
+  },
+  {
+    version: '0.23.0',
+    date: '2026-11-29',
+    items: ['updates.v0230.placeholders'],
+  },
+  {
+    version: '0.22.0',
+    date: '2026-11-29',
+    items: ['updates.v0220.cards'],
+  },
+  {
+    version: '0.21.0',
+    date: '2026-11-29',
+    items: ['updates.v0210.switches'],
+  },
+  {
     version: '0.20.0',
-    upcoming: true,
+    date: '2026-11-29',
     items: ['updates.v0200.appearance'],
   },
   {
     version: '0.19.0',
-    upcoming: true,
+    date: '2026-11-29',
     items: ['updates.v0190.cards'],
   },
   {
     version: '0.17.0',
-    upcoming: true,
+    date: '2026-11-29',
     items: [
       'updates.v0170.dock',
       'updates.v0170.previews',
@@ -81,8 +187,8 @@ export function compareVersions(a, b) {
  * upcoming block is skipped: it has not shipped yet, and recording it would
  * swallow the dot when the release is finally cut.
  */
-export function newestVersion() {
-  return RELEASES.find((release) => !release.upcoming)?.version || '';
+export function newestVersion(releases = RELEASES) {
+  return releases.find((release) => !release.upcoming)?.version || '';
 }
 
 /**
@@ -90,9 +196,9 @@ export function newestVersion() {
  * empty or unknown value (first run, a rewritten list) means every release is
  * new. The upcoming block stays out: it gets its dot when it ships.
  */
-export function unseenReleases(seenVersion = '') {
+export function unseenReleases(seenVersion = '', releases = RELEASES) {
   const seen = String(seenVersion || '');
-  const released = RELEASES.filter((release) => !release.upcoming);
+  const released = releases.filter((release) => !release.upcoming);
   if (!seen) return released;
   return released.filter((release) => compareVersions(release.version, seen) > 0);
 }

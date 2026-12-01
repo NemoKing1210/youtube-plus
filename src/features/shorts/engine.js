@@ -9,6 +9,8 @@ const REEL_SLOT = '.reel-video-in-sequence-new';
 const EDITABLE = 'input, select, textarea, [contenteditable]:not([contenteditable="false"])';
 const NAVIGATION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
 const NEXT_BUTTON_WAIT_MS = 750;
+/** The player control bars; a press there keeps its native meaning. */
+const PLAYER_CONTROLS = '.ytp-chrome-bottom, .ytp-chrome-top';
 
 export function isShortsPath(pathname) {
   return /^\/shorts(?:\/[^/]+)?\/?$/.test(pathname);
@@ -193,10 +195,36 @@ export function createShortsEngine(onError) {
   }, 'advance');
 
   function holdForCountdown() {
+    // A replay has already taken over: the Short plays from the start.
+    if (pending?.countdown?.replayed) return;
     if (pending?.reason !== 'end' || !pending.countdown || item.video.paused || !current()) return;
     pending.pausedForCountdown = true;
     item.video.pause();
   }
+
+  /**
+   * The video itself replays while the countdown is up, so a click on the
+   * Short does what the countdown button does. The press is caught on the
+   * window in the capture phase: YouTube's own handler on the document stops
+   * the event there, and the window runs first regardless of registration
+   * order. The replay waits one task — YouTube restarts the Short and the
+   * countdown pauses it again, which the replay then cancels. Control chrome
+   * keeps its own meaning.
+   */
+  const replayClick = protect((event) => {
+    if (typeof event.button === 'number' && event.button !== 0) return;
+    if (isOwnNode(event.target) || event.target?.closest?.(PLAYER_CONTROLS)) return;
+    const request = pending;
+    if (!request?.countdown || request.item !== item) return;
+    if (!item.player?.contains?.(event.target)) return;
+    // The countdown is released now, not one task later: YouTube's own handler
+    // for this same press restarts the paused Short, and the countdown must not
+    // pause it again.
+    request.countdown.replayed = true;
+    setTimeout(() => {
+      if (pending === request && request.item === item) replay(request);
+    }, 0);
+  }, 'replay');
 
   function arm(reason, active = current()) {
     if (!canArmAdvance({
@@ -279,6 +307,7 @@ export function createShortsEngine(onError) {
     releaseItem();
     if (!watching) return;
     for (const event of manualEvents) window.removeEventListener(event, manualNavigation, true);
+    window.removeEventListener('click', replayClick, true);
     watching = false;
   }
 
@@ -297,6 +326,7 @@ export function createShortsEngine(onError) {
       for (const event of manualEvents) {
         window.addEventListener(event, manualNavigation, { capture: true, passive: true });
       }
+      window.addEventListener('click', replayClick, true);
       watching = true;
     }
 
@@ -317,7 +347,15 @@ export function createShortsEngine(onError) {
 
     const waitingForMetadata = reused && item.source === video.currentSrc;
     releaseItem();
-    item = { reel, video, pathname, url: href, source: video.currentSrc, waitingForMetadata };
+    item = {
+      reel,
+      video,
+      player: active.player ?? reel,
+      pathname,
+      url: href,
+      source: video.currentSrc,
+      waitingForMetadata,
+    };
     for (const [event, listener] of Object.entries(mediaListeners)) {
       video.addEventListener(event, listener);
     }

@@ -448,12 +448,16 @@ rejected, as are empty and duplicate entries.
   cache and the watched-videos history share one meter, with a colour and a
   value for each entity, and can be configured, cleared one at a time or
   cleared together.
-- Backup tab: download or copy the **saved** settings as JSON — never the
-  previewed draft — then restore from a file or pasted text
+- Backup tab: a summary of what a copy contains, download or copy the **saved**
+  settings as JSON — never the previewed draft — then restore from a dropped
+  file or pasted text, which is validated before anything is applied; a
+  guarded reset restores every default
 - Updates tab: the highlights of each release, newest first, with the full
   changelog one click away. A dot on the tab marks a release you have not
   opened yet
-- About tab: version, repository, licence
+- About tab: a guided introduction — version, author and repository links, the
+  six feature areas, licence, interface languages, a privacy note and the full
+  changelog
 - English, Russian, Chinese, Spanish, Portuguese, German, French and Japanese
 
 ## Development

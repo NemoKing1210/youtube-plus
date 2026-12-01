@@ -133,6 +133,9 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
   };
   const location = { pathname: '/shorts/first', href: 'https://www.youtube.com/shorts/first' };
   const window = new EventTarget();
+  // YouTube stops player presses at the document, so the engine listens there
+  // in the capture phase; the harness needs the same event target.
+  const documentTarget = new EventTarget();
   Object.assign(globalThis, {
     location,
     window,
@@ -140,14 +143,14 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
       observe() {}
       disconnect() {}
     },
-    document: {
+    document: Object.assign(documentTarget, {
       createElement: makeElement,
       createElementNS: makeElement,
       querySelector: (selector) => {
         if (selector === SEL.pageManager) return scope;
         return selector === SEL.shortsRoot ? hiddenRoot || root : null;
       },
-    },
+    }),
   });
   const shorts = createShortsEngine((error) => { throw error; });
   const apply = (overrides) => shorts.applyShortsSettings({
@@ -165,6 +168,8 @@ function harness(t, { duration, config, playerDuration, hiddenRoot } = {}) {
     nextButton,
     get countdown() { return player.children.find((child) => child.className === 'yp-shorts-countdown'); },
     get video() { return video; },
+    get player() { return player; },
+    get document() { return documentTarget; },
     get advances() { return advances; },
     get scrolls() { return scrolls; },
     mountNextReel() {
@@ -283,6 +288,77 @@ test('replay cancels the countdown and the next end can still advance', (t) => {
   assert.ok(page.countdown);
   page.tick(3000);
   assert.equal(page.advances, 1);
+});
+
+test('a click on the Short replays it while the countdown is up', (t) => {
+  const page = harness(t, { config: { scrollDelay: 3 } });
+  page.apply();
+  page.video.currentTime = 30;
+  page.end();
+  page.tick(2000);
+
+  // YouTube's handler on the same press pauses the Short first.
+  page.video.pause();
+  page.player.contains = (node) => node === page.video;
+  const press = Object.assign(new Event('click', { bubbles: true }), { button: 0, isPrimary: true });
+  Object.defineProperty(press, 'target', { value: page.video });
+  page.window.dispatchEvent(press);
+
+  // The replay runs one task later, after every native handler on the press.
+  assert.ok(page.countdown);
+  page.tick();
+  assert.equal(page.countdown, undefined);
+  assert.equal(page.video.currentTime, 0);
+  assert.equal(page.video.paused, false);
+  page.tick(1000);
+  assert.equal(page.advances, 0);
+});
+
+test('a press on the player without the countdown keeps the native pause', (t) => {
+  const page = harness(t, { config: { scrollDelay: 3 } });
+  page.apply();
+  page.video.pause();
+  page.video.currentTime = 12;
+  page.player.contains = (node) => node === page.video;
+  const press = Object.assign(new Event('click', { bubbles: true }), { button: 0, isPrimary: true });
+  Object.defineProperty(press, 'target', { value: page.video });
+  page.window.dispatchEvent(press);
+  page.tick();
+  assert.equal(page.video.paused, true);
+  assert.equal(page.video.currentTime, 12);
+});
+
+test('player controls keep their own click while the countdown is up', (t) => {
+  const page = harness(t, { config: { scrollDelay: 3 } });
+  page.apply();
+  page.end();
+  page.tick(2000);
+
+  const control = { closest: (selector) => selector.includes('ytp-chrome-bottom') ? control : null };
+  const press = Object.assign(new Event('click', { bubbles: true }), { button: 0, isPrimary: true });
+  Object.defineProperty(press, 'target', { value: control });
+  page.window.dispatchEvent(press);
+  page.tick();
+  assert.ok(page.countdown, 'the countdown stays armed');
+  assert.equal(page.video.paused, true);
+});
+
+test('the click-to-replay listener is gone once the reels are released', (t) => {
+  const page = harness(t, { config: { scrollDelay: 3 } });
+  page.apply();
+  page.end();
+  page.apply({ enabled: false });
+  page.video.pause();
+  page.video.currentTime = 12;
+  // The listener is unbound with the page: the press reaches the video, but
+  // the Short stays paused.
+  page.player.contains = (node) => node === page.video;
+  const press = Object.assign(new Event('click', { bubbles: true }), { button: 0, isPrimary: true });
+  Object.defineProperty(press, 'target', { value: page.video });
+  page.window.dispatchEvent(press);
+  page.tick();
+  assert.equal(page.video.paused, true);
+  assert.equal(page.video.currentTime, 12);
 });
 
 test('the current Shorts page binds even when YouTube retains a hidden page', (t) => {

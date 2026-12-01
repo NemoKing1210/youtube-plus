@@ -790,47 +790,592 @@ html.yp-settings-resizing * {
 }
 
 /* About */
+.yp-about-tab {
+  gap: 14px;
+}
+
+/* Identity hero: a branded mark, the name and version, project actions and the
+   settings shortcut. The two soft washes are decorative and stay behind. */
 .yp-about {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 4px 0 16px;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-dialog);
+  background:
+    radial-gradient(120% 150% at 0% 0%, var(--yp-primary-soft) 0%, transparent 58%),
+    linear-gradient(140deg, var(--yp-surface-3) 0%, var(--yp-surface) 62%);
+}
+
+.yp-about::after {
+  content: '';
+  position: absolute;
+  inset: auto -48px -78px auto;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--yp-primary-soft) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 .yp-about__mark {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--yp-surface-3);
-  color: var(--yp-primary);
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--yp-primary) 0%, var(--yp-accent) 100%);
+  color: var(--yp-on-primary);
+  box-shadow:
+    0 12px 28px color-mix(in srgb, var(--yp-primary) 32%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 28%);
+}
+
+.yp-about__mark > svg {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 22%));
 }
 
 .yp-about__text {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
 .yp-about__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.yp-about__desc {
-  margin: 4px 0 0;
-  color: var(--yp-muted);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
 .yp-about__version {
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, var(--yp-primary) 30%, transparent);
+  border-radius: 999px;
+  background: var(--yp-primary-soft);
+  color: var(--yp-primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.yp-about__desc {
+  max-width: 60ch;
+  margin: 8px 0 0;
+  color: var(--yp-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.yp-about__by {
+  margin: 6px 0 0;
+  color: var(--yp-muted);
+  font-size: 12.5px;
+}
+
+.yp-about__author {
+  color: var(--yp-fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.yp-about__author:hover {
+  color: var(--yp-primary);
+  text-decoration: underline;
+}
+
+.yp-about__actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 8px;
   margin-top: 2px;
+}
+
+.yp-about__action {
+  min-height: 34px;
+  padding: 5px 14px;
+  font-size: 13px;
+}
+
+.yp-about__shortcut {
+  grid-column: 1 / -1;
+  margin: 0;
   color: var(--yp-muted);
   font-size: 12px;
+}
+
+/* What it does: a responsive grid of feature tiles. */
+.yp-about__section-title {
+  margin: 2px 0 10px;
+  color: var(--yp-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.yp-about__feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 10px;
+}
+
+.yp-about__feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-card);
+  background: var(--yp-surface);
+  transition:
+    border-color var(--yp-duration) var(--yp-ease),
+    background var(--yp-duration) var(--yp-ease);
+}
+
+.yp-about__feature:hover {
+  border-color: color-mix(in srgb, var(--yp-primary) 42%, var(--yp-border));
+  background: color-mix(in srgb, var(--yp-primary-soft) 42%, var(--yp-surface));
+}
+
+.yp-about__feature-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--yp-primary-soft);
+  color: var(--yp-primary);
+}
+
+.yp-about__feature-text {
+  min-width: 0;
+}
+
+.yp-about__feature-title {
+  margin: 1px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.yp-about__feature-desc {
+  margin: 4px 0 0;
+  color: var(--yp-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Project details. */
+/* A value that cannot share the line with its label drops to its own
+   right-aligned line, so a narrow dock never hyphenates a filename. */
+.yp-about__details .yp-row {
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-height: 46px;
+  padding: 8px 0;
+}
+
+.yp-about__details .yp-row__label {
+  flex: none;
+}
+
+.yp-about__langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+.yp-about__lang {
+  padding: 3px 9px;
+  border: 1px solid var(--yp-border);
+  border-radius: 999px;
+  background: var(--yp-surface-2);
+  color: var(--yp-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+/* Privacy note. */
+.yp-about__privacy {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.yp-about__privacy-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.yp-about__privacy-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--yp-primary-soft);
+  color: var(--yp-primary);
+}
+
+.yp-about__privacy-text {
+  min-width: 0;
+}
+
+.yp-about__privacy-title {
+  margin: 1px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.yp-about__privacy-desc {
+  margin: 4px 0 0;
+  color: var(--yp-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.yp-about__privacy-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yp-about__privacy-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--yp-muted);
+  font-size: 12.5px;
+}
+
+.yp-about__privacy-item > svg {
+  flex: none;
+  color: var(--yp-success);
+}
+
+.yp-about__disclaimer {
+  margin: 0;
+  text-align: center;
+  color: var(--yp-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 520px) {
+  .yp-about {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .yp-about__mark {
+    width: 56px;
+    height: 56px;
+    border-radius: 17px;
+  }
+
+  .yp-about__langs {
+    justify-content: flex-start;
+    margin-inline-start: 0;
+  }
+}
+
+/* Backup */
+.yp-backup-tab {
+  gap: 14px;
+}
+
+/* Summary hero: what a download contains right now, plus a warning when the
+   panel holds edits that are not part of it yet. */
+.yp-backup__hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-dialog);
+  background:
+    radial-gradient(120% 150% at 100% 0%, var(--yp-primary-soft) 0%, transparent 58%),
+    linear-gradient(140deg, var(--yp-surface-3) 0%, var(--yp-surface) 64%);
+}
+
+.yp-backup__mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--yp-primary) 0%, var(--yp-accent) 100%);
+  color: var(--yp-on-primary);
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--yp-primary) 28%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 26%);
+}
+
+.yp-backup__mark > svg {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 20%));
+}
+
+.yp-backup__text {
+  min-width: 0;
+}
+
+.yp-backup__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.yp-backup__desc {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  color: var(--yp-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.yp-backup__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.yp-backup__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--yp-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--yp-surface) 72%, transparent);
+  color: var(--yp-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.yp-backup__stat > svg {
+  flex: none;
+  color: var(--yp-primary);
+}
+
+.yp-backup__draft {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--yp-warning) 14%, transparent);
+  color: var(--yp-fg);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.yp-backup__draft > svg {
+  flex: none;
+  color: var(--yp-warning);
+}
+
+/* Import: the drop zone, the file chip and the live validation line. */
+.yp-backup__drop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 10px;
+  padding: 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--yp-primary) 34%, var(--yp-border));
+  border-radius: var(--yp-radius-card);
+  background: color-mix(in srgb, var(--yp-primary-soft) 34%, transparent);
+  cursor: pointer;
+  transition:
+    border-color var(--yp-duration) var(--yp-ease),
+    background var(--yp-duration) var(--yp-ease);
+}
+
+.yp-backup__drop:hover,
+.yp-backup__drop.is-over {
+  border-color: var(--yp-primary);
+  background: color-mix(in srgb, var(--yp-primary-soft) 72%, transparent);
+}
+
+.yp-backup__drop:focus-visible {
+  outline: 2px solid var(--yp-primary);
+  outline-offset: 2px;
+}
+
+.yp-backup__drop-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--yp-primary-soft);
+  color: var(--yp-primary);
+}
+
+.yp-backup__drop-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.yp-backup__drop-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.yp-backup__drop-sub {
+  color: var(--yp-muted);
+  font-size: 12px;
+}
+
+.yp-backup__file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0 0 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--yp-success) 14%, transparent);
+  color: var(--yp-success);
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.yp-backup__file[hidden] {
+  display: none;
+}
+
+.yp-backup__file-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.yp-backup__label {
+  margin: 4px 0 6px;
+  color: var(--yp-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.yp-backup__status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--yp-surface-2);
+  color: var(--yp-fg);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.yp-backup__status[hidden] {
+  display: none;
+}
+
+.yp-backup__status.is-valid {
+  background: color-mix(in srgb, var(--yp-success) 13%, transparent);
+  color: var(--yp-success);
+}
+
+.yp-backup__status.is-json,
+.yp-backup__status.is-shape {
+  background: color-mix(in srgb, var(--yp-danger) 12%, transparent);
+  color: var(--yp-danger);
+}
+
+.yp-backup__status-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Reset: a danger card that arms on the first click. */
+.yp-backup__danger {
+  border-color: color-mix(in srgb, var(--yp-danger) 32%, var(--yp-border));
+  background: color-mix(in srgb, var(--yp-danger) 5%, var(--yp-surface));
+}
+
+.yp-backup__danger-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.yp-backup__danger-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--yp-danger) 14%, transparent);
+  color: var(--yp-danger);
+}
+
+.yp-backup__danger-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.yp-backup__danger-desc {
+  margin: 3px 0 0;
+  color: var(--yp-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.yp-backup__danger .yp-row--button {
+  padding-top: 10px;
+}
+
+.yp-backup__danger .yp-btn-ui--danger.is-armed {
+  outline: 2px solid color-mix(in srgb, var(--yp-danger) 40%, transparent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .yp-backup__hero {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
 }
 
 .yp-link {
@@ -1424,6 +1969,11 @@ html.yp-settings-resizing * {
 .yp-btn-ui:focus-visible {
   outline: 2px solid var(--yp-primary);
   outline-offset: 2px;
+}
+
+.yp-btn-ui:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .yp-ripple {
@@ -4114,6 +4664,8 @@ html.yp-settings-docked ytd-miniplayer {
   .yp-card__summary,
   .yp-card--collapsible,
   .yp-row::before,
+  .yp-about__feature,
+  .yp-backup__drop,
   .yp-card-demo__card,
   .yp-card-demo__preview,
   .yp-card-demo__picture {
