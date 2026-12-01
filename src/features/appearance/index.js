@@ -6,9 +6,10 @@ import { applyNight } from './night-mode.js';
 import { appearanceFields, appearanceTab } from './settings.js';
 
 /**
- * Appearance: the script's own theme, accent, surfaces, font and effects, plus
- * the page-level night overlay. It runs early (order 10) so every later
- * feature renders with the forced theme and palette already in place.
+ * Appearance: the script's own theme, accent, surfaces, font and effects, the
+ * repaint of YouTube itself with that palette, and the page-level night
+ * overlay. It runs early (order 10) so every later feature renders with the
+ * forced theme and palette already in place.
  */
 registerFeature({
   id: 'appearance',

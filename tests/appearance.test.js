@@ -93,7 +93,7 @@ test('the option lists and presets are stable', () => {
 
 /* Palette -------------------------------------------------------------- */
 
-test('the untouched default applies no overrides', () => {
+test('the untouched default still repaints YouTube with the theme palette', () => {
   const base = basePalette('dark');
   const palette = derivePalette({
     theme: 'dark',
@@ -106,7 +106,12 @@ test('the untouched default applies no overrides', () => {
   assert.equal(palette.primary, base.primary);
   assert.equal(palette.accent, DEFAULT_ACCENT);
   assert.equal(palette.surface, base.surface);
-  assert.equal(buildAppearanceCss(palette, { background: 'theme' }), '');
+  // The skin is part of the look, so even the untouched defaults carry it;
+  // only the script's own `--yp-*` overrides stay unwritten.
+  const css = buildAppearanceCss(palette, { background: 'theme' });
+  assert.doesNotMatch(css, /--yp-primary:/);
+  assert.match(css, /html\[data-yp-skin\]/);
+  assert.match(css, /--yt-spec-base-background: #0f0f0f !important/);
 });
 
 test('a changed accent replaces primary, accent and brand', () => {
@@ -177,16 +182,17 @@ test('basePalette lets live tokens win over the built-in theme', () => {
   assert.equal(palette.fg, THEME_BASE.dark.fg);
 });
 
-test('the font and the optional YouTube skin reach the generated sheet', () => {
+test('the font and the YouTube skin reach the generated sheet', () => {
   const palette = derivePalette({ theme: 'dark', base: basePalette('dark') });
   const fontCss = buildAppearanceCss(palette, {
     font: "'Noto Sans', Arial, sans-serif",
   });
   assert.match(fontCss, /--yp-font: 'Noto Sans', Arial, sans-serif !important/);
+  // A font alone never changes the page; the skin keeps YouTube's own font.
+  assert.doesNotMatch(fontCss, /font-family: 'Noto Sans'/);
 
   const skinCss = buildAppearanceCss(palette, {
     font: 'Arial',
-    siteSkin: true,
     siteFont: true,
   });
   assert.match(skinCss, /html\[data-yp-skin\]/);
@@ -215,6 +221,16 @@ test('the font and the optional YouTube skin reach the generated sheet', () => {
   assert.doesNotMatch(skinCss, /:is\(ytd-popup-container/);
   assert.match(skinCss, /\.ytSearchboxComponentInputBox/);
   assert.match(skinCss, /\.ytSearchboxComponentSearchButton/);
+  // The pill's left half takes the accent edge too, and its focus state turns
+  // the edge to the accent with a soft ring; YouTube's own ring is dropped.
+  assert.match(
+    skinCss,
+    /html\[data-yp-skin\] \.ytSearchboxComponentInputBox \{\n\s+border-color: rgba\([\d., ]+\) !important;\n\s+box-shadow: none !important;\n\}/,
+  );
+  assert.match(
+    skinCss,
+    /html\[data-yp-skin\] \.ytSearchboxComponentInputBox:focus-within \{\n\s+border-color: #[0-9a-f]{6} !important;\n\s+box-shadow: 0 0 0 3px rgba\([\d., ]+\) !important;\n\}/,
+  );
   assert.match(skinCss, /:not\(\[data-yp-ui\]\)/);
   assert.match(
     skinCss,
@@ -297,21 +313,16 @@ test('conditional controls follow the draft', () => {
   assert.equal(customFont.showIf({ enabled: true, font: 'serif' }, {}), false);
 
   const siteFont = byPath('siteFont');
-  assert.equal(siteFont.showIf({ enabled: true, siteSkin: true }, {}), true);
-  assert.equal(siteFont.showIf({ enabled: true, siteSkin: false }, {}), false);
+  assert.equal(siteFont.showIf({ enabled: true, font: 'system' }, {}), true);
+  assert.equal(siteFont.showIf({ enabled: true, font: 'default' }, {}), false);
+  assert.equal(siteFont.showIf({ enabled: false, font: 'system' }, {}), false);
 
-  const skinHint = controls.find((control) => control.textKey === 'appearance.skinHint');
+  // The skin has no switch and no "turn it on" hint: enabling Appearance is
+  // enough. Both must stay gone from the tab.
+  assert.equal(byPath('siteSkin'), undefined);
   assert.equal(
-    skinHint.showIf({ enabled: true, siteSkin: false, accent: '#00ff00', background: 'theme' }, {}),
-    true,
-  );
-  assert.equal(
-    skinHint.showIf({ enabled: true, siteSkin: true, accent: '#00ff00', background: 'theme' }, {}),
-    false,
-  );
-  assert.equal(
-    skinHint.showIf({ enabled: true, siteSkin: false, accent: DEFAULT_ACCENT, background: 'theme' }, {}),
-    false,
+    controls.find((control) => control.textKey === 'appearance.skinHint'),
+    undefined,
   );
 });
 

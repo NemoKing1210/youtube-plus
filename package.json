@@ -1,6 +1,6 @@
 {
   "name": "youtube-plus",
-  "version": "0.41.0",
+  "version": "0.42.1",
   "private": true,
   "type": "module",
   "description": "Userscript that adds interface clean-up and player improvements to YouTube",
@@ -24,7 +24,8 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
     "ci": "npm run check:i18n && npm run build && npm run verify:artifacts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "screenshots": "node scripts/capture-screenshots.mjs"
   },
   "devDependencies": {
     "terser": "^5.49.0",

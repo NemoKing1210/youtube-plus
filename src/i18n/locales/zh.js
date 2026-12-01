@@ -149,7 +149,7 @@ export default {
   'about.feature.player.desc': '默认画质和速度、画中画、自定义快捷键、截图、画面滤镜、影院模式和全窗口模式。',
   'about.feature.comments.desc': '搜索已加载的评论和字幕，跟随时间轴，展开回复，并支持筛选、翻译和导出。',
   'about.feature.translation.desc': '用所选服务商翻译评论和简介，可点击或自动翻译，并使用本地缓存。',
-  'about.feature.appearance.desc': '为脚本设置主题、强调色、背景、字体、玻璃表面、夜间调暗和蓝光过滤。',
+  'about.feature.appearance.desc': '为 YouTube Plus 和 YouTube 本身设置主题、强调色、背景和字体，以及玻璃表面、夜间调暗和蓝光过滤。',
   'about.feature.cards.desc': '隐藏头像、元数据或悬停预览，标记已看视频，并调整缩略图外观。',
   'about.issues': '报告问题',
   'about.author': '作者',
@@ -700,7 +700,7 @@ export default {
   'appearance.previewOff': '自定义外观已关闭',
   'appearance.sectionTheme': '主题',
   'appearance.sectionThemeDesc':
-    '选择 YouTube Plus 界面的浅色或深色外观。它不会改变 YouTube 本身的行为。',
+    '选择浅色或深色外观。所选的配色、强调色和背景会重新绘制 YouTube Plus 和 YouTube 本身。',
   'appearance.enabled': '自定义外观',
   'appearance.enabledHint': '关闭后恢复默认外观；你的选择会被保留。',
   'appearance.theme': '主题',
@@ -708,12 +708,9 @@ export default {
   'appearance.theme.auto': '自动（跟随 YouTube）',
   'appearance.theme.light': '浅色',
   'appearance.theme.dark': '深色',
-  'appearance.siteSkin': '将颜色应用到 YouTube',
-  'appearance.siteSkinHint':
-    '实验性：用上方调色板重新绘制 YouTube 的背景、文字和强调色。',
   'appearance.sectionColors': '颜色',
   'appearance.sectionColorsDesc':
-    '强调色用于按钮、高亮和链接；背景色决定脚本自身面板的表面颜色。',
+    '强调色用于按钮、高亮和链接；背景色决定页面的表面颜色，包括脚本自身的面板。',
   'appearance.accent': '强调色',
   'appearance.accentHint': '用于按钮、焦点环、链接和高亮。',
   'appearance.preset.red': '红色',
@@ -733,10 +730,8 @@ export default {
   'appearance.backgroundCustom': '背景颜色',
   'appearance.backgroundCustomHint':
     '文字和边框会自动调整，以在此颜色上保持清晰可读。',
-  'appearance.skinHint':
-    '这些颜色应用于脚本的面板。在“主题”中开启“将颜色应用到 YouTube”，即可同时重新着色网站。',
   'appearance.sectionType': '字体',
-  'appearance.sectionTypeDesc': 'YouTube Plus 界面的字体，也可以选择应用到 YouTube 本身。',
+  'appearance.sectionTypeDesc': 'YouTube Plus 界面的字体，也可以选择应用到页面本身。',
   'appearance.font': '字体',
   'appearance.fontHint': '仅使用本地字体栈；不会下载任何内容。',
   'appearance.font.default': '默认（Roboto）',
@@ -747,7 +742,7 @@ export default {
   'appearance.fontCustom': '字体系列',
   'appearance.fontCustomHint': 'CSS font-family 列表，例如 “Noto Sans, Arial”。',
   'appearance.siteFont': '也应用到 YouTube',
-  'appearance.siteFontHint': '同时将字体应用到 YouTube。需要开启“将颜色应用到 YouTube”。',
+  'appearance.siteFontHint': '将字体同时应用到页面，而不只是脚本。',
   'appearance.sectionEffects': '效果',
   'appearance.sectionEffectsDesc': '仅在 YouTube Plus 内使用半透明表面和更平静的动画。',
   'appearance.glass': '玻璃表面',

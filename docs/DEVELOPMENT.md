@@ -101,10 +101,12 @@ recolour; check that inputs, tonal and ghost buttons, the settings sidebar and
 dropdown menus take soft tints and borders of the accent. Set the background to
 tint, then a light custom colour, and confirm text, borders and controls stay
 readable, native selects match the light surface, and the miniature agrees with
-the panel. Try each font, a custom family, glass, reduced motion and the
-YouTube skin on Home, a watch page and search; with the skin on, confirm the
-guide and the popup menus are tinted too. Disable the feature and confirm
-`#yp-appearance-style` and every appearance `data-yp-*` attribute are gone.
+the panel. Try each font, a custom family, glass and reduced motion. With the
+section on, confirm YouTube itself on Home, a watch page and search follows the
+palette and that the guide and the popup menus are tinted too; there is no
+separate skin switch. Disable the feature and confirm `#yp-appearance-style`
+and every appearance `data-yp-*` attribute are gone and YouTube looks stock
+again.
 
 In **Interface → Sidebar**, confirm the groups follow the real guide (Top of
 the guide, You, Explore, More from YouTube, Footer) and that a group master
@@ -202,11 +204,12 @@ check that the new effects are skipped and visibility stays correct.
     announced result count.
 14. Appearance: inspect `#yp-appearance-style` and the `<html>` attributes
     (`data-yp-theme`, `data-yp-skin`, `data-yp-glass`, `data-yp-font`,
-    `data-yp-scheme`). With the defaults the sheet is empty; an accent writes
-    only the primary, accent and brand roles; a custom background adds the
-    surface, text, border and layer roles plus a `color-scheme` rule. Turn the
-    YouTube skin off and confirm the `--yt-spec-*` and
-    `--yt-sys-color-baseline--*` overrides disappear. Repeat with reduced
+    `data-yp-scheme`). With the defaults the sheet holds only the skin — the
+    `--yt-spec-*` and `--yt-sys-color-baseline--*` overrides — plus the page
+    canvas rules, and no `--yp-*` role; an accent writes only the primary,
+    accent and brand roles; a custom background adds the surface, text, border
+    and layer roles plus a `color-scheme` rule. Disable the section and confirm
+    the skin rules disappear and the page is stock again. Repeat with reduced
     motion and with the panel closed.
 
 ## Boot timing and flicker
@@ -236,6 +239,40 @@ browser with a userscript manager and cannot run in CI.
   throw site (table in [ARCHITECTURE.md](ARCHITECTURE.md#error-codes)).
 - Our DOM carries `data-yp-ui`; the settings panel root is
   `#yp-settings-root`; the interface stylesheet is `#yp-interface-style`.
+
+## Screenshots in the README
+
+`docs/screenshots/` holds the pictures in the README's **Screenshots**
+section. They are captured from the real site, never from a mock or a redesign:
+
+```bash
+npm run build
+node scripts/capture-screenshots.mjs            # every capture
+node scripts/capture-screenshots.mjs --only cards,comments
+node scripts/capture-screenshots.mjs --headed   # watch each capture
+```
+
+The script starts headless Chrome, injects `dist/youtube-plus.user.js` and a
+`GM_*` shim into `www.youtube.com` at `document-start`, seeds the script's
+storage through the `yp-seed` query parameter before boot, and writes the PNGs
+straight into `docs/screenshots/`. Every capture runs muted, in the dark theme
+(set through YouTube's own `PREF` cookie) and signed out, with the sign-in
+promos dismissed. The captures also run with the English interface
+(`hl=en`), so the menu labels they click stay stable. `--headed` is the fastest
+way to find a selector that moved.
+
+Every capture but one runs with the plain defaults, in YouTube's dark theme.
+The watch-page capture alone turns Appearance on with the green preset (accent
+`#2ba640`, a custom `#123a22` canvas), so that one picture shows the script
+repainting YouTube itself while the rest show the features beside the normal
+page. It also turns YouTube's **Ambient mode** off through the player's own
+settings menu first: its blurred backdrop spreads the video's colours across
+the page and reads as a dark band under any theme.
+
+The set is deliberately small — one capture per feature area the README sells
+first: the settings rail, a watch page, the video-card grid, the Comments
+panel and the dislike estimate. When a capture stops matching the page, fix the
+selector in the script and rerun it rather than editing the PNG.
 
 ## Verifying a selector against live YouTube
 

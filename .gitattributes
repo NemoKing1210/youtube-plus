@@ -1,4 +1,5 @@
-# Normalize text files to LF so Linux CI and local builds stay byte-identical.
+# Binary files are committed as-is: Git for Windows line ending rules must
+# never touch a PNG (e.g. docs/screenshots/).
 * text=auto eol=lf
 
 *.user.js text eol=lf linguist-language=JavaScript
@@ -11,3 +12,10 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary

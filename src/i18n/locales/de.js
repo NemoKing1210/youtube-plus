@@ -149,7 +149,7 @@ export default {
   'about.feature.player.desc': 'Standardqualität und -geschwindigkeit, Bild-in-Bild, eigene Tastenkürzel, Screenshots, Bildfilter, Kino- und Ganzes-Fenster-Modus.',
   'about.feature.comments.desc': 'Geladene Kommentare und Transkripte durchsuchen, der Zeitleiste folgen, Antworten öffnen, filtern, übersetzen und exportieren.',
   'about.feature.translation.desc': 'Kommentare und Beschreibungen mit dem gewählten Anbieter übersetzen – per Klick oder automatisch, mit lokalem Cache.',
-  'about.feature.appearance.desc': 'Thema, Akzent, Hintergrund, Schrift, Glasflächen, Nachtabdunklung und Blaufilter für das Skript.',
+  'about.feature.appearance.desc': 'Thema, Akzent, Hintergrund und Schrift für YouTube Plus und YouTube selbst, Glasflächen, Nachtabdunklung und Blaufilter.',
   'about.feature.cards.desc': 'Avatare, Metadaten oder Hover-Vorschauen ausblenden, gesehene Videos markieren und Miniaturen anpassen.',
   'about.issues': 'Problem melden',
   'about.author': 'Autor',
@@ -700,7 +700,7 @@ export default {
   'appearance.previewOff': 'Eigene Darstellung ist aus',
   'appearance.sectionTheme': 'Thema',
   'appearance.sectionThemeDesc':
-    'Wähle die helle oder dunkle Darstellung der YouTube-Plus-Oberfläche. Das Verhalten von YouTube ändert sich nie.',
+    'Wähle die helle oder dunkle Darstellung. Thema, Akzent und Hintergrund färben YouTube Plus und YouTube selbst um.',
   'appearance.enabled': 'Darstellung anpassen',
   'appearance.enabledHint':
     'Ausschalten, um zur Standarddarstellung zurückzukehren; deine Auswahl bleibt erhalten.',
@@ -709,12 +709,9 @@ export default {
   'appearance.theme.auto': 'Auto (YouTube folgen)',
   'appearance.theme.light': 'Hell',
   'appearance.theme.dark': 'Dunkel',
-  'appearance.siteSkin': 'Farben auf YouTube anwenden',
-  'appearance.siteSkinHint':
-    'Experimentell: zeichnet Hintergründe, Text und Akzent von YouTube mit der obigen Palette neu.',
   'appearance.sectionColors': 'Farben',
   'appearance.sectionColorsDesc':
-    'Der Akzent färbt Schaltflächen, Hervorhebungen und Links; der Hintergrund bestimmt die Flächen der Skript-Panels.',
+    'Der Akzent färbt Schaltflächen, Hervorhebungen und Links; der Hintergrund bestimmt die Flächen der Seite, einschließlich der Skript-Panels.',
   'appearance.accent': 'Akzent',
   'appearance.accentHint': 'Wird für Schaltflächen, Fokusringe, Links und Hervorhebungen verwendet.',
   'appearance.preset.red': 'Rot',
@@ -734,11 +731,9 @@ export default {
   'appearance.backgroundCustom': 'Hintergrundfarbe',
   'appearance.backgroundCustomHint':
     'Text und Rahmen werden abgeleitet, damit sie auf dieser Farbe lesbar bleiben.',
-  'appearance.skinHint':
-    'Diese Farben gelten für die Panels des Skripts. Aktiviere „Farben auf YouTube anwenden“ im Bereich „Design“, um auch die Website umzufärben.',
   'appearance.sectionType': 'Typografie',
   'appearance.sectionTypeDesc':
-    'Eine Schrift für die YouTube-Plus-Oberfläche und optional für YouTube selbst.',
+    'Eine Schrift für die YouTube-Plus-Oberfläche und optional für die Seite selbst.',
   'appearance.font': 'Schrift',
   'appearance.fontHint': 'Nur lokale Schriftstapel; es wird nichts heruntergeladen.',
   'appearance.font.default': 'Standard (Roboto)',
@@ -749,8 +744,7 @@ export default {
   'appearance.fontCustom': 'Schriftfamilie',
   'appearance.fontCustomHint': 'Eine CSS-font-family-Liste, zum Beispiel „Noto Sans, Arial“.',
   'appearance.siteFont': 'Auch für YouTube verwenden',
-  'appearance.siteFontHint':
-    'Wendet die Schrift auch auf YouTube an. Erfordert „Farben auf YouTube anwenden“.',
+  'appearance.siteFontHint': 'Wendet die Schrift auch auf die Seite an, nicht nur auf das Skript.',
   'appearance.sectionEffects': 'Effekte',
   'appearance.sectionEffectsDesc':
     'Durchscheinende Flächen und ruhigere Bewegung, nur innerhalb von YouTube Plus.',

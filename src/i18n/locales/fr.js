@@ -149,7 +149,7 @@ export default {
   'about.feature.player.desc': 'Qualité et vitesse par défaut, image dans l’image, raccourcis personnalisables, captures, filtres d’image, modes cinéma et fenêtre entière.',
   'about.feature.comments.desc': 'Rechercher dans les commentaires et transcriptions chargés, suivre la timeline, ouvrir les réponses, filtrer, traduire et exporter.',
   'about.feature.translation.desc': 'Traduire commentaires et descriptions avec le fournisseur choisi, au clic ou automatiquement, avec un cache local.',
-  'about.feature.appearance.desc': 'Thème, accent, fond, police, surfaces en verre, atténuation nocturne et filtre anti-lumière bleue pour le script.',
+  'about.feature.appearance.desc': 'Thème, accent, fond et police pour YouTube Plus et YouTube lui-même, surfaces en verre, atténuation nocturne et filtre anti-lumière bleue.',
   'about.feature.cards.desc': 'Masquer avatars, métadonnées ou aperçus, marquer les vidéos vues et ajuster l’habillage des miniatures.',
   'about.issues': 'Signaler un problème',
   'about.author': 'Auteur',
@@ -700,7 +700,7 @@ export default {
   'appearance.previewOff': 'L’apparence personnalisée est désactivée',
   'appearance.sectionTheme': 'Thème',
   'appearance.sectionThemeDesc':
-    'Choisissez l’apparence claire ou sombre de l’interface YouTube Plus. Le comportement de YouTube n’est jamais modifié.',
+    'Choisissez l’apparence claire ou sombre. Le thème, l’accent et le fond recolorent YouTube Plus et YouTube lui-même.',
   'appearance.enabled': 'Personnaliser l’apparence',
   'appearance.enabledHint':
     'Désactivez pour revenir à l’apparence par défaut ; vos choix sont conservés.',
@@ -709,12 +709,9 @@ export default {
   'appearance.theme.auto': 'Auto (suivre YouTube)',
   'appearance.theme.light': 'Clair',
   'appearance.theme.dark': 'Sombre',
-  'appearance.siteSkin': 'Appliquer les couleurs à YouTube',
-  'appearance.siteSkinHint':
-    'Expérimental : repeint les fonds, le texte et l’accent de YouTube avec la palette ci-dessus.',
   'appearance.sectionColors': 'Couleurs',
   'appearance.sectionColorsDesc':
-    'L’accent colore les boutons, les surlignages et les liens ; le fond définit les surfaces des panneaux du script.',
+    'L’accent colore les boutons, les surlignages et les liens ; le fond définit les surfaces de la page, y compris les panneaux du script.',
   'appearance.accent': 'Accent',
   'appearance.accentHint':
     'Utilisé pour les boutons, les anneaux de focus, les liens et les surlignages.',
@@ -735,11 +732,9 @@ export default {
   'appearance.backgroundCustom': 'Couleur de fond',
   'appearance.backgroundCustomHint':
     'Le texte et les bordures sont dérivés pour rester lisibles sur cette couleur.',
-  'appearance.skinHint':
-    'Ces couleurs s’appliquent aux panneaux du script. Activez « Appliquer les couleurs à YouTube » dans Thème pour recolorer aussi le site.',
   'appearance.sectionType': 'Typographie',
   'appearance.sectionTypeDesc':
-    'Une police pour l’interface YouTube Plus et, en option, pour YouTube.',
+    'Une police pour l’interface YouTube Plus et, en option, pour la page.',
   'appearance.font': 'Police',
   'appearance.fontHint': 'Piles de polices locales uniquement ; rien n’est téléchargé.',
   'appearance.font.default': 'Par défaut (Roboto)',
@@ -750,8 +745,7 @@ export default {
   'appearance.fontCustom': 'Famille de polices',
   'appearance.fontCustomHint': 'Une liste CSS font-family, par exemple « Noto Sans, Arial ».',
   'appearance.siteFont': 'Utiliser aussi pour YouTube',
-  'appearance.siteFontHint':
-    'Applique la police aussi à YouTube. Nécessite « Appliquer les couleurs à YouTube ».',
+  'appearance.siteFontHint': 'Applique la police aussi à la page, pas seulement au script.',
   'appearance.sectionEffects': 'Effets',
   'appearance.sectionEffectsDesc':
     'Surfaces translucides et mouvement plus calme, uniquement dans YouTube Plus.',

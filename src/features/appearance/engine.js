@@ -139,8 +139,7 @@ function applyAppearanceNow(section) {
   const backgroundCustom = normalizeHex(section?.backgroundCustom, base.surface);
   const fontMode = FONT_MODES.includes(section?.font) ? section.font : 'default';
   const font = fontMode === 'default' ? '' : resolveFont(fontMode, section?.fontCustom);
-  const siteSkin = section?.siteSkin === true;
-  const siteFont = siteSkin && section?.siteFont === true;
+  const siteFont = section?.siteFont === true;
   const glass = section?.glass === true;
   const reduceMotion = section?.reduceMotion === true;
 
@@ -156,12 +155,13 @@ function applyAppearanceNow(section) {
     accentChanged,
     background,
     font,
-    siteSkin,
     siteFont,
   });
 
   const root = document.documentElement;
-  setFlag(root, SKIN_ATTR, siteSkin);
+  // The skin is part of the look: turning Appearance on repaints YouTube
+  // with the same palette, and there is no separate switch for it.
+  setFlag(root, SKIN_ATTR, true);
   setFlag(root, GLASS_ATTR, glass);
   setFlag(root, REDUCE_MOTION_ATTR, reduceMotion);
   setFlag(root, FONT_ATTR, Boolean(font));

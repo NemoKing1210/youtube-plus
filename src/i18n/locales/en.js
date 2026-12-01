@@ -149,7 +149,7 @@ export default {
   'about.feature.player.desc': 'Default quality and speed, picture-in-picture, configurable shortcuts, screenshots, picture filters, theater and fill-window modes.',
   'about.feature.comments.desc': 'Search loaded comments and transcripts, follow the timeline, expand replies, filter, translate and export.',
   'about.feature.translation.desc': 'Translate comments and descriptions with your chosen provider, on click or automatically, with a local cache.',
-  'about.feature.appearance.desc': 'Theme, accent, background, font, glass surfaces, night dimming and a blue-light filter for the script.',
+  'about.feature.appearance.desc': 'Theme, accent, background and font for YouTube Plus and YouTube itself, glass surfaces, night dimming and a blue-light filter.',
   'about.feature.cards.desc': 'Hide avatars, metadata or hover previews, mark watched videos and tune thumbnail chrome.',
   'about.issues': 'Report an issue',
   'about.author': 'Author',
@@ -700,7 +700,7 @@ export default {
   'appearance.previewOff': 'Custom look is off',
   'appearance.sectionTheme': 'Theme',
   'appearance.sectionThemeDesc':
-    'Choose the light or dark look of the YouTube Plus interface. It never changes how YouTube itself behaves.',
+    'Choose the light or dark look. The chosen theme, accent and background repaint YouTube Plus and YouTube itself.',
   'appearance.enabled': 'Customize the look',
   'appearance.enabledHint': 'Turn off to return to the default look; your choices are kept.',
   'appearance.theme': 'Theme',
@@ -708,12 +708,9 @@ export default {
   'appearance.theme.auto': 'Auto (follow YouTube)',
   'appearance.theme.light': 'Light',
   'appearance.theme.dark': 'Dark',
-  'appearance.siteSkin': 'Apply colours to YouTube',
-  'appearance.siteSkinHint':
-    'Experimental: repaints YouTube surfaces, text and accent with the palette above.',
   'appearance.sectionColors': 'Colours',
   'appearance.sectionColorsDesc':
-    'The accent colours buttons, highlights and links; the background sets the surfaces of the script’s own panels.',
+    'The accent colours buttons, highlights and links; the background sets the surfaces of the page, the script’s own panels included.',
   'appearance.accent': 'Accent',
   'appearance.accentHint': 'Used for buttons, focus rings, links and highlights.',
   'appearance.preset.red': 'Red',
@@ -733,8 +730,6 @@ export default {
   'appearance.backgroundCustom': 'Background colour',
   'appearance.backgroundCustomHint':
     'Text and borders are derived to stay readable on this colour.',
-  'appearance.skinHint':
-    'The script’s panels use these colours. Turn on “Apply colours to YouTube” in Theme to repaint the site itself.',
   'appearance.sectionType': 'Typography',
   'appearance.sectionTypeDesc':
     'A font for the YouTube Plus interface, and optionally for YouTube itself.',
@@ -748,8 +743,7 @@ export default {
   'appearance.fontCustom': 'Font family',
   'appearance.fontCustomHint': 'A CSS font-family list, for example “Noto Sans, Arial”.',
   'appearance.siteFont': 'Use for YouTube too',
-  'appearance.siteFontHint':
-    'Applies the font to YouTube as well. Needs “Apply colours to YouTube”.',
+  'appearance.siteFontHint': 'Applies the font to the page as well as the script.',
   'appearance.sectionEffects': 'Effects',
   'appearance.sectionEffectsDesc':
     'Translucent surfaces and calmer motion, only inside YouTube Plus.',

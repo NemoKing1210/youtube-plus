@@ -143,6 +143,9 @@ export function derivePalette({
   const accentTint = mixHex(surface, accentOut, lightSurface ? 0.08 : 0.12);
   const accentTintStrong = mixHex(surface, accentOut, lightSurface ? 0.14 : 0.2);
   const accentBorder = rgba(accentOut, lightSurface ? 0.32 : 0.42);
+  // The focus ring and the focused edge, at two strengths: the edge is the
+  // accent itself, the ring is a soft halo around it.
+  const accentRing = rgba(accentOut, lightSurface ? 0.22 : 0.28);
   const accentInk = ensureContrast(accentOut, accentTint, 4.5);
 
   return {
@@ -169,6 +172,7 @@ export function derivePalette({
     accentTint,
     accentTintStrong,
     accentBorder,
+    accentRing,
     accentInk,
     onAccent: bestTextColor(accentOut, ['#ffffff', DARK_TEXT, '#000000'], 3),
     brand,
@@ -195,6 +199,7 @@ function ypDeclarations(palette, { accentChanged, background }) {
       decl('--yp-accent-tint', palette.accentTint),
       decl('--yp-accent-tint-strong', palette.accentTintStrong),
       decl('--yp-accent-border', palette.accentBorder),
+      decl('--yp-accent-ring', palette.accentRing),
       decl('--yp-accent-ink', palette.accentInk),
       decl('--yp-brand', palette.brand),
       decl('--yp-on-brand', palette.onBrand),
@@ -218,8 +223,8 @@ function ypDeclarations(palette, { accentChanged, background }) {
 
 /**
  * YouTube reads its design tokens from `--yt-spec-*` (and, on newer builds,
- * `--yt-sys-color-baseline--*`). The skin is opt-in, so mapping the stable
- * subset is enough: surfaces, text, icons, action colour and the layer washes.
+ * `--yt-sys-color-baseline--*`). Repainting the site is part of the look
+ * whenever Appearance is on, so these overrides are always emitted.
  */
 function siteDeclarations(palette) {
   const layer = (alpha) => rgba(palette.fg, alpha);
@@ -275,16 +280,13 @@ function siteDeclarations(palette) {
  * @param {boolean} [options.accentChanged]  accent differs from the theme's own
  * @param {'theme'|'tint'|'custom'} [options.background]
  * @param {string} [options.font]            resolved font-family stack ('' = keep)
- * @param {boolean} [options.siteSkin]       repaint YouTube itself
  * @param {boolean} [options.siteFont]       use the font on YouTube too
- * @param {boolean} [options.forcedTheme]
  */
 export function buildAppearanceCss(palette, options = {}) {
   const {
     accentChanged = false,
     background = 'theme',
     font = '',
-    siteSkin = false,
     siteFont = false,
   } = options;
 
@@ -295,75 +297,84 @@ export function buildAppearanceCss(palette, options = {}) {
   if (yp.length) blocks.push(`html {\n${yp.join('\n')}\n}`);
 
   // Native controls (selects, inputs, scrollbars) follow the derived surface,
-  // not the theme YouTube happens to use. Scoped to our surfaces so YouTube's
-  // own controls keep their colour scheme unless the site skin is on.
+  // not the theme YouTube happens to use. Scoped to our own surfaces: the page
+  // gets its scheme from the skin rule below.
   if (palette.customSurface) {
     blocks.push(
       `html[data-yp-scheme] :is(.yp-settings, .yp-toast, .yp-confirm) {\n  color-scheme: ${palette.lightSurface ? 'light' : 'dark'} !important;\n}`,
     );
   }
 
-  if (siteSkin) {
-    const body = [
+  const body = [
+    decl('background-color', palette.bg),
+    decl('color', palette.fg),
+  ];
+  if (siteFont && font) body.push(decl('font-family', font));
+  blocks.push(
+    `html[data-yp-skin] {\n${[
       decl('background-color', palette.bg),
-      decl('color', palette.fg),
-    ];
-    if (siteFont && font) body.push(decl('font-family', font));
-    blocks.push(
-      `html[data-yp-skin] {\n${[
-        decl('background-color', palette.bg),
-        decl('color-scheme', palette.lightSurface ? 'light' : 'dark'),
-        ...siteDeclarations(palette),
-      ].join('\n')}\n}`,
-    );
-    blocks.push(`html[data-yp-skin] body {\n${body.join('\n')}\n}`);
-    // YouTube paints its page canvas on the app shell with a literal colour,
-    // not through --yt-spec-*: without this the token changes stay hidden.
-    blocks.push(
-      `html[data-yp-skin] :is(ytd-app, ytd-app #content, ytd-app #page-manager, ytd-app #columns, ytd-masthead, #masthead-container) {\n  ${decl('background-color', palette.bg)}\n  ${decl('color', palette.fg)}\n}`,
-    );
-    // Shorts paints its watch-while navigation rail from an internal custom
-    // property that holds a literal colour, so the token overrides never reach
-    // it and the rail stays white beside the canvas. With our look on, drop the
-    // wash entirely: the rail then reads as part of the page, like the guide.
-    blocks.push(
-      `html[data-yp-skin] :is(ytd-shorts[is-watch-while-mode] .navigation-container, .ytd-shorts[is-watch-while-mode] .navigation-container) {\n  ${decl('background-color', 'transparent')}\n}`,
-    );
-    // Shorts draws its cinematic ambience (the blurred canvas beside the
-    // player) as canvas children of #shorts-cinematic-container, which only
-    // exists in the dark layout and holds pictures, not controls. With our look
-    // on, the page canvas is the ambience, so the layer is hidden.
-    blocks.push(
-      `html[data-yp-skin] :is(ytd-shorts #shorts-cinematic-container, .ytd-shorts #shorts-cinematic-container) {\n  ${decl('display', 'none')}\n}`,
-    );
-    // The guide and the popup layer: accent-washed navigation and dropdowns.
-    blocks.push(
-      `html[data-yp-skin] :is(#guide-content, ytd-guide-renderer, ytd-mini-guide-renderer, ytd-mini-guide-entry-renderer) {\n  ${decl('background-color', palette.accentTint)}\n  ${decl('color', palette.fg)}\n}`,
-    );
-    // The visible menu cards, not the positioning layers around them: painting
-    // tp-yt-iron-dropdown or ytd-popup-container fills a square behind the
-    // rounded card, which reads as lost corners.
-    blocks.push(
-      `html[data-yp-skin] :is(ytd-multi-page-menu-renderer, ytd-menu-popup-renderer, ytd-account-settings, yt-contextual-sheet-layout, ytd-sheet-layout, tp-yt-paper-dialog, yt-dropdown-menu tp-yt-paper-listbox, tp-yt-paper-listbox.dropdown-content, .ytSearchboxComponentSuggestionsContainer) {\n  ${decl('background-color', palette.accentTint)}\n  ${decl('border-color', palette.accentBorder)}\n  ${decl('color', palette.fg)}\n}`,
-    );
-    // Form controls: a faint accent wash with an accent edge. Skip the
-    // script's own controls (`data-yp-ui`): they already read the --yp-accent-*
-    // tokens, and a forced background would nest another field inside ours.
-    blocks.push(
-      `html[data-yp-skin] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), textarea, select):not([data-yp-ui]) {\n  ${decl('background-color', palette.accentTint)}\n  ${decl('border-color', palette.accentBorder)}\n  ${decl('color', palette.fg)}\n}`,
-    );
-    // The search box is a pill split in two halves; the input inside stays
-    // transparent so the rounded halves, not a square field, carry the tint.
-    blocks.push(
-      `html[data-yp-skin] :is(.ytSearchboxComponentInputBox, .ytSearchboxComponentSearchButton, ytd-searchbox #container) {\n  ${decl('background-color', palette.accentTint)}\n}`,
-    );
-    blocks.push(
-      `html[data-yp-skin] :is(.ytSearchboxComponentSearchButton, ytd-searchbox #search-icon) {\n  ${decl('border-color', palette.accentBorder)}\n}`,
-    );
-    blocks.push(
-      `html[data-yp-skin] :is(.ytSearchboxComponentInput, ytd-searchbox input#search, ytd-searchbox #search-input) {\n  ${decl('background-color', 'transparent')}\n  ${decl('border-color', 'transparent')}\n}`,
-    );
-  }
+      decl('color-scheme', palette.lightSurface ? 'light' : 'dark'),
+      ...siteDeclarations(palette),
+    ].join('\n')}\n}`,
+  );
+  blocks.push(`html[data-yp-skin] body {\n${body.join('\n')}\n}`);
+  // YouTube paints its page canvas on the app shell with a literal colour,
+  // not through --yt-spec-*: without this the token changes stay hidden.
+  blocks.push(
+    `html[data-yp-skin] :is(ytd-app, ytd-app #content, ytd-app #page-manager, ytd-app #columns, ytd-masthead, #masthead-container) {\n  ${decl('background-color', palette.bg)}\n  ${decl('color', palette.fg)}\n}`,
+  );
+  // Shorts paints its watch-while navigation rail from an internal custom
+  // property that holds a literal colour, so the token overrides never reach
+  // it and the rail stays white beside the canvas. With our look on, drop the
+  // wash entirely: the rail then reads as part of the page, like the guide.
+  blocks.push(
+    `html[data-yp-skin] :is(ytd-shorts[is-watch-while-mode] .navigation-container, .ytd-shorts[is-watch-while-mode] .navigation-container) {\n  ${decl('background-color', 'transparent')}\n}`,
+  );
+  // Shorts draws its cinematic ambience (the blurred canvas beside the
+  // player) as canvas children of #shorts-cinematic-container, which only
+  // exists in the dark layout and holds pictures, not controls. With our look
+  // on, the page canvas is the ambience, so the layer is hidden.
+  blocks.push(
+    `html[data-yp-skin] :is(ytd-shorts #shorts-cinematic-container, .ytd-shorts #shorts-cinematic-container) {\n  ${decl('display', 'none')}\n}`,
+  );
+  // The guide and the popup layer: accent-washed navigation and dropdowns.
+  blocks.push(
+    `html[data-yp-skin] :is(#guide-content, ytd-guide-renderer, ytd-mini-guide-renderer, ytd-mini-guide-entry-renderer) {\n  ${decl('background-color', palette.accentTint)}\n  ${decl('color', palette.fg)}\n}`,
+  );
+  // The visible menu cards, not the positioning layers around them: painting
+  // tp-yt-iron-dropdown or ytd-popup-container fills a square behind the
+  // rounded card, which reads as lost corners.
+  blocks.push(
+    `html[data-yp-skin] :is(ytd-multi-page-menu-renderer, ytd-menu-popup-renderer, ytd-account-settings, yt-contextual-sheet-layout, ytd-sheet-layout, tp-yt-paper-dialog, yt-dropdown-menu tp-yt-paper-listbox, tp-yt-paper-listbox.dropdown-content, .ytSearchboxComponentSuggestionsContainer) {\n  ${decl('background-color', palette.accentTint)}\n  ${decl('border-color', palette.accentBorder)}\n  ${decl('color', palette.fg)}\n}`,
+  );
+  // Form controls: a faint accent wash with an accent edge. Skip the
+  // script's own controls (`data-yp-ui`): they already read the --yp-accent-*
+  // tokens, and a forced background would nest another field inside ours.
+  blocks.push(
+    `html[data-yp-skin] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), textarea, select):not([data-yp-ui]) {\n  ${decl('background-color', palette.accentTint)}\n  ${decl('border-color', palette.accentBorder)}\n  ${decl('color', palette.fg)}\n}`,
+  );
+  // The search box is a pill split in two halves; the input inside stays
+  // transparent so the rounded halves, not a square field, carry the tint.
+  blocks.push(
+    `html[data-yp-skin] :is(.ytSearchboxComponentInputBox, .ytSearchboxComponentSearchButton, ytd-searchbox #container) {\n  ${decl('background-color', palette.accentTint)}\n}`,
+  );
+  blocks.push(
+    `html[data-yp-skin] :is(.ytSearchboxComponentSearchButton, ytd-searchbox #search-icon) {\n  ${decl('border-color', palette.accentBorder)}\n}`,
+  );
+  // The input half owns the left, top and bottom edges of the pill, and it
+  // paints them from the outline tokens, not the button's border: without
+  // these it keeps YouTube's neutral edge (a grey line against a dark page)
+  // and the pill only turns accent on its right half. `accentRing` is the
+  // focus halo; the focused edge is the accent at full strength.
+  blocks.push(
+    `html[data-yp-skin] .ytSearchboxComponentInputBox {\n  ${decl('border-color', palette.accentBorder)}\n  ${decl('box-shadow', 'none')}\n}`,
+  );
+  blocks.push(
+    `html[data-yp-skin] .ytSearchboxComponentInputBox:focus-within {\n  ${decl('border-color', palette.accent)}\n  ${decl('box-shadow', `0 0 0 3px ${palette.accentRing}`)}\n}`,
+  );
+  blocks.push(
+    `html[data-yp-skin] :is(.ytSearchboxComponentInput, ytd-searchbox input#search, ytd-searchbox #search-input) {\n  ${decl('background-color', 'transparent')}\n  ${decl('border-color', 'transparent')}\n  ${decl('box-shadow', 'none')}\n}`,
+  );
 
   return blocks.join('\n\n');
 }

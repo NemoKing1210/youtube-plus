@@ -111,12 +111,15 @@ settings, cache or browsing data. See
 - The `appearance` feature writes `#yp-appearance-style` from
   `appearance/engine.js` (`palette.js` only derives the palette and CSS) and
   toggles `data-yp-skin`, `data-yp-glass`, `data-yp-reduce-motion`,
-  `data-yp-font` and `data-yp-scheme` on `<html>`. Disabling it must remove the
+  `data-yp-font` and `data-yp-scheme` on `<html>`. The YouTube skin is part of
+  the look, not an option: it is applied whenever the section is enabled, and
+  `siteFont` only adds the chosen font to the page. Disabling it must remove the
   sheet, every one of those attributes and the forced theme. Accent overrides
   are written only when the accent differs from the theme's own, so the default
-  look is unchanged; the accent also reaches buttons, inputs, the settings
-  sidebar and option lists through `--yp-accent-tint*`/`-border`/`-ink`, which
-  are emitted only for a customised look and read with neutral fallbacks.
+  script look is unchanged; the accent also reaches buttons, inputs, the
+  settings sidebar and option lists through `--yp-accent-tint*`/`-border`/`-ink`,
+  which are emitted only for a customised look and read with neutral
+  fallbacks.
   Tinted and custom surfaces derive readable text, borders and controls through
   `utils/color.js`. A forced theme is owned by `core/theme.js`, never by a
   feature.

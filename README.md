@@ -28,6 +28,19 @@ Open the settings from the **YouTube Plus** gear in the masthead, from the
 **YouTube Plus** row in YouTube's left guide, from the userscript manager's
 menu command, or with `Ctrl+M`.
 
+## Screenshots
+
+The real userscript running on live YouTube pages.
+
+![Settings panel with the Interface page open](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/docs/screenshots/settings-panel.png)
+
+**Settings** — one docked rail for every option, previewing each change on the page as you make it.
+
+| | |
+|---|---|
+| ![A video page repainted in a green appearance theme](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/docs/screenshots/watch-page.png)<br>**Video page** — Appearance repaints YouTube itself in your theme, accent and background; here the whole page runs in a green theme | ![A channel grid with watched badges and watch dates](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/docs/screenshots/cards.png)<br>**Video cards** — your own grid columns, and a check badge with the watch date on every finished video |
+| ![Comments panel with search, filters and timestamps](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/docs/screenshots/comments.png)<br>**Comments** — load up to 1,000 comments, then search, filter, jump by timestamp and translate in place | ![The dislike count and rating bar under a video](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/docs/screenshots/dislikes.png)<br>**Dislikes** — an opt-in estimate from Return YouTube Dislike, shown beside the like count with a ratio bar |
+
 ## Features
 
 ### Notifications
@@ -128,8 +141,10 @@ switch outlines the part it changes in the example.
 
 #### Appearance
 
-**Settings → Appearance** styles YouTube Plus itself and, if you want, YouTube.
-It has its own switch and opens with a live miniature of a settings panel:
+**Settings → Appearance** styles YouTube Plus itself and repaints YouTube
+itself with the same palette — there is no separate switch for the site. The
+section has its own switch and opens with a live miniature of a settings
+panel:
 
 - **Theme**: **Auto** follows YouTube's own light or dark theme, or pin the
   script's interface to **Light** or **Dark**.
@@ -137,12 +152,14 @@ It has its own switch and opens with a live miniature of a settings panel:
   violet, pink and slate — or any colour through the picker or a hex value.
   The accent drives buttons, inputs, the settings sidebar, dropdown menus,
   switches and highlights, and controls take soft tints and borders of it
-  rather than a flat wash; the default keeps YouTube's red.
+  rather than a flat wash; the header search pill takes it as one outline, and
+  focusing it brightens the edge with a soft ring. The default keeps
+  YouTube's red.
 - **Background**: keep the theme's surface, **tint** it with the accent, or
   choose a **custom** colour.
 - **Font**: the default stack, the system UI font, a serif or a monospace
   stack, or a custom font-family. **Use on YouTube too** applies it to the
-  page, and appears once the site skin is on.
+  page, and appears once a font other than the default is chosen.
 - **Effects**: **Glass** blurs the panel, toasts and dialogs behind a
   translucent surface; **Reduce motion** removes the script's animations and
   smooth scrolling.
@@ -152,10 +169,11 @@ It has its own switch and opens with a live miniature of a settings panel:
   schedule** between two times (a window such as 22:00 to 07:00 runs across
   midnight). The overlay is re-checked every minute and when you return to the
   tab, and the switch turns it off entirely.
-- **YouTube skin** (experimental): repaints YouTube's own surfaces, text,
-  icons and call-to-action colours to match the chosen theme, accent and
-  background, and tints its guide, dropdown menus, buttons and inputs with the
-  accent. It is off by default because YouTube changes its tokens often.
+
+With Appearance on, YouTube's own surfaces, text, icons and call-to-action
+colours follow the chosen theme, accent and background, and its guide,
+dropdown menus, buttons and inputs take accent tints. Turning the section off
+restores YouTube as it was.
 
 Text, borders and controls are derived from the actual surface, so a custom
 light background stays readable and native controls follow its colour scheme.
@@ -439,8 +457,8 @@ rejected, as are empty and duplicate entries.
   kept. The redirect uses `replace`, so Back does not bounce through it; tabs,
   live pages, videos and search are untouched. **Default** keeps YouTube's
   behavior.
-- The Appearance tab styles the panel itself: theme, accent, background, font
-  and effects, previewed on a miniature as you edit.
+- The Appearance tab styles the panel and the whole page: theme, accent,
+  background, font and effects, previewed on a miniature as you edit.
 - The Translation tab sets the provider, the target language, manual or
   automatic translation, where the result appears and which surfaces get a
   button; it also previews a translated comment.

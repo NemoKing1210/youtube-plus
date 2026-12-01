@@ -137,7 +137,6 @@ export function createAppearancePreview(ctx) {
     board.classList.toggle('is-off', !enabled);
     board.classList.toggle('is-glass', cfg.glass === true);
     board.classList.toggle('is-still', cfg.reduceMotion === true);
-    board.classList.toggle('is-skin', cfg.siteSkin === true);
     off.hidden = enabled;
 
     // Night mode: the same rule the page uses — no schedule means always,
@@ -171,7 +170,6 @@ export function createAppearancePreview(ctx) {
   const targets = {
     enabled: [frame, off],
     theme: [frame],
-    siteSkin: [frame],
     accent: [button, chip, progressFill, logo],
     background: [frame],
     backgroundCustom: [frame],

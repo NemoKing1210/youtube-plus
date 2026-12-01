@@ -4,6 +4,37 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.42.1] - 2026-12-01
+
+### Fixed
+
+- The header search pill now follows the Appearance accent as one piece. Its
+  input half kept YouTube's neutral grey edge, so a customised look left a grey
+  line and a square notch beside the accent-coloured search button; the whole
+  pill now takes the accent edge, and focusing the field turns that edge into
+  the accent with a soft ring in its place.
+
+## [0.42.0] - 2026-12-01
+
+### Changed
+
+- Turning Appearance on now repaints YouTube itself with the same theme,
+  accent and background — the separate “Apply colours to YouTube” switch is
+  gone and the palette always reaches the page. **Use for YouTube too** stays
+  in Typography and now appears whenever a font other than the default is
+  chosen. Turning the section off still restores YouTube as it was.
+
+## [0.41.1] - 2026-12-01
+
+### Added
+
+- A **Screenshots** section in the README: five captures of the script on live
+  YouTube pages in the dark theme — the settings rail, a watch page repainted
+  by Appearance in a green theme, the video card grid with watched marks, the
+  Comments panel and the dislike estimate. `npm run screenshots` regenerates
+  them by injecting the built userscript into real pages through Chrome
+  DevTools, so the pictures never drift from the shipped build.
+
 ## [0.41.0] - 2026-12-01
 
 ### Added

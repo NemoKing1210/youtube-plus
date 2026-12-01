@@ -21,7 +21,6 @@ export function appearanceFields() {
     font: field.enum(FONT_MODES, 'default'),
     fontCustom: field.string('', { maxLength: 120 }),
     siteFont: field.bool(false),
-    siteSkin: field.bool(false),
     glass: field.bool(false),
     reduceMotion: field.bool(false),
     // Night mode is a display-level overlay: a black dim and a warm filter,
@@ -44,7 +43,6 @@ export function appearanceBadge(draft) {
     cfg.accent !== DEFAULT_ACCENT,
     cfg.background !== 'theme',
     cfg.font !== 'default',
-    cfg.siteSkin,
     cfg.glass,
     cfg.reduceMotion,
     cfg.dim > 0,
@@ -62,7 +60,7 @@ const accentPresets = ACCENT_PRESETS.map((preset) => ({
 const whenEnabled = (section) => section.enabled === true;
 const whenCustomBackground = (section) => section.enabled && section.background === 'custom';
 const whenCustomFont = (section) => section.enabled && section.font === 'custom';
-const whenSiteSkin = (section) => section.enabled && section.siteSkin;
+const whenPickedFont = (section) => section.enabled && section.font !== 'default';
 const whenNightWindow = (section) => section.enabled && section.nightSchedule === 'fixed';
 
 /** Literal keys keep `check:i18n` able to see every option. */
@@ -108,14 +106,6 @@ export function appearanceTab() {
             options: THEMES.map((value) => ({ value, labelKey: `appearance.theme.${value}` })),
             showIf: whenEnabled,
           },
-          {
-            type: 'switch',
-            path: 'siteSkin',
-            labelKey: 'appearance.siteSkin',
-            hintKey: 'appearance.siteSkinHint',
-            sampleId: 'siteSkin',
-            showIf: whenEnabled,
-          },
         ],
       },
       {
@@ -151,14 +141,6 @@ export function appearanceTab() {
             sampleId: 'backgroundCustom',
             showIf: whenCustomBackground,
           },
-          {
-            type: 'hint',
-            textKey: 'appearance.skinHint',
-            showIf: (section) =>
-              section.enabled &&
-              !section.siteSkin &&
-              (section.accent !== DEFAULT_ACCENT || section.background !== 'theme'),
-          },
         ],
       },
       {
@@ -189,7 +171,7 @@ export function appearanceTab() {
             labelKey: 'appearance.siteFont',
             hintKey: 'appearance.siteFontHint',
             sampleId: 'siteFont',
-            showIf: whenSiteSkin,
+            showIf: whenPickedFont,
           },
         ],
       },

@@ -3,7 +3,7 @@
  *   data-yp-glass          translucent, blurred script surfaces
  *   data-yp-reduce-motion  no script animations (YouTube itself is untouched)
  *   data-yp-font           use the chosen --yp-font on every script element
- *   data-yp-skin           YouTube itself is repainted (generated CSS)
+ *   data-yp-skin           YouTube itself is repainted (part of the look)
  * The generated sheet also keys its `color-scheme` rule off data-yp-scheme.
  * The attributes are set by features/appearance/engine.js.
  */

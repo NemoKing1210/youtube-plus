@@ -5114,10 +5114,6 @@ textarea.yp-cf-input {
   backdrop-filter: blur(8px) saturate(1.4);
 }
 
-.yp-appearance-demo.is-skin .yp-appearance-demo__frame {
-  box-shadow: 0 0 0 2px var(--yd-primary);
-}
-
 .yp-appearance-demo.is-still .yp-appearance-demo__progress > span {
   animation: none;
 }

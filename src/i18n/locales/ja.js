@@ -149,7 +149,7 @@ export default {
   'about.feature.player.desc': '既定の画質と速度、ピクチャーインピクチャー、カスタムショートカット、スクリーンショット、映像フィルター、シアター／ウィンドウ全体モード。',
   'about.feature.comments.desc': '読み込んだコメントと文字起こしを検索し、タイムラインを追い、返信を開いて、フィルター・翻訳・エクスポート。',
   'about.feature.translation.desc': '選択したサービスでコメントと概要を翻訳。クリック時または自動で、ローカルキャッシュ付き。',
-  'about.feature.appearance.desc': 'スクリプトのテーマ、アクセント、背景、フォント、ガラス調の表面、夜間の減光、ブルーライトフィルター。',
+  'about.feature.appearance.desc': 'YouTube Plus と YouTube 自体のテーマ、アクセント、背景、フォント、ガラス調の表面、夜間の減光、ブルーライトフィルター。',
   'about.feature.cards.desc': 'アバター、メタデータ、ホバープレビューの非表示、視聴済みのマーク、サムネイルの見た目を調整。',
   'about.issues': '問題を報告',
   'about.author': '作者',
@@ -700,7 +700,7 @@ export default {
   'appearance.previewOff': 'カスタム外観はオフです',
   'appearance.sectionTheme': 'テーマ',
   'appearance.sectionThemeDesc':
-    'YouTube Plus インターフェースのライトまたはダークの外観を選びます。YouTube 自体の動作は変わりません。',
+    'ライトまたはダークの外観を選びます。選んだテーマ・アクセント・背景で YouTube Plus と YouTube 自体を塗り替えます。',
   'appearance.enabled': '外観をカスタマイズ',
   'appearance.enabledHint': 'オフにすると既定の外観に戻ります。選択内容は保持されます。',
   'appearance.theme': 'テーマ',
@@ -708,12 +708,9 @@ export default {
   'appearance.theme.auto': '自動（YouTube に合わせる）',
   'appearance.theme.light': 'ライト',
   'appearance.theme.dark': 'ダーク',
-  'appearance.siteSkin': 'YouTube に色を適用',
-  'appearance.siteSkinHint':
-    '試験的：上のパレットで YouTube の背景・テキスト・アクセントを塗り替えます。',
   'appearance.sectionColors': '色',
   'appearance.sectionColorsDesc':
-    'アクセントはボタン・ハイライト・リンクに使われ、背景はスクリプト自身のパネルの表面を決めます。',
+    'アクセントはボタン・ハイライト・リンクに使われ、背景はスクリプト自身のパネルを含むページの表面を決めます。',
   'appearance.accent': 'アクセント',
   'appearance.accentHint': 'ボタン、フォーカスリング、リンク、ハイライトに使われます。',
   'appearance.preset.red': '赤',
@@ -733,11 +730,9 @@ export default {
   'appearance.backgroundCustom': '背景色',
   'appearance.backgroundCustomHint':
     'この色の上でも読みやすいように、テキストと枠線を自動で調整します。',
-  'appearance.skinHint':
-    'これらの色はスクリプトのパネルに適用されます。テーマの「YouTube に色を適用」をオンにすると、サイト全体も塗り替えます。',
   'appearance.sectionType': 'フォント',
   'appearance.sectionTypeDesc':
-    'YouTube Plus インターフェース用のフォントと、必要なら YouTube 本体にも適用できます。',
+    'YouTube Plus インターフェース用のフォントと、必要ならページ本体にも適用できます。',
   'appearance.font': 'フォント',
   'appearance.fontHint': 'ローカルのフォントスタックのみを使用し、何もダウンロードしません。',
   'appearance.font.default': '既定（Roboto）',
@@ -748,8 +743,7 @@ export default {
   'appearance.fontCustom': 'フォントファミリー',
   'appearance.fontCustomHint': 'CSS の font-family リスト（例：「Noto Sans, Arial」）。',
   'appearance.siteFont': 'YouTube にも適用',
-  'appearance.siteFontHint':
-    'フォントを YouTube にも適用します。「YouTube に色を適用」が必要です。',
+  'appearance.siteFontHint': 'フォントをスクリプトだけでなくページにも適用します。',
   'appearance.sectionEffects': 'エフェクト',
   'appearance.sectionEffectsDesc':
     'YouTube Plus 内だけで、半透明の表面と控えめな動きを使います。',

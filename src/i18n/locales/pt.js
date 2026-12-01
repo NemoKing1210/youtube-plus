@@ -149,7 +149,7 @@ export default {
   'about.feature.player.desc': 'Qualidade e velocidade predefinidas, picture-in-picture, atalhos configuráveis, capturas, filtros de imagem, modo cinema e janela inteira.',
   'about.feature.comments.desc': 'Pesquise nos comentários e transcrições carregados, siga a linha do tempo, abra respostas, filtre, traduza e exporte.',
   'about.feature.translation.desc': 'Traduza comentários e descrições com o fornecedor escolhido, ao clicar ou automaticamente, com cache local.',
-  'about.feature.appearance.desc': 'Tema, destaque, fundo, fonte, superfícies de vidro, escurecimento noturno e filtro de luz azul para o script.',
+  'about.feature.appearance.desc': 'Tema, destaque, fundo e fonte para o YouTube Plus e o próprio YouTube, superfícies de vidro, escurecimento noturno e filtro de luz azul.',
   'about.feature.cards.desc': 'Oculte avatares, metadados ou prévias, marque vídeos assistidos e ajuste o visual das miniaturas.',
   'about.issues': 'Relatar um problema',
   'about.author': 'Autor',
@@ -700,7 +700,7 @@ export default {
   'appearance.previewOff': 'O visual personalizado está desativado',
   'appearance.sectionTheme': 'Tema',
   'appearance.sectionThemeDesc':
-    'Escolha o visual claro ou escuro da interface do YouTube Plus. Nunca altera o comportamento do YouTube.',
+    'Escolha o visual claro ou escuro. O tema, o destaque e o fundo repintam o YouTube Plus e o próprio YouTube.',
   'appearance.enabled': 'Personalizar o visual',
   'appearance.enabledHint':
     'Desative para voltar ao visual padrão; suas escolhas são mantidas.',
@@ -709,12 +709,9 @@ export default {
   'appearance.theme.auto': 'Auto (seguir o YouTube)',
   'appearance.theme.light': 'Claro',
   'appearance.theme.dark': 'Escuro',
-  'appearance.siteSkin': 'Aplicar cores ao YouTube',
-  'appearance.siteSkinHint':
-    'Experimental: repinta os fundos, o texto e o destaque do YouTube com a paleta acima.',
   'appearance.sectionColors': 'Cores',
   'appearance.sectionColorsDesc':
-    'O destaque colore botões, realces e links; o fundo define as superfícies dos painéis do script.',
+    'O destaque colore botões, realces e links; o fundo define as superfícies da página, incluindo os painéis do script.',
   'appearance.accent': 'Destaque',
   'appearance.accentHint': 'Usado em botões, anéis de foco, links e realces.',
   'appearance.preset.red': 'Vermelho',
@@ -734,11 +731,9 @@ export default {
   'appearance.backgroundCustom': 'Cor de fundo',
   'appearance.backgroundCustomHint':
     'O texto e as bordas são derivados para continuarem legíveis sobre esta cor.',
-  'appearance.skinHint':
-    'Estas cores aplicam-se aos painéis do script. Ative «Aplicar cores ao YouTube» em Tema para repintar também o site.',
   'appearance.sectionType': 'Tipografia',
   'appearance.sectionTypeDesc':
-    'Uma fonte para a interface do YouTube Plus e, opcionalmente, para o YouTube.',
+    'Uma fonte para a interface do YouTube Plus e, opcionalmente, para a página.',
   'appearance.font': 'Fonte',
   'appearance.fontHint': 'Apenas pilhas de fontes locais; nada é baixado.',
   'appearance.font.default': 'Padrão (Roboto)',
@@ -749,8 +744,7 @@ export default {
   'appearance.fontCustom': 'Família de fontes',
   'appearance.fontCustomHint': 'Uma lista de font-family de CSS, por exemplo «Noto Sans, Arial».',
   'appearance.siteFont': 'Usar também no YouTube',
-  'appearance.siteFontHint':
-    'Aplica a fonte também ao YouTube. Requer «Aplicar cores ao YouTube».',
+  'appearance.siteFontHint': 'Aplica a fonte também à página, não só ao script.',
   'appearance.sectionEffects': 'Efeitos',
   'appearance.sectionEffectsDesc':
     'Superfícies translúcidas e movimento mais calmo, apenas dentro do YouTube Plus.',

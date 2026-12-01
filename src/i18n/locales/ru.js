@@ -149,7 +149,7 @@ export default {
   'about.feature.player.desc': 'Качество и скорость по умолчанию, «картинка в картинке», настраиваемые сочетания, скриншоты, фильтры картинки, кинотеатр и режим на всё окно.',
   'about.feature.comments.desc': 'Поиск по загруженным комментариям и расшифровке, слежение по таймлайну, ответы, фильтр, перевод и экспорт.',
   'about.feature.translation.desc': 'Перевод комментариев и описаний через выбранный сервис — по клику или автоматически, с локальным кэшем.',
-  'about.feature.appearance.desc': 'Тема, акцент, фон, шрифт, стеклянные поверхности, ночное затемнение и фильтр синего света для скрипта.',
+  'about.feature.appearance.desc': 'Тема, акцент, фон и шрифт для YouTube Plus и самого YouTube, стеклянные поверхности, ночное затемнение и фильтр синего света.',
   'about.feature.cards.desc': 'Скрытие аватаров, метаданных и предпросмотра, отметки просмотренных видео и оформление миниатюр.',
   'about.issues': 'Сообщить о проблеме',
   'about.author': 'Автор',
@@ -700,7 +700,7 @@ export default {
   'appearance.previewOff': 'Свой вид выключен',
   'appearance.sectionTheme': 'Тема',
   'appearance.sectionThemeDesc':
-    'Выберите светлый или тёмный вид интерфейса YouTube Plus. Поведение самого YouTube не меняется.',
+    'Выберите светлый или тёмный вид. Выбранные тема, акцент и фон перекрашивают и YouTube Plus, и сам YouTube.',
   'appearance.enabled': 'Настроить оформление',
   'appearance.enabledHint':
     'Выключите, чтобы вернуть стандартный вид; ваши настройки сохранятся.',
@@ -709,12 +709,9 @@ export default {
   'appearance.theme.auto': 'Авто (как YouTube)',
   'appearance.theme.light': 'Светлая',
   'appearance.theme.dark': 'Тёмная',
-  'appearance.siteSkin': 'Применять цвета к YouTube',
-  'appearance.siteSkinHint':
-    'Экспериментально: перекрашивает фон, текст и акцент YouTube выбранной палитрой.',
   'appearance.sectionColors': 'Цвета',
   'appearance.sectionColorsDesc':
-    'Акцент окрашивает кнопки, ссылки и выделения; фон задаёт поверхности собственных панелей скрипта.',
+    'Акцент окрашивает кнопки, ссылки и выделения; фон задаёт поверхности страницы, включая собственные панели скрипта.',
   'appearance.accent': 'Акцент',
   'appearance.accentHint': 'Используется для кнопок, фокуса, ссылок и выделений.',
   'appearance.preset.red': 'Красный',
@@ -734,11 +731,9 @@ export default {
   'appearance.backgroundCustom': 'Цвет фона',
   'appearance.backgroundCustomHint':
     'Текст и границы подбираются, чтобы оставаться читаемыми на этом цвете.',
-  'appearance.skinHint':
-    'Эти цвета применяются к панелям скрипта. Включите «Применять цвета к YouTube» в разделе «Тема», чтобы перекрасить и сам сайт.',
   'appearance.sectionType': 'Шрифт',
   'appearance.sectionTypeDesc':
-    'Шрифт интерфейса YouTube Plus и, по желанию, самого YouTube.',
+    'Шрифт интерфейса YouTube Plus и, по желанию, самой страницы.',
   'appearance.font': 'Шрифт',
   'appearance.fontHint': 'Только локальные наборы шрифтов; ничего не скачивается.',
   'appearance.font.default': 'По умолчанию (Roboto)',
@@ -749,8 +744,7 @@ export default {
   'appearance.fontCustom': 'Семейство шрифтов',
   'appearance.fontCustomHint': 'Список CSS font-family, например «Noto Sans, Arial».',
   'appearance.siteFont': 'Применять и к YouTube',
-  'appearance.siteFontHint':
-    'Применяет шрифт и к YouTube. Нужно «Применять цвета к YouTube».',
+  'appearance.siteFontHint': 'Применяет шрифт и к странице, и к скрипту.',
   'appearance.sectionEffects': 'Эффекты',
   'appearance.sectionEffectsDesc':
     'Полупрозрачные поверхности и спокойные анимации только внутри YouTube Plus.',

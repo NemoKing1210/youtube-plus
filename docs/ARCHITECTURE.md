@@ -519,14 +519,16 @@ after Translation.
 
 ## Appearance feature
 
-`features/appearance` styles the script's own interface and, optionally,
-YouTube. It is pure until the final step: `palette.js` turns the draft into
-roles (`surface`, `fg`, `muted`, `border`, `primary`, `accent`, `brand`, …)
-and `buildAppearanceCss` returns one sheet; `engine.js` writes that sheet into
-`#yp-appearance-style` and toggles attributes on `<html>` — `data-yp-skin`,
-`data-yp-glass`, `data-yp-reduce-motion`, `data-yp-font` and `data-yp-scheme`.
-Disabling the feature removes the sheet and every attribute, and clears the
-forced theme, so nothing is left behind.
+`features/appearance` styles the script's own interface and repaints YouTube
+with the same palette. It is pure until the final step: `palette.js` turns the
+draft into roles (`surface`, `fg`, `muted`, `border`, `primary`, `accent`,
+`brand`, …) and `buildAppearanceCss` returns one sheet; `engine.js` writes that
+sheet into `#yp-appearance-style` and toggles attributes on `<html>` —
+`data-yp-skin`, `data-yp-glass`, `data-yp-reduce-motion`, `data-yp-font` and
+`data-yp-scheme`. The skin is not a setting: `applyAppearance` always sets
+`data-yp-skin` while the section is enabled, so turning Appearance off is the
+only way to get the plain page back. Disabling the feature removes the sheet
+and every attribute, and clears the forced theme, so nothing is left behind.
 
 The base palette mirrors `src/styles/tokens.css` (`THEME_BASE`), but the
 engine reads the live `--yp-*` values from the document first, with the
@@ -535,20 +537,21 @@ That keeps a tokens change working without duplicating it. Accent overrides are
 written only when the accent differs from the theme's own accent, so an
 untouched install looks exactly like the plain theme. A changed accent or a
 tinted/custom background also emits `--yp-accent-tint`,
-`--yp-accent-tint-strong`, `--yp-accent-border` and `--yp-accent-ink`;
-buttons, inputs, the settings sidebar and native option lists read them with
-neutral fallbacks, so controls take accent tints only once the user customises
-the look.
+`--yp-accent-tint-strong`, `--yp-accent-border`, `--yp-accent-ring` and
+`--yp-accent-ink`; buttons, inputs, the settings sidebar and native option
+lists read them with neutral fallbacks, so controls take accent tints only once
+the user customises the look.
 
 Readability is derived, not assumed. `utils/color.js` provides hex
 normalisation, mixing and WCAG contrast; a tinted or custom surface picks its
 text with `bestTextColor`, its muted text, primary and brand with
 `ensureContrast`, and its layers and borders from the text colour. A custom
 light surface also flips `color-scheme` for our surfaces through
-`data-yp-scheme`, so native selects and scrollbars match. The optional YouTube
-skin maps the stable `--yt-spec-*` subset and the newer
-`--yt-sys-color-baseline--*` tokens onto the palette; it is experimental and
-off by default. The skin also paints the app shell directly (YouTube sets a
+`data-yp-scheme`, so native selects and scrollbars match. The skin maps the
+stable `--yt-spec-*` subset and the newer `--yt-sys-color-baseline--*` tokens
+onto the palette; because it ships with the look, these overrides are emitted
+for every enabled Appearance section, including the untouched defaults. The
+skin also paints the app shell directly (YouTube sets a
 literal background there), and gives the guide, the visible menu cards and the
 rounded search pill the accent tints and borders described above. Positioning
 wrappers (`tp-yt-iron-dropdown`, `ytd-popup-container`) and the search input
