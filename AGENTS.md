@@ -13,7 +13,8 @@ managers. The sibling `x-plus` project is the architectural reference.
 - Version source of truth: `package.json`
 - Generated install artifacts (committed): `youtube-plus.user.js`,
   `youtube-plus.meta.js` — produced only by `npm run build`; never hand-edit
-- Docs: `README.md`, `CHANGELOG.md` (Keep a Changelog + SemVer), `TODO.md`
+- Docs: `README.md` plus its translations `README.<locale>.md` in the seven
+  non-English UI locales, `CHANGELOG.md` (Keep a Changelog + SemVer), `TODO.md`
   (task backlog), `CONTRIBUTING.md`, `SECURITY.md`, `docs/ARCHITECTURE.md`,
   `docs/DEVELOPMENT.md`
 - License: MIT
@@ -216,6 +217,16 @@ Keys are flat `namespace.key` strings. Add every new user-facing string to
 **all** locale files; `npm run check:i18n` fails on a missing key and lists
 unused ones. Keep localized `@name` / `@description` in `vite.config.js`
 aligned with the product description.
+
+The README mirrors the eight UI locales as `README.md` plus seven
+`README.<locale>.md` files (English is the reference). Keep them in sync section
+for section when the description, install steps, screenshots, features or
+settings change; headings must keep the English outline so anchors resolve.
+Command blocks, setting keys, paths and URLs stay untranslated, internal links
+point at the shared English docs, and the language switcher under the title
+lists all eight entries with the current one in bold.
+`tests/readme-localization.test.js` fails when a translation is missing or its
+outline and switcher drift.
 
 ## Releases
 

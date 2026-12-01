@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.43.0] - 2026-12-01
+
+### Added
+
+- The README is translated into every interface language: `README.ru.md`,
+  `README.zh.md`, `README.es.md`, `README.pt.md`, `README.de.md`,
+  `README.fr.md` and `README.ja.md` mirror the English `README.md` section for
+  section. A language switcher under the title of every copy links between all
+  eight, and `tests/readme-localization.test.js` fails when a translation is
+  missing or its outline, links or switcher drift.
+
 ## [0.42.1] - 2026-12-01
 
 ### Fixed

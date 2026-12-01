@@ -54,6 +54,43 @@ Copy this block into the appropriate section and fill every field.
 
 ## Next up
 
+### YP-T-099 — Translate the README into every UI locale
+
+- **Status:** Done
+- **Priority:** P2
+- **Area:** docs, i18n
+- **Depends on:** —
+- **Created:** 2026-12-01
+- **Goal:** Readers who do not read English cannot use the README. Mirror it in
+  every locale the script ships, the way the sibling `github-plus` repository
+  does: `README.md` stays the English reference and each locale gets a full
+  `README.<locale>.md` beside it, linked by a language switcher.
+- **Plan:** `docs/superpowers/plans/2026-12-01-readme-localization.md`.
+  1. Add the switcher line under the `# YouTube Plus` title in `README.md`.
+  2. Write `README.ru.md`, `README.zh.md`, `README.es.md`, `README.pt.md`,
+     `README.de.md`, `README.fr.md`, `README.ja.md` — full translations, same
+     heading outline as English.
+  3. Add `tests/readme-localization.test.js`: every locale has a file, every
+     file mirrors the English outline, the switcher lists all eight with the
+     current one bold, and the install URL plus the shared English doc links
+     survive.
+  4. Name the translations and the sync rule in `AGENTS.md` and
+     `CONTRIBUTING.md`; CHANGELOG section and version bump.
+- **Acceptance criteria:**
+  - [x] All seven non-English locales have a translated `README.<locale>.md`.
+  - [x] Each translation mirrors the English section structure.
+  - [x] The switcher in every copy links to all eight READMEs, current bold.
+  - [x] Install URL, code blocks and external URLs untranslated; internal
+        links point at the shared English docs.
+  - [x] `tests/readme-localization.test.js` covers the above.
+  - [x] `npm test && npm run ci` passes; artifacts rebuilt.
+- **Verification:** `node --test tests/readme-localization.test.js`;
+  `npm test && npm run ci`; read each translation once for stray English prose.
+- **Notes:** Locale codes match `src/i18n/meta.js` (`pt`, `zh` — no regional
+  tags). Rejected: short localized summaries (the user asked for full
+  translations) and a translated `README.md` per branch (the switcher files are
+  what GitHub renders per language).
+
 ## In progress
 
 Nothing in progress.

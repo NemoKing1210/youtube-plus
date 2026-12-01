@@ -1,5 +1,7 @@
 # YouTube Plus
 
+**English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
+
 A userscript for [YouTube](https://www.youtube.com) that removes clutter from
 the interface and adds a few player improvements — configured from a settings
 panel that docks on the right and shows every change on the page as you make
