@@ -39,6 +39,31 @@ test('raw screenshot URLs become local asset URLs', () => {
   );
 });
 
+test('every raw form of a repository screenshot becomes a local asset', () => {
+  const options = { rawBase: RAW_BASE, assetBase: '/youtube-plus/assets/' };
+  for (const src of [
+    `${RAW_BASE}/docs/screenshots/watch-page.png`,
+    'https://raw.githubusercontent.com/NemoKing1210/youtube-plus/refs/heads/main/docs/screenshots/watch-page.png',
+    'https://raw.githubusercontent.com/NemoKing1210/youtube-plus/v0.43.2/docs/screenshots/watch-page.png',
+    'docs/screenshots/watch-page.png',
+    './docs/screenshots/watch-page.png',
+    '/docs/screenshots/watch-page.png',
+  ]) {
+    assert.equal(rewriteImage(src, options), '/youtube-plus/assets/screenshots/watch-page.png', src);
+  }
+  assert.equal(
+    rewriteImage('https://raw.githubusercontent.com/other/repo/main/docs/screenshots/x.png', options),
+    'https://raw.githubusercontent.com/other/repo/main/docs/screenshots/x.png',
+  );
+});
+
+test('root-relative hrefs keep a single slash after the blob base', () => {
+  const options = { blobBase: BLOB_BASE };
+  assert.equal(rewriteHref('/docs/ARCHITECTURE.md', options), `${BLOB_BASE}/docs/ARCHITECTURE.md`);
+  assert.equal(rewriteHref('./LICENSE', options), `${BLOB_BASE}/LICENSE`);
+  assert.equal(rewriteHref('//example.com/x', options), '//example.com/x');
+});
+
 test('generated header is stripped and required', () => {
   const text = '# YouTube Plus\n\n<!-- yp:readme -->\nbadge\n<!-- /yp:readme -->\n\n## Updates\n';
   assert.equal(stripGeneratedHeader(text).includes('<!-- yp:readme -->'), false);

@@ -162,8 +162,7 @@ test('the header shows the userscript version on every page', () => {
   assert.ok(notFound.includes(`v${version}`), '404: version');
 });
 
-test('the header collapses into a menu button on small screens', () => {
-  for (const code of SUPPORTED_LOCALES) {
+test('the header collapses into a menu button on small screens', () => {  for (const code of SUPPORTED_LOCALES) {
     const pages = [`${code}/index.html`, `${code}/docs/index.html`, `${code}/updates/index.html`];
     for (const file of pages) {
       const html = read(join(out, file));
@@ -245,6 +244,22 @@ test('build produces a full docs page per locale', () => {
     assert.ok(firstH2, code);
     assert.ok(decodeEntities(html).includes(firstH2), `${code}: ${firstH2}`);
   }
+});
+
+test('docs pages never hotlink a repository screenshot', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'docs', 'index.html'));
+    for (const [, src] of html.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)) {
+      assert.ok(!src.startsWith('https://raw.githubusercontent.com/'), `${code}: ${src}`);
+      const local = src.startsWith('/') || src.startsWith('https://');
+      assert.ok(local, `${code}: relative image ${src}`);
+    }
+  }
+});
+
+test('docs h4 targets clear the sticky header', () => {
+  const css = read(join(siteRoot, 'src', 'assets', 'styles.css'));
+  assert.ok(/\.docs-content h2,\s*\.docs-content h3,\s*\.docs-content h4\s*\{[^}]*scroll-margin-top/.test(css));
 });
 
 test('the docs toc nests the h4 groups under their h3 parent', () => {

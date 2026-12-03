@@ -18,17 +18,46 @@ export function stripGeneratedHeader(markdown) {
   return markdown.slice(0, start) + markdown.slice(end + END.length);
 }
 
+const SCREENSHOT_DIR = 'docs/screenshots/';
+
 export function rewriteHref(href, { blobBase = BLOB_BASE } = {}) {
-  if (!href || /^(?:#|mailto:|https?:)/i.test(href)) return href;
-  return `${blobBase}/${href.replace(/^\.\//, '')}`;
+  if (!href || /^(?:#|mailto:|https?:|\/\/)/i.test(href)) return href;
+  const path = href.replace(/^\.?\/+/, '');
+  return path ? `${blobBase}/${path}` : href;
 }
 
 export function rewriteImage(src, { rawBase = RAW_BASE, assetBase = '/youtube-plus/assets/' } = {}) {
-  const prefix = `${rawBase}/docs/screenshots/`;
-  if (src && src.startsWith(prefix)) {
-    return `${assetBase}screenshots/${src.slice(prefix.length)}`;
+  if (!src) return src;
+  const file = repositoryScreenshot(src, rawBase);
+  return file ? `${assetBase}screenshots/${file}` : src;
+}
+
+/**
+ * The screenshot file name when `src` points at a screenshot this repository
+ * owns, or null. Accepts every raw URL form GitHub hands out for a branch, tag
+ * or ref (`main`, `refs/heads/main`, a version tag) and plain Markdown paths,
+ * with or without a leading `./` or `/`.
+ */
+function repositoryScreenshot(src, rawBase) {
+  const relative = /^\.?\/?docs\/screenshots\/(.+)$/.exec(src);
+  if (relative && !/^[a-z]+:|^\/\//i.test(src)) return relative[1];
+
+  let base;
+  let url;
+  try {
+    base = new URL(rawBase);
+    url = new URL(src, 'https://relative.invalid/');
+  } catch {
+    return null;
   }
-  return src;
+  if (url.host !== base.host) return null;
+  // `/<owner>/<repo>/…` — the ref and path that follow do not matter, so a
+  // branch, a tag and a `refs/heads/…` URL all resolve to the same file.
+  const repository = base.pathname.split('/').filter(Boolean).slice(0, 2).join('/');
+  if (!url.pathname.startsWith(`/${repository}/`)) return null;
+  const rest = url.pathname.slice(repository.length + 2);
+  const at = rest.indexOf(SCREENSHOT_DIR);
+  return at < 0 ? null : rest.slice(at + SCREENSHOT_DIR.length);
 }
 
 /** An h3/h4 entry: `children` appears only when it actually has some. */
