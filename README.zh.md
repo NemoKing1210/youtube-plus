@@ -1,5 +1,8 @@
 # YouTube Plus
 
+<!-- yp:readme -->
+<!-- /yp:readme -->
+
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
 [![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
@@ -247,6 +250,18 @@ npm run ci           # i18n 检查 + 构建 + 制品验证
 ## 安全
 
 请私下报告漏洞——参见 [SECURITY.md](SECURITY.md)。不要为安全问题打开公开议题。
+
+## 其他 Plus 脚本
+
+同样的思路——一个设置面板、同样的外观——用于其他网站。
+
+| 脚本 | 功能 | 安装 |
+| --- | --- | --- |
+| [Steam Plus](https://github.com/NemoKing1210/steam-plus) | 为 Steam 商店和社区提供翻译与设置面板。 | [安装](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js) |
+| [X Plus](https://github.com/NemoKing1210/x-plus) | 为 X 提供翻译、媒体下载和界面清理。 | [安装](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js) |
+| [GitHub Plus](https://github.com/NemoKing1210/github-plus) | 渲染后 Markdown 中图片的设置面板和全屏画廊。 | [安装](https://raw.githubusercontent.com/NemoKing1210/github-plus/main/github-plus.user.js) |
+| [Letterboxd Plus](https://github.com/NemoKing1210/letterboxd-plus) | 外部影片评分与界面改进。 | [安装](https://raw.githubusercontent.com/NemoKing1210/letterboxd-plus/main/letterboxd-plus.user.js) |
+| [Backloggd Plus](https://github.com/NemoKing1210/backloggd-plus) | 额外的游戏信息与更丰富的界面。 | [安装](https://raw.githubusercontent.com/NemoKing1210/backloggd-plus/main/backloggd-plus.user.js) |
 
 ## 许可证
 

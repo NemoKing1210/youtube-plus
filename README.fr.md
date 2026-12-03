@@ -1,5 +1,8 @@
 # YouTube Plus
 
+<!-- yp:readme -->
+<!-- /yp:readme -->
+
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
 [![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
@@ -600,6 +603,18 @@ le backlog des tâches est dans [TODO.md](TODO.md).
 
 Signalez les vulnérabilités en privé — voir [SECURITY.md](SECURITY.md).
 N'ouvrez pas d'issue publique pour un problème de sécurité.
+
+## Autres scripts Plus
+
+La même approche — un panneau de réglages, le même aspect — pour d'autres sites.
+
+| Script | Ce qu'il fait | Installer |
+| --- | --- | --- |
+| [Steam Plus](https://github.com/NemoKing1210/steam-plus) | Traduction et un panneau de réglages pour la boutique et la communauté Steam. | [Installer](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js) |
+| [X Plus](https://github.com/NemoKing1210/x-plus) | Traduction, téléchargement de médias et nettoyage de l'interface pour X. | [Installer](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js) |
+| [GitHub Plus](https://github.com/NemoKing1210/github-plus) | Un panneau de réglages et une galerie plein écran pour les images en Markdown rendu. | [Installer](https://raw.githubusercontent.com/NemoKing1210/github-plus/main/github-plus.user.js) |
+| [Letterboxd Plus](https://github.com/NemoKing1210/letterboxd-plus) | Notes de films externes et améliorations de l'interface. | [Installer](https://raw.githubusercontent.com/NemoKing1210/letterboxd-plus/main/letterboxd-plus.user.js) |
+| [Backloggd Plus](https://github.com/NemoKing1210/backloggd-plus) | Informations de jeu supplémentaires et une interface plus riche. | [Installer](https://raw.githubusercontent.com/NemoKing1210/backloggd-plus/main/backloggd-plus.user.js) |
 
 ## Licence
 

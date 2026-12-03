@@ -1,5 +1,8 @@
 # YouTube Plus
 
+<!-- yp:readme -->
+<!-- /yp:readme -->
+
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **日本語**
 
 [![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
@@ -248,6 +251,18 @@ npm run ci           # i18n チェック + ビルド + 成果物検証
 ## セキュリティ
 
 脆弱性は非公開で報告してください — [SECURITY.md](SECURITY.md) を参照してください。セキュリティ上の問題を公開の Issue にしないでください。
+
+## その他の Plus スクリプト
+
+他のサイトでも、同じ考え方 — 1 つの設定パネル、同じ見た目 — で。
+
+| スクリプト | できること | インストール |
+| --- | --- | --- |
+| [Steam Plus](https://github.com/NemoKing1210/steam-plus) | Steam ストアとコミュニティ向けの翻訳と設定パネル。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js) |
+| [X Plus](https://github.com/NemoKing1210/x-plus) | X 向けの翻訳、メディアのダウンロード、画面整理。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js) |
+| [GitHub Plus](https://github.com/NemoKing1210/github-plus) | レンダリングされた Markdown の画像向けの設定パネルと全画面ギャラリー。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/github-plus/main/github-plus.user.js) |
+| [Letterboxd Plus](https://github.com/NemoKing1210/letterboxd-plus) | 外部の映画評価とインターフェースの改善。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/letterboxd-plus/main/letterboxd-plus.user.js) |
+| [Backloggd Plus](https://github.com/NemoKing1210/backloggd-plus) | 追加のゲーム情報とより豊かなインターフェース。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/backloggd-plus/main/backloggd-plus.user.js) |
 
 ## ライセンス
 
