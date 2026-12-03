@@ -1,14 +1,28 @@
 # YouTube Plus
 
 <!-- yp:readme -->
-<!-- /yp:readme -->
+<p align="center">
 
-[English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
+<img src="https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/site/src/assets/favicon.svg" width="72" height="72" alt="YouTube Plus">
+
+</p>
+
+<p align="center">
 
 [![CI](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/youtube-plus/actions/workflows/ci.yml)
+[![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
 [![版本](https://img.shields.io/badge/version-0.43.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+
+</p>
+
+<p align="center">
+
+[English](https://github.com/NemoKing1210/youtube-plus/blob/main/README.md) · [Русский](https://github.com/NemoKing1210/youtube-plus/blob/main/README.ru.md) · **中文** · [Español](https://github.com/NemoKing1210/youtube-plus/blob/main/README.es.md) · [Português](https://github.com/NemoKing1210/youtube-plus/blob/main/README.pt.md) · [Deutsch](https://github.com/NemoKing1210/youtube-plus/blob/main/README.de.md) · [Français](https://github.com/NemoKing1210/youtube-plus/blob/main/README.fr.md) · [日本語](https://github.com/NemoKing1210/youtube-plus/blob/main/README.ja.md)
+
+</p>
+<!-- /yp:readme -->
 
 一款面向 [YouTube](https://www.youtube.com) 的用户脚本：清理界面上多余的元素，并为播放器增加一些改进——所有设置都在一个停靠在右侧的设置面板里完成，修改时页面上会立即显示效果。
 

@@ -35,19 +35,34 @@ test('each README mirrors the English heading structure', () => {
 });
 
 test('the language switcher lists every locale with the current one in bold', () => {
+  const blob = 'https://github.com/NemoKing1210/youtube-plus/blob/main';
   for (const locale of SUPPORTED_LOCALES) {
-    const lines = read(locale).split('\n');
-    const index = lines.findIndex((line) => line.includes('·') && line.includes('README.'));
-    assert.ok(index > 1 && index < 8, `${readmePath(locale)} has no language switcher under the title`);
-    const switcher = lines[index];
+    const text = read(locale);
+    const start = text.indexOf('<!-- yp:readme -->');
+    const end = text.indexOf('<!-- /yp:readme -->');
+    assert.ok(start >= 0 && end > start, `${readmePath(locale)} has no generated header block`);
+    const header = text.slice(start, end);
+    const switcher = header
+      .split('\n')
+      .find((line) => line.includes('·') && line.includes('README.'));
+    assert.ok(switcher, `${readmePath(locale)} has no language switcher in the generated header`);
     for (const other of SUPPORTED_LOCALES) {
       if (other === locale) continue;
-      const target = `(${readmePath(other)})`;
+      const target = `(${blob}/${readmePath(other)})`;
       assert.ok(switcher.includes(target), `${readmePath(locale)} switcher misses ${target}`);
     }
     const bold = switcher.match(/\*\*([^*]+)\*\*/g) || [];
     assert.equal(bold.length, 1, `${readmePath(locale)} switcher must bold exactly one language`);
-    assert.ok(!switcher.includes(`(${readmePath(locale)})`), `${readmePath(locale)} links to itself`);
+    assert.ok(!switcher.includes(`(${blob}/${readmePath(locale)})`), `${readmePath(locale)} links to itself`);
+  }
+});
+
+test('every README carries one generated header and the More Plus scripts section', () => {
+  for (const locale of SUPPORTED_LOCALES) {
+    const text = read(locale);
+    assert.equal(text.split('<!-- yp:readme -->').length, 2, `${readmePath(locale)} marker count`);
+    assert.equal(text.split('<!-- /yp:readme -->').length, 2, `${readmePath(locale)} marker count`);
+    assert.match(text, /^## .*Plus.*$/m, `${readmePath(locale)} has no More Plus scripts section`);
   }
 });
 
@@ -64,7 +79,7 @@ test('translated READMEs keep the install URL and the shared English docs', () =
 
 test('every README shows the same badges and the current version', () => {
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  const badges = ['actions/workflows/ci.yml/badge.svg', 'Install-userscript', 'License-MIT', 'version-'];
+  const badges = ['actions/workflows/ci.yml/badge.svg', 'website-nemoking1210.github.io', 'Install-userscript', 'License-MIT', 'version-'];
   for (const locale of SUPPORTED_LOCALES) {
     const text = read(locale);
     for (const badge of badges) {

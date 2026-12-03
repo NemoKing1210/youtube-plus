@@ -20,12 +20,14 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/copy-dist.mjs",
-    "test": "node --test",
+    "test": "node --test \"tests/**/*.test.js\"",
     "check:i18n": "node scripts/check-i18n.mjs",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
-    "ci": "npm run check:i18n && npm run build && npm run verify:artifacts",
+    "ci": "npm run check:i18n && npm run check:readmes && npm run build && npm run verify:artifacts",
     "preview": "vite preview",
-    "screenshots": "node scripts/capture-screenshots.mjs"
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "readmes": "node scripts/sync-readmes.mjs",
+    "check:readmes": "node scripts/sync-readmes.mjs --check"
   },
   "devDependencies": {
     "terser": "^5.49.0",
