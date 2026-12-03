@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "name": "Deutsch",
+    "title": "YouTube Plus — aufgeräumte Oberfläche, Layout und Player-Verbesserungen für YouTube",
+    "description": "Ein Userscript für YouTube: räumt die Oberfläche auf, stimmt Raster und Player ab, malt die Seite neu an und gibt Kommentaren ein eigenes Panel — in acht Sprachen."
+  },
+  "ui": {
+    "docs": "Dokumentation",
+    "install": "Installieren",
+    "github": "GitHub",
+    "language": "Sprache",
+    "nav": "Hauptmenü",
+    "links": "Links",
+    "skipToContent": "Zum Inhalt springen",
+    "backHome": "Zurück zur Startseite",
+    "onThisPage": "Auf dieser Seite",
+    "copyUrl": "URL kopieren",
+    "copied": "Kopiert",
+    "version": "Version",
+    "license": "Lizenz",
+    "changelog": "Änderungsprotokoll",
+    "issues": "Probleme",
+    "menu": "Menü",
+    "menuClose": "Menü schließen"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Userscript für youtube.com",
+      "title": "YouTube, ohne den Ballast.",
+      "lead": "Blende aus, was du nie wolltest, stimme Raster und Player ab, male die Seite neu an und lies Kommentare auf deine Art — aus einem angedockten Einstellungsfenster.",
+      "install": "Userscript installieren",
+      "docs": "Dokumentation lesen",
+      "managers": "Funktioniert mit Tampermonkey, Violentmonkey und ScriptCat.",
+      "disclaimer": "YouTube Plus ist ein unabhängiges Userscript. Nicht mit YouTube oder Google verbunden."
+    },
+    "features": {
+      "title": "Was es macht",
+      "lead": "Zwölf unabhängige Funktionen hinter einem Einstellungsfenster. Aktiviere, was du brauchst.",
+      "learnMore": "Mehr erfahren",
+      "cards": {
+        "interface": {
+          "title": "Oberfläche aufräumen",
+          "desc": "Blende Kopfzeile, Seitenleiste und Seitenelemente aus, mit Vorschau jeder Regel.",
+          "anchor": "interface"
+        },
+        "video-cards": {
+          "title": "Eigene Videokarten",
+          "desc": "Spalten, Gesehen-Markierungen und jeder Karten-Schalter, mit oder ohne Raster.",
+          "anchor": "video-cards"
+        },
+        "appearance": {
+          "title": "YouTube neu anstreichen",
+          "desc": "Design, Akzentfarbe, Hintergrund, Schrift und Nachtmodus für YouTube selbst.",
+          "anchor": "appearance"
+        },
+        "player": {
+          "title": "Ein besserer Player",
+          "desc": "Qualität, Geschwindigkeit, Filter, zusätzliche Schaltflächen und eigene Tastenkürzel.",
+          "anchor": "player"
+        },
+        "comments": {
+          "title": "Kommentare, die funktionieren",
+          "desc": "Suche, Filter, Zeitleiste und Player-Karten für bis zu 1.000 Kommentare.",
+          "anchor": "comments"
+        },
+        "comment-filter": {
+          "title": "Spam filtern",
+          "desc": "Bewerte Kommentare nach Autor und Text und blende sie dann aus, verwische oder markiere sie.",
+          "anchor": "comment-filter"
+        },
+        "translation": {
+          "title": "An Ort und Stelle übersetzen",
+          "desc": "Übersetze Kommentare und Beschreibungen mit deinem Anbieter oder automatisch.",
+          "anchor": "translation"
+        }
+      }
+    },
+    "shots": {
+      "title": "Ein kurzer Blick",
+      "lead": "Das echte Userscript auf echten YouTube-Seiten, im dunklen Design.",
+      "panelAlt": "Das YouTube-Plus-Einstellungsfenster mit allen Tabs",
+      "panelCaption": "Ein Fenster für jede Option",
+      "panelTag": "Einstellungen",
+      "watchAlt": "Eine Videoseite in einem grünen Design neu angestrichen",
+      "watchCaption": "In deinem Design neu angestrichen",
+      "watchTag": "Darstellung",
+      "cardsAlt": "Ein Kanalraster mit Gesehen-Markierungen und Daten",
+      "cardsCaption": "Gesehen-Markierungen und dein eigenes Raster",
+      "cardsTag": "Videokarten",
+      "commentsAlt": "Das Kommentar-Panel mit Suche, Filtern und Zeitstempeln",
+      "commentsCaption": "Suche, Filter und Zeitleiste",
+      "commentsTag": "Kommentare",
+      "dislikesAlt": "Die Dislike-Anzahl und der Bewertungsbalken unter einem Video",
+      "dislikesCaption": "Dislike-Schätzungen neben den Likes",
+      "dislikesTag": "Dislikes",
+      "hint": "Klicke auf ein Bild, um es in voller Größe zu sehen.",
+      "close": "Schließen"
+    },
+    "install": {
+      "title": "In einer Minute installiert",
+      "lead": "Du brauchst einen Userscript-Manager. Wenn du schon einen hast, springe zu Schritt 2.",
+      "step1Title": "Userscript-Manager installieren",
+      "step1Desc": "Tampermonkey, Violentmonkey oder ScriptCat — jeder funktioniert.",
+      "step2Title": "YouTube Plus hinzufügen",
+      "step2Desc": "Klicke auf Installieren und bestätige im Manager. Das Skript aktualisiert sich selbst aus dem main-Zweig.",
+      "step3Title": "YouTube öffnen",
+      "step3Desc": "Öffne die Einstellungen über das Zahnrad in der Kopfzeile, die YouTube-Plus-Zeile links oder Strg + M.",
+      "managersTitle": "Per URL installieren",
+      "whereColumn": "Wo",
+      "rawLabel": "Rohe Userscript-URL",
+      "autoUpdate": "Das installierte Skript sucht Updates im main-Zweig.",
+      "tampermonkey": "Dashboard → Dienstprogramme → Per URL installieren",
+      "violentmonkey": "Dashboard → + → Per URL installieren",
+      "scriptcat": "Per URL mit der rohen URL installieren",
+      "manual": "Neues Skript erstellen und die rohe Datei einfügen",
+      "manualManager": "Manuell"
+    },
+    "family": {
+      "title": "Weitere Plus-Skripte",
+      "lead": "Derselbe Ansatz – ein Einstellungsfenster, dasselbe Aussehen – für andere Websites.",
+      "install": "Installieren",
+      "scripts": {
+        "steam-plus": {
+          "name": "Steam Plus",
+          "desc": "Übersetzung und ein Einstellungsfenster für Steam Store und Community."
+        },
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "Übersetzung, Medien-Download und Oberflächen-Aufräumen für X."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "Ein Einstellungsfenster und eine Vollbild-Galerie für Bilder in gerendertem Markdown."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "Externe Filmwertungen und Oberflächen-Verbesserungen."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Zusätzliche Spielinformationen und eine reichere Oberfläche."
+        }
+      }
+    },
+    "footer": {
+      "tagline": "Aufräumen, Layout, Darstellung, Player, Shorts, Kommentare, Filter und Übersetzung für YouTube.",
+      "disclaimer": "Nicht mit YouTube oder Google verbunden."
+    }
+  }
+}

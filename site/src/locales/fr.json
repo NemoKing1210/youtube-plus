@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "name": "Français",
+    "title": "YouTube Plus — nettoyage de l’interface, mise en page et améliorations du lecteur pour YouTube",
+    "description": "Un userscript pour YouTube : nettoie l’interface, règle la grille et le lecteur, repeint la page et donne aux commentaires leur propre panneau — en huit langues."
+  },
+  "ui": {
+    "docs": "Documentation",
+    "install": "Installer",
+    "github": "GitHub",
+    "language": "Langue",
+    "nav": "Principal",
+    "links": "Liens",
+    "skipToContent": "Aller au contenu",
+    "backHome": "Retour à l’accueil",
+    "onThisPage": "Sur cette page",
+    "copyUrl": "Copier l’URL",
+    "copied": "Copié",
+    "version": "Version",
+    "license": "Licence",
+    "changelog": "Journal des modifications",
+    "issues": "Problèmes",
+    "menu": "Menu",
+    "menuClose": "Fermer le menu"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Userscript pour youtube.com",
+      "title": "YouTube, sans l’encombrement.",
+      "lead": "Masquez ce que vous n’avez jamais demandé, réglez la grille et le lecteur, repeignez la page et lisez les commentaires à votre façon — depuis un seul panneau de réglages ancré.",
+      "install": "Installer le userscript",
+      "docs": "Lire la documentation",
+      "managers": "Fonctionne avec Tampermonkey, Violentmonkey et ScriptCat.",
+      "disclaimer": "YouTube Plus est un userscript indépendant. Sans affiliation avec YouTube ou Google."
+    },
+    "features": {
+      "title": "Ce qu’il fait",
+      "lead": "Douze fonctions indépendantes derrière un panneau de réglages. Activez ce dont vous avez besoin.",
+      "learnMore": "En savoir plus",
+      "cards": {
+        "interface": {
+          "title": "Nettoyer l’interface",
+          "desc": "Masquez l’en-tête, la barre latérale et les éléments de page, avec un aperçu de chaque règle.",
+          "anchor": "interface"
+        },
+        "video-cards": {
+          "title": "Vos propres cartes",
+          "desc": "Colonnes, marques de lecture et chaque réglage de carte, avec ou sans grille.",
+          "anchor": "video-cards"
+        },
+        "appearance": {
+          "title": "Repeindre YouTube",
+          "desc": "Thème, couleur d’accent, fond, police et mode nuit pour YouTube lui-même.",
+          "anchor": "appearance"
+        },
+        "player": {
+          "title": "Un meilleur lecteur",
+          "desc": "Qualité, vitesse, filtres, boutons en plus et vos propres raccourcis clavier.",
+          "anchor": "player"
+        },
+        "comments": {
+          "title": "Des commentaires utilisables",
+          "desc": "Recherche, filtres, chronologie et cartes dans le lecteur pour 1 000 commentaires.",
+          "anchor": "comments"
+        },
+        "comment-filter": {
+          "title": "Filtrer le spam",
+          "desc": "Notez les commentaires selon l’auteur et le texte, puis masquez, floutez ou marquez-les.",
+          "anchor": "comment-filter"
+        },
+        "translation": {
+          "title": "Traduire sur place",
+          "desc": "Traduisez les commentaires et les descriptions avec votre fournisseur, ou automatiquement.",
+          "anchor": "translation"
+        }
+      }
+    },
+    "shots": {
+      "title": "Un aperçu",
+      "lead": "Le vrai userscript sur de vraies pages YouTube, en thème sombre.",
+      "panelAlt": "Le panneau de réglages de YouTube Plus avec tous ses onglets",
+      "panelCaption": "Un panneau pour chaque option",
+      "panelTag": "Réglages",
+      "watchAlt": "Une page vidéo repeinte avec un thème vert",
+      "watchCaption": "Repeinte avec votre thème",
+      "watchTag": "Apparence",
+      "cardsAlt": "Une grille de chaîne avec des marques de lecture et des dates",
+      "cardsCaption": "Marques de lecture et votre propre grille",
+      "cardsTag": "Cartes vidéo",
+      "commentsAlt": "Le panneau des commentaires avec recherche, filtres et horodatages",
+      "commentsCaption": "Recherche, filtres et chronologie",
+      "commentsTag": "Commentaires",
+      "dislikesAlt": "Le nombre de pouces vers le bas et la barre d’évaluation sous une vidéo",
+      "dislikesCaption": "Pouces vers le bas estimés à côté des pouces vers le haut",
+      "dislikesTag": "Je n’aime pas",
+      "hint": "Cliquez sur une image pour la voir en taille réelle.",
+      "close": "Fermer"
+    },
+    "install": {
+      "title": "Installation en une minute",
+      "lead": "Il vous faut un gestionnaire de userscripts. Si vous en avez déjà un, passez à l’étape 2.",
+      "step1Title": "Installer un gestionnaire de userscripts",
+      "step1Desc": "Tampermonkey, Violentmonkey ou ScriptCat — n’importe lequel convient.",
+      "step2Title": "Ajouter YouTube Plus",
+      "step2Desc": "Cliquez sur Installer et confirmez dans votre gestionnaire. Le script se met à jour seul depuis la branche main.",
+      "step3Title": "Ouvrir YouTube",
+      "step3Desc": "Ouvrez les réglages par l’engrenage de l’en-tête, la ligne YouTube Plus du menu de gauche ou Ctrl + M.",
+      "managersTitle": "Installer depuis une URL",
+      "whereColumn": "Où",
+      "rawLabel": "URL brute du userscript",
+      "autoUpdate": "Le script installé cherche les mises à jour sur la branche main.",
+      "tampermonkey": "Tableau de bord → Utilitaires → Installer depuis une URL",
+      "violentmonkey": "Tableau de bord → + → Installer depuis une URL",
+      "scriptcat": "Installer depuis une URL avec l’URL brute",
+      "manual": "Créez un nouveau script et collez le fichier brut",
+      "manualManager": "Manuel"
+    },
+    "family": {
+      "title": "Autres scripts Plus",
+      "lead": "La même approche — un panneau de réglages, le même aspect — pour d’autres sites.",
+      "install": "Installer",
+      "scripts": {
+        "steam-plus": {
+          "name": "Steam Plus",
+          "desc": "Traduction et un panneau de réglages pour la boutique et la communauté Steam."
+        },
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "Traduction, téléchargement de médias et nettoyage de l’interface pour X."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "Un panneau de réglages et une galerie plein écran pour les images en Markdown rendu."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "Notes de films externes et améliorations de l’interface."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Informations de jeu supplémentaires et une interface plus riche."
+        }
+      }
+    },
+    "footer": {
+      "tagline": "Nettoyage, mise en page, apparence, lecteur, Shorts, commentaires, filtrage et traduction pour YouTube.",
+      "disclaimer": "Sans affiliation avec YouTube ou Google."
+    }
+  }
+}

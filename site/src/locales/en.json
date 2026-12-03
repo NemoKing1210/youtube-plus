@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "name": "English",
+    "title": "YouTube Plus — interface clean-up, layout and player improvements for YouTube",
+    "description": "A userscript for YouTube that hides the clutter, tunes the grid and the player, repaints the page and gives the comments their own panel — in eight interface languages."
+  },
+  "ui": {
+    "docs": "Documentation",
+    "install": "Install",
+    "github": "GitHub",
+    "language": "Language",
+    "nav": "Main",
+    "links": "Links",
+    "skipToContent": "Skip to content",
+    "backHome": "Back to home",
+    "onThisPage": "On this page",
+    "copyUrl": "Copy URL",
+    "copied": "Copied",
+    "version": "Version",
+    "license": "License",
+    "changelog": "Changelog",
+    "issues": "Issues",
+    "menu": "Menu",
+    "menuClose": "Close menu"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Userscript for youtube.com",
+      "title": "YouTube, minus the clutter.",
+      "lead": "Hide what you never asked for, tune the grid and the player, repaint the page, and read the comments your way — from one docked settings panel.",
+      "install": "Install userscript",
+      "docs": "Read the docs",
+      "managers": "Works with Tampermonkey, Violentmonkey and ScriptCat.",
+      "disclaimer": "YouTube Plus is an independent userscript. Not affiliated with YouTube or Google."
+    },
+    "features": {
+      "title": "What it does",
+      "lead": "Twelve independent features behind one settings panel. Turn on what you need.",
+      "learnMore": "Learn more",
+      "cards": {
+        "interface": {
+          "title": "Clean up the interface",
+          "desc": "Hide header, sidebar and page elements with a live preview of every rule.",
+          "anchor": "interface"
+        },
+        "video-cards": {
+          "title": "Your own video cards",
+          "desc": "Columns, watched badges and every card switch, on or off the grid.",
+          "anchor": "video-cards"
+        },
+        "appearance": {
+          "title": "Repaint YouTube",
+          "desc": "Theme, accent, background, font and night mode for YouTube itself.",
+          "anchor": "appearance"
+        },
+        "player": {
+          "title": "A better player",
+          "desc": "Quality, speed, filters, extra buttons and your own keyboard shortcuts.",
+          "anchor": "player"
+        },
+        "comments": {
+          "title": "Comments that work",
+          "desc": "Search, filters, timeline and player cards for up to 1,000 comments.",
+          "anchor": "comments"
+        },
+        "comment-filter": {
+          "title": "Filter the spam",
+          "desc": "Score comments by author and text, then hide, blur or mark them.",
+          "anchor": "comment-filter"
+        },
+        "translation": {
+          "title": "Translate in place",
+          "desc": "Translate comments and descriptions with your provider, or automatically.",
+          "anchor": "translation"
+        }
+      }
+    },
+    "shots": {
+      "title": "A quick look",
+      "lead": "The real userscript running on live YouTube pages, in the dark theme.",
+      "panelAlt": "The YouTube Plus settings panel with all of its tabs",
+      "panelCaption": "One panel for every option",
+      "panelTag": "Settings",
+      "watchAlt": "A video page repainted in a green appearance theme",
+      "watchCaption": "Repainted in your theme",
+      "watchTag": "Appearance",
+      "cardsAlt": "A channel grid with watched badges and watch dates",
+      "cardsCaption": "Watched badges and your own grid",
+      "cardsTag": "Video cards",
+      "commentsAlt": "The Comments panel with search, filters and timestamps",
+      "commentsCaption": "Search, filters and timeline",
+      "commentsTag": "Comments",
+      "dislikesAlt": "The dislike count and rating bar under a video",
+      "dislikesCaption": "Dislike estimates beside the likes",
+      "dislikesTag": "Dislikes",
+      "hint": "Click any image to see it full size.",
+      "close": "Close"
+    },
+    "install": {
+      "title": "Install in a minute",
+      "lead": "You need a userscript manager. If you already have one, skip to step 2.",
+      "step1Title": "Install a userscript manager",
+      "step1Desc": "Tampermonkey, Violentmonkey or ScriptCat — any of them works.",
+      "step2Title": "Add YouTube Plus",
+      "step2Desc": "Press Install and confirm in your manager. The script updates itself from the main branch.",
+      "step3Title": "Open YouTube",
+      "step3Desc": "Open the settings from the gear in the masthead, the YouTube Plus row in the left guide, or Ctrl + M.",
+      "managersTitle": "Install from URL",
+      "whereColumn": "Where",
+      "rawLabel": "Raw userscript URL",
+      "autoUpdate": "The installed script checks for updates from the main branch.",
+      "tampermonkey": "Dashboard → Utilities → Install from URL",
+      "violentmonkey": "Dashboard → + → Install from URL",
+      "scriptcat": "Install from URL with the raw URL",
+      "manual": "Create a new script and paste the raw file",
+      "manualManager": "Manual"
+    },
+    "family": {
+      "title": "More Plus scripts",
+      "lead": "The same approach — one settings panel, the same look — for other sites.",
+      "install": "Install",
+      "scripts": {
+        "steam-plus": {
+          "name": "Steam Plus",
+          "desc": "Translation and a settings panel for the Steam Store and Community."
+        },
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "Translation, media download and interface clean-up for X."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "A settings panel and a fullscreen gallery for images in rendered Markdown."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "External film ratings and interface improvements."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Extra game information and a richer interface."
+        }
+      }
+    },
+    "footer": {
+      "tagline": "Clean-up, layout, appearance, player, Shorts, comments, filtering and translation for YouTube.",
+      "disclaimer": "Not affiliated with YouTube or Google."
+    }
+  }
+}

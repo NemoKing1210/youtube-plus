@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "name": "日本語",
+    "title": "YouTube Plus — YouTube の画面整理、レイアウト、プレーヤー改善",
+    "description": "YouTube 用のユーザースクリプト。画面を整理し、グリッドとプレーヤーを整え、ページを塗り替え、コメントを専用パネルで扱えます — 8 つの表示言語に対応。"
+  },
+  "ui": {
+    "docs": "ドキュメント",
+    "install": "インストール",
+    "github": "GitHub",
+    "language": "言語",
+    "nav": "メイン",
+    "links": "リンク",
+    "skipToContent": "本文へスキップ",
+    "backHome": "ホームへ戻る",
+    "onThisPage": "このページ",
+    "copyUrl": "URL をコピー",
+    "copied": "コピーしました",
+    "version": "バージョン",
+    "license": "ライセンス",
+    "changelog": "変更履歴",
+    "issues": "Issues",
+    "menu": "メニュー",
+    "menuClose": "メニューを閉じる"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "youtube.com 用ユーザースクリプト",
+      "title": "YouTube から、余計なものを。",
+      "lead": "いらないものを隠し、グリッドとプレーヤーを整え、ページを塗り替え、コメントを自分好みに — すべて 1 つのドッキング設定パネルから。",
+      "install": "ユーザースクリプトをインストール",
+      "docs": "ドキュメントを読む",
+      "managers": "Tampermonkey、Violentmonkey、ScriptCat に対応。",
+      "disclaimer": "YouTube Plus は独立したユーザースクリプトです。YouTube や Google とは無関係です。"
+    },
+    "features": {
+      "title": "できること",
+      "lead": "1 つの設定パネルの裏に 12 の独立した機能。必要なものだけオンに。",
+      "learnMore": "詳細を見る",
+      "cards": {
+        "interface": {
+          "title": "画面を整理",
+          "desc": "ヘッダー、サイドバー、ページ要素を非表示に。各ルールはライブプレビュー付き。",
+          "anchor": "interface"
+        },
+        "video-cards": {
+          "title": "自分の動画カード",
+          "desc": "列数、視聴済みマーク、カードの各スイッチをグリッドの有無にかかわらず設定。",
+          "anchor": "video-cards"
+        },
+        "appearance": {
+          "title": "YouTube を塗り替える",
+          "desc": "YouTube 自体のテーマ、アクセント、背景、フォント、ナイトモード。",
+          "anchor": "appearance"
+        },
+        "player": {
+          "title": "より良いプレーヤー",
+          "desc": "画質、速度、フィルター、追加ボタン、独自のキーボードショートカット。",
+          "anchor": "player"
+        },
+        "comments": {
+          "title": "使えるコメント",
+          "desc": "最大 1,000 件のコメントを検索、フィルター、タイムライン、プレーヤーカードで。",
+          "anchor": "comments"
+        },
+        "comment-filter": {
+          "title": "スパムを除外",
+          "desc": "投稿者と本文でスコアを付け、非表示・ぼかし・マークを選べます。",
+          "anchor": "comment-filter"
+        },
+        "translation": {
+          "title": "その場で翻訳",
+          "desc": "コメントと概要を選んだプロバイダーで、または自動で翻訳します。",
+          "anchor": "translation"
+        }
+      }
+    },
+    "shots": {
+      "title": "ちょっと見る",
+      "lead": "実際の YouTube ページで動く本物のユーザースクリプト、ダークテーマ。",
+      "panelAlt": "すべてのタブを備えた YouTube Plus の設定パネル",
+      "panelCaption": "すべての設定を 1 つのパネルで",
+      "panelTag": "設定",
+      "watchAlt": "緑のテーマで塗り替えた動画ページ",
+      "watchCaption": "あなたのテーマで塗り替え",
+      "watchTag": "外観",
+      "cardsAlt": "視聴済みマークと日付が付いたチャンネルのグリッド",
+      "cardsCaption": "視聴済みマークと自分のグリッド",
+      "cardsTag": "動画カード",
+      "commentsAlt": "検索、フィルター、タイムコード付きのコメントパネル",
+      "commentsCaption": "検索、フィルター、タイムライン",
+      "commentsTag": "コメント",
+      "dislikesAlt": "動画の下の低評価数と評価バー",
+      "dislikesCaption": "高評価の隣に低評価の推定値",
+      "dislikesTag": "低評価",
+      "hint": "画像をクリックすると原寸で表示されます。",
+      "close": "閉じる"
+    },
+    "install": {
+      "title": "1 分でインストール",
+      "lead": "ユーザースクリプトマネージャーが必要です。すでにある場合は手順 2 へ。",
+      "step1Title": "ユーザースクリプトマネージャーを入れる",
+      "step1Desc": "Tampermonkey、Violentmonkey、ScriptCat のいずれでも構いません。",
+      "step2Title": "YouTube Plus を追加",
+      "step2Desc": "インストールを押してマネージャーで確認します。スクリプトは main ブランチから自動更新されます。",
+      "step3Title": "YouTube を開く",
+      "step3Desc": "ヘッダーの歯車、左メニューの YouTube Plus 行、または Ctrl + M で設定を開きます。",
+      "managersTitle": "URL からインストール",
+      "whereColumn": "場所",
+      "rawLabel": "ユーザースクリプトの生 URL",
+      "autoUpdate": "インストールされたスクリプトは main ブランチから更新を確認します。",
+      "tampermonkey": "ダッシュボード → ユーティリティ → URL からインストール",
+      "violentmonkey": "ダッシュボード → + → URL からインストール",
+      "scriptcat": "生 URL で URL からインストール",
+      "manual": "新しいスクリプトを作成して生ファイルを貼り付け",
+      "manualManager": "手動"
+    },
+    "family": {
+      "title": "その他の Plus スクリプト",
+      "lead": "他のサイトでも、同じ考え方 — 1 つの設定パネル、同じ見た目 — で。",
+      "install": "インストール",
+      "scripts": {
+        "steam-plus": {
+          "name": "Steam Plus",
+          "desc": "Steam ストアとコミュニティ向けの翻訳と設定パネル。"
+        },
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "X 向けの翻訳、メディアのダウンロード、画面整理。"
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "レンダリングされた Markdown の画像向けの設定パネルと全画面ギャラリー。"
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "外部の映画評価とインターフェースの改善。"
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "追加のゲーム情報とより豊かなインターフェース。"
+        }
+      }
+    },
+    "footer": {
+      "tagline": "YouTube の画面整理、レイアウト、外観、プレーヤー、Shorts、コメント、フィルター、翻訳。",
+      "disclaimer": "YouTube や Google とは無関係です。"
+    }
+  }
+}
