@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name               YouTube Plus
 // @namespace          https://github.com/NemoKing1210/youtube-plus
-// @version            0.43.1
+// @version            0.43.2
 // @author             NemoKing1210
 // @description        Interface clean-up, layout controls and player improvements for YouTube
 // @description:ru     Чистка интерфейса, настройка сетки и улучшения плеера для YouTube
@@ -12,7 +12,7 @@
 // @description:fr     Nettoyage de l’interface, réglages de mise en page et améliorations du lecteur pour YouTube
 // @description:ja     YouTube の画面整理、レイアウト調整、プレーヤー改善
 // @license            MIT
-// @icon               https://www.youtube.com/favicon.ico
+// @icon               https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/site/src/assets/favicon.svg
 // @homepage           https://github.com/NemoKing1210/youtube-plus
 // @homepageURL        https://github.com/NemoKing1210/youtube-plus
 // @source             https://github.com/NemoKing1210/youtube-plus.git

@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.43.2] - 2026-12-03
+
+### Added
+
+- A project website at <https://nemoking1210.github.io/youtube-plus/>: a
+  localized landing page, the full documentation generated from the eight
+  READMEs, a release highlights page and a language-detecting redirect, in
+  eight languages, styled after YouTube itself.
+- Every README gains a **More Plus scripts** section linking the sibling
+  scripts in the family.
+
+### Changed
+
+- Every README now opens with a generated header — project icon, CI, website,
+  install, licence and version badges and the language switcher — kept in sync
+  by `npm run readmes`; `npm run check:readmes` fails when it drifts.
+- The userscript icon points at the site's own icon, so the manager entry,
+  the README and the website share one mark.
+
 ## [0.43.1] - 2026-12-01
 
 ### Changed
