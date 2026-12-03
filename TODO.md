@@ -1038,3 +1038,35 @@ Nothing in progress.
   wrong. Rejected: polling every minute (rate limits and battery) and
   notifications from the subscriptions page (it lags behind RSS and needs the
   page open anyway).
+
+## Done
+
+### YP-T-100 — Refresh the project favicon in the Plus family style
+
+- **Status:** Done (2026-12-03)
+- **Priority:** P2
+- **Area:** docs, build (`#site`)
+- **Depends on:** —
+- **Created:** 2026-12-03
+- **Goal:** The current red tile has a play triangle but no Plus mark. Match
+  the sibling x-plus favicon's composition while keeping a recognizable
+  YouTube Plus mark.
+- **Plan:**
+  1. Update `site/src/assets/favicon.svg` in place with a rounded gradient tile,
+     white play triangle and red accent plus. Reuse the shared SVG path so the
+     site, localized README headers and userscript metadata use the same icon.
+  2. Bump `package.json` and `package-lock.json` to `0.43.3`, update the localized
+     README status lines and regenerate their headers with `npm run readmes`.
+     Record the change in `CHANGELOG.md` and rebuild the userscript artifacts.
+  3. Run the existing root and site suites and check the built favicon and
+     metadata. Check that the marks remain distinct at favicon size.
+- **Acceptance criteria:**
+  - [x] The shared icon has a play triangle and a distinct Plus mark.
+  - [x] The site ships the updated SVG and metadata and READMEs use it.
+  - [x] `npm test && npm run ci` and `cd site && npm test` pass.
+- **Verification:** Run the root and site suites, compare the emitted and
+  source SVGs, and inspect the icon at small sizes.
+- **Notes:** Keep the existing SVG URL so all consumers receive the update.
+  Roll back by restoring the shared SVG and regenerating the release outputs.
+  Landing page wordmarks and the sibling project icons are outside this task.
+

@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.43.3] - 2026-12-03
+
+### Changed
+
+- Refresh the shared website, README and userscript icon in the Plus family
+  style, with a white play triangle and a red plus on a dark gradient tile.
+
 ## [0.43.2] - 2026-12-03
 
 ### Added
