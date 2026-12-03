@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.43.4] - 2026-12-03
+
+### Fixed
+
+- The website builds again in CI: `site/package-lock.json` carried stale
+  `fsevents`/`chokidar@3` entries (left over from an earlier install) that made
+  `npm ci` fail with `EBADPLATFORM` on Linux, so both the **CI** and
+  **Deploy website** workflows failed after 0.43.3. The lock file is
+  regenerated clean (`legacy-peer-deps`, no extraneous packages) and
+  `site/.npmrc` pins that mode for every install.
+
 ## [0.43.3] - 2026-12-03
 
 ### Changed
