@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.43.5] - 2026-12-03
+
+### Changed
+
+- CI and Pages workflows move to the current major action releases
+  (`checkout@v7`, `setup-node@v7`, `upload-artifact@v7`, `configure-pages@v6`,
+  `upload-pages-artifact@v5`, `deploy-pages@v5`), which run on Node 24 and
+  clear GitHub's Node 20 deprecation warning.
+
 ## [0.43.4] - 2026-12-03
 
 ### Fixed
