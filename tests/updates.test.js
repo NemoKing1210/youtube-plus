@@ -41,7 +41,7 @@ test('the release list is newest first and every entry is dated', () => {
     assert.ok(release.items.length, release.version);
   }
   assert.equal(newestVersion(), RELEASES[0].version);
-  assert.equal(newestVersion(), '0.41.0');
+  assert.equal(newestVersion(), '0.43.6');
 });
 
 test('upcoming releases are skipped by the newest-version helpers', () => {

@@ -4,11 +4,13 @@ import { readFileSync } from 'node:fs';
 import {
   clampDockWidth,
   DOCK_DEFAULT,
+  DOCK_FULL,
   DOCK_GAP,
   DOCK_MAX,
   DOCK_MIN,
   DOCK_PAGE_MIN,
   dockOffset,
+  isFullDock,
 } from '../src/features/settings/dock.js';
 
 const panelSource = readFileSync(new URL('../src/features/settings/panel.js', import.meta.url), 'utf8');
@@ -17,6 +19,7 @@ const backupSource = readFileSync(
   new URL('../src/features/settings/tabs/backup.js', import.meta.url),
   'utf8',
 );
+const css = readFileSync(new URL('../src/styles/settings.css', import.meta.url), 'utf8');
 
 test('the dock opens at 640 and can grow to 800', () => {
   assert.equal(DOCK_DEFAULT, 640);
@@ -67,9 +70,36 @@ test('an unknown viewport does not shrink the rail', () => {
 
 test('the page shift never exceeds the layout viewport', () => {
   assert.equal(dockOffset(440, 1569), 440 + DOCK_GAP);
-  assert.equal(dockOffset(DOCK_MIN, 341), 341);
-  assert.equal(dockOffset(DOCK_MIN, 0), DOCK_MIN + DOCK_GAP);
   assert.equal(dockOffset(DOCK_MAX, 800), 800);
+  assert.equal(dockOffset(DOCK_MIN, 0), DOCK_MIN + DOCK_GAP);
+});
+
+test('below 720 px the rail fills the window and pushes nothing', () => {
+  assert.equal(DOCK_FULL, 720);
+  assert.equal(isFullDock(719), true);
+  assert.equal(isFullDock(720), false);
+  assert.equal(isFullDock(0), false);
+  assert.equal(isFullDock(undefined), false);
+  // A phone has no page left to shift; padding it would only cost a relayout.
+  for (const viewport of [390, 414, 600, 719]) {
+    assert.equal(dockOffset(DOCK_MIN, viewport), 0, String(viewport));
+  }
+  assert.equal(dockOffset(DOCK_MIN, 720), DOCK_MIN + DOCK_GAP);
+});
+
+test('a full rail still reports its remembered width at every size', () => {
+  // The full mode never overwrites the width the user chose; a phone-sized
+  // window clamps only the effective width.
+  assert.equal(clampDockWidth(DOCK_DEFAULT, 390), DOCK_MIN);
+  assert.equal(clampDockWidth(700, 1920), 700);
+});
+
+test('the full rail is flagged in the DOM and styled to fill the window', () => {
+  assert.match(panelSource, /isFullDock/);
+  assert.match(panelSource, /is-full/);
+  assert.match(css, /\.yp-settings-dock\.is-full \.yp-settings\s*\{[^}]*width:\s*100%/);
+  assert.match(css, /\.yp-settings-dock\.is-full \.yp-settings-dock__resizer\s*\{[^}]*display:\s*none/);
+  assert.match(css, /\.yp-settings-dock\.is-full \.yp-settings\s*\{[^}]*border-left:\s*0/);
 });
 
 test('the search combobox reports its expanded state', () => {

@@ -13,7 +13,7 @@
 [![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![版本](https://img.shields.io/badge/version-0.43.5-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 一款面向 [YouTube](https://www.youtube.com) 的用户脚本：清理界面上多余的元素，并为播放器增加一些改进——所有设置都在一个停靠在右侧的设置面板里完成，修改时页面上会立即显示效果。
 
-> **状态：** `0.43.5`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板，以及八种界面语言。
+> **状态：** `0.43.6`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板，以及八种界面语言。
 
 > 脚本的 `@updateURL` / `@downloadURL` 指向 GitHub 的 `main` 分支——下方的原始安装链接始终是最新构建。
 
@@ -230,7 +230,7 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 - 从页眉的齿轮、展开的侧栏中的 **YouTube Plus** 行、用户脚本管理器的菜单，或按 `Ctrl+M` 打开设置。齿轮、导航行和快捷键都可以切换面板。
 - 面板停靠在右侧并将页面推开而不是覆盖它，因此每个更改在修改时都可见。页面保持滚动并保持可用；面板不是模态的。
 - 每次编辑都会在页面上即时预览。**保存**会持久化并关闭；**取消**、关闭按钮、`Escape`、齿轮、导航行和 `Ctrl+M` 会恢复已保存的设置。**重置**会预览默认值而不保存。
-- 拖动面板的左边缘，或聚焦它并使用 Left/Right/Home/End，可在 340 到 800 px 之间调整大小。它打开时为 640 px，宽度会在会话之间记住。低于 400 px 时标签栏折叠为图标。
+- 拖动面板的左边缘，或聚焦它并使用 Left/Right/Home/End，可在 340 到 800 px 之间调整大小。它打开时为 640 px，宽度会在会话之间记住。低于 400 px 时标签栏折叠为图标。在手机宽度的窗口（低于 720 px）中，面板会占满整个宽度，窗口变宽后你记住的宽度会恢复。
 - 面板会重新打开你上次使用的标签，即使在重新加载之后。从评论面板打开它仍会直接跳转到评论标签。
 - 与 YouTube 的浅色和深色主题匹配的样式，带有垂直标签栏和滑动的活动标记。使用方向键导航标签，或按 `/` 聚焦搜索。每个设置行在悬停时都会以柔和的强调色高亮，在每个标签上都是如此。
 - 搜索每个设置和卡片描述，包括尚未打开的标签；空结果会显示提示和一键**清除搜索**

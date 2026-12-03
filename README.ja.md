@@ -13,7 +13,7 @@
 [![サイト](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![ユーザースクリプトをインストール](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![ライセンス: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![バージョン](https://img.shields.io/badge/version-0.43.5-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![バージョン](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 [YouTube](https://www.youtube.com) のインターフェースから不要な要素を取り除き、プレーヤーにいくつかの改善を加えるユーザースクリプトです。設定パネルは右側にドッキングし、変更するたびにページ上でその結果を即座に確認できます。
 
-> **状態:** `0.43.5`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、そして 8 つのインターフェース言語。
+> **状態:** `0.43.6`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、そして 8 つのインターフェース言語。
 
 > スクリプトの `@updateURL` / `@downloadURL` は GitHub の `main` を指しています — 下の生のインストール URL は常に最新のビルドです。
 
@@ -231,7 +231,7 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 - 設定はヘッダーの歯車、展開したサイドバーの **YouTube Plus** 行、ユーザースクリプトマネージャーのメニュー、または `Ctrl+M` で開けます。歯車、メニュー行、ショートカットはパネルを切り替えます。
 - パネルは右側にドッキングし、ページを覆うのではなく横に押しやるため、変更する間にすべての変化が見えます。ページはスクロールし続け、引き続き使用できます。パネルはモーダルではありません。
 - すべての編集はページ上ですぐにプレビューされます。**保存**は保持して閉じます。**キャンセル**、閉じるボタン、`Escape`、歯車、メニュー行、`Ctrl+M` は保存済みの設定に戻します。**リセット**は保存せずに既定値をプレビューします。
-- パネルの左端をドラッグするか、フォーカスして Left/Right/Home/End を使い、340〜800 px の間でサイズを変更します。開くときは 640 px で、幅はセッションをまたいで記憶されます。400 px 未満ではタブレールがアイコンに折りたたまれます。
+- パネルの左端をドラッグするか、フォーカスして Left/Right/Home/End を使い、340〜800 px の間でサイズを変更します。開くときは 640 px で、幅はセッションをまたいで記憶されます。400 px 未満ではタブレールがアイコンに折りたたまれます。スマートフォン幅のウィンドウ（720 px 未満）ではパネルが全幅を占め、ウィンドウが広がると記憶した幅に戻ります。
 - パネルは再読み込み後も最後に使ったタブで開きます。コメントパネルから開いた場合も、まっすぐコメントタブに移動します。
 - YouTube のライト/ダークテーマに合わせたスタイルで、縦のタブレールとスライドするアクティブマーカーを備えます。矢印キーでタブを移動し、`/` で検索にフォーカスします。すべてのタブで、各設定行はホバーすると柔らかなアクセントの塗りで光ります。
 - まだ開いていないタブを含め、すべての設定とカードの説明を検索します。結果が空の場合はヒントとワンクリックの**検索をクリア**を表示します

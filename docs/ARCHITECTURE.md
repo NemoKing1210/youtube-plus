@@ -188,7 +188,12 @@ Declared tabs appear in the settings panel.
   remembered width is stored under `SETTINGS_DOCK_KEY`. The rail's left edge is
   a pointer- and keyboard-resizable separator (`role="separator"`,
   Arrow/Home/End), and widths below 400 px switch the tab rail to icons
-  (`is-compact`).
+  (`is-compact`). Below 720 px (`DOCK_FULL`, `isFullDock`) the window is
+  phone-width: the rail carries `is-full`, spans the whole width, hides the
+  resizer and pushes nothing (`dockOffset` returns 0 there), since a page next
+  to it would only be a sliver. It also carries `is-compact` in that mode, so
+  the icon strip and the stacked controls apply; the remembered width is kept
+  and comes back when the window grows.
 - Page shift: `html.yp-settings-docked body` gets
   `padding-right: var(--yp-settings-dock)`, and `--yp-settings-panel` /
   `--yp-settings-dock` are set on `documentElement`. Body padding alone only

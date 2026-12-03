@@ -1041,6 +1041,51 @@ Nothing in progress.
 
 ## Done
 
+### YP-T-101 — Fill the window with the settings panel on narrow screens
+
+- **Status:** Done (2026-12-03)
+- **Priority:** P2
+- **Area:** settings
+- **Depends on:** —
+- **Created:** 2026-12-03
+- **Goal:** The docked panel clamps to 60% of the window, so on a phone-width
+  screen it leaves a squeezed sliver of YouTube beside it and still pads the
+  page. Below a phone-width breakpoint the panel should span 100% of the width
+  and stop docking.
+- **Plan:**
+  1. `dock.js`: add `DOCK_FULL = 720` and `isFullDock(viewport)`; make
+     `dockOffset` return 0 below that width (no page shift: the page is already
+     behind the rail). Keep `clampDockWidth` untouched so the remembered width
+     is never overwritten.
+  2. `panel.js`: `syncDockMode` toggles `is-full` on the root, forces
+     `is-compact` in full mode (icon strip, stacked controls) and leaves the
+     resizer inert; `applyWidth` already re-runs it on resize.
+  3. `settings.css`: `.is-full` rules remove the rail's left border, shadow and
+     drag handle, set `width: 100%` and give the close button and the
+     Cancel/Save pair 44 px tap targets. Reuse the compact rules for spacing.
+  4. Tests in `tests/settings-dock.test.js`; the resizer CSS test anchors on the
+     rule's start because `.is-full` orders before it.
+  5. Version 0.43.6, CHANGELOG, release highlight in all eight locales, README
+     resize bullet in all eight translations, ARCHITECTURE and DEVELOPMENT.
+- **Acceptance criteria:**
+  - [x] Below 720 px the rail is 100% wide, icon-only, without a left border or
+        resizer, and the page is not padded.
+  - [x] The remembered width survives the narrow mode and returns when the
+        window is widened.
+  - [x] Desktop docking and dragging are unchanged.
+  - [x] Unit tests cover the geometry and the DOM/CSS flags.
+  - [x] The release highlight and README bullets exist in all eight locales.
+  - [x] `npm test && npm run ci` passes; artifacts rebuilt.
+- **Verification:** `npm test`; `node dev/full-dock-qa.mjs` (headless Chrome,
+  muted: desktop 700 px, phone 390 px, back to 1600 px, keyboard resize);
+  open the panel and narrow the window below 720 px and back; check both
+  themes.
+- **Notes:** Rejected: a CSS media query alone (it cannot hide the resizer from
+  keyboard focus or stop `dockOffset`, which the geometry module owns) and a
+  user-facing width toggle (the breakpoint is a property of the window, not a
+  preference). The page shift is zero in full mode because padding a page that
+  is already fully covered only costs a relayout.
+
 ### YP-T-100 — Refresh the project favicon in the Plus family style
 
 - **Status:** Done (2026-12-03)

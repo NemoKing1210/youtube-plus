@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Install userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.43.5-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ the interface and adds a few player improvements — configured from a settings
 panel that docks on the right and shows every change on the page as you make
 it.
 
-> **Status:** `0.43.5`. Interface clean-up with live preview and a page
+> **Status:** `0.43.6`. Interface clean-up with live preview and a page
 > miniature per group, layout and video-card controls, Appearance that repaints
 > YouTube itself, player tools and shortcuts, Shorts auto-scroll, dislike
 > estimates, a Comments panel with a spam filter and translation, and eight
@@ -497,6 +497,8 @@ and normalized on load.
 - Drag the panel's left edge, or focus it and use Left/Right/Home/End, to
   resize it between 340 and 800 px. It opens at 640 px, and the width is
   remembered across sessions. Below 400 px the tab rail collapses to icons.
+  On a phone-width window (below 720 px) the panel fills the width instead,
+  and your remembered width comes back when the window grows.
 - The panel reopens on the tab you used last, even after a reload. Opening it
   from the Comments panel still jumps straight to the Comments tab.
 - Styled to match YouTube in light and dark themes, with a vertical tab rail

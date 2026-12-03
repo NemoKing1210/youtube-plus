@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Userscript installieren](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.43.5-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ Ballast befreit und einige Player-Verbesserungen hinzufügt — konfiguriert in
 einem Einstellungsfenster, das rechts andockt und jede Änderung sofort auf der
 Seite zeigt.
 
-> **Status:** `0.43.5`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
+> **Status:** `0.43.6`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
 > Seitenminiatur pro Gruppe, Raster und Videokarten, Darstellung, die YouTube
 > selbst neu einfärbt, Player-Werkzeuge und Tastenkürzel, automatisches
 > Shorts-Scrollen, Dislike-Schätzungen, ein Kommentarfenster mit Spamfilter und
@@ -550,7 +550,9 @@ Einstellungs-Blob wird beim Laden migriert und normalisiert.
 - Ziehe die linke Kante des Fensters oder fokussiere es und nutze
   Links/Rechts/Pos1/Ende, um es zwischen 340 und 800 px zu skalieren. Es öffnet
   mit 640 px, und die Breite wird über Sitzungen hinweg gemerkt. Unter 400 px
-  klappt die Tab-Leiste zu Symbolen zusammen.
+  klappt die Tab-Leiste zu Symbolen zusammen. In einem Fenster in
+  Telefonbreite (unter 720 px) füllt das Fenster die volle Breite, und die
+  gemerkte Breite kehrt zurück, sobald das Fenster wieder wächst.
 - Das Fenster öffnet auf dem zuletzt verwendeten Tab, auch nach einem Neuladen.
   Das Öffnen aus dem Kommentarfenster springt trotzdem direkt zum Tab
   Kommentare.

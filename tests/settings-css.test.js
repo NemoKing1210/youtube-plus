@@ -49,7 +49,9 @@ test('the rail is a fixed-height panel on the right edge', () => {
 });
 
 test('the resizer sits on the rail’s left edge', () => {
-  const body = ruleBlock(String.raw`\.yp-settings-dock__resizer`);
+  // Anchored to the start of a rule so the full-rail override for the same
+  // element (which lists it after a parent selector) is not read instead.
+  const body = ruleBlock(String.raw`(?:^|\n)\.yp-settings-dock__resizer`);
   assert.match(body, /right:\s*calc\(var\(--yp-settings-panel/);
 });
 

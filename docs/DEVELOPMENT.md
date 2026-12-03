@@ -55,6 +55,9 @@ For settings, open the panel from the guide row, the masthead gear and with
 shifts instead of being covered: the page keeps its left edge, still scrolls
 underneath, and there is no scrim. Check both themes. At 1600×900 and 1280×800
 the page keeps at least 800 px until the window is too narrow for that.
+Narrow the window below 720 px with the panel open: it must fill the width, keep
+the icon-only tab strip, hide the drag handle and leave no page padding or
+border on its left edge; widen it again and the remembered width returns.
 
 With a watch page open, toggle **Interface → Watch → Comments** and confirm
 comments disappear immediately; press **Cancel** and confirm they return.

@@ -13,7 +13,7 @@
 [![Site](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.43.5-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interface e adiciona algumas melhorias ao player — configurado num painel de
 configurações que se encaixa à direita e mostra cada alteração na página enquanto
 você a faz.
 
-> **Status:** `0.43.5`. Limpeza da interface com pré-visualização ao vivo e uma
+> **Status:** `0.43.6`. Limpeza da interface com pré-visualização ao vivo e uma
 > miniatura da página por grupo, controles de grade e de cartões de vídeo,
 > Aparência que repinta o próprio YouTube, ferramentas e atalhos do player,
 > rolagem automática dos Shorts, estimativas de não gostei, um painel de
@@ -532,7 +532,9 @@ antigo é migrado e normalizado ao carregar.
 - Arraste a borda esquerda do painel, ou foque-a e use
   Esquerda/Direita/Início/Fim, para redimensioná-lo entre 340 e 800 px. Ele abre
   em 640 px, e a largura é lembrada entre sessões. Abaixo de 400 px a barra de
-  abas se recolhe em ícones.
+  abas se recolhe em ícones. Numa janela da largura de um telemóvel (abaixo de
+  720 px) o painel ocupa toda a largura, e a largura lembrada volta quando a
+  janela cresce.
 - O painel reabre na aba que você usou por último, mesmo depois de recarregar.
   Abri-lo pelo painel de comentários ainda vai direto para a aba Comentários.
 - Estilizado para combinar com o YouTube nos temas claro e escuro, com uma barra

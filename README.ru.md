@@ -13,7 +13,7 @@
 [![Сайт](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Установить юзерскрипт](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Лицензия: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Версия](https://img.shields.io/badge/version-0.43.5-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Версия](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@
 настроек, которая закрепляется справа и показывает каждое изменение на странице
 сразу по мере правки.
 
-> **Статус:** `0.43.5`. Чистка интерфейса с живым предпросмотром и миниатюрой
+> **Статус:** `0.43.6`. Чистка интерфейса с живым предпросмотром и миниатюрой
 > страницы для каждой группы, настройки сетки и карточек видео, «Оформление»,
 > которое перекрашивает сам YouTube, инструменты и горячие клавиши плеера,
 > автопрокрутка Shorts, оценки дизлайков, панель комментариев с фильтром спама и
@@ -514,7 +514,9 @@ YouTube кнопка стоит в правом верхнем углу комм
 - Перетащите левый край панели или сфокусируйте её и используйте
   Left/Right/Home/End, чтобы менять её ширину от 340 до 800 px. Она
   открывается на 640 px, а ширина запоминается между сессиями. Ниже 400 px
-  полоса вкладок сворачивается в иконки.
+  полоса вкладок сворачивается в иконки. На экране шириной с телефон (ниже
+  720 px) панель занимает всю ширину, а запомненная ширина возвращается,
+  когда окно снова становится шире.
 - Панель открывается на последней использованной вкладке, даже после
   перезагрузки. Открытие из панели комментариев всё равно сразу переходит на
   вкладку «Комментарии».

@@ -13,7 +13,7 @@
 [![Sitio web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versión](https://img.shields.io/badge/version-0.43.5-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interfaz y añade algunas mejoras al reproductor — configurado desde un panel 
 ajustes que se acopla a la derecha y muestra cada cambio en la página mientras lo
 haces.
 
-> **Estado:** `0.43.5`. Limpieza de la interfaz con vista previa en vivo y una
+> **Estado:** `0.43.6`. Limpieza de la interfaz con vista previa en vivo y una
 > miniatura de la página por grupo, controles de cuadrícula y de tarjetas de
 > vídeo, Apariencia que repinta el propio YouTube, herramientas y atajos del
 > reproductor, desplazamiento automático de Shorts, estimaciones de «no me gusta»,
@@ -548,7 +548,9 @@ antiguo se migra y normaliza al cargar.
 - Arrastra el borde izquierdo del panel, o enfócalo y usa
   Izquierda/Derecha/Inicio/Fin, para ajustar su tamaño entre 340 y 800 px. Se abre
   a 640 px, y el ancho se recuerda entre sesiones. Por debajo de 400 px la barra
-  de pestañas se pliega en iconos.
+  de pestañas se pliega en iconos. En una ventana del ancho de un teléfono
+  (menos de 720 px) el panel ocupa todo el ancho, y tu ancho recordado vuelve
+  cuando la ventana crece.
 - El panel se reabre en la pestaña que usaste por última vez, incluso tras
   recargar. Abrirlo desde el panel de comentarios sigue yendo directo a la
   pestaña Comentarios.

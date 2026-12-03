@@ -25,6 +25,7 @@ import {
   DOCK_MAX,
   DOCK_MIN,
   dockOffset,
+  isFullDock,
 } from './dock.js';
 import { renderTab } from './renderer.js';
 import { buildIndex, highlight, searchIndex, tokenize } from './search.js';
@@ -38,7 +39,8 @@ import { buildIndex, highlight, searchIndex, tokenize } from './search.js';
  *
  * The rail always docks, at every window size: the page keeps a minimum width
  * next to it and is shifted, never covered. Below `DOCK_COMPACT` the tab rail
- * drops its labels so the controls stay usable.
+ * drops its labels so the controls stay usable; below `DOCK_FULL` the rail
+ * fills the window instead, since a phone has no page room to keep.
  *
  * Structure: header, a vertical tab rail (icons + labels) and a content column
  * with the active tab title, search, the lazily rendered tab body and the
@@ -56,6 +58,7 @@ const CLOSE_MS = 280;
  *   draft: object, draftRevision: number, hoverTab: string|null, tabs: object[],
  *   active: string, rendered: Map<string, object>,
  *   search: object, width: number, wanted: number, compact: boolean,
+ *   full: boolean,
  *   baseline: object, saving: boolean }} */
 let state = null;
 /** Panel being animated out; a reopen cancels it instead of stacking roots. */
@@ -214,14 +217,21 @@ function syncGeometry() {
 /**
  * Push the page aside by the rail width plus a gap. The rail never overlays
  * the page and never touches it: there is no modal mode to switch to, only the
- * compact rail for small widths.
+ * compact rail for small widths and the full rail on a phone-width window,
+ * where there is no page room to keep.
  */
 function syncDockMode() {
   if (!state) return;
-  const compact = state.width < DOCK_COMPACT;
+  const full = isFullDock(layoutWidth());
+  const compact = full || state.width < DOCK_COMPACT;
   state.compact = compact;
+  state.full = full;
   state.root.classList.toggle('is-compact', compact);
+  state.root.classList.toggle('is-full', full);
   document.documentElement.classList.add('yp-settings-docked');
+  // The page under a full rail is covered; its own sideways overflow (a wide
+  // masthead on a phone) must not hand the window a horizontal scrollbar.
+  document.documentElement.classList.toggle('yp-settings-full', full);
   setVar('--yp-settings-dock', `${dockOffset(state.width, layoutWidth())}px`);
   // Compact mode hides the tab labels, which changes the pill's geometry.
   moveInk({ force: true });
@@ -777,7 +787,9 @@ function finish({ restore }) {
     root.remove();
     if (!state) {
       clearVars();
-      document.documentElement.classList.remove('yp-settings-docked', 'yp-settings-resizing');
+      document.documentElement.classList.remove(
+        'yp-settings-docked', 'yp-settings-resizing', 'yp-settings-full',
+      );
     }
     if (closing?.root === root) closing = null;
   }, reduced ? 0 : CLOSE_MS);
@@ -1092,6 +1104,7 @@ export function openSettings(tabId) {
     wanted: getValue(SETTINGS_DOCK_KEY, DOCK_DEFAULT),
     width: remembered,
     compact: false,
+    full: false,
     /** Cache key for `moveInk`; see there. */
     inkKey: null,
   };

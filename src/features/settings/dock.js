@@ -14,6 +14,13 @@ export const DOCK_COMPACT = 400;
 export const DOCK_GAP = 16;
 /** The page always keeps at least this much room next to the panel and the gap. */
 export const DOCK_PAGE_MIN = 800;
+/**
+ * Below this window width the rail stops being a dock and fills the window:
+ * a phone has no room for a page next to it, and the shrunk page under the
+ * rail would only be a sliver. The rail's remembered width is kept, not
+ * overwritten, and comes back when the window grows again.
+ */
+export const DOCK_FULL = 720;
 
 /** Keep the panel within its bounds, inside the window and off the content. */
 export function clampDockWidth(width, viewport) {
@@ -34,10 +41,18 @@ export function clampDockWidth(width, viewport) {
 /**
  * How far the page is pushed: the panel width plus the gap, but never more
  * than the layout viewport itself. Below that width the rail already fills the
- * window; a larger padding would overflow the page horizontally.
+ * window; a larger padding would overflow the page horizontally. A full rail
+ * (below `DOCK_FULL`) pushes nothing: the page is already behind it, and
+ * shifting it would only cost a relayout.
  */
 export function dockOffset(width, viewport) {
-  const offset = (Number(width) || 0) + DOCK_GAP;
   const windowWidth = Number(viewport) > 0 ? Number(viewport) : 0;
+  if (windowWidth > 0 && windowWidth < DOCK_FULL) return 0;
+  const offset = (Number(width) || 0) + DOCK_GAP;
   return windowWidth > 0 ? Math.min(offset, windowWidth) : offset;
+}
+
+/** A phone-width window: the rail fills it instead of docking beside it. */
+export function isFullDock(viewport) {
+  return Number(viewport) > 0 && Number(viewport) < DOCK_FULL;
 }

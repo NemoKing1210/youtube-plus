@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.43.6] - 2026-12-03
+
+### Changed
+
+- The settings panel fills the window on a phone-width screen (below 720 px)
+  instead of docking beside a sliver of page: it spans 100% of the width, the
+  tab strip stays icon-only, the width drag handle is hidden and the close,
+  Cancel and Save controls get full tap targets. The page is no longer padded
+  in that mode, and the remembered width comes back when the window grows.
+  Dragging the panel wider on a desktop is unchanged.
+
 ## [0.43.5] - 2026-12-03
 
 ### Changed

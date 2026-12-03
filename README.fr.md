@@ -13,7 +13,7 @@
 [![Site web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.43.5-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ de l'interface et ajoute quelques améliorations du lecteur — configuré depui
 panneau de réglages qui s'ancre à droite et montre chaque changement sur la page
 à mesure que vous le faites.
 
-> **Statut :** `0.43.5`. Interface nettoyée avec aperçu en direct et une
+> **Statut :** `0.43.6`. Interface nettoyée avec aperçu en direct et une
 > miniature de la page par groupe, contrôles de grille et de cartes vidéo,
 > Apparence qui repeint YouTube lui-même, outils et raccourcis du lecteur,
 > défilement automatique des Shorts, estimations de « je n'aime pas », un panneau
@@ -549,7 +549,9 @@ chargement.
 - Faites glisser le bord gauche du panneau, ou focalisez-le et utilisez
   Gauche/Droite/Début/Fin, pour le redimensionner entre 340 et 800 px. Il s'ouvre
   à 640 px, et la largeur est mémorisée d'une session à l'autre. Sous 400 px, le
-  rail d'onglets se replie en icônes.
+  rail d'onglets se replie en icônes. Dans une fenêtre de largeur téléphone
+  (moins de 720 px), le panneau occupe toute la largeur, et votre largeur
+  mémorisée revient quand la fenêtre s'agrandit.
 - Le panneau se rouvre sur le dernier onglet utilisé, même après un rechargement.
   L'ouvrir depuis le panneau des commentaires saute quand même directement à
   l'onglet Commentaires.
