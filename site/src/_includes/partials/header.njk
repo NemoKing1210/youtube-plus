@@ -4,10 +4,14 @@
 {% set updatesUrl = ('/' ~ locale ~ '/updates/') | url %}
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="wordmark" href="{{ home }}">YouTube Plus<span class="wordmark__version">v{{ site.version }}</span></a>
     <button class="site-menu-toggle" type="button" data-site-menu aria-controls="site-nav" aria-expanded="false" aria-label="{{ t.ui.menu }}" data-label-open="{{ t.ui.menu }}" data-label-close="{{ t.ui.menuClose }}">
       <span class="site-menu-toggle__bars" aria-hidden="true"></span>
     </button>
+    <a class="wordmark" href="{{ home }}">
+      <svg class="wordmark__mark" viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="var(--accent)"/><path d="M11.4 5.6v8.8l7.4-4.4-7.4-4.4Z" fill="#fff"/></svg>
+      <span class="wordmark__text">YouTube<span class="wordmark__plus">Plus</span></span>
+      <span class="wordmark__version">v{{ site.version }}</span>
+    </a>
     <nav class="site-nav" id="site-nav" aria-label="{{ t.ui.nav }}">
       <a href="{{ home }}#features">{{ t.landing.features.title }}</a>
       <a href="{{ home }}#screenshots">{{ t.landing.shots.title }}</a>
