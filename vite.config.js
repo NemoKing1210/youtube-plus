@@ -45,7 +45,7 @@ export default defineConfig({
         updateURL: `${RAW_BASE}/youtube-plus.user.js`,
         downloadURL: `${RAW_BASE}/youtube-plus.user.js`,
         license: 'MIT',
-        icon: 'https://www.youtube.com/favicon.ico',
+        icon: `${RAW_BASE}/site/src/assets/favicon.svg`,
         match: ['https://www.youtube.com/*', 'https://youtube.com/*'],
         grant: ['GM_getValue', 'GM_setValue', 'GM_registerMenuCommand', 'GM_xmlhttpRequest'],
         connect: [

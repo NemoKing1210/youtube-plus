@@ -13,6 +13,17 @@ managers. The sibling `x-plus` project is the architectural reference.
 - Version source of truth: `package.json`
 - Generated install artifacts (committed): `youtube-plus.user.js`,
   `youtube-plus.meta.js` — produced only by `npm run build`; never hand-edit
+- Project website sources: `site/` (Eleventy). It builds the GitHub Pages
+  site — `/{locale}/` landing, `/{locale}/docs/` generated from the localized
+  READMEs and `/{locale}/updates/` from the settings release list — with
+  `cd site && npm run build`; `.github/workflows/pages.yml` deploys
+  `site/_site`. Site work is a `docs`/`build` change with a patch version bump
+  and uses the `#site` task scope.
+- README headers are generated: the icon, badges and language switcher live
+  between `<!-- yp:readme -->` and `<!-- /yp:readme -->` in every README and
+  are written by `npm run readmes`; never edit that block by hand.
+  `npm run check:readmes` fails on drift, a missing marker or mismatched
+  headings, fences and link targets across the translations.
 - Docs: `README.md` plus its translations `README.<locale>.md` in the seven
   non-English UI locales, `CHANGELOG.md` (Keep a Changelog + SemVer), `TODO.md`
   (task backlog), `CONTRIBUTING.md`, `SECURITY.md`, `docs/ARCHITECTURE.md`,
@@ -273,7 +284,10 @@ npm install
 npm run dev          # Vite serve — install the generated dev script (prefix "dev:")
 npm test             # node:test unit tests
 npm run build        # production bundle → dist/ + copied to the repo root
-npm run ci           # check:i18n + build + verify artifacts
+npm run ci           # check:i18n + check:readmes + build + verify artifacts
+npm run readmes      # rewrite the generated README headers
+cd site && npm ci && npm test   # website unit tests (the suite builds the site)
+cd site && npm run build        # site/_site → GitHub Pages
 ```
 
 Run every browser or YouTube check **without sound**: pass `--mute-audio` to
