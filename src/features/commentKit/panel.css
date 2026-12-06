@@ -515,6 +515,30 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 
 .yp-ck-meta strong { color: var(--yp-fg); font-size: 12px; }
 .yp-ck-text { margin: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A comment's image or GIF attachment. It is a link to the full-size file;
+   the image is sized to the row so a tall attachment cannot flood the panel. */
+.yp-ck-image {
+  display: block;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: 4px 0;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius);
+  overflow: hidden;
+  background: var(--yp-surface-2);
+}
+
+.yp-ck-image img {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 180px;
+  object-fit: contain;
+}
+
+.yp-ck-image:focus-visible { outline-offset: 2px; }
+.yp-ck-image-compact { margin-block: 2px; }
+.yp-ck-image-compact img { max-block-size: 96px; }
 .yp-ck-row-actions {
   position: relative;
   gap: 4px;

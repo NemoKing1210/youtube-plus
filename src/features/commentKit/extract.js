@@ -15,7 +15,10 @@ const PUBLISHED = '#published-time-text';
 const REPLIES = '#replies, ytd-comment-replies-renderer';
 const REPLY_COUNT = '#more-replies, #less-replies, #replies #button';
 const REPLY_OPEN = '#collapsed-threads button, #collapsed-threads [role="button"], #more-replies button, #more-replies [role="button"]';
-const GIF = 'img[src*=".gif"], img[src*="giphy"], img[src*="tenor"], yt-gif-view-model';
+const IMAGE_ATTACHMENT = 'ytw-comment-image-attachment-view-model img, yt-gif-view-model img, '
+  + 'img[src*=".gif"], img[src*="giphy"], img[src*="tenor"]';
+const GIF = 'img[src*=".gif"], img[src*="giphy"], img[src*="tenor"], '
+  + 'yt-gif-view-model, ytw-comment-image-attachment-view-model';
 const TRANSLATE = '#translate-button';
 const ACTION = 'button, [role="button"]';
 const CONTINUATION = 'ytd-continuation-item-renderer';
@@ -24,6 +27,9 @@ const HEADER_COUNT = '#count, .count-text';
 
 const ORIGIN = 'https://www.youtube.com';
 const AVATAR_HOSTS = new Set(['yt3.ggpht.com', 'yt3.googleusercontent.com']);
+// Comment attachments are served from i.ytimg.com (animated WebP GIFs);
+// Google photo hosts are accepted for the older comment-image renderers.
+const IMAGE_HOSTS = new Set(['i.ytimg.com', 'yt3.ggpht.com', 'yt3.googleusercontent.com', 'lh3.googleusercontent.com']);
 
 export function youtubeUrl(raw) {
   if (typeof raw !== 'string' || !raw.trim()) return '';
@@ -45,6 +51,29 @@ function youtubeAvatarUrl(raw) {
   } catch {
     return '';
   }
+}
+
+/** Images inside a comment attachment (GIF/animated WebP) or an empty string. */
+export function youtubeCommentImageUrl(raw) {
+  if (typeof raw !== 'string' || !raw) return '';
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'https:' && IMAGE_HOSTS.has(url.hostname)
+      && !url.username && !url.password && !url.port ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function nativeImage(node) {
+  const images = typeof node?.querySelectorAll === 'function' ? node.querySelectorAll(IMAGE_ATTACHMENT) : [];
+  for (const image of images) {
+    // The attachment renders a lazy image: the real source may still be pending.
+    const url = youtubeCommentImageUrl(image?.getAttribute('src'))
+      || youtubeCommentImageUrl(image?.currentSrc);
+    if (url) return url;
+  }
+  return '';
 }
 
 function nativeAvatar(node) {
@@ -76,23 +105,26 @@ function hash(value) {
 
 export function normalizeComment(raw) {
   const text = cleanText(raw?.text);
-  if (!text) return null;
+  const imageUrl = youtubeCommentImageUrl(raw?.imageUrl);
+  // A comment can be a bare image or GIF with no text at all.
+  if (!text && !imageUrl) return null;
   const author = cleanText(raw.author);
   const order = Number.isSafeInteger(raw.order) && raw.order >= 0 ? raw.order : 0;
   const permalink = youtubeUrl(raw.permalink);
   const nativeId = permalink && new URL(permalink).searchParams.get('lc');
   return {
-    id: nativeId || cleanText(raw.id) || `local-${hash(`${author}\n${text}`)}-${order}`,
+    id: nativeId || cleanText(raw.id) || `local-${hash(`${author}\n${text || imageUrl}`)}-${order}`,
     author,
     authorUrl: youtubeUrl(raw.authorUrl),
     avatarUrl: youtubeAvatarUrl(raw.avatarUrl),
     text,
+    imageUrl,
     likeCount: parseCount(raw.likeText),
     likeText: cleanText(raw.likeText),
     publishedText: cleanText(raw.publishedText),
     order,
     replyCount: Number.isSafeInteger(raw.replyCount) && raw.replyCount > 0 ? raw.replyCount : 0,
-    hasGif: raw.hasGif === true,
+    hasGif: raw.hasGif === true || Boolean(imageUrl),
     hasLink: raw.hasLink === true,
     permalink,
     isReply: raw.isReply === true,
@@ -132,7 +164,8 @@ export function extractComments(section, videoId, includeReplies = true) {
     const isReply = Boolean(replyRoot);
     if (isReply && !includeReplies) continue;
     const body = node.querySelector(SEL.commentText);
-    if (!body) continue;
+    const imageUrl = nativeImage(node);
+    if (!body && !imageUrl) continue;
     const thread = (replyRoot || node).closest(THREAD);
     const published = node.querySelector(PUBLISHED);
     const permalink = hrefOf(published);
@@ -145,12 +178,13 @@ export function extractComments(section, videoId, includeReplies = true) {
       authorUrl: hrefOf(node.querySelector(SEL.commentAuthor)),
       avatarUrl: nativeAvatar(node),
       text: commentText(node),
+      imageUrl,
       likeText: textOf(node, VOTES),
       publishedText: published?.textContent,
       order: comments.length,
       replyCount: Math.max(loadedReplies, parseReplyCount(replyLabel)),
       hasGif: Boolean(node.querySelector(GIF)),
-      hasLink: Boolean(body.querySelector('a[href]')),
+      hasLink: Boolean(body?.querySelector('a[href]')),
       permalink,
       isReply,
       parentId: isReply ? parents.get(thread) : '',

@@ -3,7 +3,7 @@ import { downloadText } from '../../utils/download.js';
 import { timeLabel } from '../../core/parse.js';
 
 const FIELDS = {
-  comments: ['author', 'text', 'likeCount', 'publishedText', 'permalink', 'replyCount'],
+  comments: ['author', 'text', 'imageUrl', 'likeCount', 'publishedText', 'permalink', 'replyCount'],
   transcript: ['start', 'text'],
 };
 const FORMATS = new Set(['csv', 'json', 'txt']);
@@ -33,7 +33,7 @@ export function toTXT(items, source) {
     if (source === 'comments') {
       details.push(t('commentKit.likeCount', { count: item.likeCount }), t('commentKit.replyCount', { count: item.replyCount }));
     }
-    return [details.join(' · '), item.text, item.permalink].filter(Boolean).join('\n');
+    return [details.join(' · '), item.text, item.imageUrl, item.permalink].filter(Boolean).join('\n');
   }).join('\n\n');
 }
 

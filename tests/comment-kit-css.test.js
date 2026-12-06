@@ -7,6 +7,8 @@ const root = join(import.meta.dirname, '..');
 const ui = readFileSync(join(root, 'src', 'features', 'commentKit', 'ui.js'), 'utf8');
 const row = readFileSync(join(root, 'src', 'features', 'commentKit', 'comment-row.js'), 'utf8');
 const css = readFileSync(join(root, 'src', 'features', 'commentKit', 'panel.css'), 'utf8');
+const timed = readFileSync(join(root, 'src', 'features', 'commentKit', 'timed-overlay.js'), 'utf8');
+const preview = readFileSync(join(root, 'src', 'features', 'commentKit', 'marker-preview.js'), 'utf8');
 
 test('comment panel checkboxes render as the shared switch', () => {
   assert.match(ui, /if \(type === 'checkbox'\) return switchInput\(key, options\);/);
@@ -35,4 +37,16 @@ test('reply threads shimmer with the shared skeleton while they load', () => {
   assert.match(row, /skeletonRows\(.*?yp-ck-reply-skeletons/s);
   assert.match(css, /\.yp-ck-reply-skeletons \.yp-ck-skeleton\s*\{/);
   assert.match(css, /\.yp-ck-reply-skeletons \.yp-ck-skeleton-line/);
+});
+
+test('comment image attachments render as a lazy linked thumbnail on every surface', () => {
+  assert.match(ui, /export function commentImage\(item, className = ''\)/);
+  assert.match(ui, /image\.loading = 'lazy';/);
+  assert.match(ui, /image\.referrerPolicy = 'no-referrer';/);
+  assert.match(ui, /link\.rel = 'noopener noreferrer';/);
+  assert.match(row, /const image = commentImage\(item\);/);
+  assert.match(timed, /commentImage\(comment, 'yp-ck-image-compact'\)/);
+  assert.match(preview, /commentImage\(comment, 'yp-ck-image-compact'\)/);
+  assert.match(css, /\.yp-ck-image img\s*\{[^}]*max-block-size:\s*180px/);
+  assert.match(css, /\.yp-ck-image-compact img\s*\{[^}]*max-block-size:\s*96px/);
 });

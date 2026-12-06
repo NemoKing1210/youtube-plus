@@ -13,7 +13,7 @@
 [![Site web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.44.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.45.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ de l'interface et ajoute quelques améliorations du lecteur — configuré depui
 panneau de réglages qui s'ancre à droite et montre chaque changement sur la page
 à mesure que vous le faites.
 
-> **Statut :** `0.44.0`. Interface nettoyée avec aperçu en direct et une
+> **Statut :** `0.45.0`. Interface nettoyée avec aperçu en direct et une
 > miniature de la page par groupe, contrôles de grille et de cartes vidéo,
 > Apparence qui repeint YouTube lui-même, outils et raccourcis du lecteur,
 > défilement automatique des Shorts, estimations de « je n'aime pas », un panneau
@@ -339,7 +339,7 @@ met en évidence la partie qu'elle change.
 Activez **Commentaires** dans les réglages, puis ouvrez le panneau depuis le
 bouton à côté du contrôle de tri des commentaires de YouTube quand l'en-tête est
 disponible.
-Utilisez **Rechercher** pour filtrer et trier les commentaires chargés. Sur une
+Utilisez **Rechercher** pour filtrer et trier les commentaires chargés. Le champ de recherche porte sur le texte du commentaire et sur le pseudo de l’auteur. Sur une
 page de vidéo, **Chronologie** regroupe les commentaires par horodatage.
 Sélectionnez un horodatage pour y sauter, ou utilisez **Défilement automatique**
 pour suivre la lecture. Le défilement manuel ou la pagination mettent le suivi en
@@ -349,7 +349,8 @@ Sélectionnez **Afficher le commentaire** pour le révéler plus tôt, ou désac
 ce comportement dans **Réglages → Commentaires**. La recherche place **Filtres**
 et **Actions** sous le champ de recherche. Filtres, Actions, Télécharger et le
 bouton à trois points ouvrent des menus au-dessus de la liste. La recherche et la
-chronologie affichent l'avatar YouTube de l'auteur quand il est disponible.
+chronologie affichent l'avatar YouTube de l'auteur quand il est disponible. Les commentaires avec une image ou un GIF joint affichent une miniature sous le
+texte ; sélectionnez-la pour ouvrir l'image en taille réelle.
 Utilisez le compteur de réponses sous un commentaire pour déplier son fil et
 charger plus de réponses. Pendant le chargement des réponses, le fil affiche une
 ligne de remplacement scintillante par réponse en route (jusqu'à huit), et une

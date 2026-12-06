@@ -11,7 +11,7 @@ import { actionsFor, replySkeletonCount, replyTotal } from './results.js';
 import { rowInputsMatch, snapshotRowInputs } from './row-state.js';
 import { parseTimestamps } from './timestamps.js';
 import {
-  actionPopover, authorAvatar, button, commentLikes, copyText, seekButton, skeletonRows,
+  actionPopover, authorAvatar, button, commentImage, commentLikes, copyText, seekButton, skeletonRows,
 } from './ui.js';
 
 let nextReplyPanelId = 0;
@@ -197,7 +197,12 @@ export function commentRow(context, data, item, query, mode = 'normal') {
   const body = el('div', 'yp-ck-comment-body');
   row.append(authorAvatar(item), body);
   const meta = el('div', 'yp-ck-meta');
-  if (item.author) meta.append(el('strong', '', item.author));
+  if (item.author) {
+    const author = el('strong');
+    if (query) highlightText(author, item.author, query.text, query.regex);
+    else author.textContent = item.author;
+    meta.append(author);
+  }
   if (item.publishedText) meta.append(el('span', '', item.publishedText));
   if (item.replyCount && !data.settings.includeReplies) {
     meta.append(el('span', '', t('commentKit.replyCount', { count: item.replyCount })));
@@ -207,7 +212,9 @@ export function commentRow(context, data, item, query, mode = 'normal') {
   else text.textContent = item.text;
   body.append(meta);
   if (mode === 'blur' || mode === 'mark') body.append(filterChip(item, mode, row));
-  body.append(text);
+  if (item.text) body.append(text);
+  const image = commentImage(item);
+  if (image) body.append(image);
 
   if (query && data.watch) {
     const times = parseTimestamps(item.text, data.duration);
@@ -243,6 +250,13 @@ export function commentRow(context, data, item, query, mode = 'normal') {
   }
   const actions = el('div', 'yp-ck-controls yp-ck-menu-actions');
   if (available.copy) actions.append(button('commentKit.copyText', () => copyText(item.text)));
+  if (item.imageUrl) {
+    const image = el('a', 'yp-ck-action', t('commentKit.openImage'));
+    image.href = item.imageUrl;
+    image.target = '_blank';
+    image.rel = 'noopener noreferrer';
+    actions.append(image);
+  }
   if (available.permalink) actions.append(button('commentKit.copyLink', () => copyText(item.permalink)));
   if (available.author) {
     const anchor = el('a', 'yp-ck-action', t('commentKit.openAuthor'));

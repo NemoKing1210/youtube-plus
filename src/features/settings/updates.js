@@ -12,6 +12,11 @@
  */
 export const RELEASES = [
   {
+    version: '0.45.0',
+    date: '2026-12-06',
+    items: ['updates.v0450.commentImages', 'updates.v0450.commentSearch'],
+  },
+  {
     version: '0.44.0',
     date: '2026-12-06',
     items: ['updates.v0440.timestampLimit'],

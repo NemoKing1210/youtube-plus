@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.45.0] - 2026-12-06
+
+### Added
+
+- **Comment Kit supports image and GIF attachments.** Comments that carry an
+  image show a lazy-loaded thumbnail under the text in the panel, in the player
+  cards and in the seekbar previews; selecting it opens the full-size image.
+  Such comments are kept even without text, count for the **Has a GIF** filter,
+  and their link is included in CSV, JSON and TXT downloads.
+- **Comments search matches the author name.** The search box looks at the
+  comment text and the author nickname, and highlights a match in the name
+  too.
+
 ## [0.44.0] - 2026-12-06
 
 ### Added

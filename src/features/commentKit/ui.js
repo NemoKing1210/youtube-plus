@@ -46,6 +46,32 @@ export function authorAvatar(item) {
 }
 
 /**
+ * A comment's attached image or GIF, lazy-loaded and linked to the full-size
+ * file. Animated WebP plays on its own; the loop stays decorative, so the link
+ * carries the description for assistive technology.
+ */
+export function commentImage(item, className = '') {
+  if (!item?.imageUrl) return null;
+  const description = item.author
+    ? t('commentKit.imageAlt', { author: item.author })
+    : t('commentKit.imageAltBare');
+  const link = el('a', className ? `yp-ck-image ${className}` : 'yp-ck-image');
+  link.href = item.imageUrl;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.title = description;
+  const image = el('img');
+  image.alt = description;
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.referrerPolicy = 'no-referrer';
+  image.addEventListener('error', () => link.remove(), { once: true });
+  image.src = item.imageUrl;
+  link.append(image);
+  return link;
+}
+
+/**
  * Shimmering placeholder rows for a list that is still loading. Decorative:
  * callers pair them with a status message for assistive technology.
  */

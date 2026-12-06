@@ -8,7 +8,7 @@ import { likeAccentLevel, maxLikeCount } from '../src/features/commentKit/like-a
 import { createPanelState } from '../src/features/commentKit/panel-state.js';
 import { panelHeightFor } from '../src/features/commentKit/panel-height.js';
 import { parseCount, parseReplyCount, parseTimestamp } from '../src/core/parse.js';
-import { normalizeComment, dedupeComments, extractComments, commentTotal, nativeTranslate } from '../src/features/commentKit/extract.js';
+import { normalizeComment, dedupeComments, extractComments, commentTotal, nativeTranslate, youtubeCommentImageUrl } from '../src/features/commentKit/extract.js';
 import { createCommentCache } from '../src/features/commentKit/cache.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from '../src/features/commentKit/search.js';
 import { highlightSegments } from '../src/features/commentKit/highlight.js';
@@ -403,6 +403,29 @@ test('comment avatars accept YouTube image hosts and reject other or malformed l
   }
 });
 
+test('a comment can carry an image attachment with no text at all', () => {
+  const imageUrl = 'https://i.ytimg.com/c_exp/Ugw36nY1v6za5jvV15h4AaABAg/IMNtxuSNuqoec_webp_animated_original_aspect_ratio.webp?sqp=abc';
+  const item = normalizeComment({ author: 'Jo', text: '', imageUrl, order: 1 });
+  assert.equal(item.text, '');
+  assert.equal(item.imageUrl, imageUrl);
+  assert.equal(item.hasGif, true, 'image attachments count for the GIF filter');
+  assert.equal(normalizeComment({ author: 'Jo', text: '', imageUrl: 'https://example.com/a.webp' }), null,
+    'a comment with neither text nor a trusted image is dropped');
+  assert.equal(normalizeComment({ ...fresh, text: '  ' }), null,
+    'blank text without an image is still dropped');
+});
+
+test('comment image attachments accept YouTube image hosts and reject other or malformed locations', () => {
+  const url = 'https://i.ytimg.com/c_exp/abc/hash_webp_animated.webp?sqp=1';
+  assert.equal(youtubeCommentImageUrl(url), url);
+  assert.equal(normalizeComment({ ...fresh, imageUrl: url }).imageUrl, url);
+  for (const imageUrl of [undefined, '', 'data:image/webp;base64,AA', 'http://i.ytimg.com/a.webp',
+    'https://i.ytimg.com.example.net/a.webp', 'https://user@i.ytimg.com/a.webp', 'https://i.ytimg.com:444/a.webp',
+    'javascript:alert(1)']) {
+    assert.equal(youtubeCommentImageUrl(imageUrl), '');
+  }
+});
+
 test('extraction associates loaded replies and discards nodes left by a previous watch page', () => {
   function nativeComment(id, video, body, thread, reply = false) {
     return {
@@ -411,11 +434,17 @@ test('extraction associates loaded replies and discards nodes left by a previous
         if (selector.startsWith('#replies')) return reply ? thread.repliesRoot : null;
         return null;
       },
+      querySelectorAll(selector) {
+        if (selector.startsWith('ytw-comment-image-attachment-view-model img') && id === 'image') {
+          return [{ getAttribute: () => image, currentSrc: '' }];
+        }
+        return [];
+      },
       querySelector(selector) {
         if (selector.includes('#author-thumbnail img') && id === 'top') {
           return { currentSrc: 'https://yt3.ggpht.com/top=s48', getAttribute: () => null };
         }
-        if (selector.startsWith('#content-text')) return { textContent: body, querySelector: () => null };
+        if (selector.startsWith('#content-text') && body) return { textContent: body, querySelector: () => null };
         if (selector === '#published-time-text') {
           return {
             textContent: 'now',
@@ -432,18 +461,22 @@ test('extraction associates loaded replies and discards nodes left by a previous
   const top = nativeComment('top', 'video', 'A visible comment', thread);
   const loaded = nativeComment('reply', 'video', 'A loaded reply', thread, true);
   loaded.commentEntity = { author: { avatarThumbnailUrl: 'https://yt3.googleusercontent.com/reply=s48' } };
+  const image = 'https://i.ytimg.com/c_exp/img/hash_webp_animated.webp?sqp=1';
   const stale = nativeComment('wrong', 'old', 'A stale comment', thread);
-  const root = { querySelectorAll: () => [top, loaded, stale, loaded] };
+  const picture = nativeComment('image', 'video', '', thread);
+  const root = { querySelectorAll: () => [top, loaded, stale, loaded, picture] };
 
   const result = extractComments(root, 'video');
   assert.deepEqual(result.comments.map(({ id, isReply, parentId, replyCount }) => [id, isReply, parentId, replyCount]), [
-    ['top', false, '', 1200], ['reply', true, 'top', 0],
+    ['top', false, '', 1200], ['reply', true, 'top', 0], ['image', false, '', 1200],
   ]);
   assert.equal(result.nodes.get('reply'), loaded);
   assert.deepEqual(result.comments.map(({ avatarUrl }) => avatarUrl),
-    ['https://yt3.ggpht.com/top=s48', 'https://yt3.googleusercontent.com/reply=s48']);
+    ['https://yt3.ggpht.com/top=s48', 'https://yt3.googleusercontent.com/reply=s48', '']);
+  assert.equal(result.comments[2].text, '', 'an image-only comment keeps its place in the list');
+  assert.equal(result.comments[2].imageUrl, image);
   const topLevel = extractComments(root, 'video', false);
-  assert.deepEqual(topLevel.comments.map(({ id, replyCount }) => [id, replyCount]), [['top', 1200]]);
+  assert.deepEqual(topLevel.comments.map(({ id, replyCount }) => [id, replyCount]), [['top', 1200], ['image', 1200]]);
   assert.equal(topLevel.nodes.has('reply'), false);
 });
 
@@ -597,6 +630,16 @@ test('filters, sorts and picks only the matching comments', () => {
   assert.equal(randomComment([], () => 0.99), null);
 });
 
+test('the search text matches the author name as well as the comment body', () => {
+  assert.deepEqual(filterComments(comments, { text: 'amina' }).items, [comments[2]],
+    'a name finds the comment that only mentions the author');
+  assert.deepEqual(filterComments(comments, { text: '林' }).items, [comments[0]]);
+  assert.deepEqual(filterComments(comments, { text: '^jo$', regex: true }).items, [comments[1]],
+    'an anchored pattern applies to each field, not to a joined string');
+  assert.deepEqual(filterComments(comments, { text: 'sunrise' }).items, [comments[0], comments[1]],
+    'the body keeps working next to the author name');
+});
+
 test('invalid, oversized and costly regexes fall back to literal matching', () => {
   for (const text of ['[', 'a'.repeat(201), '(a+)+$']) {
     const item = normalizeComment({ ...fresh, text });
@@ -668,6 +711,15 @@ test('exports preserve the same ordered records, quote CSV and use safe filename
 
 test('plain text export includes likes and reply counts', () => {
   assert.equal(toTXT([comments[2]], 'comments'), 'Amina · Likes: 2400 · Replies: 6\nSUNSET');
+});
+
+test('exports carry the comment image attachment link', () => {
+  const imageUrl = 'https://i.ytimg.com/c_exp/abc/hash_webp_animated.webp?sqp=1';
+  const item = normalizeComment({ author: 'Jo', text: 'look', imageUrl, order: 0 });
+  const [json] = JSON.parse(toJSON([item], 'comments'));
+  assert.equal(json.imageUrl, imageUrl);
+  assert.match(toCSV([item], 'comments'), /imageUrl/);
+  assert.equal(toTXT([item], 'comments'), 'Jo · Likes: 0 · Replies: 0\nlook\n' + imageUrl);
 });
 
 test('a settings-driven open sync does not persist', () => {

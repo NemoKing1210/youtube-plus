@@ -735,9 +735,23 @@ Rates and counts are estimates from the service.
 The opt-in panel reads comments and transcripts rendered by
 YouTube. Comment extraction normalizes records and can cache them per video
 for 24 hours. The panel filters the current source and paginates results.
+`filterComments` matches the search text against both the comment body and the
+author name (`matchesText`), each field on its own so anchored patterns stay
+meaningful, and the row highlights a name match like a text match. The separate
+author field in Filters narrows by name only.
 Comment avatars use HTTPS image URLs from YouTube's renderer or comment data.
 The same URL can be retained in the local cache. Rows lazy-load the image
 and fall back to the author's initial when it is unavailable.
+Comment image attachments (the animated WebP GIFs YouTube renders as
+`ytw-comment-image-attachment-view-model`) are extracted as `imageUrl` through
+`youtubeCommentImageUrl`, which accepts only HTTPS URLs from YouTube image hosts
+(`i.ytimg.com`, the `yt3.ggpht.com`/`yt3.googleusercontent.com` avatar hosts and
+`lh3.googleusercontent.com`) with no credentials or port. A comment may have an
+image and no text at all, so `normalizeComment` keeps it when either is present;
+`hasGif` is true for it, which makes the **Has a GIF** filter and the shared
+`commentImage` thumbnail apply on the panel rows, the player cards and the
+seekbar previews. The thumbnail is a link to the full-size file and is also
+carried in CSV, JSON and TXT exports.
 Reply rows are associated with their enclosing comment thread and can be
 expanded in Search and Timeline. Additional batches use YouTube's native
 reply controls and continuation elements. While a batch is on its way the

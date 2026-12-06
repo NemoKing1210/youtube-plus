@@ -2,7 +2,7 @@ import { THEME_ATTR } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
 import { el } from '../../utils/dom.js';
 import { timeLabel } from '../../core/parse.js';
-import { commentLikes } from './ui.js';
+import { commentImage, commentLikes } from './ui.js';
 
 const PREVIEW_ID = 'yp-ck-marker-preview';
 const MAX_COMMENTS = 5;
@@ -73,7 +73,10 @@ export function createMarkerPreview() {
       const meta = el('div', 'yp-ck-meta');
       meta.append(el('span', 'yp-ck-preview-time', timeLabel(seconds)),
         el('strong', '', comment.author), commentLikes(comment, likes));
-      row.append(meta, el('p', 'yp-ck-text', comment.text));
+      row.append(meta);
+      if (comment.text) row.append(el('p', 'yp-ck-text', comment.text));
+      const image = commentImage(comment, 'yp-ck-image-compact');
+      if (image) row.append(image);
       list.append(row);
     }
     popup.replaceChildren(list);

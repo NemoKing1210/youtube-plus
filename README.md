@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Install userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.44.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.45.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ the interface and adds a few player improvements — configured from a settings
 panel that docks on the right and shows every change on the page as you make
 it.
 
-> **Status:** `0.44.0`. Interface clean-up with live preview and a page
+> **Status:** `0.45.0`. Interface clean-up with live preview and a page
 > miniature per group, layout and video-card controls, Appearance that repaints
 > YouTube itself, player tools and shortcuts, Shorts auto-scroll, dislike
 > estimates, a Comments panel with a spam filter and translation, and eight
@@ -312,7 +312,7 @@ changes.
 
 Enable **Comments** in Settings, then open the panel from the button next
 to YouTube's comment sort control when the header is available.
-Use **Search** to filter and sort loaded comments. On a video page,
+Use **Search** to filter and sort loaded comments. The search box matches both the comment text and the author's nickname. On a video page,
 **Timeline** groups comments by timestamp. Select a timestamp to jump there,
 or use **Auto-scroll** to follow playback. Manual scrolling or paging pauses
 following until you turn Auto-scroll back on. By default, a timeline comment
@@ -320,7 +320,8 @@ opens when playback
 reaches its timestamp. Select **Show comment** to reveal it early, or turn
 off this behavior in **Settings → Comments**. Search puts **Filters** and **Actions** under the search
 field. Filters, Actions, Download, and the three-dot button open menus over
-the list. Search and Timeline show the author's YouTube avatar when available.
+the list. Search and Timeline show the author's YouTube avatar when available. Comments with an image or GIF attachment show a thumbnail under the text;
+select it to open the full-size image.
 Use the reply count under a comment to expand its thread and load more answers.
 While replies load, the thread shows one shimmering placeholder row per reply
 still on its way (up to eight), and once a thread is fully loaded the count

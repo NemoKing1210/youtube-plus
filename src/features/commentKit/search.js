@@ -7,18 +7,29 @@ export function filterText(items, query = {}, accept = () => true) {
   return { items: items.filter((item) => accept(item) && (!pattern || pattern.test(item.text))), error };
 }
 
+/** Match the search text against any of the comment's searchable fields. */
+export function matchesText(pattern, ...fields) {
+  return !pattern || fields.some((field) => pattern.test(String(field || '')));
+}
+
 export function includesText(value, search) {
   return !search || String(value || '').toLowerCase().includes(search.trim().toLowerCase());
 }
 
 export function filterComments(comments, query = {}) {
-  return filterText(comments, query, (item) =>
+  // The search box looks at both the comment body and the author name, so a
+  // nickname finds its comments too. Each field is matched on its own, which
+  // keeps anchored patterns such as `^jo$` meaningful.
+  const { pattern, error } = makeMatcher(query.text, query.regex);
+  const items = comments.filter((item) =>
     (query.includeReplies !== false || !item.isReply)
+    && matchesText(pattern, item.text, item.author)
     && includesText(item.author, query.author)
     && (!query.minLikes || item.likeCount >= query.minLikes)
     && (!query.hasGif || item.hasGif)
     && (!query.hasLink || item.hasLink)
     && (!query.hasReply || item.replyCount > 0));
+  return { items, error };
 }
 
 /** Comparator for one of the shared comment orders; unknown names use page order. */

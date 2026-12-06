@@ -13,7 +13,7 @@
 [![Site](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.44.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/version-0.45.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interface e adiciona algumas melhorias ao player — configurado num painel de
 configurações que se encaixa à direita e mostra cada alteração na página enquanto
 você a faz.
 
-> **Status:** `0.44.0`. Limpeza da interface com pré-visualização ao vivo e uma
+> **Status:** `0.45.0`. Limpeza da interface com pré-visualização ao vivo e uma
 > miniatura da página por grupo, controles de grade e de cartões de vídeo,
 > Aparência que repinta o próprio YouTube, ferramentas e atalhos do player,
 > rolagem automática dos Shorts, estimativas de não gostei, um painel de
@@ -331,7 +331,7 @@ destaca a parte que ela muda.
 Ative **Comentários** nas Configurações e depois abra o painel pelo botão ao lado
 do controle de ordenação de comentários do YouTube quando o cabeçalho estiver
 disponível.
-Use **Buscar** para filtrar e ordenar os comentários carregados. Numa página de
+Use **Buscar** para filtrar e ordenar os comentários carregados. A caixa de busca considera o texto do comentário e o apelido do autor. Numa página de
 vídeo, **Linha do tempo** agrupa os comentários por marca de tempo. Selecione uma
 marca de tempo para pular até ela, ou use **Rolagem automática** para seguir a
 reprodução. A rolagem manual ou a paginação pausam o acompanhamento até você
@@ -340,7 +340,8 @@ quando a reprodução alcança sua marca de tempo. Selecione **Mostrar comentár
 para revelá-lo antes, ou desative esse comportamento em **Configurações →
 Comentários**. A busca coloca **Filtros** e **Ações** sob o campo de busca.
 Filtros, Ações, Baixar e o botão de três pontos abrem menus sobre a lista. A busca
-e a linha do tempo mostram o avatar do autor no YouTube quando disponível.
+e a linha do tempo mostram o avatar do autor no YouTube quando disponível. Comentários com uma imagem ou GIF anexado mostram uma miniatura sob o texto;
+selecione-a para abrir a imagem completa.
 Use a contagem de respostas sob um comentário para expandir sua discussão e
 carregar mais respostas. Enquanto as respostas carregam, a discussão mostra uma
 linha de marcador cintilante por resposta a caminho (até oito), e quando uma
