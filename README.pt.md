@@ -341,7 +341,7 @@ para revelá-lo antes, ou desative esse comportamento em **Configurações →
 Comentários**. A busca coloca **Filtros** e **Ações** sob o campo de busca.
 Filtros, Ações, Baixar e o botão de três pontos abrem menus sobre a lista. A busca
 e a linha do tempo mostram o avatar do autor no YouTube quando disponível. Comentários com uma imagem ou GIF anexado mostram uma miniatura sob o texto;
-selecione-a para abrir a imagem completa.
+selecione-a para abrir a imagem completa. As marcas de tempo de um comentário ficam destacadas e clicáveis: selecione uma para pular o player até ela.
 Use a contagem de respostas sob um comentário para expandir sua discussão e
 carregar mais respostas. Enquanto as respostas carregam, a discussão mostra uma
 linha de marcador cintilante por resposta a caminho (até oito), e quando uma

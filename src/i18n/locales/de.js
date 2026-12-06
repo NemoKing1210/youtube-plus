@@ -168,6 +168,7 @@ export default {
   'updates.changelog': 'Vollständiges Änderungsprotokoll auf GitHub',
   'updates.v0450.commentImages': 'Comment Kit zeigt die Bilder und GIFs, die YouTube jetzt an Kommentare anhängt: sie erscheinen im Panel, in den Player-Karten und in den Vorschauen der Fortschrittsleiste, zählen für den Filter „Mit GIF“ und der Link steht im Download.',
   'updates.v0450.commentSearch': 'Die Kommentarsuche findet jetzt auch den Autorennamen und nicht nur den Text: Sie zeigt die Kommentare einer Person und hebt den Namen hervor.',
+  'updates.v0450.inlineTimes': 'Zeitstempel in Kommentaren sind hervorgehoben und anklickbar: Wähle im Panel oder auf einer Player-Karte einen, um dorthin zu springen.',
   'updates.v0390.cache': 'Ein neuer Tab „Cache“ sammelt, was das Skript auf diesem Gerät speichert: Übersetzungs-Cache und Sehverlauf teilen sich eine Anzeige und lassen sich einzeln oder zusammen einstellen und leeren.',
   'updates.v0400.about': 'Der überarbeitete Tab „Über“ stellt das Skript vor: die sechs Funktionsbereiche mit Beschreibungen, Version, Autor und Lizenz, die acht Oberflächensprachen, eine Datenschutzkarte sowie Links zu Repository, Issues und Changelog.',
   'updates.v0410.backup': 'Der Backup-Tab wird zur echten Absicherung: eine Übersicht des Inhalts, Drag-and-drop oder Einfügen mit Prüfung vor dem Anwenden, ein Hinweis auf ungespeicherte Änderungen, Dateinamen mit Datum und ein abgesicherter Reset auf die Standardwerte.',

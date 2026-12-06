@@ -607,6 +607,29 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 
 .yp-comment-kit .yp-ck-time:enabled:hover { background: var(--yp-hover); }
 
+/* A timestamp inside a comment reads as part of the sentence: inline, compact
+   and accent-tinted, so the text keeps its flow while the time stays a seek
+   link on watch pages. */
+.yp-comment-kit .yp-ck-text .yp-ck-inline-time {
+  display: inline;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--yp-primary-soft);
+  color: var(--yp-primary);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+
+.yp-comment-kit .yp-ck-text .yp-ck-inline-time:enabled:hover {
+  background: var(--yp-primary);
+  color: var(--yp-on-primary);
+}
+
 .yp-ck-timeline {
   box-sizing: border-box;
   flex: 1;

@@ -350,7 +350,7 @@ ce comportement dans **Réglages → Commentaires**. La recherche place **Filtre
 et **Actions** sous le champ de recherche. Filtres, Actions, Télécharger et le
 bouton à trois points ouvrent des menus au-dessus de la liste. La recherche et la
 chronologie affichent l'avatar YouTube de l'auteur quand il est disponible. Les commentaires avec une image ou un GIF joint affichent une miniature sous le
-texte ; sélectionnez-la pour ouvrir l'image en taille réelle.
+texte ; sélectionnez-la pour ouvrir l'image en taille réelle. Les horodatages d'un commentaire sont mis en évidence et cliquables : sélectionnez-en un pour y amener le lecteur.
 Utilisez le compteur de réponses sous un commentaire pour déplier son fil et
 charger plus de réponses. Pendant le chargement des réponses, le fil affiche une
 ligne de remplacement scintillante par réponse en route (jusqu'à huit), et une

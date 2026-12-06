@@ -50,3 +50,12 @@ test('comment image attachments render as a lazy linked thumbnail on every surfa
   assert.match(css, /\.yp-ck-image img\s*\{[^}]*max-block-size:\s*180px/);
   assert.match(css, /\.yp-ck-image-compact img\s*\{[^}]*max-block-size:\s*96px/);
 });
+
+test('comment timestamps render inline and clickable in the row text', () => {
+  assert.match(ui, /export function renderCommentText\(node, item,/);
+  assert.match(ui, /timestampSegments\(item\.text/);
+  assert.match(ui, /'yp-ck-time yp-ck-inline-time'/);
+  assert.match(row, /renderCommentText\(text, item, \{/);
+  assert.match(css, /\.yp-comment-kit \.yp-ck-text \.yp-ck-inline-time\s*\{[^}]*display:\s*inline/);
+  assert.match(css, /\.yp-ck-text \.yp-ck-inline-time\b[^{]*\{[^}]*font:\s*inherit/);
+});

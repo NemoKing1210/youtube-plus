@@ -45,7 +45,9 @@ test('the release list is newest first and every entry is dated', () => {
   const latest = RELEASES[0];
   assert.equal(latest.version, '0.45.0');
   assert.equal(latest.date, '2026-12-06');
-  assert.deepEqual(latest.items, ['updates.v0450.commentImages', 'updates.v0450.commentSearch']);
+  assert.deepEqual(latest.items, [
+    'updates.v0450.commentImages', 'updates.v0450.commentSearch', 'updates.v0450.inlineTimes',
+  ]);
 });
 
 test('upcoming releases are skipped by the newest-version helpers', () => {

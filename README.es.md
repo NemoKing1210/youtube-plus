@@ -353,7 +353,7 @@ comportamiento en **Ajustes → Comentarios**. La búsqueda pone **Filtros** y
 **Acciones** bajo el campo de búsqueda. Filtros, Acciones, Descargar y el botón de
 tres puntos abren menús sobre la lista. La búsqueda y la cronología muestran el
 avatar de YouTube del autor cuando está disponible. Los comentarios con una imagen o GIF adjunto muestran una miniatura bajo el
-texto; selecciónala para abrir la imagen completa.
+texto; selecciónala para abrir la imagen completa. Las marcas de tiempo de un comentario se resaltan y son clicables: selecciona una para saltar a ese punto.
 Usa el recuento de respuestas bajo un comentario para expandir su hilo y cargar
 más respuestas. Mientras se cargan las respuestas, el hilo muestra una fila de
 marcador brillante por cada respuesta en camino (hasta ocho), y una vez que un

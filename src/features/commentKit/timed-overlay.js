@@ -3,9 +3,9 @@ import { t } from '../../i18n/index.js';
 import { el } from '../../utils/dom.js';
 import { timeLabel } from '../../core/parse.js';
 import { timedOpacityFor } from './settings.js';
-import { authorAvatar, commentImage, commentLikes, iconButton } from './ui.js';
+import { authorAvatar, commentImage, commentLikes, iconButton, renderCommentText } from './ui.js';
 
-export function createTimedOverlay(player, dismiss, onRelease) {
+export function createTimedOverlay(player, dismiss, onRelease, page = null) {
   const node = el('aside', 'yp-comment-kit yp-ck-timed');
   node.setAttribute('aria-label', t('commentKit.playerComments'));
   const header = el('div', 'yp-ck-timed-header');
@@ -57,7 +57,11 @@ export function createTimedOverlay(player, dismiss, onRelease) {
           meta.append(timestamp);
           if (comment.author) meta.append(el('strong', '', comment.author));
           body.append(meta);
-          if (comment.text) body.append(el('p', 'yp-ck-text', comment.text));
+          if (comment.text) {
+            const text = el('p', 'yp-ck-text');
+            renderCommentText(text, comment, { page, watch: Boolean(page), duration: Infinity });
+            body.append(text);
+          }
           const image = commentImage(comment, 'yp-ck-image-compact');
           if (image) body.append(image);
           body.append(commentLikes(comment, { accent: settings.likeAccent === true, maxLikes }));

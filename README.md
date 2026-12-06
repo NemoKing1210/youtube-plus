@@ -321,7 +321,7 @@ reaches its timestamp. Select **Show comment** to reveal it early, or turn
 off this behavior in **Settings → Comments**. Search puts **Filters** and **Actions** under the search
 field. Filters, Actions, Download, and the three-dot button open menus over
 the list. Search and Timeline show the author's YouTube avatar when available. Comments with an image or GIF attachment show a thumbnail under the text;
-select it to open the full-size image.
+select it to open the full-size image. Timestamps in a comment are highlighted and clickable: select one to jump the player there.
 Use the reply count under a comment to expand its thread and load more answers.
 While replies load, the thread shows one shimmering placeholder row per reply
 still on its way (up to eight), and once a thread is fully loaded the count

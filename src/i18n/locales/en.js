@@ -168,6 +168,7 @@ export default {
   'updates.changelog': 'Full changelog on GitHub',
   'updates.v0450.commentImages': 'Comment Kit shows the images and GIFs YouTube now attaches to comments: they appear in the panel, the player cards and the seekbar previews, count for the Has a GIF filter and the link is included in downloads.',
   'updates.v0450.commentSearch': 'The Comments search box now matches author nicknames as well as the comment text, so searching a name finds those comments and highlights the name too.',
+  'updates.v0450.inlineTimes': 'Timestamps inside comments are highlighted and clickable: select one in the panel or on a player card to jump the player there.',
   'updates.v0390.cache': 'A new Cache tab gathers what the script keeps on this device: the translation cache and the watched-videos history share one meter, and each can be configured or cleared on its own or together.',
   'updates.v0400.about': 'A redesigned About tab introduces the script: the six feature areas with their own descriptions, the version, author and licence, the eight interface languages, a privacy card and links to the repository, issues and changelog.',
   'updates.v0410.backup': 'The Backup tab becomes a proper safety net: a summary of what a download contains, drag-and-drop or paste with a live validity check before anything is applied, a warning about unsaved changes, dated file names and a guarded reset to defaults.',

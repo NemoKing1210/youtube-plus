@@ -5,7 +5,8 @@ import { el } from '../../utils/dom.js';
 import { downloadExport } from './export.js';
 import { likeAccentLevel } from './like-accent.js';
 import { timeLabel } from '../../core/parse.js';
-import { seekTo } from './timestamps.js';
+import { seekTo, timestampSegments } from './timestamps.js';
+import { highlightText } from './highlight.js';
 
 export function button(key, action, className = '') {
   const node = el('button', className, t(key));
@@ -263,6 +264,35 @@ export function seekButton(page, seconds, label = timeLabel(seconds)) {
     if (!seekTo(page, seconds)) showToast(t('commentKit.seekFailed'), { type: 'error' });
   });
   return node;
+}
+
+/**
+ * Render a comment body: timestamps become inline seek links (on a watch page)
+ * and the search match is highlighted. Every piece stays in the same text
+ * flow, so a timestamp reads as part of the sentence instead of a separate
+ * control. Returns the number of timestamps found.
+ */
+export function renderCommentText(node, item, { page, watch, duration, query } = {}) {
+  const segments = watch
+    ? timestampSegments(item.text, Number.isFinite(duration) ? duration : Infinity)
+    : [{ text: item.text, seconds: null }];
+  const linked = segments.filter((segment) => segment.seconds !== null).length;
+  for (const segment of segments) {
+    if (segment.seconds === null) {
+      if (query) highlightText(node, segment.text, query.text, query.regex);
+      else node.append(segment.text);
+      continue;
+    }
+    const anchor = el('button', 'yp-ck-time yp-ck-inline-time', segment.text);
+    anchor.type = 'button';
+    anchor.title = t('commentKit.seek', { time: segment.text });
+    anchor.setAttribute('aria-label', anchor.title);
+    anchor.addEventListener('click', () => {
+      if (!seekTo(page, segment.seconds)) showToast(t('commentKit.seekFailed'), { type: 'error' });
+    });
+    node.append(anchor);
+  }
+  return linked;
 }
 
 export function exportControls(source, id, getItems) {

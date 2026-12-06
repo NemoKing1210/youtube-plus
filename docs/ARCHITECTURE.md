@@ -759,6 +759,12 @@ branch shows the list's shimmer placeholders. Once a thread is fully expanded
 with nothing left to request, the toggle shows the loaded reply count, because
 YouTube's label can count replies that are no longer rendered.
 Clickable comment and transcript timestamps seek through the native player.
+`timestampSegments` splits a comment body into plain and timestamp runs, so
+the row renders each time inline as an accent-tinted seek button in the same
+text flow (search highlighting works on the plain runs); it keeps every
+occurrence and skips URLs and out-of-range values, while `parseTimestamps`
+still dedupes for the timestamp index. The player cards render the same inline
+times.
 On watch pages, the Timeline tab groups comments by timestamp and can scroll
 to the latest timestamp reached by playback. It attaches video listeners only
 while the tab is active and rebinds them when YouTube replaces the video.

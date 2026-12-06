@@ -17,7 +17,7 @@ import {
 } from '../src/features/commentKit/results.js';
 import {
   buildTimedIndex, findTimedComments, groupTimedComments, heatmapBuckets, heatmapSlots, limitTimedIndex,
-  parseTimestamps, timedGroupAt, timedIndexFor,
+  parseTimestamps, timedGroupAt, timedIndexFor, timestampSegments,
 } from '../src/features/commentKit/timestamps.js';
 import { createTranscriptCache, normalizeSegment } from '../src/core/transcript.js';
 import { exportFilename, toCSV, toJSON, toTXT } from '../src/features/commentKit/export.js';
@@ -669,6 +669,24 @@ test('timestamps ignore URLs and malformed values, dedupe and honor duration', (
     { raw: '0:05', seconds: 5 }, { raw: '9:00', seconds: 540 }, { raw: '1:02:03', seconds: 3723 },
   ]);
   assert.deepEqual(parseTimestamps('0:05 0:06', 5), [{ raw: '0:05', seconds: 5 }]);
+});
+
+test('inline timestamp segments keep every occurrence and the text around it', () => {
+  assert.deepEqual(timestampSegments('intro 0:05 then 0:05 again', 60), [
+    { text: 'intro ', seconds: null },
+    { text: '0:05', seconds: 5 },
+    { text: ' then ', seconds: null },
+    { text: '0:05', seconds: 5 },
+    { text: ' again', seconds: null },
+  ]);
+  assert.deepEqual(timestampSegments('see https://example.org/0:06 and 99:99', 60),
+    [{ text: 'see https://example.org/0:06 and 99:99', seconds: null }],
+    'URLs and out-of-range values stay plain text');
+  assert.deepEqual(timestampSegments('watch #0:07', 60),
+    [{ text: 'watch #', seconds: null }, { text: '0:07', seconds: 7 }],
+    'a hash-prefixed time is still a time, matching the timestamp index');
+  assert.deepEqual(timestampSegments('0:05 9:00', Infinity),
+    [{ text: '0:05', seconds: 5 }, { text: ' ', seconds: null }, { text: '9:00', seconds: 540 }]);
 });
 
 test('the timed index finds nearby comments once and buckets the duration endpoint safely', () => {

@@ -19,6 +19,30 @@ export function parseTimestamps(text, duration = Infinity) {
   return [...times.values()].sort((a, b) => a.seconds - b.seconds);
 }
 
+/**
+ * Split comment text into plain and timestamp runs for inline rendering.
+ * Unlike `parseTimestamps`, every occurrence is kept so the text reads back
+ * unchanged, and URLs or prefixed numbers stay plain. A run has `seconds: null`
+ * when it is not a timestamp.
+ */
+export function timestampSegments(text, duration = Infinity) {
+  const value = typeof text === 'string' ? text : '';
+  const segments = [];
+  let position = 0;
+  for (const match of value.matchAll(TOKENS)) {
+    const raw = match[0];
+    if (INVALID_NEIGHBOR.test(value[match.index - 1] || '')
+        || INVALID_NEIGHBOR.test(value[match.index + raw.length] || '')) continue;
+    const seconds = parseTimestamp(raw);
+    if (seconds === null || seconds > duration) continue;
+    if (match.index > position) segments.push({ text: value.slice(position, match.index), seconds: null });
+    segments.push({ text: raw, seconds });
+    position = match.index + raw.length;
+  }
+  if (position < value.length) segments.push({ text: value.slice(position), seconds: null });
+  return segments.length ? segments : [{ text: value, seconds: null }];
+}
+
 export function buildTimedIndex(comments, duration) {
   return comments.flatMap((comment) => parseTimestamps(comment.text, duration)
     .map(({ seconds }) => ({ comment, seconds }))).sort((a, b) => a.seconds - b.seconds);

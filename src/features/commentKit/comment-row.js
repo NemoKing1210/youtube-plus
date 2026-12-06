@@ -9,9 +9,8 @@ import { nativeReplyTarget, nativeTranslate } from './extract.js';
 import { highlightText } from './highlight.js';
 import { actionsFor, replySkeletonCount, replyTotal } from './results.js';
 import { rowInputsMatch, snapshotRowInputs } from './row-state.js';
-import { parseTimestamps } from './timestamps.js';
 import {
-  actionPopover, authorAvatar, button, commentImage, commentLikes, copyText, seekButton, skeletonRows,
+  actionPopover, authorAvatar, button, commentImage, commentLikes, copyText, renderCommentText, skeletonRows,
 } from './ui.js';
 
 let nextReplyPanelId = 0;
@@ -208,22 +207,16 @@ export function commentRow(context, data, item, query, mode = 'normal') {
     meta.append(el('span', '', t('commentKit.replyCount', { count: item.replyCount })));
   }
   const text = el('p', 'yp-ck-text');
-  if (query) highlightText(text, item.text, query.text, query.regex);
-  else text.textContent = item.text;
+  if (item.text) {
+    renderCommentText(text, item, {
+      page: context.page, watch: Boolean(data.watch), duration: data.duration, query,
+    });
+  }
   body.append(meta);
   if (mode === 'blur' || mode === 'mark') body.append(filterChip(item, mode, row));
   if (item.text) body.append(text);
   const image = commentImage(item);
   if (image) body.append(image);
-
-  if (query && data.watch) {
-    const times = parseTimestamps(item.text, data.duration);
-    if (times.length) {
-      const links = el('div', 'yp-ck-controls');
-      for (const { raw, seconds } of times) links.append(seekButton(context.page, seconds, raw));
-      body.append(links);
-    }
-  }
 
   const toolbar = el('div', 'yp-ck-controls yp-ck-row-actions');
   toolbar.append(commentLikes(item, {

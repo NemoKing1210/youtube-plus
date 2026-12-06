@@ -16,6 +16,9 @@ All notable changes to this project are documented here. The format follows
 - **Comments search matches the author name.** The search box looks at the
   comment text and the author nickname, and highlights a match in the name
   too.
+- **Timestamps inside comments are highlighted and clickable.** Every time in
+  a comment body (and in the player cards) is an inline seek button; URLs and
+  out-of-range values stay plain text.
 
 ## [0.44.0] - 2026-12-06
 

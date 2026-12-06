@@ -168,6 +168,7 @@ export default {
   'updates.changelog': 'Registro completo no GitHub',
   'updates.v0450.commentImages': 'O Comment Kit mostra as imagens e GIFs que o YouTube agora anexa aos comentários: eles aparecem no painel, nos cartões do player e nas prévias da barra, contam no filtro Contém GIF e o link entra no arquivo baixado.',
   'updates.v0450.commentSearch': 'A busca de comentários agora considera também o apelido do autor, além do texto, então encontra os comentários de uma pessoa e destaca o nome.',
+  'updates.v0450.inlineTimes': 'As marcas de tempo dos comentários ficam destacadas e clicáveis: selecione uma no painel ou num cartão para pular até ela.',
   'updates.v0390.cache': 'Uma nova aba Cache que reúne o que o script guarda neste dispositivo: o cache de tradução e o histórico de vídeos assistidos dividem um medidor, e cada um pode ser configurado ou limpo sozinho ou junto.',
   'updates.v0400.about': 'A aba Sobre, redesenhada, apresenta o script: as seis áreas de recursos com descrições, a versão, o autor e a licença, os oito idiomas da interface, um cartão de privacidade e links para o repositório, as issues e o changelog.',
   'updates.v0410.backup': 'A aba Cópia de segurança torna-se uma verdadeira rede de proteção: resumo do conteúdo, arrastar ou colar com verificação antes de aplicar, aviso de alterações não guardadas, nomes de ficheiro com data e uma reposição protegida.',

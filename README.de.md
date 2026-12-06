@@ -353,7 +353,7 @@ Verhalten in **Einstellungen → Kommentare** aus. Die Suche legt **Filter** und
 **Aktionen** unter das Suchfeld. Filter, Aktionen, Herunterladen und die
 Drei-Punkte-Schaltfläche öffnen Menüs über der Liste. Suche und Zeitleiste zeigen
 den YouTube-Avatar des Autors, wenn verfügbar. Kommentare mit einem angehängten Bild oder GIF zeigen eine Miniatur unter dem
-Text; wähle sie, um das Bild in voller Größe zu öffnen.
+Text; wähle sie, um das Bild in voller Größe zu öffnen. Zeitstempel im Kommentar sind hervorgehoben und anklickbar: Wähle einen, um im Player dorthin zu springen.
 Nutze die Antwortenzahl unter einem Kommentar, um seinen Thread aufzuklappen und
 weitere Antworten zu laden. Während Antworten laden, zeigt der Thread eine
 schimmernde Platzhalterzeile pro noch unterwegs befindlicher Antwort (bis zu

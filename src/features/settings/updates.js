@@ -14,7 +14,7 @@ export const RELEASES = [
   {
     version: '0.45.0',
     date: '2026-12-06',
-    items: ['updates.v0450.commentImages', 'updates.v0450.commentSearch'],
+    items: ['updates.v0450.commentImages', 'updates.v0450.commentSearch', 'updates.v0450.inlineTimes'],
   },
   {
     version: '0.44.0',

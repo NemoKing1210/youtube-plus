@@ -69,7 +69,7 @@ export function createPlayerOverlays(page, onDuration) {
     overlay ||= createTimedOverlay(player, () => {
       dismissed = true;
       hideTimed();
-    }, () => updateTimed(true));
+    }, () => updateTimed(true), page);
     overlay.show(same ? null : matches, settings, likeAccentMax);
     shown = matches;
   }
