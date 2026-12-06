@@ -31,6 +31,15 @@ const TIMED_DURATION = { min: 2, max: 20 };
 const TIMED_LIMIT = { min: 1, max: 4 };
 const TIMED_MIN_LIKES = { min: 0, max: 100000 };
 const HEATMAP_LIMIT = { min: 0, max: 100 };
+export const TIMESTAMP_LIMIT = { min: 0, max: 20 };
+export const TIMESTAMP_SORTS = ['likes', 'newest', 'oldest', 'replies', 'author'];
+const TIMESTAMP_SORT_OPTIONS = [
+  { value: 'likes', labelKey: 'commentKit.likes' },
+  { value: 'newest', labelKey: 'commentKit.newest' },
+  { value: 'oldest', labelKey: 'commentKit.oldest' },
+  { value: 'replies', labelKey: 'commentKit.replies' },
+  { value: 'author', labelKey: 'commentKit.author' },
+];
 export const TIMED_OPACITY = { min: 20, max: 100, step: 5 };
 
 /**
@@ -83,6 +92,8 @@ export function commentKitFields() {
     timedHideFullscreen: field.bool(false),
     timedAnimation: field.bool(true),
     hideFutureTimedComments: field.bool(true),
+    timestampLimit: field.int(2, TIMESTAMP_LIMIT),
+    timestampSort: field.enum(TIMESTAMP_SORTS, 'likes'),
     heatmap: field.bool(true),
     heatmapLimit: field.int(0, HEATMAP_LIMIT),
     transcripts: field.bool(true),
@@ -145,6 +156,10 @@ export function commentKitTab() {
             hintKey: 'commentKit.likeAccentHint', sampleId: 'likeAccent' },
           { type: 'switch', path: 'hideFutureTimedComments', labelKey: 'commentKit.hideFutureTimedComments',
             hintKey: 'commentKit.hideFutureTimedCommentsHint', sampleId: 'hideFutureTimedComments' },
+          { type: 'number', path: 'timestampLimit', labelKey: 'commentKit.timestampLimit',
+            hintKey: 'commentKit.timestampLimitHint', sampleId: 'timestampLimit', ...TIMESTAMP_LIMIT },
+          { type: 'select', path: 'timestampSort', labelKey: 'commentKit.timestampSort',
+            hintKey: 'commentKit.timestampSortHint', sampleId: 'timestampSort', options: TIMESTAMP_SORT_OPTIONS },
           { type: 'switch', path: 'heatmap', labelKey: 'commentKit.heatmap',
             hintKey: 'commentKit.heatmapHint', sampleId: 'heatmap' },
           { type: 'number', path: 'heatmapLimit', labelKey: 'commentKit.heatmapLimit',

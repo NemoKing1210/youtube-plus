@@ -1,5 +1,6 @@
 import { SEL } from '../../core/constants.js';
 import { parseTimestamp } from '../../core/parse.js';
+import { commentComparator } from './search.js';
 
 const TOKENS = /(?:https?:\/\/|www\.)[^\s]+|[\p{Nd}０-９]+(?::[\p{Nd}０-９]+){1,}/giu;
 const INVALID_NEIGHBOR = /[\p{L}\p{N}_:/=]/u;
@@ -21,6 +22,35 @@ export function parseTimestamps(text, duration = Infinity) {
 export function buildTimedIndex(comments, duration) {
   return comments.flatMap((comment) => parseTimestamps(comment.text, duration)
     .map(({ seconds }) => ({ comment, seconds }))).sort((a, b) => a.seconds - b.seconds);
+}
+
+/**
+ * Order and truncate the runs of comments that share a timestamp. Every timed
+ * surface reads the same limited index, so the Timeline, the player cards and
+ * the seekbar previews cannot disagree. `limit` 0 keeps every comment.
+ */
+export function limitTimedIndex(index, { limit = 0, sort = 'likes' } = {}) {
+  const cap = Math.trunc(Number(limit));
+  const max = Number.isFinite(cap) && cap > 0 ? cap : Infinity;
+  const compare = commentComparator(sort);
+  const out = [];
+  let start = 0;
+  for (let i = 1; i <= index.length; i++) {
+    if (i < index.length && index[i].seconds === index[start].seconds) continue;
+    const run = index.slice(start, i);
+    if (run.length > 1) run.sort((a, b) => compare(a.comment, b.comment));
+    out.push(...run.slice(0, max));
+    start = i;
+  }
+  return out;
+}
+
+/** The timestamp index for a set of comments, limited and ordered by settings. */
+export function timedIndexFor(comments, duration, settings = {}) {
+  return limitTimedIndex(buildTimedIndex(comments, duration), {
+    limit: settings.timestampLimit,
+    sort: settings.timestampSort,
+  });
 }
 
 export function groupTimedComments(index, start = 0, end = index.length) {

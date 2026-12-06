@@ -7,7 +7,7 @@ import { createMarkerPreview } from './marker-preview.js';
 import { timeLabel } from '../../core/parse.js';
 import { timedCardHeld, timedCardsVisible, timedOverlayEnabled } from './settings.js';
 import { createTimedOverlay } from './timed-overlay.js';
-import { buildTimedIndex, findTimedComments, heatmapBuckets, heatmapSlots, seekTo } from './timestamps.js';
+import { findTimedComments, heatmapBuckets, heatmapSlots, seekTo, timedIndexFor } from './timestamps.js';
 
 const PROGRESS = '.ytp-progress-bar-container';
 
@@ -139,7 +139,7 @@ export function createPlayerOverlays(page, onDuration) {
     if (!force && !changed) return;
     duration = next;
     index = Number.isFinite(duration) && (settings.heatmap || timedOverlayEnabled(settings))
-      ? buildTimedIndex(comments || [], duration) : [];
+      ? timedIndexFor(comments || [], duration, settings) : [];
     renderHeatmap();
     updateTimed(true);
     if (changed) onDuration(duration);

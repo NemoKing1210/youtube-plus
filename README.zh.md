@@ -13,7 +13,7 @@
 [![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![版本](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.44.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 一款面向 [YouTube](https://www.youtube.com) 的用户脚本：清理界面上多余的元素，并为播放器增加一些改进——所有设置都在一个停靠在右侧的设置面板里完成，修改时页面上会立即显示效果。
 
-> **状态：** `0.43.6`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板，以及八种界面语言。
+> **状态：** `0.44.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板，以及八种界面语言。
 
 > 脚本的 `@updateURL` / `@downloadURL` 指向 GitHub 的 `main` 分支——下方的原始安装链接始终是最新构建。
 
@@ -180,7 +180,7 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 在批次传输中时，列表显示闪烁的占位行；新评论淡入，屏幕上已有的行保持自己的位置而不重新渲染。
 你可以从面板停止加载，并在设置中更改目标。将其设为 0 以手动加载。当你移动到另一个视频以及重新加载页面时，面板会保持其打开或关闭状态。评论按钮是观看页的打开器；频道页面从不显示它，直播会让按钮和面板都从页面上消失，因为它们的讨论存在于聊天中。
 
-在 **设置 → 评论 → 播放器中的评论** 中，打开或关闭自动评论卡片，或设置其位置、显示时长、最大数量、不透明度和动画。当播放到达评论的时间戳时，卡片会显示作者的 YouTube 点赞数。默认情况下，最多两张卡片可以出现在右上角，每张显示五秒钟的视频时间。一个开关同时控制窗口和全屏播放中的卡片；**在全屏中隐藏卡片**仅在那里关闭它们，且默认关闭。不透明度适用于你不指向卡片的时候；悬停或聚焦卡片会使其完全不透明。**悬停时保留卡片**会在指针或键盘焦点停留在卡片上时让其留在屏幕上，即使其时间已过，以便你读完。**卡片上的最少点赞数**仅从播放器遮罩中隐藏低于所选点赞数的评论卡片；0 保留所有评论。
+在 **设置 → 评论 → 播放器中的评论** 中，打开或关闭自动评论卡片，或设置其位置、显示时长、最大数量、不透明度和动画。当播放到达评论的时间戳时，卡片会显示作者的 YouTube 点赞数。默认情况下，最多两张卡片可以出现在右上角，每张显示五秒钟的视频时间。一个开关同时控制窗口和全屏播放中的卡片；**在全屏中隐藏卡片**仅在那里关闭它们，且默认关闭。不透明度适用于你不指向卡片的时候；悬停或聚焦卡片会使其完全不透明。**悬停时保留卡片**会在指针或键盘焦点停留在卡片上时让其留在屏幕上，即使其时间已过，以便你读完。**卡片上的最少点赞数**仅从播放器遮罩中隐藏低于所选点赞数的评论卡片；0 保留所有评论。**每个时间点的评论数**限制同一时间点的评论在时间线、播放器卡片和进度条预览中显示的数量；**时间点内的排序**决定它们的顺序。默认保留两条，点赞最多者在前；0 表示全部显示。
 
 **强调热门点赞**会根据评论在已加载评论中的受欢迎程度，用强调色为评论的点赞数着色，使最受喜欢的评论一眼就能看出。强调色会出现在搜索结果、时间轴、回复行、进度条预览和播放器卡片中。
 

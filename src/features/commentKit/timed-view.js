@@ -4,7 +4,7 @@ import { el } from '../../utils/dom.js';
 import { filterMode, filteredCount, visibleComments } from '../commentFilter/filter.js';
 import { commentRow, releaseRowTranslation, replaceCommentRows } from './comment-row.js';
 import { paginate } from './results.js';
-import { buildTimedIndex, groupTimedComments, timedGroupAt } from './timestamps.js';
+import { groupTimedComments, timedGroupAt, timedIndexFor } from './timestamps.js';
 import { button, input, pager, seekButton } from './ui.js';
 
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
@@ -56,9 +56,11 @@ export function createTimedView(context) {
   /** Drop cached rows (and their translation targets) that a rebuild replaces. */
   function releaseEntries(list) {
     for (const entry of list) {
-      if (!entry.content) continue;
-      releaseRowTranslation(entry.content);
+      const row = entry.content || entry.row;
+      if (!row) continue;
+      releaseRowTranslation(row);
       entry.content = null;
+      entry.row = null;
     }
   }
 
@@ -217,7 +219,7 @@ export function createTimedView(context) {
       active = false;
       bindVideo();
       cancelScroll();
-      releaseEntries(entries);
+      releaseEntries(timedRows);
       entries = [];
       timedRows = [];
       markers.clear();
@@ -231,10 +233,14 @@ export function createTimedView(context) {
       const accentChanged = previous?.settings.likeAccent !== next.settings.likeAccent
         || previous?.likeAccentMax !== next.likeAccentMax;
       const changed = previous?.comments !== next.comments || previous?.duration !== next.duration
-        || filterChanged;
+        || filterChanged
+        || previous?.settings.timestampLimit !== next.settings.timestampLimit
+        || previous?.settings.timestampSort !== next.settings.timestampSort;
       if (changed) {
-        releaseEntries(entries);
-        entries = buildTimedIndex(visibleComments(next.comments, { showFiltered: next.showFiltered }), next.duration);
+        releaseEntries(timedRows);
+        entries = timedIndexFor(
+          visibleComments(next.comments, { showFiltered: next.showFiltered }), next.duration, next.settings,
+        );
         groups = groupTimedComments(entries);
         count.textContent = t('commentKit.timedCount', { count: groups.length });
       }

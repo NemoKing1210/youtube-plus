@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { defaultsOf, normalizeFields } from '../src/core/schema.js';
 import { commentKitFields, commentKitTab, timedCardHeld, timedCardsVisible, timedOpacityFor, timedOverlayEnabled } from '../src/features/commentKit/settings.js';
@@ -15,7 +16,8 @@ import {
   actionsFor, indexReplies, paginate, replySkeletonCount, replyTotal, threadResults,
 } from '../src/features/commentKit/results.js';
 import {
-  buildTimedIndex, findTimedComments, groupTimedComments, heatmapBuckets, heatmapSlots, parseTimestamps, timedGroupAt,
+  buildTimedIndex, findTimedComments, groupTimedComments, heatmapBuckets, heatmapSlots, limitTimedIndex,
+  parseTimestamps, timedGroupAt, timedIndexFor,
 } from '../src/features/commentKit/timestamps.js';
 import { createTranscriptCache, normalizeSegment } from '../src/core/transcript.js';
 import { exportFilename, toCSV, toJSON, toTXT } from '../src/features/commentKit/export.js';
@@ -683,4 +685,76 @@ test('setting the same open state never writes', () => {
   const state = createPanelState(() => true, () => { writes += 1; });
   state.setOpen(true, { persist: true });
   assert.equal(writes, 0);
+});
+
+test('each timestamp keeps the most-liked comments up to the limit', () => {
+  const index = buildTimedIndex([
+    { id: 'a', text: '0:05', likeCount: 4, order: 0 },
+    { id: 'b', text: '0:05', likeCount: 90, order: 1 },
+    { id: 'c', text: '0:05', likeCount: 12, order: 2 },
+    { id: 'd', text: '0:20', likeCount: 1, order: 3 },
+  ], 60);
+  assert.deepEqual(limitTimedIndex(index, { limit: 2 }).map(({ comment }) => comment.id), ['b', 'c', 'd']);
+  assert.deepEqual(limitTimedIndex(index, { limit: 0 }).map(({ comment }) => comment.id), ['b', 'c', 'a', 'd'],
+    '0 keeps every comment but still applies the chosen order');
+  assert.deepEqual(limitTimedIndex(index, { limit: 2, sort: 'oldest' }).map(({ comment }) => comment.id),
+    ['c', 'b', 'd']);
+});
+
+test('a single-comment timestamp is never reordered or dropped', () => {
+  const index = buildTimedIndex([{ id: 'solo', text: '0:05', likeCount: 0, order: 0 }], 60);
+  assert.deepEqual(limitTimedIndex(index, { limit: 2 }).map(({ comment }) => comment.id), ['solo']);
+});
+
+test('timedIndexFor applies the settings to the built index', () => {
+  const comments = [
+    { id: 'a', text: '0:05', likeCount: 1, order: 0 },
+    { id: 'b', text: '0:05', likeCount: 5, order: 1 },
+    { id: 'c', text: '0:05', likeCount: 3, order: 2 },
+  ];
+  assert.deepEqual(timedIndexFor(comments, 60, { timestampLimit: 2, timestampSort: 'likes' })
+    .map(({ comment }) => comment.id), ['b', 'c']);
+  assert.deepEqual(timedIndexFor(comments, 60, { timestampLimit: 0, timestampSort: 'newest' })
+    .map(({ comment }) => comment.id), ['a', 'b', 'c']);
+});
+
+test('comments per timestamp and their order are schema settings with preview controls', () => {
+  const fields = commentKitFields();
+  const defaults = defaultsOf(fields);
+  assert.equal(defaults.timestampLimit, 2);
+  assert.equal(defaults.timestampSort, 'likes');
+  assert.equal(normalizeFields(fields, { timestampLimit: -5 }).timestampLimit, 0);
+  assert.equal(normalizeFields(fields, { timestampLimit: 999 }).timestampLimit, 20);
+  assert.equal(normalizeFields(fields, { timestampSort: 'random' }).timestampSort, 'likes');
+  const section = commentKitTab().sections
+    .find(({ titleKey }) => titleKey === 'commentKit.comments');
+  const limit = section.controls.find(({ path }) => path === 'timestampLimit');
+  assert.ok(limit);
+  assert.equal(limit.type, 'number');
+  assert.deepEqual([limit.min, limit.max], [0, 20]);
+  const order = section.controls.find(({ path }) => path === 'timestampSort');
+  assert.ok(order);
+  assert.equal(order.type, 'select');
+  assert.deepEqual(order.options.map(({ value }) => value), ['likes', 'newest', 'oldest', 'replies', 'author']);
+});
+
+test('the Timeline releases translation targets of the rows a rebuild replaces', () => {
+  const source = readFileSync(
+    new URL('../src/features/commentKit/timed-view.js', import.meta.url), 'utf8',
+  );
+  // releaseEntries must receive the wrappers that own a row (timedRows/entry.row),
+  // never the bare timestamp index, whose entries carry no content.
+  assert.match(source, /releaseEntries\(timedRows\)/);
+  assert.doesNotMatch(source, /releaseEntries\(entries\)/);
+});
+
+test('a limited index keeps playback lookups and dedupe intact', () => {
+  const index = limitTimedIndex(buildTimedIndex([
+    { id: 'both', text: '0:05 and 0:06', likeCount: 9, order: 0 },
+    { id: 'low', text: '0:05', likeCount: 1, order: 1 },
+    { id: 'other', text: '0:13', likeCount: 3, order: 2 },
+  ], 60), { limit: 1, sort: 'likes' });
+  assert.deepEqual(findTimedComments(index, 5.5, 5, 0).map(({ comment }) => comment.id), ['both']);
+  assert.deepEqual(findTimedComments(index, 5.5, 5, 8).map(({ comment }) => comment.id), ['both', 'other']);
+  assert.deepEqual(index.map(({ seconds }) => seconds), [5, 6, 13], 'stays ordered by seconds');
 });

@@ -286,6 +286,8 @@ export function createCommentsPreview(ctx) {
     includeReplies: [list],
     likeAccent: [list],
     hideFutureTimedComments: [list],
+    timestampLimit: [list],
+    timestampSort: [list],
     heatmap: [markers],
     heatmapLimit: [markers],
     timedOverlay: [cards],

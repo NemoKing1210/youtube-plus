@@ -21,7 +21,8 @@ export function filterComments(comments, query = {}) {
     && (!query.hasReply || item.replyCount > 0));
 }
 
-export function sortComments(comments, sort = 'newest') {
+/** Comparator for one of the shared comment orders; unknown names use page order. */
+export function commentComparator(sort = 'newest') {
   const byOrder = (a, b) => a.order - b.order;
   const compare = {
     newest: byOrder,
@@ -30,7 +31,11 @@ export function sortComments(comments, sort = 'newest') {
     replies: (a, b) => b.replyCount - a.replyCount || byOrder(a, b),
     author: (a, b) => a.author.localeCompare(b.author) || byOrder(a, b),
   };
-  return [...comments].sort(Object.hasOwn(compare, sort) ? compare[sort] : byOrder);
+  return Object.hasOwn(compare, sort) ? compare[sort] : byOrder;
+}
+
+export function sortComments(comments, sort = 'newest') {
+  return [...comments].sort(commentComparator(sort));
 }
 
 export function randomComment(items, random = Math.random) {

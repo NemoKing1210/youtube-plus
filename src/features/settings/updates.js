@@ -12,6 +12,11 @@
  */
 export const RELEASES = [
   {
+    version: '0.44.0',
+    date: '2026-12-06',
+    items: ['updates.v0440.timestampLimit'],
+  },
+  {
     version: '0.43.6',
     date: '2026-12-03',
     items: ['updates.v0436.fullDock'],

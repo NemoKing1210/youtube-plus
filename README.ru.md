@@ -13,7 +13,7 @@
 [![Сайт](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Установить юзерскрипт](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Лицензия: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Версия](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Версия](https://img.shields.io/badge/version-0.44.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@
 настроек, которая закрепляется справа и показывает каждое изменение на странице
 сразу по мере правки.
 
-> **Статус:** `0.43.6`. Чистка интерфейса с живым предпросмотром и миниатюрой
+> **Статус:** `0.44.0`. Чистка интерфейса с живым предпросмотром и миниатюрой
 > страницы для каждой группы, настройки сетки и карточек видео, «Оформление»,
 > которое перекрашивает сам YouTube, инструменты и горячие клавиши плеера,
 > автопрокрутка Shorts, оценки дизлайков, панель комментариев с фильтром спама и
@@ -373,7 +373,11 @@ Dislike](https://returnyoutubedislike.com) на страницах видео и
 пока указатель или фокус клавиатуры на ней, даже после истечения её времени,
 чтобы вы могли дочитать. **Минимум лайков на карточках** скрывает карточки
 комментариев ниже выбранного числа лайков только в оверлее плеера; 0 сохраняет
-все комментарии.
+все комментарии. **Комментариев на таймкод** ограничивает, сколько комментариев с одинаковым
+таймкодом показывать во вкладке «По времени», на карточках плеера и в превью на
+шкале видео;
+**Порядок внутри таймкода** задаёт их порядок. По умолчанию видно два
+комментария, сначала самые залайканные; 0 показывает все.
 
 **Акцентировать популярные лайки** окрашивает счётчик лайков комментария
 акцентным цветом пропорционально его популярности среди загруженных

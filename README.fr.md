@@ -13,7 +13,7 @@
 [![Site web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.44.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ de l'interface et ajoute quelques améliorations du lecteur — configuré depui
 panneau de réglages qui s'ancre à droite et montre chaque changement sur la page
 à mesure que vous le faites.
 
-> **Statut :** `0.43.6`. Interface nettoyée avec aperçu en direct et une
+> **Statut :** `0.44.0`. Interface nettoyée avec aperçu en direct et une
 > miniature de la page par groupe, contrôles de grille et de cartes vidéo,
 > Apparence qui repeint YouTube lui-même, outils et raccourcis du lecteur,
 > défilement automatique des Shorts, estimations de « je n'aime pas », un panneau
@@ -398,7 +398,10 @@ survol** laisse une carte à l'écran tant que le pointeur ou le focus clavier
 repose dessus, même après la fin de son temps, pour que vous finissiez de la lire.
 **Minimum de « j'aime » sur les cartes** masque les cartes de commentaires sous le
 nombre de « j'aime » choisi, uniquement dans l'overlay du lecteur ; 0 garde tous
-les commentaires.
+les commentaires. **Commentaires par horodatage** limite combien de commentaires partageant un
+horodatage apparaissent dans la Chronologie, les cartes du lecteur et les aperçus
+de la barre ; **Ordre dans un horodatage** choisit leur ordre. Par défaut, deux
+commentaires restent, les plus aimés d'abord, et 0 les affiche tous.
 
 **Souligner les « j'aime » populaires** teinte le nombre de « j'aime » d'un
 commentaire avec la couleur d'accent proportionnellement à sa popularité parmi les

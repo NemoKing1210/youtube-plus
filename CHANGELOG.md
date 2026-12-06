@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.44.0] - 2026-12-06
+
+### Added
+
+- **Comments per timestamp** limits how many comments sharing a timestamp
+  appear in the Timeline, the player cards and the seekbar previews (two by
+  default, 0 shows every comment), and **Order within a timestamp** chooses
+  their order (most liked first by default).
+
 ## [0.43.6] - 2026-12-03
 
 ### Changed

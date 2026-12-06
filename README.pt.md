@@ -13,7 +13,7 @@
 [![Site](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.43.6-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/version-0.44.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interface e adiciona algumas melhorias ao player — configurado num painel de
 configurações que se encaixa à direita e mostra cada alteração na página enquanto
 você a faz.
 
-> **Status:** `0.43.6`. Limpeza da interface com pré-visualização ao vivo e uma
+> **Status:** `0.44.0`. Limpeza da interface com pré-visualização ao vivo e uma
 > miniatura da página por grupo, controles de grade e de cartões de vídeo,
 > Aparência que repinta o próprio YouTube, ferramentas e atalhos do player,
 > rolagem automática dos Shorts, estimativas de não gostei, um painel de
@@ -388,7 +388,10 @@ cartão na tela enquanto o ponteiro ou o foco do teclado repousa sobre ele, mesm
 depois de seu tempo ter passado, para que você termine de ler.
 **Mínimo de curtidas nos cartões** oculta os cartões de comentários abaixo da
 contagem de curtidas escolhida apenas na sobreposição do player; 0 mantém todos os
-comentários.
+comentários. **Comentários por marca de tempo** limita quantos comentários da mesma marca de
+tempo aparecem na Linha do tempo, nos cartões do player e nas prévias da barra;
+**Ordem dentro de uma marca de tempo** escolhe a ordem. Por padrão ficam dois
+comentários, os mais curtidos primeiro, e 0 mostra todos.
 
 **Destacar curtidas populares** tinge a contagem de curtidas de um comentário com
 a cor de destaque em proporção à sua popularidade entre os comentários carregados,

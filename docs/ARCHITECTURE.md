@@ -752,8 +752,12 @@ The Timeline uses the playback position independently of scrolling to decide
 when to show upcoming comments. Manually revealed comments stay open while
 the panel is open.
 The timed overlay and optional progress-bar heatmap share a timestamp index
-while a watch video is active. The overlay reads a configurable playback window
-ending at the current time and renders cards with the shared avatar and like count.
+while a watch video is active. `limitTimedIndex` orders and truncates each
+same-timestamp run before any timed surface reads the index, so the Timeline,
+the player cards and the seekbar previews agree on **Comments per timestamp**
+and **Order within a timestamp** (two, most liked first, by default).
+The overlay reads a configurable playback window ending at the current time
+and renders cards with the shared avatar and like count.
 Its rest opacity is stored in settings and raised to 1 while a card is hovered
 or focused; with **Keep cards while hovering** on, a card under the pointer or
 keyboard focus is left untouched by time updates and playback events until it
