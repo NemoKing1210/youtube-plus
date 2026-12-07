@@ -4,6 +4,42 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.47.0] - 2026-12-07
+
+### Added
+
+- Logging page in Settings: session-only diagnostic log with levels, live
+  tail, filters, search, copy, download as text or JSON, and clear.
+- Breadcrumbs for boot, navigation, settings changes, feature lifecycle,
+  HTTP requests and actions in the script's UI.
+- `logDebug` and a structured logger with redaction, dedupe and a safe
+  detail snapshot.
+
+## [0.46.0] - 2026-12-07
+
+### Added
+
+- **Comment source setting.** Comment Kit can now read comments from YouTube's
+  comment API instead of scrolling the page's own list. The new **Comment
+  source** control offers **Automatic** (API first, falling back to the page
+  list when the API fails; two failures in a row keep that video on the page
+  list), **Page list** (the previous behaviour) and **YouTube API** (always the
+  API). Loading is several times faster: the page is not scrolled and no
+  hidden comment DOM is built.
+- The API path loads replies through the same endpoint, with more reply pages
+  when a thread has them. **Load more** continues from the last fetched page
+  instead of downloading the list from the start again, and the client version
+  is re-read when YouTube rejects it mid-session.
+- A fallback keeps the target the panel already promised and finishes it from
+  the page list; choosing **YouTube API** explicitly reports a stopped load
+  instead of ending silently.
+
+### Changed
+
+- **Page-list loading reacts to new comments instead of waiting for the next
+  poll**, so each batch is followed by the next request as soon as YouTube
+  renders it.
+
 ## [0.45.0] - 2026-12-06
 
 ### Added

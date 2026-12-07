@@ -83,7 +83,12 @@ registerFeature({
     if (previous && previous.openByDefault !== next.openByDefault) {
       panelState?.setOpen(next.openByDefault, { persist: false });
     }
+    // A source change swaps the adapter inside the live page session; the
+    // session itself (records, cache, open threads, scroll) is kept. It runs
+    // after `scan()` below has pushed the new settings into the session, or
+    // the swap would read the previous mode.
     if (settings.enabled) scan();
+    if (previous && previous.source !== next.source && session) session.setSourceMode();
   },
   scan,
   navigate() { scan(); },

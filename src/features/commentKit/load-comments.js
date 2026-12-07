@@ -42,15 +42,21 @@ export function createCommentLoader(read, request, onEnd) {
   let lastCount;
   let lastNode;
   let idle;
+  let wake;
 
   function stop(reason = 'cancelled') {
     if (!target) return;
     clearTimeout(timer);
+    // A growth event may have queued a read before the stop; drop it too, or
+    // it fires after the load ended and reads the page for nothing.
+    clearTimeout(wake);
+    wake = null;
     target = 0;
     onEnd(reason);
   }
 
   function poll() {
+    wake = null;
     const { count, targetNode, ready = true } = read();
     if (count >= target) return stop('target');
     if (lastCount !== count || lastNode !== targetNode) {
@@ -76,5 +82,14 @@ export function createCommentLoader(read, request, onEnd) {
       return true;
     },
     stop,
+    /**
+     * A DOM-growth event from the page: read now (coalesced to the next task)
+     * instead of waiting out the poll. No-op when no load is running.
+     */
+    notify() {
+      if (!target || wake) return;
+      clearTimeout(timer);
+      wake = setTimeout(poll, 0);
+    },
   };
 }

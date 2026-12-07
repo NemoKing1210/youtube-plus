@@ -11,7 +11,10 @@ import { openSettings } from '../settings/panel.js';
 import { disposeTargetsWithin } from '../translate/controller.js';
 import { createCommentsView } from './comments-view.js';
 import { commentLoadNode, commentSection, commentTotal, extractComments, nativeReplyTarget } from './extract.js';
-import { createCommentLoader, createCommentLoadPlacement, loadTargetFor } from './load-comments.js';
+import { createCommentLoadPlacement, loadTargetFor } from './load-comments.js';
+import { createInnerTubeSource, pageLanguage } from './innertube-source.js';
+import { mergeComments } from './merge.js';
+import { createNativeSource, fallbackTarget, holdTarget, preferredSource, recordResult, selectSource } from './sources.js';
 import { createPanel, createToggle } from './panel.js';
 import { panelHeightFor } from './panel-height.js';
 import { isPlayerFullscreen } from './fullscreen.js';
@@ -89,6 +92,22 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
   let snapshotPending = false;
   let seeded = false;
   let translateRevision = 0;
+  // The active adapter: 'api' reads YouTube's comment API, 'native' drives the
+  // page's own list. `apiFailures` is per session (one video page) and stops
+  // repeated fallbacks from flickering between sources.
+  let sourceKind = 'native';
+  let apiSource = null;
+  let apiFailures = { failures: 0, forced: false };
+  let apiTotal = 0;
+  // Reply continuation tokens outlive a load: collected from every API page of
+  // the session, so a reply opened after the load ended still resolves.
+  const apiReplyTokens = new Map();
+  // The top-level cursor too: "Load more" resumes where the last load stopped
+  // instead of re-downloading every page it already has.
+  let apiCursor = null;
+  // A fallback target that arrived before the native section existed.
+  let heldTarget = 0;
+  const repliesLoading = new Set();
 
   // Translation settings change the row action itself, so every row has to be
   // rebuilt: open translations are re-created from their session entry.
@@ -99,7 +118,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   function loadState() {
     const ready = sectionVisible;
-    const count = commentNodes.size;
+    const count = sourceKind === 'api' ? comments.filter((comment) => !comment.isReply).length : commentNodes.size;
     return { ready, count, targetNode: ready ? commentLoadNode(section, count > 0) : null };
   }
 
@@ -111,21 +130,42 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   const replyThreads = createReplyThreads((parentId) => {
     flushCommentChanges();
-    return {
-      count: repliesByParent.get(parentId)?.length || 0,
-      targetNode: nativeReplyTarget(commentNodes.get(parentId)),
-    };
+    const records = repliesByParent.get(parentId)?.length || 0;
+    // While the API owns the list, only its token can feed the panel; the
+    // page's own reply control would load rows the panel never reads. The
+    // native path still applies on cached-only records (no token, no API).
+    const api = sourceKind === 'api' && apiReplyTokens.has(parentId);
+    const targetNode = sourceKind === 'api'
+      ? null : nativeReplyTarget(commentNodes.get(parentId));
+    return { count: records, targetNode, api };
   }, () => {
     replyRevision++;
     syncPanel();
+  }, {
+    loadReplies: (parentId) => loadApiReplies(parentId),
   });
 
   const placeLoadNode = createCommentLoadPlacement();
-  const loader = createCommentLoader(() => {
-    // Native pagination can replace its continuation before the debounced snapshot is ready.
-    flushCommentChanges();
-    return loadState();
-  }, placeLoadNode, finishLoading);
+  const loader = createNativeSource({
+    read: () => {
+      // Native pagination can replace its continuation before the debounced
+      // snapshot is ready.
+      flushCommentChanges();
+      return loadState();
+    },
+    request: placeLoadNode,
+    onEnd: finishLoading,
+    // The section's own MutationObserver already runs for record scans; reuse
+    // its growth signal so the loader reads the new page immediately instead
+    // of waiting out the poll interval.
+    observe: (notify) => {
+      const observer = new MutationObserver((records) => {
+        if (nativeRelevantChanges(records)) notify();
+      });
+      if (section) observer.observe(section, { childList: true, subtree: true });
+      return () => observer.disconnect();
+    },
+  });
 
   function cacheReport(error) {
     if (cacheError) return;
@@ -139,11 +179,14 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     // Every branch of this function reads layout (the native continuation's
     // position, the player), so compute the load state once per sync instead
     // of once per field below.
-    const state = section ? loadState() : { targetNode: null };
+    const state = section ? loadState() : { targetNode: null, count: 0 };
     // The header count renders after the section, so resolve the shown target
-    // here instead of freezing it when loading starts.
-    const target = loadingTarget > 0 ? loadTargetFor(loadingTarget, commentTotal(section)) : 0;
-    const count = target > 0 ? Math.min(commentNodes.size, target) : commentNodes.size;
+    // here instead of freezing it when loading starts. The page's own header is
+    // authoritative when the native list is feeding the panel; the API header
+    // is the fallback when it is not.
+    const total = sourceKind === 'api' && apiTotal > 0 ? apiTotal : commentTotal(section);
+    const target = loadingTarget > 0 ? loadTargetFor(loadingTarget, total) : 0;
+    const count = target > 0 ? Math.min(state.count, target) : state.count;
     panel.update({
       settings, watch, comments, commentNodes, duration, segments, canOpenTranscript,
       repliesByParent, replyRevision,
@@ -151,7 +194,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       filterActive: isFilterActive('panel'),
       translateRevision,
       video: watch ? page.querySelector(SEL.player)?.querySelector('video') : null,
-      commentsAvailable: Boolean(section), canLoadComments: Boolean(state.targetNode),
+      commentsAvailable: Boolean(section), canLoadComments: sourceKind === 'api' || Boolean(state.targetNode),
       loading: loadingTarget > 0, loadingTarget: target, loadingCount: count, loadStalled, commentError,
     });
   }
@@ -175,13 +218,21 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       const previousError = commentError;
       const { comments: next, nodes } = extractComments(section, watch ? id : null, settings.includeReplies);
       commentError = false;
-      const changed = !recordsMatch(comments, next);
-      // A section that has not rendered yet never takes over the node map.
-      const takeNodes = next.length > 0 || !seeded || force;
+      // While the API owns the list, the native section is only a source of
+      // nodes for reply controls and translation: comparing its records with
+      // API ones would be meaningless (and shorter lists would compare past
+      // the end).
+      const changed = sourceKind === 'native' && !recordsMatch(comments, next);
+      // A section that has not rendered yet never takes over the node map,
+      // except to record that a DOM (a source for replies) now exists.
+      const takeNodes = next.length > 0 || !seeded || force || (commentNodes.size === 0 && nodes.size > 0);
       const nodesDiffer = takeNodes && (commentNodes.size !== nodes.size
         || [...nodes].some(([key, node]) => commentNodes.get(key) !== node));
       if (takeNodes) {
         seeded = false;
+        // The API source owns the shared list while it is active: the native
+        // section keeps updating `commentNodes`, but scrolling it must not
+        // replace API records.
         if (changed) {
           comments = reuseCommentRecords(comments, next);
           repliesByParent = indexReplies(comments);
@@ -200,6 +251,9 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       // replaced by an identical one); that must repaint too, or the next
       // click on that row acts on a detached node.
       if (changed || previousError || nodesDiffer) syncPanel();
+      // A fallback that had to wait for the page's comment section now has
+      // one: finish the load it promised.
+      releaseHeldTarget();
       queueMicrotask(maybeAutoLoad);
     } catch (error) {
       if (!commentError) {
@@ -218,25 +272,226 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     syncPanel();
   }
 
-  function startLoading(target, state) {
-    if (loadingTarget || !state.targetNode || state.count >= target) return;
-    autoAttempted = true;
+  // --- Sources -------------------------------------------------------------
+
+  function liveNow() {
+    const player = watch ? page.querySelector(SEL.player) : null;
+    const video = player?.querySelector('video');
+    return watch && isLiveStream({ page, player, video });
+  }
+
+  /** Adopt API records into the shared list: dedupe, keep order, refresh views. */
+  function applyApiPages(pages) {
+    const incoming = pages.flatMap((page) => page.comments);
+    const merged = mergeComments(comments, incoming);
+    if (!merged.added) return;
+    comments = merged.comments;
+    repliesByParent = merged.repliesByParent;
+    snapshotPending = true;
+    saveSnapshot();
+    syncOverlays();
+    syncPanel();
+  }
+
+  function failApiLoad(target) {
+    apiSource = null;
+    // `auto` falls back once, silently and without a toast; an explicit API
+    // choice keeps the session on the API so a later retry can recover — but
+    // it must say so, or the stopped progress bar looks like a finished load.
+    if (settings?.source === 'api') {
+      loadingTarget = 0;
+      loadStalled = true;
+      syncPanel();
+      return;
+    }
+    // The fallback continues the interrupted load, so the target the panel
+    // already promised still arrives — from the page list this time. The
+    // section may not have rendered yet (an early API failure resolves before
+    // YouTube builds it), so the target is held and a later native scan
+    // releases it instead of losing the load.
+    const remaining = fallbackTarget(target, loadState());
+    loadingTarget = 0;
+    loadStalled = false;
+    if (holdTarget('native', loadState(), remaining)) {
+      stopSource();
+      loader.stop();
+      sourceKind = 'native';
+      heldTarget = remaining;
+      syncPanel();
+      return;
+    }
+    switchSource('native', { target: remaining });
+  }
+
+  /** Start a load the fallback had to hold until the section rendered. */
+  function releaseHeldTarget() {
+    if (!heldTarget || sourceKind !== 'native') return;
+    const state = loadState();
+    if (!state.targetNode) return;
+    const target = heldTarget;
+    heldTarget = 0;
+    if (state.count >= target) return syncPanel();
+    startLoading(target, state);
+  }
+
+  async function runApiLoad(target) {
+    const source = createInnerTubeSource({
+      videoId: id,
+      language: () => pageLanguage(document),
+      sort: 0,
+      tokens: apiReplyTokens,
+      // "Load more" continues the session's cursor; only a first load (or one
+      // after a reset) starts from the top of the feed.
+      resume: apiCursor,
+    });
+    apiSource = source;
+    source.onPage = (page) => {
+      recordResult(apiFailures, true);
+      if (page.total > 0) apiTotal = page.total;
+      applyApiPages([page]);
+      apiCursor = { token: source.nextToken(), loaded: source.count };
+    };
+    try {
+      await source.start({ target });
+      recordResult(apiFailures, true);
+    } catch (error) {
+      // The failure counts even when the user stopped the load: the next
+      // attempt from a broken API should already prefer the native list.
+      recordResult(apiFailures, false);
+      if (apiSource !== source) return; // stopped or replaced
+      if (loadingTarget) failApiLoad(target);
+      else syncPanel();
+    } finally {
+      if (apiSource === source) {
+        apiSource = null;
+        if (loadingTarget) finishLoading('target');
+      }
+    }
+  }
+
+  async function loadApiReplies(parentId) {
+    if (sourceKind !== 'api' || repliesLoading.has(parentId) || !apiReplyTokens.has(parentId)) return false;
+    repliesLoading.add(parentId);
+    try {
+      // A dedicated, already-finished source: replies need the token map, not
+      // a live page load.
+      const page = await createInnerTubeSource({
+        videoId: id,
+        language: () => pageLanguage(document),
+        tokens: apiReplyTokens,
+      }).reply(parentId);
+      if (page.malformed) return false;
+      // More replies exist only while the "Show more" token keeps arriving;
+      // hand the next page's tokens to the same map.
+      if (page.more) apiReplyTokens.set(parentId, page.more);
+      else apiReplyTokens.delete(parentId);
+      const merged = mergeComments(comments, page.comments);
+      if (merged.added) {
+        comments = merged.comments;
+        repliesByParent = merged.repliesByParent;
+        snapshotPending = true;
+        saveSnapshot();
+        syncPanel();
+      }
+      return true;
+    } catch {
+      return false;
+    } finally {
+      repliesLoading.delete(parentId);
+    }
+  }
+
+  function stopSource() {
+    if (apiSource) {
+      const source = apiSource;
+      apiSource = null;
+      source.stop();
+    }
+  }
+
+  function switchSource(kind, { restart = false, target = loadingTarget } = {}) {
+    if (sourceKind === kind && !restart) return;
+    // Drop the old adapter first so its finish/abort callbacks cannot touch
+    // the new load's state. A held fallback target belongs to the old kind.
+    stopSource();
+    loader.stop();
+    heldTarget = 0;
+    loadingTarget = 0;
+    sourceKind = kind;
+    // Records already merged stay: the panel is one list regardless of source,
+    // and the caller's target is what the interrupted load already promised.
+    if (target > 0) startLoading(target, loadState());
+    syncPanel();
+  }
+
+  function startLoading(target, state, { automatic = false } = {}) {
+    if (loadingTarget || state.count >= target) return;
+    // The API needs no native control; the page list does.
+    if (sourceKind !== 'api' && !state.targetNode) return;
+    if (automatic) autoAttempted = true;
     loadStalled = false;
     loadingTarget = target;
     syncPanel();
-    if (!loader.start(target)) finishLoading('target');
+    if (sourceKind === 'api') {
+      startApiLoading(target);
+      return;
+    }
+    if (!loader.load(target)) finishLoading('target');
+  }
+
+  function startApiLoading(target) {
+    if (apiSource) return;
+    loadStalled = false;
+    loadingTarget = target;
+    syncPanel();
+    runApiLoad(target);
+  }
+
+  function currentSourceMode() {
+    return preferredSource(apiFailures, settings?.source || 'auto', { watch, live: liveNow() });
+  }
+
+  function chooseSource() {
+    const wanted = currentSourceMode();
+    if (wanted !== sourceKind) switchSource(wanted);
+    return sourceKind;
   }
 
   function maybeAutoLoad() {
     if (!panel || autoAttempted || !settings.loadTarget) return;
-    startLoading(settings.loadTarget, loadState());
+    chooseSource();
+    startLoading(settings.loadTarget, loadState(), { automatic: true });
   }
 
   function loadComments() {
-    if (loadingTarget) return loader.stop();
+    if (loadingTarget) return stopLoading();
+    // A manual load supersedes a held fallback target instead of racing it.
+    heldTarget = 0;
     const state = loadState();
     const batch = settings.loadTarget || DEFAULT_LOAD_TARGET;
-    startLoading(state.count < batch ? batch : state.count + batch, state);
+    const target = state.count < batch ? batch : state.count + batch;
+    // A manual load is an explicit retry: it clears an automatic fallback lock
+    // so the user's chosen source gets another chance. Two more failures lock
+    // it again without flicker.
+    if (apiFailures.forced) apiFailures = { failures: 0, forced: false };
+    chooseSource();
+    startLoading(target, state);
+  }
+
+  function stopLoading() {
+    if (sourceKind === 'api') {
+      stopSource();
+      loadingTarget = 0;
+      loadStalled = false;
+      syncPanel();
+      return;
+    }
+    if (heldTarget) {
+      heldTarget = 0;
+      syncPanel();
+      return;
+    }
+    loader.stop();
   }
 
   function getTranscript() {
@@ -333,7 +588,13 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   const context = {
     page, id, openTranscript, replyThreads,
-    commentNode: (id) => commentNodes.get(id),
+    commentNode: commentId => commentNodes.get(commentId),
+    // The API source answers replies through a stored token; without one (a
+    // cached record, or the native list) the row drives the page's own control.
+    replySource: (item) => {
+      if (sourceKind === 'api') return apiReplyTokens.has(item.id) ? { api: true } : null;
+      return nativeReplyTarget(commentNodes.get(item.id));
+    },
   };
 
   function updateHeight() {
@@ -405,7 +666,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     const expanded = String(panelState.open);
     if (toggle && toggle.getAttribute('aria-expanded') !== expanded) toggle.setAttribute('aria-expanded', expanded);
     if (!panelState.open || !placeable) {
-      loader.stop();
+      stopLoading();
       bindPlayerHeight(null);
       dropPanelTranslations();
       panel?.destroy();
@@ -467,7 +728,21 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       panel = null;
       syncChrome();
     },
+    /**
+     * A source setting change applies to the live session: the cursor and any
+     * in-flight request are dropped, records and open threads survive.
+     */
+    setSourceMode() {
+      // A user choice clears the automatic fallback lock so the new mode is
+      // actually honoured again for the rest of this video's session.
+      apiFailures = { failures: 0, forced: false };
+      switchSource(selectSource(settings?.source || 'auto', { watch, live: liveNow() }), { restart: true });
+      autoAttempted = false;
+      queueMicrotask(maybeAutoLoad);
+    },
     destroy(persist = false) {
+      heldTarget = 0;
+      stopSource();
       loader.stop();
       bindPlayerHeight(null);
       window.removeEventListener('resize', resize);

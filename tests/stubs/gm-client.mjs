@@ -10,8 +10,15 @@ export function GM_setValue(key, value) {
 
 export function GM_registerMenuCommand() {}
 
-export function GM_xmlhttpRequest() {
+let request = null;
+
+export function GM_xmlhttpRequest(options) {
+  if (request) return request(options);
   throw new Error('network is not stubbed');
+}
+
+export function __setRequest(fn) {
+  request = fn;
 }
 
 export function __reset() {

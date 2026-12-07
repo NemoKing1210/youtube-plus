@@ -1,4 +1,4 @@
-import { Codes, logError } from './debug.js';
+import { Codes, logDebug, logError, logInfo } from './debug.js';
 
 /**
  * Feature registry — the extension point of the whole script.
@@ -44,6 +44,8 @@ export function runHook(hook, ...args) {
     if (typeof fn !== 'function') continue;
     try {
       fn(...args);
+      if (hook === 'init') logInfo('features', 'init', { feature: feature.id });
+      else logDebug('features', hook, { feature: feature.id, hook });
     } catch (error) {
       logError(Codes.FEATURE_HOOK, `feature "${feature.id}" ${hook}() failed`, { error });
     }
@@ -56,6 +58,8 @@ export function runFeatureHook(id, hook, ...args) {
   if (typeof fn !== 'function') return;
   try {
     fn(...args);
+    if (hook === 'init') logInfo('features', 'init', { feature: id });
+    else logDebug('features', hook, { feature: id, hook });
   } catch (error) {
     logError(Codes.FEATURE_HOOK, `feature "${id}" ${hook}() failed`, { error });
   }

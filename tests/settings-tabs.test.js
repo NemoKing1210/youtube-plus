@@ -8,6 +8,7 @@ import { dislikesTab } from '../src/features/dislikes/settings.js';
 import { commentKitTab } from '../src/features/commentKit/settings.js';
 import { commentFilterTab } from '../src/features/commentFilter/settings.js';
 import { aboutTab } from '../src/features/settings/tabs/about.js';
+import { loggingTab } from '../src/features/logging/tab.js';
 import { ICON_NAMES } from '../src/ui/icons.js';
 import { buildIndex } from '../src/features/settings/search.js';
 import { closeOpenSiblings } from '../src/features/settings/renderer.js';
@@ -19,7 +20,7 @@ const { translateTabs } = await import('../src/features/translate/settings.js');
 const { cacheTab } = await import('../src/features/cache/settings.js');
 
 const tabs = [generalTab(), interfaceTab(), dislikesTab(), playerTab(), commentKitTab(), commentFilterTab(),
-  ...translateTabs(), cacheTab(), aboutTab];
+  ...translateTabs(), cacheTab(), loggingTab, aboutTab];
 
 /** Flatten nested `group` controls into the switches and fields they contain. */
 const flatten = (controls) =>

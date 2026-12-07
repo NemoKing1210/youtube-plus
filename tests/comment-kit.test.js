@@ -4,6 +4,7 @@ import test from 'node:test';
 import { defaultsOf, normalizeFields } from '../src/core/schema.js';
 import { commentKitFields, commentKitTab, timedCardHeld, timedCardsVisible, timedOpacityFor, timedOverlayEnabled } from '../src/features/commentKit/settings.js';
 import { createCommentLoader, loadTargetFor } from '../src/features/commentKit/load-comments.js';
+import { createNativeSource, fallbackTarget, holdTarget, preferredSource, recordResult, selectSource } from '../src/features/commentKit/sources.js';
 import { likeAccentLevel, maxLikeCount } from '../src/features/commentKit/like-accent.js';
 import { createPanelState } from '../src/features/commentKit/panel-state.js';
 import { panelHeightFor } from '../src/features/commentKit/panel-height.js';
@@ -827,4 +828,126 @@ test('a limited index keeps playback lookups and dedupe intact', () => {
   assert.deepEqual(findTimedComments(index, 5.5, 5, 0).map(({ comment }) => comment.id), ['both']);
   assert.deepEqual(findTimedComments(index, 5.5, 5, 8).map(({ comment }) => comment.id), ['both', 'other']);
   assert.deepEqual(index.map(({ seconds }) => seconds), [5, 6, 13], 'stays ordered by seconds');
+});
+
+test('the comment source setting defaults to auto and rejects unknown values', () => {
+  const fields = commentKitFields();
+  assert.equal(defaultsOf(fields).source, 'auto');
+  assert.equal(normalizeFields(fields, { source: 'api' }).source, 'api');
+  assert.equal(normalizeFields(fields, { source: 'native' }).source, 'native');
+  assert.equal(normalizeFields(fields, { source: 'nonsense' }).source, 'auto');
+});
+
+test('the source select sits in the comments section with its three modes', () => {
+  const section = commentKitTab().sections.find(({ titleKey }) => titleKey === 'commentKit.comments');
+  const select = section.controls.find(({ path }) => path === 'source');
+  assert.ok(select);
+  assert.equal(select.type, 'select');
+  assert.equal(select.labelKey, 'commentKit.source');
+  assert.equal(select.hintKey, 'commentKit.sourceHint');
+  assert.deepEqual(select.options.map(({ value }) => value), ['auto', 'native', 'api']);
+  assert.deepEqual(select.options.map(({ labelKey }) => labelKey),
+    ['commentKit.sourceAuto', 'commentKit.sourceNative', 'commentKit.sourceApi']);
+});
+
+test('the native loader reacts to DOM growth instead of waiting for the next poll', async () => {
+  let count = 0;
+  let reads = 0;
+  const callbacks = [];
+  const source = createNativeSource({
+    read: () => { reads += 1; return { count, targetNode: {}, ready: true }; },
+    request: () => {},
+    onEnd: () => {},
+    observe: (notify) => { callbacks.push(notify); return () => {}; },
+  });
+  source.load(3);
+  assert.equal(reads >= 1, true);
+  count = 1;
+  callbacks.at(-1)();
+  await new Promise((done) => setTimeout(done, 0));
+  assert.ok(reads >= 2, 'growth triggers another read without a timer tick');
+  source.stop();
+});
+
+test('a stopped native source ignores a late DOM-growth notification', async () => {
+  let count = 0;
+  let requests = 0;
+  let notify;
+  const source = createNativeSource({
+    read: () => ({ count, targetNode: {}, ready: true }),
+    request: () => { requests += 1; },
+    onEnd: () => {},
+    observe: (callback) => { notify = callback; return () => {}; },
+  });
+  source.load(5);
+  source.stop();
+  count = 2;
+  notify();
+  await new Promise((done) => setTimeout(done, 0));
+  assert.equal(requests, 1, 'no request after stop');
+  assert.equal(source.active, false);
+});
+
+test('a growth read queued before stop never runs after it', async () => {
+  let count = 0;
+  let reads = 0;
+  let notify;
+  const source = createNativeSource({
+    read: () => { reads += 1; return { count, targetNode: {}, ready: true }; },
+    request: () => {},
+    onEnd: () => {},
+    observe: (callback) => { notify = callback; return () => {}; },
+  });
+  source.load(5);
+  const before = reads;
+  count = 1;
+  notify();
+  source.stop();
+  await new Promise((done) => setTimeout(done, 0));
+  assert.equal(reads, before, 'the queued read was dropped with the load');
+});
+
+test('auto uses the API on watch pages and native everywhere else', () => {
+  assert.equal(selectSource('auto', { watch: true, live: false }), 'api');
+  assert.equal(selectSource('auto', { watch: false, live: false }), 'native');
+  assert.equal(selectSource('auto', { watch: true, live: true }), 'native');
+  assert.equal(selectSource('api', { watch: false, live: false }), 'native');
+  assert.equal(selectSource('native', { watch: true, live: false }), 'native');
+  assert.equal(selectSource('api', { watch: true, live: false }), 'api');
+});
+
+test('two API failures without a success switch the session to native', () => {
+  const state = { failures: 0, forced: false };
+  recordResult(state, false);
+  assert.equal(state.forced, false);
+  recordResult(state, false);
+  assert.equal(state.forced, true);
+  recordResult(state, true);
+  assert.equal(state.failures, 0);
+  assert.equal(state.forced, false);
+});
+
+test('a native load that cannot start yet is held until the section renders', () => {
+  assert.equal(holdTarget('native', { targetNode: null }, 120), 120);
+  assert.equal(holdTarget('native', { targetNode: {} }, 120), 0);
+  assert.equal(holdTarget('api', { targetNode: null }, 120), 0);
+  assert.equal(holdTarget('native', {}, 0), 0);
+});
+
+test('a fallback continues the interrupted load instead of shrinking it', () => {
+  assert.equal(fallbackTarget(120, { count: 80 }), 120);
+  assert.equal(fallbackTarget(120, { count: 120 }), 0);
+  assert.equal(fallbackTarget(0, { count: 0 }), 0);
+  assert.equal(fallbackTarget(undefined, { count: 5 }), 0);
+  assert.equal(fallbackTarget('60', { count: 20 }), 60);
+});
+
+test('a forced fallback outranks an explicit API choice until a success resets it', () => {
+  const health = { failures: 0, forced: false };
+  assert.equal(preferredSource(health, 'api', { watch: true, live: false }), 'api');
+  recordResult(health, false);
+  recordResult(health, false);
+  assert.equal(preferredSource(health, 'api', { watch: true, live: false }), 'native');
+  recordResult(health, true);
+  assert.equal(preferredSource(health, 'api', { watch: true, live: false }), 'api');
 });

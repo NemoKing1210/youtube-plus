@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Install userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.45.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,11 +29,11 @@ the interface and adds a few player improvements — configured from a settings
 panel that docks on the right and shows every change on the page as you make
 it.
 
-> **Status:** `0.45.0`. Interface clean-up with live preview and a page
+> **Status:** `0.47.0`. Interface clean-up with live preview and a page
 > miniature per group, layout and video-card controls, Appearance that repaints
 > YouTube itself, player tools and shortcuts, Shorts auto-scroll, dislike
-> estimates, a Comments panel with a spam filter and translation, and eight
-> interface languages.
+> estimates, a Comments panel with a spam filter and translation, eight
+> interface languages, and a session-only diagnostic log with breadcrumbs.
 
 > The script's `@updateURL` / `@downloadURL` point at GitHub `main` — the raw
 > install URL below is always the newest build.
@@ -327,7 +327,11 @@ While replies load, the thread shows one shimmering placeholder row per reply
 still on its way (up to eight), and once a thread is fully loaded the count
 matches the replies it actually shows.
 The header shows the loaded comment count and provides refresh and settings
-controls. **Load more** asks YouTube for more comments.
+controls. **Load more** asks YouTube for more comments. **Settings → Comments →
+Comment source** chooses where comments come from: **Automatic** reads
+YouTube's comment API and falls back to the page's own list if it fails,
+**Page list** scrolls and reads the page as before, and **YouTube API** always
+uses the API.
 
 The panel follows the player height by default. Drag its resize handle or
 choose a height in **Settings → Comments**. Double-click the handle or
@@ -483,6 +487,19 @@ limited to 300 characters and 50 entries; selectors containing `{`, `}`, `;`,
 `@`, a newline, a backslash or a CSS comment delimiter (`/*`, `*/`) are
 rejected, as are empty and duplicate entries.
 
+### Logging
+
+The **Logging** tab in Settings is a diagnostic journal for the current session
+only: capture levels from **Off** to **Debug** (default **Warnings**), a live
+tail with level and area filters, search, pause, per-level counters, expandable
+details and stacks, copy filtered or everything, download as text or JSON, and
+clear. The buffer holds 1000 entries by default (100–5000), never survives a
+reload and never leaves this browser: request bodies, headers, cookies, comment
+text and author names are not recorded. Breadcrumbs cover boot, navigation,
+settings changes, feature start-up, HTTP requests, theme and UI actions, and
+each entry carries an area (`core`, `interface`, `http`, `commentKit`, …) plus
+the `YP-####` code for errors.
+
 ## Settings
 
 Stored by the userscript manager (GM storage) under `yp_settings_v1`; every
@@ -535,6 +552,11 @@ and normalized on load.
   settings as JSON — never the previewed draft — then restore from a dropped
   file or pasted text, which is validated before anything is applied; a
   guarded reset restores every default
+- The Logging tab is a session-only diagnostic log: choose the capture level,
+  follow the live tail with level and area filters and search, open an entry
+  for its details and stack, copy the filtered view or the whole log, download
+  it as text or JSON, and clear it. The buffer holds 1000 entries and is empty
+  after a reload.
 - Updates tab: the highlights of each release, newest first, with the full
   changelog one click away. A dot on the tab marks a release you have not
   opened yet

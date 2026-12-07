@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Userscript installieren](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.45.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,11 +29,12 @@ Ballast befreit und einige Player-Verbesserungen hinzufügt — konfiguriert in
 einem Einstellungsfenster, das rechts andockt und jede Änderung sofort auf der
 Seite zeigt.
 
-> **Status:** `0.45.0`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
+> **Status:** `0.47.0`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
 > Seitenminiatur pro Gruppe, Raster und Videokarten, Darstellung, die YouTube
 > selbst neu einfärbt, Player-Werkzeuge und Tastenkürzel, automatisches
 > Shorts-Scrollen, Dislike-Schätzungen, ein Kommentarfenster mit Spamfilter und
-> Übersetzung sowie acht Oberflächensprachen.
+> Übersetzung, acht Oberflächensprachen und ein Diagnoseprotokoll mit
+> Breadcrumbs, das nur die Sitzung überdauert.
 
 > Die `@updateURL` / `@downloadURL` des Skripts zeigen auf GitHub `main` — die
 > Raw-Installations-URL unten ist immer der neueste Build.
@@ -361,7 +362,10 @@ acht), und sobald ein Thread vollständig geladen ist, entspricht die Zahl den
 tatsächlich angezeigten Antworten.
 Die Kopfzeile zeigt die Zahl der geladenen Kommentare und bietet
 Aktualisieren- und Einstellungs-Steuerungen. **Mehr laden** fragt YouTube nach
-weiteren Kommentaren.
+weiteren Kommentaren. **Einstellungen → Kommentare → Kommentarquelle** legt fest,
+woher die Kommentare kommen: **Automatisch** nutzt die Kommentar-API von YouTube
+und weicht auf die Liste der Seite aus, wenn sie fehlschlägt; **Liste der Seite**
+scrollt und liest die Seite wie bisher; **YouTube-API** nutzt immer die API.
 
 Das Fenster folgt standardmäßig der Player-Höhe. Ziehe seinen Griff oder wähle
 eine Höhe unter **Einstellungen → Kommentare**. Doppelklicke den Griff oder
@@ -534,6 +538,20 @@ mit `{`, `}`, `;`, `@`, einem Zeilenumbruch, einem Backslash oder einem
 CSS-Kommentartrennzeichen (`/*`, `*/`) werden abgelehnt, ebenso leere und
 doppelte Einträge.
 
+### Protokoll
+
+Der Tab **Protokoll** in den Einstellungen ist ein Diagnosejournal nur für die
+aktuelle Sitzung: Aufzeichnungsstufen von **Aus** bis **Debug** (Standard
+**Warnungen**), eine Live-Liste mit Filtern nach Stufe und Bereich, Suche,
+Pause, Zähler pro Stufe, aufklappbare Details und Stack, Kopieren des
+Gefilterten oder des ganzen Protokolls, Download als Text oder JSON und Leeren.
+Der Puffer hält standardmäßig 1000 Einträge (100–5000), überlebt kein Neuladen
+und verlässt diesen Browser nicht: Anfragekörper, Header, Cookies,
+Kommentartexte und Autorennamen werden nicht aufgezeichnet. Breadcrumbs decken
+Start, Navigation, Einstellungsänderungen, Feature-Start, HTTP-Anfragen, Theme
+und UI-Aktionen ab, und jeder Eintrag trägt einen Bereich (`core`, `interface`,
+`http`, `commentKit`, …) sowie bei Fehlern den Code `YP-####`.
+
 ## Einstellungen
 
 Vom Userscript-Manager (GM-Speicher) unter `yp_settings_v1`
@@ -593,6 +611,11 @@ Einstellungs-Blob wird beim Laden migriert und normalisiert.
   vorausgeschauten Entwurf — dann aus einer abgelegten Datei oder eingefügtem
   Text wiederherstellen, der vor jeder Anwendung validiert wird; ein geschützter
   Reset stellt alle Standards wieder her
+- Der Tab Protokoll ist ein Diagnoseprotokoll nur für die Sitzung: Wähle die
+  Aufzeichnungsstufe, verfolge die Live-Liste mit Filtern nach Stufe und Bereich
+  und Suche, öffne einen Eintrag für Details und Stack, kopiere die gefilterte
+  Ansicht oder das ganze Protokoll, lade es als Text oder JSON herunter und
+  leere es. Der Puffer hält 1000 Einträge und ist nach einem Neuladen leer.
 - Tab Updates: die Höhepunkte jeder Version, die neueste zuerst, mit dem vollen
   Changelog einen Klick entfernt. Ein Punkt am Tab markiert eine Version, die du
   noch nicht geöffnet hast

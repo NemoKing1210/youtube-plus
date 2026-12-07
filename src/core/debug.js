@@ -1,11 +1,14 @@
 /**
- * Structured console diagnostics for YouTube Plus.
+ * Structured diagnostics for YouTube Plus.
  *
  * Every failure carries a stable `YP-####` code: grep the codebase for the
- * code to jump straight to the throw site. Errors and warnings always print;
- * `logInfo` traces print only in verbose mode, enabled via
- * `localStorage.setItem('yp_debug', '1')` or `window.__YP_DEBUG__ = true`.
+ * code to jump straight to the throw site. Records go to the session logger
+ * (`core/logger.js`) and, when the level and the console switch allow it, to
+ * the browser console. `logInfo`/`logDebug` still print when the legacy
+ * verbose flag is set, but that flag never bypasses the capture level.
  */
+
+import { getConfig, record } from './logger.js';
 
 export const Codes = {
   /** A bus listener threw while handling an event. */
@@ -57,7 +60,28 @@ const WARN_BADGE_STYLE =
 const CODE_STYLE = 'font-weight:bold';
 const INFO_STYLE = 'color:#909090';
 
-export function isVerbose() {
+const RANK = { off: 0, error: 1, warn: 2, info: 3, debug: 4 };
+
+/** The feature area a `YP-####` code belongs to. */
+export function areaForCode(code) {
+  const match = /^YP-(\d{4})$/u.exec(String(code ?? ''));
+  if (!match) return 'core';
+  const value = Number(match[1]);
+  if (value === 1301) return 'layout';
+  if (value === 1302) return 'cards';
+  if (value >= 1000 && value <= 1099) return 'core';
+  if (value >= 1100 && value <= 1199) return 'interface';
+  if (value >= 1200 && value <= 1299) return 'player';
+  if (value >= 1400 && value <= 1499) return 'shorts';
+  if (value >= 1500 && value <= 1599) return 'dislikes';
+  if (value >= 1600 && value <= 1699) return 'commentKit';
+  if (value >= 1700 && value <= 1799) return 'commentFilter';
+  if (value >= 1800 && value <= 1899) return 'translate';
+  return 'core';
+}
+
+/** Both legacy spellings of the verbose flag, each guarded on its own. */
+function legacyVerbose() {
   try {
     if (typeof window !== 'undefined' && window.__YP_DEBUG__ === true) return true;
   } catch {
@@ -70,6 +94,11 @@ export function isVerbose() {
   }
 }
 
+/** True when console traces are on: legacy flag or the debug capture level. */
+export function isVerbose() {
+  return legacyVerbose() || getConfig().level === 'debug';
+}
+
 /** Build an Error carrying a stable code plus structured details. */
 export function fail(code, message, details, cause) {
   const error = new Error(`[${code}] ${message}`);
@@ -77,6 +106,13 @@ export function fail(code, message, details, cause) {
   if (details !== undefined) error.details = details;
   if (cause !== undefined) error.cause = cause;
   return error;
+}
+
+function shouldPrint(level) {
+  const config = getConfig();
+  if (!config.console || config.level === 'off') return false;
+  if ((level === 'info' || level === 'debug') && legacyVerbose()) return true;
+  return RANK[level] <= RANK[config.level];
 }
 
 function print(printer, badge, code, message, details) {
@@ -87,22 +123,34 @@ function print(printer, badge, code, message, details) {
   }
 }
 
-/** Always printed: a failure the user or developer must see. */
-export function logError(code, message, details) {
-  print(console.error, BADGE_STYLE, code, message, details);
-}
-
-/** Always printed: degraded behavior that recovered on its own. */
-export function logWarn(code, message, details) {
-  print(console.warn, WARN_BADGE_STYLE, code, message, details);
-}
-
-/** Printed only in verbose mode: traces for development. */
-export function logInfo(area, message, details) {
-  if (!isVerbose()) return;
+function printTrace(printer, area, message, details) {
   if (details === undefined) {
-    console.info(`%cYouTube Plus · ${area}%c ${message}`, INFO_STYLE, '');
+    printer(`%cYouTube Plus · ${area}%c ${message}`, INFO_STYLE, '');
   } else {
-    console.info(`%cYouTube Plus · ${area}%c ${message}`, INFO_STYLE, '', details);
+    printer(`%cYouTube Plus · ${area}%c ${message}`, INFO_STYLE, '', details);
   }
+}
+
+/** A failure the user or developer must see. */
+export function logError(code, message, details) {
+  record({ level: 'error', area: areaForCode(code), message, code, details });
+  if (shouldPrint('error')) print(console.error, BADGE_STYLE, code, message, details);
+}
+
+/** Degraded behavior that recovered on its own. */
+export function logWarn(code, message, details) {
+  record({ level: 'warn', area: areaForCode(code), message, code, details });
+  if (shouldPrint('warn')) print(console.warn, WARN_BADGE_STYLE, code, message, details);
+}
+
+/** An info event or breadcrumb. */
+export function logInfo(area, message, details) {
+  record({ level: 'info', area, message, details });
+  if (shouldPrint('info')) printTrace(console.info, area, message, details);
+}
+
+/** A fine-grained development trace. */
+export function logDebug(area, message, details) {
+  record({ level: 'debug', area, message, details });
+  if (shouldPrint('debug')) printTrace(console.debug, area, message, details);
 }

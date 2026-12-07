@@ -204,7 +204,8 @@ function resolveOptions(spec) {
  */
 export function renderTab(tab, ctx) {
   if (typeof tab.render === 'function') {
-    return { root: tab.render(ctx) };
+    const view = tab.render(ctx);
+    return view && view.root ? view : { root: view };
   }
   const root = el('div', 'yp-tab');
   const draftWatchers = [];

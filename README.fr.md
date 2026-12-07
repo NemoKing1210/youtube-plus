@@ -13,7 +13,7 @@
 [![Site web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.45.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,12 +29,12 @@ de l'interface et ajoute quelques améliorations du lecteur — configuré depui
 panneau de réglages qui s'ancre à droite et montre chaque changement sur la page
 à mesure que vous le faites.
 
-> **Statut :** `0.45.0`. Interface nettoyée avec aperçu en direct et une
+> **Statut :** `0.47.0`. Interface nettoyée avec aperçu en direct et une
 > miniature de la page par groupe, contrôles de grille et de cartes vidéo,
 > Apparence qui repeint YouTube lui-même, outils et raccourcis du lecteur,
 > défilement automatique des Shorts, estimations de « je n'aime pas », un panneau
-> de commentaires avec filtre anti-spam et traduction, et huit langues
-> d'interface.
+> de commentaires avec filtre anti-spam et traduction, huit langues d'interface
+> et un journal de diagnostic avec fil d'Ariane qui ne dure que la session.
 
 > Les `@updateURL` / `@downloadURL` du script pointent vers GitHub `main` —
 > l'URL d'installation brute ci-dessous est toujours la version la plus récente.
@@ -358,7 +358,10 @@ fois un fil entièrement chargé, le compteur correspond aux réponses qu'il mon
 réellement.
 L'en-tête affiche le nombre de commentaires chargés et offre des contrôles
 d'actualisation et de réglages. **Charger plus** demande plus de commentaires à
-YouTube.
+YouTube. **Réglages → Commentaires → Source des commentaires** choisit leur
+origine : **Automatique** utilise l'API de commentaires de YouTube et se rabat
+sur la liste de la page en cas d'échec ; **Liste de la page** fait défiler et lit
+la page comme avant ; **API YouTube** utilise toujours l'API.
 
 Le panneau suit la hauteur du lecteur par défaut. Faites glisser sa poignée de
 redimensionnement ou choisissez une hauteur dans **Réglages → Commentaires**.
@@ -532,6 +535,21 @@ entrées ; les sélecteurs contenant `{`, `}`, `;`, `@`, un saut de ligne, une b
 oblique inversée ou un délimiteur de commentaire CSS (`/*`, `*/`) sont rejetés,
 tout comme les entrées vides et en double.
 
+### Journal
+
+L'onglet **Journal** des réglages est un journal de diagnostic limité à la
+session en cours : niveaux de capture de **Désactivé** à **Débogage** (par
+défaut **Avertissements**), une liste en direct avec filtres par niveau et par
+zone, recherche, pause, compteurs par niveau, détails et pile dépliables, copie
+du contenu filtré ou du journal entier, téléchargement en texte ou JSON, et
+effacement. Le tampon conserve 1000 entrées par défaut (100–5000), ne survit pas
+à un rechargement et ne quitte pas ce navigateur : corps de requête, en-têtes,
+cookies, texte des commentaires et noms d'auteurs ne sont pas enregistrés. Le
+fil d'Ariane couvre le démarrage, la navigation, les changements de réglages, le
+lancement des fonctions, les requêtes HTTP, le thème et les actions de
+l'interface, et chaque entrée porte une zone (`core`, `interface`, `http`,
+`commentKit`, …) ainsi que le code `YP-####` pour les erreurs.
+
 ## Réglages
 
 Enregistrés par le gestionnaire d'userscripts (stockage GM) sous
@@ -592,6 +610,11 @@ chargement.
   prévisualisé — puis restaurez depuis un fichier déposé ou du texte collé, qui
   est validé avant toute application ; une réinitialisation protégée restaure
   toutes les valeurs par défaut
+- L'onglet Journal est un journal de diagnostic limité à la session : choisissez
+  le niveau de capture, suivez la liste en direct avec les filtres par niveau et
+  par zone et la recherche, ouvrez une entrée pour ses détails et sa pile,
+  copiez la vue filtrée ou tout le journal, téléchargez-le en texte ou JSON et
+  effacez-le. Le tampon conserve 1000 entrées et est vide après un rechargement.
 - Onglet Mises à jour : les points forts de chaque version, les plus récentes en
   premier, avec le journal complet à un clic. Un point sur l'onglet marque une
   version que vous n'avez pas encore ouverte

@@ -13,7 +13,7 @@
 [![Sitio web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versión](https://img.shields.io/badge/version-0.45.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,12 +29,12 @@ interfaz y añade algunas mejoras al reproductor — configurado desde un panel 
 ajustes que se acopla a la derecha y muestra cada cambio en la página mientras lo
 haces.
 
-> **Estado:** `0.45.0`. Limpieza de la interfaz con vista previa en vivo y una
+> **Estado:** `0.47.0`. Limpieza de la interfaz con vista previa en vivo y una
 > miniatura de la página por grupo, controles de cuadrícula y de tarjetas de
 > vídeo, Apariencia que repinta el propio YouTube, herramientas y atajos del
 > reproductor, desplazamiento automático de Shorts, estimaciones de «no me gusta»,
-> un panel de comentarios con filtro de spam y traducción, y ocho idiomas de
-> interfaz.
+> un panel de comentarios con filtro de spam y traducción, ocho idiomas de
+> interfaz y un registro de diagnóstico con migas de pan que solo dura la sesión.
 
 > El `@updateURL` / `@downloadURL` del script apuntan a GitHub `main` — la URL
 > de instalación sin procesar de abajo es siempre la compilación más reciente.
@@ -361,6 +361,10 @@ hilo está completamente cargado, el recuento coincide con las respuestas que
 realmente muestra.
 La cabecera muestra el número de comentarios cargados y ofrece controles de
 actualización y de ajustes. **Cargar más** pide más comentarios a YouTube.
+**Ajustes → Comentarios → Origen de comentarios** elige de dónde vienen: **Automático**
+usa la API de comentarios de YouTube y recurre a la lista de la página si falla;
+**Lista de la página** desplaza y lee la página como antes; **API de YouTube**
+siempre usa la API.
 
 El panel sigue la altura del reproductor por defecto. Arrastra su asa de tamaño o
 elige una altura en **Ajustes → Comentarios**. Haz doble clic en el asa o pulsa
@@ -534,6 +538,20 @@ la entrada se limita a 300 caracteres y 50 entradas; los selectores que contiene
 comentario CSS (`/*`, `*/`) se rechazan, igual que las entradas vacías y
 duplicadas.
 
+### Registro
+
+La pestaña **Registro** de Ajustes es un diario de diagnóstico solo para la
+sesión actual: niveles de captura de **Desactivado** a **Depuración** (por
+defecto **Advertencias**), una lista en vivo con filtros por nivel y área,
+búsqueda, pausa, contadores por nivel, detalles y pila desplegables, copia de lo
+filtrado o de todo, descarga como texto o JSON y borrado. El búfer guarda 1000
+entradas por defecto (100–5000), no sobrevive a una recarga y no sale de este
+navegador: no se registran cuerpos de petición, cabeceras, cookies, texto de
+comentarios ni nombres de autores. Las migas de pan cubren el arranque, la
+navegación, los cambios de ajustes, el inicio de funciones, las peticiones HTTP,
+el tema y las acciones de la interfaz, y cada entrada lleva un área (`core`,
+`interface`, `http`, `commentKit`, …) y el código `YP-####` en los errores.
+
 ## Ajustes
 
 Guardados por el gestor de userscripts (almacenamiento GM) bajo `yp_settings_v1`;
@@ -591,6 +609,11 @@ antiguo se migra y normaliza al cargar.
   luego restaura desde un archivo arrastrado o texto pegado, que se valida antes
   de aplicar nada; un restablecimiento protegido devuelve todos los valores por
   defecto
+- La pestaña Registro es un registro de diagnóstico solo de la sesión: elige el
+  nivel de captura, sigue la lista en vivo con filtros por nivel y área y
+  búsqueda, abre una entrada para ver sus detalles y su pila, copia lo filtrado
+  o todo el registro, descárgalo como texto o JSON y bórralo. El búfer guarda
+  1000 entradas y queda vacío tras recargar.
 - Pestaña Actualizaciones: los aspectos destacados de cada versión, primero los
   más recientes, con el registro completo a un clic. Un punto en la pestaña marca
   una versión que aún no has abierto

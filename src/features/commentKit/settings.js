@@ -42,6 +42,13 @@ const TIMESTAMP_SORT_OPTIONS = [
 ];
 export const TIMED_OPACITY = { min: 20, max: 100, step: 5 };
 
+/** How comment records are fetched: the page's own list or YouTube's API. */
+export const SOURCE_MODES = [
+  { value: 'auto', labelKey: 'commentKit.sourceAuto' },
+  { value: 'native', labelKey: 'commentKit.sourceNative' },
+  { value: 'api', labelKey: 'commentKit.sourceApi' },
+];
+
 /**
  * Timed comment cards follow the same switches in windowed and fullscreen
  * playback; there is no separate fullscreen preference.
@@ -78,6 +85,7 @@ export function commentKitFields() {
     panelHeight: field.int(560, PANEL_HEIGHT),
     defaultTab: field.enum(COMMENT_TABS.map(({ id }) => id), 'comments'),
     loadTarget: field.int(DEFAULT_LOAD_TARGET, { min: 0, max: 2000 }),
+    source: field.enum(SOURCE_MODES.map(({ value }) => value), 'auto'),
     cache: field.bool(true),
     pageSize: field.int(50, { min: 10, max: 200 }),
     includeReplies: field.bool(true),
@@ -148,6 +156,8 @@ export function commentKitTab() {
         controls: [
           { type: 'number', path: 'loadTarget', labelKey: 'commentKit.loadTarget',
             hintKey: 'commentKit.loadTargetHint', sampleId: 'loadTarget', min: 0, max: 2000 },
+          { type: 'select', path: 'source', labelKey: 'commentKit.source',
+            hintKey: 'commentKit.sourceHint', sampleId: 'source', options: SOURCE_MODES },
           { type: 'switch', path: 'cache', labelKey: 'commentKit.cache',
             hintKey: 'commentKit.cacheHint', sampleId: 'cache' },
           { type: 'switch', path: 'includeReplies', labelKey: 'commentKit.includeReplies',

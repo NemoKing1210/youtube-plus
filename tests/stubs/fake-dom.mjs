@@ -30,6 +30,10 @@ export function makeElement(localName) {
         this.children.push(child);
       }
     },
+    appendChild(node) {
+      this.append(node);
+      return node;
+    },
     remove() {
       const parent = this.parentElement;
       if (!parent) return;
@@ -82,6 +86,12 @@ export function makeElement(localName) {
     add: (...names) => names.forEach((name) => classes.add(name)),
     remove: (...names) => names.forEach((name) => classes.delete(name)),
     contains: (name) => classes.has(name),
+    toggle: (name, force) => {
+      const on = force === undefined ? !classes.has(name) : Boolean(force);
+      if (on) classes.add(name);
+      else classes.delete(name);
+      return on;
+    },
   };
   return node;
 }

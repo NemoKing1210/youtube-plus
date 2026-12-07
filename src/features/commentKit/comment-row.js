@@ -5,7 +5,7 @@ import { el, reconcileChildren } from '../../utils/dom.js';
 import { allowAuthor } from '../commentFilter/allow.js';
 import { classifyComment, filterMode } from '../commentFilter/filter.js';
 import { createKitTranslation } from '../translate/comment-kit.js';
-import { nativeReplyTarget, nativeTranslate } from './extract.js';
+import { nativeTranslate } from './extract.js';
 import { highlightText } from './highlight.js';
 import { actionsFor, replySkeletonCount, replyTotal } from './results.js';
 import { rowInputsMatch, snapshotRowInputs } from './row-state.js';
@@ -109,10 +109,11 @@ function replyBranch(context, data, item, query) {
   const open = thread?.open === true;
   // YouTube's label can count replies that are gone; once the thread is fully
   // open with nothing left to request, the loaded list is the real total.
-  const target = open && !thread.loader && !thread.failed
-    ? nativeReplyTarget(data.commentNodes.get(item.id))
+  const target = open && !thread.loader && !thread.pending && !thread.failed
+    ? context.replySource(item)
     : null;
-  const complete = open && !thread.loader && !thread.failed && !target;
+  const canLoad = Boolean(target);
+  const complete = open && !thread.loader && !thread.pending && !thread.failed && !canLoad;
   const total = replyTotal({ reported: item.replyCount, loaded: replies.length, complete });
   if (!total) return null;
 
@@ -144,7 +145,7 @@ function replyBranch(context, data, item, query) {
       content.append(el('p', 'yp-ck-reply-status', t('commentFilter.panelHiddenReplies', { count: hidden })));
     }
   }
-  if (thread.loader) {
+  if (thread.loader || thread.pending) {
     content.append(skeletonRows(replySkeletonCount(total, replies.length), 'yp-ck-reply-skeletons'));
     const status = el('p', 'yp-ck-reply-status yp-ck-visually-hidden', t('commentKit.loadingReplies'));
     status.setAttribute('role', 'status');
@@ -154,7 +155,7 @@ function replyBranch(context, data, item, query) {
     status.setAttribute('role', 'status');
     content.append(status);
   }
-  if (!thread.loader && replies.length < total && (thread.failed || target)) {
+  if (!thread.loader && !thread.pending && replies.length < total && (thread.failed || canLoad)) {
     const more = button(thread.failed ? 'commentKit.retryReplies' : 'commentKit.loadMoreReplies',
       () => context.replyThreads.load(item.id), 'yp-ck-reply-toggle');
     more.dataset.ypReplyThread = item.id;

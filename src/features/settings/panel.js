@@ -357,6 +357,7 @@ function ensurePanel(tab) {
       entry.revision = state.draftRevision;
       return entry;
     }
+    entry.view.dispose?.();
     entry.panel.remove();
     state.rendered.delete(tab.id);
   }
@@ -412,6 +413,7 @@ function showPanel(entry, on) {
   }
   entry.panel.classList.add('is-active');
   entry.panel.hidden = false;
+  entry.view.onShow?.();
 }
 
 /**
@@ -509,6 +511,7 @@ function rerenderAll() {
   // Rebuilt structure and freshly translated labels can move the pill.
   state.inkKey = null;
   for (const { panel } of state.rendered.values()) panel.remove();
+  for (const entry of state.rendered.values()) entry.view.dispose?.();
   for (const button of state.strip.querySelectorAll('[data-yp-tab]')) {
     button.removeAttribute('aria-controls');
   }
@@ -764,6 +767,7 @@ function finish({ restore }) {
   const snapshot = state;
   state = null;
   emit('panel:state', false);
+  for (const entry of snapshot.rendered.values()) entry.view.dispose?.();
 
   document.removeEventListener('keydown', onKeyDown, true);
   window.removeEventListener('resize', onViewportResize);

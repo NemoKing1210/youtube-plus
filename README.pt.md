@@ -13,7 +13,7 @@
 [![Site](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.45.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,11 +29,12 @@ interface e adiciona algumas melhorias ao player — configurado num painel de
 configurações que se encaixa à direita e mostra cada alteração na página enquanto
 você a faz.
 
-> **Status:** `0.45.0`. Limpeza da interface com pré-visualização ao vivo e uma
+> **Status:** `0.47.0`. Limpeza da interface com pré-visualização ao vivo e uma
 > miniatura da página por grupo, controles de grade e de cartões de vídeo,
 > Aparência que repinta o próprio YouTube, ferramentas e atalhos do player,
 > rolagem automática dos Shorts, estimativas de não gostei, um painel de
-> comentários com filtro de spam e tradução, e oito idiomas de interface.
+> comentários com filtro de spam e tradução, oito idiomas de interface e um
+> registro de diagnóstico com migalhas de pão que dura só a sessão.
 
 > O `@updateURL` / `@downloadURL` do script apontam para o `main` do GitHub — a
 > URL bruta de instalação abaixo é sempre a compilação mais recente.
@@ -349,6 +350,10 @@ discussão está totalmente carregada a contagem corresponde às respostas que e
 realmente mostra.
 O cabeçalho mostra a contagem de comentários carregados e oferece controles de
 atualização e configurações. **Carregar mais** pede mais comentários ao YouTube.
+**Configurações → Comentários → Origem dos comentários** escolhe de onde eles vêm:
+**Automático** usa a API de comentários do YouTube e recorre à lista da página se
+falhar; **Lista da página** rola e lê a página como antes; **API do YouTube** usa
+sempre a API.
 
 O painel segue a altura do player por padrão. Arraste sua alça de redimensionamento
 ou escolha uma altura em **Configurações → Comentários**. Dê um duplo clique na
@@ -517,6 +522,20 @@ limitada a 300 caracteres e 50 entradas; seletores contendo `{`, `}`, `;`, `@`, 
 quebra de linha, uma barra invertida ou um delimitador de comentário CSS (`/*`,
 `*/`) são rejeitados, assim como entradas vazias e duplicadas.
 
+### Registro
+
+A aba **Registro** das Configurações é um diário de diagnóstico só da sessão
+atual: níveis de captura de **Desativado** a **Depuração** (padrão
+**Avisos**), uma lista ao vivo com filtros por nível e área, busca, pausa,
+contadores por nível, detalhes e pilha expansíveis, cópia do que está filtrado
+ou de tudo, download como texto ou JSON e limpeza. O buffer guarda 1000 entradas
+por padrão (100–5000), não sobrevive a uma recarga e não sai deste navegador:
+corpos de requisição, cabeçalhos, cookies, texto de comentários e nomes de
+autores não são registrados. As migalhas de pão cobrem a inicialização, a
+navegação, mudanças de configurações, o início das funções, requisições HTTP, o
+tema e ações da interface, e cada entrada traz uma área (`core`, `interface`,
+`http`, `commentKit`, …) e o código `YP-####` nos erros.
+
 ## Configurações
 
 Guardadas pelo gerenciador de userscripts (armazenamento GM) sob `yp_settings_v1`;
@@ -571,6 +590,11 @@ antigo é migrado e normalizado ao carregar.
   **salvas** como JSON — nunca o rascunho pré-visualizado — e depois restaure a
   partir de um arquivo arrastado ou texto colado, que é validado antes de
   qualquer coisa ser aplicada; uma redefinição protegida restaura todos os padrões
+- A aba Registro é um log de diagnóstico só da sessão: escolha o nível de
+  captura, acompanhe a lista ao vivo com filtros por nível e área e busca, abra
+  uma entrada para ver detalhes e pilha, copie o que está filtrado ou o log
+  inteiro, baixe como texto ou JSON e limpe. O buffer guarda 1000 entradas e
+  fica vazio após recarregar.
 - Aba Atualizações: os destaques de cada versão, os mais recentes primeiro, com o
   registro completo a um clique. Um ponto na aba marca uma versão que você ainda
   não abriu

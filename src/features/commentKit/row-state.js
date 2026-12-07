@@ -43,7 +43,7 @@ export function snapshotRowInputs(item, data, query, thread, mode = 'normal') {
     includeReplies: Boolean(data.settings.includeReplies),
     open: Boolean(thread?.open),
     failed: Boolean(thread?.failed),
-    loading: Boolean(thread?.loader),
+    loading: Boolean(thread?.loader || thread?.pending),
     filterRevision: data.filterRevision ?? 0,
     translateRevision: data.translateRevision ?? 0,
     showFiltered: Boolean(data.showFiltered),
@@ -68,7 +68,7 @@ export function rowInputsMatch(snapshot, item, data, query, thread, mode = 'norm
     && snapshot.includeReplies === Boolean(data.settings.includeReplies)
     && snapshot.open === Boolean(thread?.open)
     && snapshot.failed === Boolean(thread?.failed)
-    && snapshot.loading === Boolean(thread?.loader)
+    && snapshot.loading === Boolean(thread?.loader || thread?.pending)
     && snapshot.filterRevision === (data.filterRevision ?? 0)
     && snapshot.translateRevision === (data.translateRevision ?? 0)
     // Reply rows are filtered inside their parent's branch, so a parent that is

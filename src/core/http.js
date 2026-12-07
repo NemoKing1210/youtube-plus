@@ -1,4 +1,5 @@
 import { GM_xmlhttpRequest } from '$';
+import { logHttp } from './http-log.js';
 
 /**
  * Promise wrapper over GM_xmlhttpRequest (cross-origin, bypasses CORS).
@@ -17,6 +18,7 @@ import { GM_xmlhttpRequest } from '$';
  */
 export function gmRequest(options) {
   return new Promise((resolve, reject) => {
+    const started = Date.now();
     const type = options.responseType || 'json';
     const request = {
       method: options.method || 'GET',
@@ -25,6 +27,12 @@ export function gmRequest(options) {
       responseType: type,
       timeout: options.timeout || 20000,
       onload(res) {
+        const outcome = options.allow404 && res.status === 404
+          ? 'expected'
+          : res.status >= 200 && res.status < 300
+            ? 'ok'
+            : 'http-error';
+        logHttp({ method: request.method, url: options.url, status: res.status, started, outcome });
         if (options.allow404 && res.status === 404) {
           resolve(null);
           return;
@@ -61,9 +69,18 @@ export function gmRequest(options) {
           resolve(res.response);
         }
       },
-      onerror: () => reject(new Error('Network error')),
-      ontimeout: () => reject(new Error('Timeout')),
-      onabort: () => reject(new Error('Aborted')),
+      onerror: () => {
+        logHttp({ method: request.method, url: options.url, status: 0, started, outcome: 'network' });
+        reject(new Error('Network error'));
+      },
+      ontimeout: () => {
+        logHttp({ method: request.method, url: options.url, status: 0, started, outcome: 'timeout' });
+        reject(new Error('Timeout'));
+      },
+      onabort: () => {
+        logHttp({ method: request.method, url: options.url, status: 0, started, outcome: 'abort' });
+        reject(new Error('Aborted'));
+      },
     };
     if (typeof options.anonymous === 'boolean') request.anonymous = options.anonymous;
     if (typeof options.onProgress === 'function') {

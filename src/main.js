@@ -8,6 +8,7 @@ import './styles/appearance.css';
 import './features/shorts/countdown.css';
 import './features/commentKit/panel.css';
 import './features/commentFilter/filter.css';
+import './features/logging/logs.css';
 import './features/translate/translate.css';
 
 import { emit, on } from './core/bus.js';
@@ -25,6 +26,7 @@ import { whenReady } from './utils/dom.js';
  */
 
 import './features/general/index.js';
+import './features/logging/index.js';
 import './features/appearance/index.js';
 import './features/interface/index.js';
 import './features/layout/index.js';

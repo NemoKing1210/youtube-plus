@@ -23,7 +23,9 @@ src/
 │   ├── parse.js             # Pure timestamp/count helpers shared with Comment Kit
 │   ├── transcript.js        # Shared transcript DOM parser (Comment Kit + player)
 │   ├── http.js              # GM_xmlhttpRequest wrapper
-│   └── debug.js             # YP-#### codes, verbose mode
+│   ├── http-log.js          # HTTP breadcrumbs: method, host, path, status, ms
+│   ├── logger.js            # Session log: level gate, ring buffer, redaction
+│   └── debug.js             # YP-#### codes, logError/Warn/Info/Debug facade
 ├── i18n/
 │   ├── index.js             # t(key, vars), configureLocale
 │   ├── meta.js              # Supported locales, flags, aliases
@@ -41,6 +43,7 @@ src/
 │   ├── commentFilter/       # weighted rules, detector, native marks and settings
 │   ├── translate/           # shared button/result controller, providers, cache, filters
 │   ├── cache/               # Cache tab: translation cache + watched history meter and clears
+│   ├── logging/             # Logs tab, breadcrumbs, session store wiring, report formats
 │   └── settings/            # docked panel + geometry, renderer, controls, search, tabs
 ├── ui/                      # icons, toast
 ├── utils/                   # dom, format, keys
@@ -80,7 +83,9 @@ if (document.documentElement) boot() else whenReady(boot)
 
 `general` has `order: 0`, so the UI language is configured before any other
 feature renders text. Hook failures are isolated and logged (`YP-1010`); one
-broken feature never blocks the rest.
+broken feature never blocks the rest. The logging feature (`order: 5`) installs
+the bus breadcrumbs in `init` and records the boot breadcrumb from its first
+`apply`.
 
 ## Settings
 
@@ -739,6 +744,53 @@ for 24 hours. The panel filters the current source and paginates results.
 author name (`matchesText`), each field on its own so anchored patterns stay
 meaningful, and the row highlights a name match like a text match. The separate
 author field in Filters narrows by name only.
+
+### Comment sources
+
+`commentKit/sources.js` decides where records come from; the **Comment source**
+setting (`auto`, `native` or `api`) picks between two adapters that expose the
+same surface to `page.js`:
+
+- `native` drives the page's own comment list through `createNativeSource`
+  (a thin wrapper over `createCommentLoader`). Each load subscribes a
+  `MutationObserver`; a relevant DOM change wakes the loader immediately
+  instead of waiting for its 400 ms stall poll, and the poll remains the stall
+  guard. The native section stays the source of `commentNodes`, and while it
+  owns the list it also owns `comments` and the cache.
+- `api` reads YouTube's comment API. `innertube.js` is the pure layer:
+  `continuationToken` builds the initial `comments-section` continuation
+  byte-for-byte (`{2: {2: videoId}, 3: 6, 6: {4: {4: videoId, 6: sort, 15: 2},
+  8: 'comments-section'}}`, base64), `parsePage`/`parseReplies` pair
+  `commentEntityPayload` with `commentSurfaceEntityPayload` through the view
+  model's `commentKey`/`commentSurfaceKey` and normalize them with the same
+  `normalizeComment` the DOM extractor uses. `innertube-source.js` is the
+  network adapter: same-origin `fetch` to `/youtubei/v1/next` (no extra
+  `@grant`/`@connect`), `hl` from `<html lang>`, an abortable cursor, a client
+  version read from script text (re-read once and retried when the first call
+  answers 400, so a build change mid-session cannot break the whole video), and
+  a per-session reply-token map. The top-level cursor is session state too:
+  **Load more** resumes after the last fetched page instead of downloading the
+  feed from the start again.
+
+`auto` prefers the API on watch pages that are not live streams; channel and
+post pages, live streams and an explicit `native` choice use the page list.
+An API failure keeps every record already merged and switches the session to
+native; two consecutive failures without a successful page lock that video's
+session to native (`recordResult`), so a broken API cannot flicker between
+sources. A successful page resets the count, and a manual **Load more** clears
+the lock once so the user's chosen source gets another chance. A fallback
+carries the interrupted target over to the page list, so the count the panel
+already promised still arrives; an explicit `api` choice has nowhere to fall
+back to, so it reports the stopped load instead of pretending it finished.
+Only the active source writes the shared list: while the API feeds it, native
+scans maintain `commentNodes` (for reply controls and translation) but never
+replace `comments` or the cache. While the API owns the list, a reply is loaded
+only through its token — the page's own reply control would feed rows the
+panel never reads — so a record without a token shows its reported count with
+no load button. Reply tokens live on the page session, not on a record, so the
+cache format and `normalizeComment` are unchanged; a reply page's "show more"
+token replaces its parent's token.
+
 Comment avatars use HTTPS image URLs from YouTube's renderer or comment data.
 The same URL can be retained in the local cache. Rows lazy-load the image
 and fall back to the author's initial when it is unavailable.
@@ -754,8 +806,10 @@ seekbar previews. The thumbnail is a link to the full-size file and is also
 carried in CSV, JSON and TXT exports.
 Reply rows are associated with their enclosing comment thread and can be
 expanded in Search and Timeline. Additional batches use YouTube's native
-reply controls and continuation elements. While a batch is on its way the
-branch shows the list's shimmer placeholders. Once a thread is fully expanded
+reply controls and continuation elements, or — when the API source owns the
+list and holds that thread's reply token — the API's reply continuation.
+While a batch is on its way the branch shows the list's shimmer placeholders.
+Once a thread is fully expanded
 with nothing left to request, the toggle shows the loaded reply count, because
 YouTube's label can count replies that are no longer rendered.
 Clickable comment and transcript timestamps seek through the native player.
@@ -946,6 +1000,59 @@ and account-specific content. Repeat the checks when adding selectors
 YouTube keeps previously visited pages in the DOM. Hiding is CSS-only and
 harmless there; JS `find` passes are scoped to the active `#page-manager`.
 
+## Logging and diagnostics
+
+`core/logger.js` is a session-only store: a level gate, a circular buffer, a
+safe snapshot/redaction pass, dedupe and microtask subscribers. It imports no
+DOM, storage or bus module, so it is safe at document-start and in Node.
+`core/debug.js` remains the public facade (`logError`, `logWarn`, `logInfo`,
+`logDebug`), so no feature call site changed. `core/http-log.js` is the pure
+HTTP breadcrumb helper shared by `core/http.js` and the InnerTube `fetch` path.
+
+Levels are `off`, `error`, `warn`, `info`, `debug`; the default is `warn`,
+which preserves the old console behavior. A level gates **new** entries only;
+entries already captured stay until cleared or pushed out. The buffer holds
+1 000 entries by default (100–5 000) and is lost on reload — no storage key is
+added.
+
+Breadcrumbs reuse the existing bus plus three small core hooks:
+
+| Source | Level | Area |
+|---|---|---|
+| Script start (once) | info | `boot` |
+| SPA navigation | info | `navigation` |
+| Settings change (400 ms per section) | info | `settings` |
+| Feature `init` / `apply` and `scan` | info / debug | `features` |
+| HTTP completed / failed | debug / info | `http` |
+| Theme flipped | info | `theme` |
+| Panel opened/closed, script button click | info / debug | `ui` |
+| DOM scan (5 s throttle) | debug | `scan` |
+
+Error entries take their area from the `YP-####` code range (1000s `core`,
+1100s `interface`, 1200s `player`, 1301 `layout`, 1302 `cards`, 1400s
+`shorts`, 1500s `dislikes`, 1600s `commentKit`, 1700s `commentFilter`, 1800s
+`translate`).
+
+Privacy: the logger drops request/response bodies, headers, cookies and
+authorization fields at every depth; redacts credential-like keys by name;
+strips URL tracking parameters; and truncates and bounds every value. Comment
+text, author names, allowlists and translation source text are never logged.
+
+The **Logging** tab (`features/logging/`) shows the live tail with level and
+area filters, search, pause/follow, per-level counters, session context
+(version, redacted URL, locale, manager from `GM_info`), expandable details and
+stacks, copy filtered / copy all, text and JSON downloads, and Clear. It
+renders at most 300 rows; exports always cover the full buffer. Custom settings
+tabs may return `{ root, onShow, dispose }`, which the renderer and panel pass
+through so the Logs tab can subscribe and clean up. The page reads `GM_info`
+(declared as its own grant) only for the session context's manager and version;
+when the manager does not expose it, those fields fall back to `unknown`.
+
+Both legacy verbose spellings (`localStorage.yp_debug = '1'` and
+`window.__YP_DEBUG__ = true`) still force `logInfo`/`logDebug` to the console.
+The flag never bypasses the capture level, and the explicit `console: false`
+switch still wins.
+
 ## Error codes
 
 | Code | Meaning |
@@ -970,8 +1077,13 @@ harmless there; JS `find` passes are scoped to the active `#page-manager`.
 | `YP-1602` | Comments cache operation failed |
 | `YP-1603` | Comments panel could not render |
 | `YP-1701` | a comment-filter rule threw while classifying |
+| `YP-1801` | translation provider request failed |
+| `YP-1802` | translation cache read/write failed |
+| `YP-1803` | translation UI injection failed |
 
-Verbose traces: `localStorage.setItem('yp_debug', '1')`.
+Verbose traces: `localStorage.setItem('yp_debug', '1')` or
+`window.__YP_DEBUG__ = true`. Both only force `logInfo`/`logDebug` to the
+browser console; the Logs tab level still decides what is captured.
 
 ## Artifacts
 
