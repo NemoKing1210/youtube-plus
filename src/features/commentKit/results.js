@@ -1,7 +1,14 @@
+/** A page size of 0 turns pagination off: everything sits on one page. */
 export function paginate(items, pageSize, page = 0) {
+  if (!(pageSize > 0)) return { items, page: 0, pages: 1, total: items.length };
   const pages = Math.max(1, Math.ceil(items.length / pageSize));
   const index = Math.min(Math.max(0, page), pages - 1);
   return { items: items.slice(index * pageSize, (index + 1) * pageSize), page: index, pages, total: items.length };
+}
+
+/** Page index that contains an item; 0 when pagination is off. */
+export function pageForIndex(index, pageSize) {
+  return pageSize > 0 ? Math.floor(index / pageSize) : 0;
 }
 
 export function actionsFor(item, translate) {

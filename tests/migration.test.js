@@ -94,7 +94,7 @@ test('old backups keep the network and local comment features disabled', () => {
   assert.equal(commentKit.openByDefault, true);
   assert.equal(commentKit.pinned, false);
   assert.equal(commentKit.theme, 'auto');
-  assert.equal(commentKit.pageSize, 50);
+  assert.equal(commentKit.pageSize, 0);
 });
 
 test('toast settings offer both centered positions and preserve saved corners', () => {

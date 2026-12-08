@@ -87,7 +87,7 @@ export function commentKitFields() {
     loadTarget: field.int(DEFAULT_LOAD_TARGET, { min: 0, max: 2000 }),
     source: field.enum(SOURCE_MODES.map(({ value }) => value), 'auto'),
     cache: field.bool(true),
-    pageSize: field.int(50, { min: 10, max: 200 }),
+    pageSize: field.int(0, { min: 0, max: 200 }),
     includeReplies: field.bool(true),
     likeAccent: field.bool(false),
     timedOverlay: field.bool(true),
@@ -146,7 +146,7 @@ export function commentKitTab() {
             hintKey: 'commentKit.defaultTabHint', sampleId: 'defaultTab', showIf: enabled,
             options: COMMENT_TABS.map(({ id, labelKey }) => ({ value: id, labelKey })) },
           { type: 'number', path: 'pageSize', labelKey: 'commentKit.pageSize',
-            hintKey: 'commentKit.pageSizeHint', sampleId: 'pageSize', showIf: enabled, min: 10, max: 200 },
+            hintKey: 'commentKit.pageSizeHint', sampleId: 'pageSize', showIf: enabled, min: 0, max: 200 },
         ],
       },
       {

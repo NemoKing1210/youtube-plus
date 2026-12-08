@@ -3,7 +3,7 @@ import { iconNode } from '../../ui/icons.js';
 import { el } from '../../utils/dom.js';
 import { filterMode, filteredCount, visibleComments } from '../commentFilter/filter.js';
 import { commentRow, releaseRowTranslation, replaceCommentRows } from './comment-row.js';
-import { paginate } from './results.js';
+import { paginate, pageForIndex } from './results.js';
 import { groupTimedComments, timedGroupAt, timedIndexFor } from './timestamps.js';
 import { button, input, pager, seekButton } from './ui.js';
 
@@ -100,6 +100,9 @@ export function createTimedView(context) {
     const size = data.settings.pageSize;
     const page = paginate(entries, size, activePage);
     activePage = page.page;
+    // A page size of 0 means no pagination: group the whole index.
+    const start = size > 0 ? page.page * size : 0;
+    const end = size > 0 ? start + size : entries.length;
     // A rebuild can happen while a row control has keyboard focus (a reply
     // load, a node-map change). Remember where the focused node sat in the
     // list and put focus back on the node at the same path afterwards.
@@ -111,7 +114,7 @@ export function createTimedView(context) {
     marked = null;
     revealed = undefined;
     const fragment = document.createDocumentFragment();
-    for (const { seconds, comments } of groupTimedComments(entries, activePage * size, (activePage + 1) * size)) {
+    for (const { seconds, comments } of groupTimedComments(entries, start, end)) {
       const group = el('li', 'yp-ck-time-group');
       const heading = el('div', 'yp-ck-time-heading');
       heading.append(seekButton(context.page, seconds));
@@ -162,7 +165,7 @@ export function createTimedView(context) {
   function markCurrent() {
     const index = timedGroupAt(groups, video?.currentTime);
     const group = groups[index];
-    const page = group ? Math.floor(group.offset / data.settings.pageSize) : 0;
+    const page = group ? pageForIndex(group.offset, data.settings.pageSize) : 0;
     const focus = document.activeElement;
     const scroll = follow.node.checked && !follow.node.disabled
       && !list.contains(focus) && !pagination.node.contains(focus);

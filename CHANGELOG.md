@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.49.0] - 2026-12-09
+
+### Added
+
+- **Results per page** in Comments now accepts 0. With 0 the panel shows the
+  whole loaded list on one page and hides the pager; Search, Timeline and
+  Transcript share the setting.
+
+### Changed
+
+- Comments start without pagination: **Results per page** now defaults to 0
+  instead of 50.
+
 ## [0.48.0] - 2026-12-08
 
 ### Fixed

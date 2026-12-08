@@ -115,7 +115,8 @@ export function createCommentsPreview(ctx) {
 
   const foot = el('div', 'yp-ck-demo__foot');
   const footStatus = el('span');
-  foot.append(footStatus, el('span', '', t('commentKit.page', { page: 1, pages: 20 })));
+  const footPage = el('span', '', t('commentKit.page', { page: 1, pages: 20 }));
+  foot.append(footStatus, footPage);
 
   const off = el('span', 'yp-ck-demo__off', t('commentKit.previewOff'));
 
@@ -217,8 +218,10 @@ export function createCommentsPreview(ctx) {
     current = settings;
     const limit = clamp(Number(settings.timedLimit) || 1, 1, 4);
     const duration = clamp(Number(settings.timedDuration) || 5, 2, 20);
-    const pageSize = Number(settings.pageSize) || 50;
-    const rows = clamp(Math.round(pageSize / 50), 1, 4);
+    const pageSize = clamp(Math.trunc(Number(settings.pageSize)) || 0, 0, 200);
+    // More results per page shows more rows; 0 (no pagination) shows them all.
+    const rows = pageSize > 0 ? clamp(Math.round(pageSize / 50), 1, 4) : SAMPLES.length;
+    footPage.hidden = pageSize === 0;
     const enabled = settings.enabled === true;
 
     board.dataset.theme = resolveTheme(settings.theme);

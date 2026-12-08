@@ -41,11 +41,11 @@ test('the release list is newest first and every entry is dated', () => {
     assert.ok(release.items.length, release.version);
   }
   assert.equal(newestVersion(), RELEASES[0].version);
-  assert.equal(newestVersion(), '0.48.0');
+  assert.equal(newestVersion(), '0.49.0');
   const latest = RELEASES[0];
-  assert.equal(latest.version, '0.48.0');
-  assert.equal(latest.date, '2026-12-08');
-  assert.deepEqual(latest.items, ['updates.v0480.commentKitFixes']);
+  assert.equal(latest.version, '0.49.0');
+  assert.equal(latest.date, '2026-12-09');
+  assert.deepEqual(latest.items, ['updates.v0490.pageSize']);
 });
 
 test('upcoming releases are skipped by the newest-version helpers', () => {

@@ -2,7 +2,7 @@ import { t } from '../../i18n/index.js';
 import { debounce, el } from '../../utils/dom.js';
 import { classificationFor, filteredCount, visibleComments } from '../commentFilter/filter.js';
 import { updateCommentRows } from './comment-row.js';
-import { paginate, threadResults } from './results.js';
+import { paginate, pageForIndex, threadResults } from './results.js';
 import { filterComments, randomComment, sortComments, tallyOptions } from './search.js';
 import {
   actionPopover, button, disclosure, exportControls, input, pager, searchBox, select, skeletonRows,
@@ -147,7 +147,7 @@ export function createCommentsView(context, announce) {
   function pick() {
     const match = randomComment(displayResults);
     if (!match) return;
-    const page = Math.floor(displayResults.indexOf(match) / data.settings.pageSize);
+    const page = pageForIndex(displayResults.indexOf(match), data.settings.pageSize);
     if (page !== activePage) {
       activePage = page;
       render();

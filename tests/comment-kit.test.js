@@ -110,8 +110,11 @@ test('old settings opt out of Comment Kit and valid preferences survive normaliz
   const panelHeightControl = panelControls.find(({ path }) => path === 'panelHeight');
   assert.equal(panelHeightControl.showIf({ enabled: true, pinned: true, heightMode: 'manual' }), false);
   assert.equal(panelHeightControl.showIf({ enabled: true, pinned: false, heightMode: 'manual' }), true);
-  assert.equal(defaultsOf(commentKitFields()).pageSize, 50);
+  assert.equal(defaultsOf(commentKitFields()).pageSize, 0);
   assert.equal(normalizeFields(commentKitFields(), { pageSize: 999 }).pageSize, 200);
+  assert.equal(normalizeFields(commentKitFields(), { pageSize: -5 }).pageSize, 0);
+  const pageSizeControl = panelControls.find(({ path }) => path === 'pageSize');
+  assert.equal(pageSizeControl.min, 0, '0 is a valid page size (no pagination)');
   assert.equal(normalizeFields(commentKitFields(), { theme: 'dark' }).theme, 'dark');
   assert.equal(commentKitTab().sections
     .find(({ titleKey }) => titleKey === 'commentKit.comments').showIf({ enabled: false }), false);
@@ -671,8 +674,9 @@ test('highlights are text segments, preserve punctuation and ignore zero-width m
   assert.deepEqual(highlightSegments('abc', '^', true), [{ text: 'abc', match: false }]);
 });
 
-test('pagination clamps to the available pages and polls require whole-comment matches', () => {
+test('pagination clamps to the available pages, treats 0 as one page, and polls require whole-comment matches', () => {
   assert.deepEqual(paginate(comments, 2, 10), { items: [comments[2]], page: 1, pages: 2, total: 3 });
+  assert.deepEqual(paginate(comments, 0, 3), { items: comments, page: 0, pages: 1, total: 3 });
   assert.deepEqual(tallyOptions(comments, ['Sunrise', 'sunrise', 'sunset']), [
     { label: 'Sunrise', count: 1 }, { label: 'sunset', count: 1 },
   ]);

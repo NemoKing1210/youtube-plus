@@ -743,7 +743,9 @@ Rates and counts are estimates from the service.
 The opt-in panel reads comments and transcripts rendered by
 YouTube. Comment extraction normalizes records and can cache them per video
 for 24 hours, keeping the ten most recently used videos so the stored payload
-stays bounded. The panel filters the current source and paginates results.
+stays bounded. The panel filters the current source and paginates results
+through `paginate`; **Results per page** 0 disables pagination and keeps every
+result on one page, which is the default.
 `filterComments` matches the search text against both the comment body and the
 author name (`matchesText`), each field on its own so anchored patterns stay
 meaningful, and the row highlights a name match like a text match. The separate

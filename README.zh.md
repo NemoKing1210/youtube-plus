@@ -13,7 +13,7 @@
 [![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![版本](https://img.shields.io/badge/version-0.48.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.49.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 一款面向 [YouTube](https://www.youtube.com) 的用户脚本：清理界面上多余的元素，并为播放器增加一些改进——所有设置都在一个停靠在右侧的设置面板里完成，修改时页面上会立即显示效果。
 
-> **状态：** `0.48.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
+> **状态：** `0.49.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
 
 > 脚本的 `@updateURL` / `@downloadURL` 指向 GitHub 的 `main` 分支——下方的原始安装链接始终是最新构建。
 
@@ -168,7 +168,7 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 ### 评论
 
 在设置中启用**评论**，然后在页眉可用时，通过 YouTube 评论排序控件旁边的按钮打开面板。
-使用**搜索**筛选和排序已加载的评论。搜索框同时匹配评论文本和作者昵称。在视频页面上，**时间轴**按时间戳对评论分组。选择一个时间戳跳转到那里，或使用**自动滚动**跟随播放。手动滚动或翻页会暂停跟随，直到你重新开启自动滚动。默认情况下，当播放到达某个时间戳时，时间轴中的评论会打开。选择**显示评论**可提前显示它，或在**设置 → 评论**中关闭此行为。搜索将**筛选**和**操作**放在搜索字段下方。筛选、操作、下载和三点按钮会在列表上方打开菜单。搜索和时间轴在可用时显示作者的 YouTube 头像。带有图片或 GIF 附件的评论会在文字下方显示缩略图；点击即可打开完整图片。评论中的时间戳会高亮且可点击：点击即可让播放器跳转到该位置。
+使用**搜索**筛选和排序已加载的评论。**设置 → 评论**中的**每页结果数**控制搜索、时间轴和文字稿一次显示多少行；设为 0（默认值）时整个列表显示在一页上。搜索框同时匹配评论文本和作者昵称。在视频页面上，**时间轴**按时间戳对评论分组。选择一个时间戳跳转到那里，或使用**自动滚动**跟随播放。手动滚动或翻页会暂停跟随，直到你重新开启自动滚动。默认情况下，当播放到达某个时间戳时，时间轴中的评论会打开。选择**显示评论**可提前显示它，或在**设置 → 评论**中关闭此行为。搜索将**筛选**和**操作**放在搜索字段下方。筛选、操作、下载和三点按钮会在列表上方打开菜单。搜索和时间轴在可用时显示作者的 YouTube 头像。带有图片或 GIF 附件的评论会在文字下方显示缩略图；点击即可打开完整图片。评论中的时间戳会高亮且可点击：点击即可让播放器跳转到该位置。
 使用评论下的回复数展开其讨论串并加载更多回答。
 在回复加载时，讨论串会为每个仍在传输中的回复显示一行闪烁的占位符（最多八行），一旦讨论串完全加载，计数会与其实际显示的回复相匹配。
 页眉显示已加载的评论数，并提供刷新和设置控件。**加载更多**会向 YouTube 请求更多评论。**设置 → 评论 → 评论来源**决定评论从哪里获取：**自动**读取 YouTube 评论 API，失败时改用页面自身的列表；**页面列表**像以前一样滚动并读取页面；**YouTube API** 始终使用 API。
