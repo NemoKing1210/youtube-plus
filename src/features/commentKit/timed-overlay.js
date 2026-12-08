@@ -14,6 +14,29 @@ export function createTimedOverlay(player, dismiss, onRelease, page = null) {
   node.append(header, list);
 
   let held = false;
+  let tabStop = false;
+
+  /** Move focus off a card that is about to become inert. */
+  function returnFocus() {
+    if (!node.contains(document.activeElement)) return;
+    player.focus({ preventScroll: true });
+    if (document.activeElement === player) return;
+    // `#movie_player` is not focusable on its own; give it a tab stop for the
+    // moment of the focus transfer and take it back when focus leaves.
+    player.tabIndex = -1;
+    tabStop = true;
+    player.focus({ preventScroll: true });
+  }
+
+  /**
+   * Take the temporary tab stop back once focus has left the player, and —
+   * if the player never accepted it — before the next hide tries again.
+   */
+  function dropTabStop() {
+    if (!tabStop) return;
+    tabStop = false;
+    if (!player.contains(document.activeElement)) player.removeAttribute('tabindex');
+  }
 
   function hold() {
     held = true;
@@ -35,10 +58,17 @@ export function createTimedOverlay(player, dismiss, onRelease, page = null) {
 
   function hide() {
     held = false;
-    if (node.contains(document.activeElement)) player.focus({ preventScroll: true });
+    returnFocus();
     node.inert = true;
     node.removeAttribute('data-yp-visible');
   }
+
+  // The cards live inside the player, so a click would otherwise reach
+  // YouTube's play/pause handler: clicking a card's text or timestamp would
+  // toggle playback. Keep the card's own clicks to the card.
+  node.addEventListener('click', (event) => event.stopPropagation());
+  node.addEventListener('focusout', () => queueMicrotask(dropTabStop));
+  window.addEventListener('focusin', dropTabStop);
 
   return {
     show(entries, settings, maxLikes = 0) {
@@ -64,7 +94,8 @@ export function createTimedOverlay(player, dismiss, onRelease, page = null) {
           }
           const image = commentImage(comment, 'yp-ck-image-compact');
           if (image) body.append(image);
-          body.append(commentLikes(comment, { accent: settings.likeAccent === true, maxLikes }));
+          const likes = commentLikes(comment, { accent: settings.likeAccent === true, maxLikes });
+          if (likes) body.append(likes);
           row.append(authorAvatar(comment), body);
           return row;
         });
@@ -78,6 +109,8 @@ export function createTimedOverlay(player, dismiss, onRelease, page = null) {
     isHeld: () => held,
     remove() {
       hide();
+      dropTabStop();
+      window.removeEventListener('focusin', dropTabStop);
       node.remove();
     },
   };

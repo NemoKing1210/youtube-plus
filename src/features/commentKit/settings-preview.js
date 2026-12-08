@@ -282,6 +282,7 @@ export function createCommentsPreview(ctx) {
     defaultTab: [tabs],
     pageSize: [list],
     loadTarget: [foot],
+    source: [panel],
     cache: [cacheChip],
     includeReplies: [list],
     likeAccent: [list],
@@ -322,8 +323,12 @@ export function createCommentsPreview(ctx) {
     if (id.startsWith('timed')) replayCards();
   }
 
+  // "Match YouTube" resolves the page theme when the draft changes. The
+  // watcher re-reads it on every edit, and a theme flip while the rail is open
+  // is repainted by the same subscription via `watchTheme`.
   ctx.watchDraft((draft) => render(draft[ctx.featureId] ?? {}));
   ctx.watchSample(sample);
+  ctx.watchTheme?.(() => render(current));
 
   return { node: board, render, sample };
 }

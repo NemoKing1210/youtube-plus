@@ -16,7 +16,10 @@ import { dedupeComments, normalizeComment } from './extract.js';
 
 const VERSION = 2;
 const TTL = 24 * 60 * 60 * 1000;
-const MAX_VIDEOS = 20;
+// A fully loaded 2,000-comment entry is roughly 1 MB, and storage managers cap
+// the total: keeping ten videos bounds the cache near 10 MB instead of the
+// ~23 MB twenty videos could reach.
+const MAX_VIDEOS = 10;
 const MAX_COMMENTS = 2000;
 
 /** Storage keys stay ASCII `[a-z0-9_-]`; ids are video/community ids. */
@@ -112,12 +115,16 @@ export function createCommentCache(read, write, now = Date.now) {
       const snapshot = dedupeComments(comments.slice(0, MAX_COMMENTS).map(asRecord)).filter(Boolean);
       if (!snapshot.length) {
         if (videos.has(videoId)) dropEntry(videoId, videos);
-        return;
+        return true;
       }
-      write(commentCacheKey(videoId), { at: time, usedAt: time, comments: snapshot });
+      // The payload goes first: an index entry pointing at a failed write
+      // would make the next read drop a video that was never stored.
+      if (write(commentCacheKey(videoId), { at: time, usedAt: time, comments: snapshot }) === false) {
+        return false;
+      }
       videos.delete(videoId);
       videos.set(videoId, time);
-      saveIndex(videos);
+      return saveIndex(videos);
     },
   };
 }

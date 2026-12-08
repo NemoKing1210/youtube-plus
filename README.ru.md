@@ -13,7 +13,7 @@
 [![Сайт](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Установить юзерскрипт](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Лицензия: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Версия](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Версия](https://img.shields.io/badge/version-0.48.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@
 настроек, которая закрепляется справа и показывает каждое изменение на странице
 сразу по мере правки.
 
-> **Статус:** `0.47.0`. Чистка интерфейса с живым предпросмотром и миниатюрой
+> **Статус:** `0.48.0`. Чистка интерфейса с живым предпросмотром и миниатюрой
 > страницы для каждой группы, настройки сетки и карточек видео, «Оформление»,
 > которое перекрашивает сам YouTube, инструменты и горячие клавиши плеера,
 > автопрокрутка Shorts, оценки дизлайков, панель комментариев с фильтром спама и
@@ -351,6 +351,7 @@ Dislike](https://returnyoutubedislike.com) на страницах видео и
 запоминается. Те же настройки позволяют выбрать вкладку при открытии и **Открывать
 по умолчанию**, включённое для новой установки. Закрытие панели выключает эту
 опцию, открытие включает её снова, и выбор запоминается.
+У панели комментариев есть собственная настройка **Тема**: **Как на YouTube** следует за страницей, а **Светлая** или **Тёмная** перекрашивает панель, карточки у плеера и превью шкалы, даже если YouTube оформлен иначе. **Escape** закрывает панель.
 Панель и её открывающая кнопка остаются вне полного экрана, включая полноэкранный
 режим окна по F11, и возвращаются после его окончания.
 

@@ -1,3 +1,7 @@
+const LIVE_CHAT = 'ytd-live-chat-frame#chat';
+const LIVE_ATTRS = ['live-chat-present', 'live-chat-present-and-expanded'];
+const LIVE_PLAYER_CLASS = 'ytp-live';
+
 /**
  * True on a watch page that plays a live stream.
  *
@@ -9,9 +13,7 @@
  * whose chat is disabled or has not loaded yet.
  */
 export function isLiveStream({ page, player, video } = {}) {
-  if (page?.querySelector?.('ytd-live-chat-frame#chat')
-      || page?.hasAttribute?.('live-chat-present')
-      || page?.hasAttribute?.('live-chat-present-and-expanded')) return true;
-  if (player?.classList?.contains('ytp-live')) return true;
+  if (page?.querySelector?.(LIVE_CHAT) || LIVE_ATTRS.some((name) => page?.hasAttribute?.(name))) return true;
+  if (player?.classList?.contains(LIVE_PLAYER_CLASS)) return true;
   return video?.duration === Infinity;
 }

@@ -49,3 +49,17 @@ test('each storage entity owns a colour in every theme', () => {
   }
 });
 
+test('the Comment Kit panel can pick a theme of its own', () => {
+  // The settings' Theme control writes `data-yp-theme` on the panel, the
+  // player cards and the marker preview. Every `--yp-*` token is declared on
+  // `:root`, so each scoped selector must share the root's token block or the
+  // override repaints nothing.
+  for (const theme of ['dark', 'light']) {
+    assert.match(
+      css,
+      new RegExp(`:root\\[data-yp-theme='${theme}'\\]\\s*,\\s*\\.yp-comment-kit\\[data-yp-theme='${theme}'\\]\\s*\\{`),
+      `${theme} tokens reach the panel`,
+    );
+  }
+});
+

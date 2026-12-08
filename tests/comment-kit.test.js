@@ -431,7 +431,7 @@ test('extraction associates loaded replies and discards nodes left by a previous
   function nativeComment(id, video, body, thread, reply = false) {
     return {
       closest(selector) {
-        if (selector === 'ytd-comment-thread-renderer') return reply ? thread.subThread : thread;
+        if (selector.includes('ytd-comment-thread-renderer')) return reply ? thread.subThread : thread;
         if (selector.startsWith('#replies')) return reply ? thread.repliesRoot : null;
         return null;
       },
@@ -498,6 +498,20 @@ test('existing comment cache entries can restore both present and missing avatar
   cache.put('video', [{ ...fresh, avatarUrl }, reply]);
   delete store.values['yp_comment_cache_v1_video'].comments[1].avatarUrl;
   assert.deepEqual(cache.get('video').map((item) => item.avatarUrl), [avatarUrl, '']);
+});
+
+test('a failed cache write is reported and never leaves the index ahead of the payload', () => {
+  const store = memoryStorage();
+  let accept = true;
+  const cache = createCommentCache(store.read, (key, value) => {
+    if (!accept) return false;
+    return store.write(key, value);
+  }, () => 10);
+  assert.equal(cache.put('video', comments), true);
+  accept = false;
+  assert.equal(cache.put('video', comments), false, 'the write result reaches the caller');
+  assert.equal(store.values['yp_comment_cache_index_v1'].videos.video, 10,
+    'the index still points at the payload that was actually stored');
 });
 
 test('the cache writes only the video that changed, not every stored video', () => {
@@ -588,7 +602,7 @@ test('persistent comment cache expires, discards corrupt entries and evicts leas
   const cache = createCommentCache(store.read, store.write, () => now);
   assert.equal(cache.get('unknown'), null);
   cache.put('old', comments);
-  // Fill past the storage budget (20 videos) so the first one has to go.
+  // Fill past the storage budget (10 videos) so the first one has to go.
   for (let i = 0; i < 24; i++) {
     now++;
     cache.put(`v${i}`, comments);
@@ -599,7 +613,7 @@ test('persistent comment cache expires, discards corrupt entries and evicts leas
   assert.equal(cache.get('v0'), null, 'the least recently used video is evicted');
   assert.equal(cache.get('old'), null, 'the very first video is gone too');
   assert.equal(cache.get('v23').length, 3, 'the recently used video survives');
-  assert.equal(Object.keys(store.values['yp_comment_cache_index_v1'].videos).length, 20);
+  assert.equal(Object.keys(store.values['yp_comment_cache_index_v1'].videos).length, 10);
   assert.equal(store.values['yp_comment_cache_v1_v0'], null, 'an evicted entry is deleted');
   now += 86400000;
   assert.equal(cache.get('v23'), null, 'expired entries are not returned');
@@ -670,6 +684,15 @@ test('timestamps ignore URLs and malformed values, dedupe and honor duration', (
     { raw: '0:05', seconds: 5 }, { raw: '9:00', seconds: 540 }, { raw: '1:02:03', seconds: 3723 },
   ]);
   assert.deepEqual(parseTimestamps('0:05 0:06', 5), [{ raw: '0:05', seconds: 5 }]);
+});
+
+test('a timestamp glued into a range or an identifier stays plain text', () => {
+  // A dash or a dot next to a time is a sentence separator (`see 1:20 - 1:30`),
+  // but a plus, a slash or a letter joins it into one token.
+  assert.deepEqual(parseTimestamps('1-0:05 0:05-1 1.0:05 +0:05 /0:05 v0:05', 4000), []);
+  assert.deepEqual(parseTimestamps('see 1:20 - 1:30, then 0:05.', 4000), [
+    { raw: '0:05', seconds: 5 }, { raw: '1:20', seconds: 80 }, { raw: '1:30', seconds: 90 },
+  ]);
 });
 
 test('inline timestamp segments keep every occurrence and the text around it', () => {

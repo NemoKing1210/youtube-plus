@@ -1,3 +1,6 @@
+const FULLSCREEN_PLAYER_CLASS = 'ytp-fullscreen';
+const FULLSCREEN_PAGE = 'ytd-app[fullscreen], ytd-watch-flexy[fullscreen], ytd-watch-grid[fullscreen]';
+
 /**
  * True while the player is being watched in fullscreen.
  *
@@ -26,8 +29,8 @@ export function isPlayerFullscreen({
     return true;
   }
 
-  if (player.classList?.contains('ytp-fullscreen')) return true;
-  if (player.closest?.('ytd-app[fullscreen], ytd-watch-flexy[fullscreen], ytd-watch-grid[fullscreen]')) {
+  if (player.classList?.contains(FULLSCREEN_PLAYER_CLASS)) return true;
+  if (player.closest?.(FULLSCREEN_PAGE)) {
     return true;
   }
 

@@ -13,7 +13,7 @@
 [![Sitio web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versión](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/version-0.48.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interfaz y añade algunas mejoras al reproductor — configurado desde un panel 
 ajustes que se acopla a la derecha y muestra cada cambio en la página mientras lo
 haces.
 
-> **Estado:** `0.47.0`. Limpieza de la interfaz con vista previa en vivo y una
+> **Estado:** `0.48.0`. Limpieza de la interfaz con vista previa en vivo y una
 > miniatura de la página por grupo, controles de cuadrícula y de tarjetas de
 > vídeo, Apariencia que repinta el propio YouTube, herramientas y atajos del
 > reproductor, desplazamiento automático de Shorts, estimaciones de «no me gusta»,
@@ -375,6 +375,7 @@ anterior. El estado fijado se recuerda. Los mismos ajustes te permiten elegir la
 pestaña de apertura y **Abrir por defecto**, que está activado en una instalación
 nueva. Cerrar el panel desactiva esa opción, abrirlo la vuelve a activar, y la
 elección se recuerda.
+El panel de comentarios tiene su propio ajuste de **Tema**: **Igual que YouTube** sigue la página, mientras que **Claro** u **Oscuro** repinta el panel, las tarjetas del reproductor y las vistas previas de la barra de progreso aunque YouTube use el otro tema. **Escape** cierra el panel.
 El panel y su botón de apertura se mantienen fuera de la pantalla completa,
 incluida la pantalla completa de ventana con F11, y vuelven cuando esta termina.
 

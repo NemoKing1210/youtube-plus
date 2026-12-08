@@ -12,6 +12,15 @@ export function makeElement(localName) {
     localName,
     nodeType: 1,
     children: [],
+    dataset: {},
+    style: {
+      setProperty(name, value) {
+        this[name] = value;
+      },
+      removeProperty(name) {
+        delete this[name];
+      },
+    },
     parentElement: null,
     textContent: '',
     hidden: false,
@@ -33,6 +42,28 @@ export function makeElement(localName) {
     appendChild(node) {
       this.append(node);
       return node;
+    },
+    replaceChildren(...nodes) {
+      for (const child of this.children) child.parentElement = null;
+      this.children.length = 0;
+      this.append(...nodes);
+    },
+    /** Supports comma-separated class selectors (`.a, .b`) only. */
+    querySelectorAll(selector) {
+      const names = String(selector)
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part.startsWith('.'))
+        .map((part) => part.slice(1));
+      const out = [];
+      const visit = (node) => {
+        for (const child of node.children || []) {
+          if (names.some((name) => child.classList?.contains(name))) out.push(child);
+          visit(child);
+        }
+      };
+      visit(this);
+      return out;
     },
     remove() {
       const parent = this.parentElement;

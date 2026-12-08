@@ -220,10 +220,11 @@ export function commentRow(context, data, item, query, mode = 'normal') {
   if (image) body.append(image);
 
   const toolbar = el('div', 'yp-ck-controls yp-ck-row-actions');
-  toolbar.append(commentLikes(item, {
+  const likes = commentLikes(item, {
     accent: data.settings.likeAccent === true,
     maxLikes: data.likeAccentMax,
-  }));
+  });
+  if (likes) toolbar.append(likes);
   const available = actionsFor(item, nativeTranslate(data.commentNodes.get(item.id)));
   const translation = createKitTranslation({
     key: item.id,

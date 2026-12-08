@@ -261,7 +261,10 @@ Declared tabs appear in the settings panel.
   `sampleId` is broadcast through `ctx.watchSample` on hover and focus, and
   the example subscribes to every draft edit with `ctx.watchDraft`. Both
   subscriptions belong to the tab render and die with it when the panel is
-  rebuilt, so an example never needs its own listeners on the page. The
+  rebuilt, so an example never needs its own listeners on the page. A preview
+  whose colours resolve the page theme instead of a draft value (Comments
+  **Match YouTube**) subscribes with `ctx.watchTheme`, which fires on every
+  `theme` event and is detached with the same `dispose()`. The
   Comments tab uses this for `commentKit/settings-preview.js`: a decorative,
   `aria-hidden` miniature of the player and the panel that redraws from the
   draft and outlines the part a hovered setting affects. `general/`, `player/`,
@@ -739,7 +742,8 @@ Rates and counts are estimates from the service.
 
 The opt-in panel reads comments and transcripts rendered by
 YouTube. Comment extraction normalizes records and can cache them per video
-for 24 hours. The panel filters the current source and paginates results.
+for 24 hours, keeping the ten most recently used videos so the stored payload
+stays bounded. The panel filters the current source and paginates results.
 `filterComments` matches the search text against both the comment body and the
 author name (`matchesText`), each field on its own so anchored patterns stay
 meaningful, and the row highlights a name match like a text match. The separate
@@ -770,7 +774,12 @@ same surface to `page.js`:
   answers 400, so a build change mid-session cannot break the whole video), and
   a per-session reply-token map. The top-level cursor is session state too:
   **Load more** resumes after the last fetched page instead of downloading the
-  feed from the start again.
+  feed from the start again. A load stops on a continuation it has already
+  requested (a looping feed), on a page that adds neither a comment nor a
+  reply token, and after 100 requests; a feed that returns no token is
+  `exhausted`, so a later **Load more** reports the end instead of restarting
+  from the top. `parseReplies` accepts the parent id that owns the token, with
+  the dotted id prefix as the fallback for an id without a dot.
 
 `auto` prefers the API on watch pages that are not live streams; channel and
 post pages, live streams and an explicit `native` choice use the page list.
@@ -816,8 +825,9 @@ Clickable comment and transcript timestamps seek through the native player.
 `timestampSegments` splits a comment body into plain and timestamp runs, so
 the row renders each time inline as an accent-tinted seek button in the same
 text flow (search highlighting works on the plain runs); it keeps every
-occurrence and skips URLs and out-of-range values, while `parseTimestamps`
-still dedupes for the timestamp index. The player cards render the same inline
+occurrence and skips URLs, out-of-range values and a time glued into a larger
+token (`v0:05`, `1-0:05`, `+0:05`), while `parseTimestamps` still dedupes for
+the timestamp index. The player cards render the same inline
 times.
 On watch pages, the Timeline tab groups comments by timestamp and can scroll
 to the latest timestamp reached by playback. It attaches video listeners only
@@ -825,6 +835,18 @@ while the tab is active and rebinds them when YouTube replaces the video.
 The Timeline uses the playback position independently of scrolling to decide
 when to show upcoming comments. Manually revealed comments stay open while
 the panel is open.
+
+The Theme control writes `data-yp-theme` on the panel and on the player
+overlays. Every `--yp-*` token is declared on `:root`; the dark and light
+selectors in `tokens.css` also list `.yp-comment-kit[data-yp-theme]`, so the
+panel picks the chosen palette whatever YouTube is using.
+
+A Timeline rebuild (pagination, a node-map change, a reply finishing)
+disposes the translation targets of the rows it replaces and restores
+keyboard focus to the control at the same position. Both the Search and
+Timeline views filter `isReply` records themselves when **Include replies** is
+off, because the API source merges replies into one list whatever the setting
+is.
 The timed overlay and optional progress-bar heatmap share a timestamp index
 while a watch video is active. `limitTimedIndex` orders and truncates each
 same-timestamp run before any timed surface reads the index, so the Timeline,

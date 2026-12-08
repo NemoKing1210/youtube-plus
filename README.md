@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Install userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.48.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ the interface and adds a few player improvements — configured from a settings
 panel that docks on the right and shows every change on the page as you make
 it.
 
-> **Status:** `0.47.0`. Interface clean-up with live preview and a page
+> **Status:** `0.48.0`. Interface clean-up with live preview and a page
 > miniature per group, layout and video-card controls, Appearance that repaints
 > YouTube itself, player tools and shortcuts, Shorts auto-scroll, dislike
 > estimates, a Comments panel with a spam filter and translation, eight
@@ -341,6 +341,7 @@ handle; unpin it to restore the previous height behavior. The pinned state is
 remembered. The same settings let you choose the opening tab and
 **Open by default**, which is on for a new install. Closing the panel turns
 that option off, opening it turns it back on, and the choice is remembered.
+The comment panel has its own **Theme** setting: **Match YouTube** follows the page, while **Light** or **Dark** repaints the panel, the player cards and the seekbar previews even when YouTube uses the other theme. **Escape** closes the panel.
 The panel and its opener stay out of fullscreen, including F11 window
 fullscreen, and return when fullscreen ends.
 

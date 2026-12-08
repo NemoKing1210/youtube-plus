@@ -3,15 +3,26 @@ import { parseTimestamp } from '../../core/parse.js';
 import { commentComparator } from './search.js';
 
 const TOKENS = /(?:https?:\/\/|www\.)[^\s]+|[\p{Nd}０-９]+(?::[\p{Nd}０-９]+){1,}/giu;
-const INVALID_NEIGHBOR = /[\p{L}\p{N}_:/=]/u;
+// A timestamp glued to an identifier (`v0:05`), a path (`/0:05`), an IP, an
+// equation or a range (`1-0:05`) is not a seek target. A space-separated dash
+// is sentence punctuation, so a dash or dot only blocks next to another digit.
+const INVALID_NEIGHBOR = /[\p{L}\p{N}_:/=+]/u;
+
+/** True when the character at `index` joins the timestamp into a larger token. */
+function glued(text, index, step) {
+  const char = text[index];
+  if (!char) return false;
+  if (INVALID_NEIGHBOR.test(char)) return true;
+  if (char === '-' || char === '.') return /\p{Nd}/u.test(text[index + step] || '');
+  return false;
+}
 export const HEATMAP_MARKER_SIZE = 24;
 
 export function parseTimestamps(text, duration = Infinity) {
   const times = new Map();
   for (const match of text.matchAll(TOKENS)) {
     const raw = match[0];
-    if (INVALID_NEIGHBOR.test(text[match.index - 1] || '')
-        || INVALID_NEIGHBOR.test(text[match.index + raw.length] || '')) continue;
+    if (glued(text, match.index - 1, -1) || glued(text, match.index + raw.length, 1)) continue;
     const seconds = parseTimestamp(raw);
     if (seconds === null || seconds > duration || times.has(seconds)) continue;
     times.set(seconds, { raw, seconds });
@@ -31,8 +42,7 @@ export function timestampSegments(text, duration = Infinity) {
   let position = 0;
   for (const match of value.matchAll(TOKENS)) {
     const raw = match[0];
-    if (INVALID_NEIGHBOR.test(value[match.index - 1] || '')
-        || INVALID_NEIGHBOR.test(value[match.index + raw.length] || '')) continue;
+    if (glued(value, match.index - 1, -1) || glued(value, match.index + raw.length, 1)) continue;
     const seconds = parseTimestamp(raw);
     if (seconds === null || seconds > duration) continue;
     if (match.index > position) segments.push({ text: value.slice(position, match.index), seconds: null });
@@ -151,7 +161,10 @@ export function seekTo(page, seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return false;
   const player = page?.querySelector(SEL.player);
   const video = player?.querySelector('video');
-  if (!video || !Number.isFinite(video.duration) || seconds > video.duration) return false;
+  const duration = video?.duration;
+  // A zero or negative duration is a player that has not loaded yet; seeking
+  // it would silently do nothing, so report the failure instead.
+  if (!video || !Number.isFinite(duration) || duration <= 0 || seconds > duration) return false;
   // Userscript isolated worlds can hide YouTube's player API.
   if (typeof player.seekTo === 'function') player.seekTo(seconds, true);
   else video.currentTime = seconds;

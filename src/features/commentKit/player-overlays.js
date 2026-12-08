@@ -1,5 +1,6 @@
 import { SEL } from '../../core/constants.js';
 import { t } from '../../i18n/index.js';
+import { showToast } from '../../ui/toast.js';
 import { debounce, el } from '../../utils/dom.js';
 import { isPlayerFullscreen } from './fullscreen.js';
 import { maxLikeCount } from './like-accent.js';
@@ -24,7 +25,9 @@ export function createPlayerOverlays(page, onDuration) {
   let heatmap;
   let heatmapWidth = 0;
   let shown = [];
-  let dismissed = false;
+  // The signature of the card set the close button dismissed. Playback that
+  // reaches a different set shows cards again; the same set stays hidden.
+  let dismissed = null;
   let last = -Infinity;
   const preview = createMarkerPreview();
 
@@ -48,7 +51,7 @@ export function createPlayerOverlays(page, onDuration) {
     // A card under the pointer or keyboard focus stays put while the viewer
     // reads it, even when playback pauses or moves past its timestamp.
     if (!force && shown.length && timedCardHeld(settings) && overlay?.isHeld()) return;
-    if (dismissed || video.paused || video.ended || video.seeking) {
+    if (video.paused || video.ended || video.seeking) {
       hideTimed();
       return;
     }
@@ -63,11 +66,20 @@ export function createPlayerOverlays(page, onDuration) {
       hideTimed();
       return;
     }
+    const signature = matches.map(({ comment, seconds }) => `${comment.id}@${seconds}`).join('|');
+    if (dismissed) {
+      if (dismissed === signature) {
+        hideTimed();
+        return;
+      }
+      // A different set of cards arrived: the dismissal was for the old set.
+      dismissed = null;
+    }
     const same = matches.length === shown.length && matches.every(({ comment, seconds }, i) =>
       comment === shown[i].comment && seconds === shown[i].seconds);
     if (same && !force) return;
     overlay ||= createTimedOverlay(player, () => {
-      dismissed = true;
+      dismissed = shown.map(({ comment, seconds }) => `${comment.id}@${seconds}`).join('|');
       hideTimed();
     }, () => updateTimed(true), page);
     overlay.show(same ? null : matches, settings, likeAccentMax);
@@ -87,14 +99,25 @@ export function createPlayerOverlays(page, onDuration) {
     const slots = heatmapSlots(width, settings.heatmapLimit);
     const buckets = heatmapBuckets(index, duration, slots);
     if (!buckets.length) return hideHeatmap();
-    const focused = heatmap?.contains(document.activeElement) ? Number(document.activeElement.dataset.ypTime) : NaN;
+    const hadFocus = heatmap?.contains(document.activeElement) === true;
+    const focused = hadFocus ? Number(document.activeElement.dataset.ypTime) : NaN;
+
     const focusIndex = Math.max(0, buckets.findLastIndex(({ start }) => start <= focused));
-    preview.hide();
-    if (!heatmap) {
-      heatmap = el('div', 'yp-ck-heatmap');
-      heatmap.setAttribute('role', 'group');
-      heatmap.setAttribute('aria-label', t('commentKit.heatmap'));
-      heatmap.addEventListener('keydown', (event) => {
+    // A rebuild replaces the markers the preview and keyboard focus were tied
+    // to; a signature match below keeps the current set and hides nothing.
+    const signature = buckets.map(({ start, entries }) => `${start}:${entries.length}`).join('|');
+    const unchanged = Boolean(heatmap && heatmap.dataset.ypSignature === signature
+      && heatmap.childElementCount === buckets.length);
+    if (!unchanged) preview.hide();
+    if (unchanged) {
+      if (heatmap.parentElement !== progress) progress.append(heatmap);
+      return;
+    }
+    heatmap ??= (() => {
+      const node = el('div', 'yp-ck-heatmap');
+      node.setAttribute('role', 'group');
+      node.setAttribute('aria-label', t('commentKit.heatmap'));
+      node.addEventListener('keydown', (event) => {
         const { target, key } = event;
         if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
         event.preventDefault();
@@ -105,7 +128,9 @@ export function createPlayerOverlays(page, onDuration) {
           sibling.focus();
         }
       });
-    }
+      return node;
+    })();
+    heatmap.dataset.ypSignature = signature;
     const maxCount = Math.max(...buckets.map(({ entries }) => entries.length));
     const markers = buckets.map(({ start, percent, entries }, markerIndex) => {
       const marker = el('button', 'yp-ck-marker');
@@ -123,12 +148,16 @@ export function createPlayerOverlays(page, onDuration) {
       marker.addEventListener('pointerleave', preview.scheduleHide);
       marker.addEventListener('focus', show);
       marker.addEventListener('blur', preview.scheduleHide);
-      marker.addEventListener('click', () => seekTo(page, start));
+      marker.addEventListener('click', () => {
+        if (!seekTo(page, start)) showToast(t('commentKit.seekFailed'), { type: 'error' });
+      });
       return marker;
     });
     heatmap.replaceChildren(...markers);
     if (heatmap.parentElement !== progress) progress.append(heatmap);
-    if (Number.isFinite(focused)) markers[focusIndex].focus({ preventScroll: true });
+    // Focus is only meaningful on a node still in the document: the markers
+    // were just replaced, so restore it to the matching new one.
+    if (Number.isFinite(focused)) markers[focusIndex]?.focus({ preventScroll: true });
   }
 
   const timeUpdate = () => updateTimed();

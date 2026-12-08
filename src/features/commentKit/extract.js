@@ -8,11 +8,13 @@ import {
 import { SEL } from '../../core/constants.js';
 import { parseCount, parseReplyCount } from '../../core/parse.js';
 
-const THREAD = 'ytd-comment-thread-renderer';
+const THREAD = 'ytd-comment-thread-renderer, ytd-comment-thread-view-model';
 const AVATAR = '#author-thumbnail img, #author-thumbnail-button img';
 const VOTES = '#vote-count-middle, #vote-count-left';
 const PUBLISHED = '#published-time-text';
-const REPLIES = '#replies, ytd-comment-replies-renderer';
+// The view-model renderer is what YouTube builds now; the `ytd-` renderers
+// stay for pages that still serve the older layout.
+const REPLIES = '#replies, ytd-comment-replies-renderer, ytd-comment-replies-view-model, comment-replies-view-model';
 const REPLY_COUNT = '#more-replies, #less-replies, #replies #button';
 const REPLY_OPEN = '#collapsed-threads button, #collapsed-threads [role="button"], #more-replies button, #more-replies [role="button"]';
 const IMAGE_ATTACHMENT = 'ytw-comment-image-attachment-view-model img, yt-gif-view-model img, '
@@ -217,6 +219,9 @@ export function nativeReplyTarget(node) {
 }
 
 export function commentLoadNode(section, hasComments) {
+  // The continuation renderer is the page's own "load more": prefer the last
+  // one outside replies. A section that has not rendered its list yet is
+  // itself the target, so the first batch scrolls it into view.
   const continuation = Array.from(section.querySelectorAll(CONTINUATION))
     .findLast((node) => !node.closest(REPLIES) && !node.closest('[hidden]'));
   return continuation || (hasComments ? null : section);

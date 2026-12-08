@@ -1,3 +1,4 @@
+import { on } from '../../core/bus.js';
 import { getPath, setPath } from '../../core/schema.js';
 import { t } from '../../i18n/index.js';
 import { iconNode } from '../../ui/icons.js';
@@ -210,11 +211,26 @@ export function renderTab(tab, ctx) {
   const root = el('div', 'yp-tab');
   const draftWatchers = [];
   const sampleWatchers = [];
+  const themeWatchers = [];
+  let disposed = false;
   ctx.watchDraft = (fn) => {
     draftWatchers.push(fn);
     fn(ctx.draft);
+    return () => {
+      const at = draftWatchers.indexOf(fn);
+      if (at >= 0) draftWatchers.splice(at, 1);
+    };
   };
   ctx.watchSample = (fn) => sampleWatchers.push(fn);
+  // A preview that follows YouTube's own theme ("Match YouTube") subscribes
+  // here instead of polling `<html data-yp-theme>`.
+  ctx.watchTheme = (fn) => {
+    themeWatchers.push(fn);
+    return () => {
+      const at = themeWatchers.indexOf(fn);
+      if (at >= 0) themeWatchers.splice(at, 1);
+    };
+  };
   const emitSample = (id) => {
     for (const fn of sampleWatchers) fn(id);
   };
@@ -238,6 +254,7 @@ export function renderTab(tab, ctx) {
   };
 
   function refresh() {
+    if (disposed) return;
     for (const { node, spec } of visibility) {
       setRevealed(node, Boolean(spec.showIf(sectionFor(spec), ctx.draft)));
     }
@@ -257,6 +274,10 @@ export function renderTab(tab, ctx) {
     ctx.onChange?.();
   };
   ctx.refresh = refresh;
+  const offTheme = on('theme', () => {
+    if (disposed) return;
+    for (const fn of themeWatchers) fn();
+  });
 
   function build(spec) {
     switch (spec.type) {
@@ -485,7 +506,20 @@ export function renderTab(tab, ctx) {
   });
 
   refresh();
-  return { root, refresh };
+  return {
+    root,
+    refresh,
+    // A pane can be replaced (a custom tab has no refresh hook, so the panel
+    // rebuilds it). Detach its draft watchers with it, or every watcher of a
+    // discarded pane keeps running on every later edit.
+    dispose() {
+      disposed = true;
+      draftWatchers.length = 0;
+      sampleWatchers.length = 0;
+      themeWatchers.length = 0;
+      offTheme();
+    },
+  };
 }
 
 /** Build a card node for custom renderers. */

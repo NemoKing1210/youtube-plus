@@ -36,7 +36,7 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
   header.append(identity, actions);
   const tabs = el('div', 'yp-ck-tabs');
   tabs.setAttribute('role', 'tablist');
-  tabs.setAttribute('aria-label', t('commentKit.sources'));
+  tabs.setAttribute('aria-label', t('commentKit.tabsLabel'));
   const content = el('div', 'yp-ck-content');
   content.id = 'yp-ck-content';
   const footer = el('footer', 'yp-ck-footer');
@@ -87,6 +87,14 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
   content.addEventListener('scroll', closePopover, { passive: true, capture: true });
   window.addEventListener('scroll', closePopover, { passive: true });
   window.addEventListener('resize', closePopover, { passive: true });
+  // A floating panel sits over the page at the top of the stacking order; a
+  // keyboard user should not have to Tab through its header to dismiss it.
+  node.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (node.querySelector('.yp-ck-popover:popover-open')) return;
+    event.preventDefault();
+    close();
+  });
 
   function updateFooter() {
     const relevant = source === 'comments' || source === 'timed';
@@ -119,6 +127,7 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
       view.node.setAttribute('aria-labelledby', `yp-ck-tab-${source}`);
       content.append(view.node);
       views.set(source, view);
+      tabButtons.get(source)?.setAttribute('aria-controls', view.node.id);
     }
     for (const [key, view] of views) view.node.hidden = key !== source;
     content.classList.toggle('yp-ck-content-timeline', source === 'timed');
@@ -140,7 +149,9 @@ export function createPanel({ close, makeView, refresh, loadMore, openSettings, 
     const tab = button(labelKey, () => select(id));
     tab.id = `yp-ck-tab-${id}`;
     tab.setAttribute('role', 'tab');
-    tab.setAttribute('aria-controls', `yp-ck-view-${id}`);
+    // The tab panel is created with the first view, so `aria-controls` is set
+    // in `select()` where the id exists; pointing at a missing id until then
+    // would leave the tabs describing nothing.
     tabButtons.set(id, tab);
     tabs.append(tab);
   }

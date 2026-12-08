@@ -389,7 +389,6 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   flex-direction: column;
 }
 
-.yp-ck-skeletons[hidden] { display: none; }
 .yp-ck-skeletons-more .yp-ck-skeleton + .yp-ck-skeleton { display: none; }
 
 .yp-ck-skeleton {
@@ -756,7 +755,6 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   box-shadow: inset 0 0 0 1px var(--yp-border);
 }
 
-.yp-ck-progress[hidden] { display: none; }
 
 .yp-ck-progress-fill {
   --yp-ck-progress-value: 0;

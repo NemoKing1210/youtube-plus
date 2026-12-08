@@ -55,6 +55,8 @@ export function createCommentsView(context, announce) {
   let displayResults = [];
   let query;
   let rows = new Map();
+  let classifiedComments = null;
+  let classifiedResults = null;
 
   function allComments() {
     return data.comments.filter((item) => data.settings.includeReplies || !item.isReply);
@@ -93,6 +95,8 @@ export function createCommentsView(context, announce) {
       // One classification per comment for the whole render: the list, the
       // filtered count and the empty state all read from this map.
       const classified = classificationFor(data.comments);
+      classifiedComments = data.comments;
+      classifiedResults = classified;
       const filtered = filterComments(
         visibleComments(data.comments, { showFiltered: data.showFiltered, results: classified }), query);
       query.error = filtered.error;
@@ -112,7 +116,13 @@ export function createCommentsView(context, announce) {
     const loading = data.loading === true;
     skeletons.hidden = !loading;
     skeletons.classList.toggle('yp-ck-skeletons-more', displayResults.length > 0);
-    const classified = classificationFor(data.comments);
+    // The status runs on every panel update, including each progress tick of a
+    // load. Re-classifying the whole list each time would allocate two fresh
+    // maps per poll for a filter that may well be off; the render path already
+    // classified the list, so reuse it when it is current.
+    const classified = data.comments === classifiedComments
+      ? classifiedResults
+      : classificationFor(data.comments);
     const filtered = filteredCount(data.comments, { results: classified });
     const showNote = data.filterAction === 'hide' && !data.showFiltered && filtered > 0;
     filterNote.hidden = !showNote;
@@ -182,7 +192,8 @@ export function createCommentsView(context, announce) {
           || previous?.duration !== next.duration || previous?.settings.pageSize !== next.settings.pageSize
           || previous?.settings.includeReplies !== next.settings.includeReplies || filterChanged
           || accentChanged) render(true);
-      else if (previous.replyRevision !== next.replyRevision) render();
+      else if (previous.replyRevision !== next.replyRevision
+          || previous.translateRevision !== next.translateRevision) render();
       else renderStatus();
     },
   };

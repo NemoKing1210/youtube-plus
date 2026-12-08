@@ -94,7 +94,10 @@ export function skeletonRows(count = 4, variant = '') {
 }
 
 export function commentLikes({ likeText, likeCount }, { accent = false, maxLikes = 0 } = {}) {
-  const value = likeText || String(likeCount ?? 0);
+  // YouTube shows no counter on a comment nobody liked; a row of "0" icons is
+  // noise, so an absent count renders nothing at all.
+  const value = likeText || (likeCount ? String(likeCount) : '');
+  if (!value) return null;
   const likes = el('span', 'yp-ck-likes');
   const count = el('span', '', value);
   const description = t('commentKit.likeCount', { count: value });

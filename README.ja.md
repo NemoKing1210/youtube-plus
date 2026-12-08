@@ -13,7 +13,7 @@
 [![サイト](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![ユーザースクリプトをインストール](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![ライセンス: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![バージョン](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![バージョン](https://img.shields.io/badge/version-0.48.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 [YouTube](https://www.youtube.com) のインターフェースから不要な要素を取り除き、プレーヤーにいくつかの改善を加えるユーザースクリプトです。設定パネルは右側にドッキングし、変更するたびにページ上でその結果を即座に確認できます。
 
-> **状態:** `0.47.0`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、8 つのインターフェース言語、そしてセッション中だけ保持されるパンくず付きの診断ログ。
+> **状態:** `0.48.0`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、8 つのインターフェース言語、そしてセッション中だけ保持されるパンくず付きの診断ログ。
 
 > スクリプトの `@updateURL` / `@downloadURL` は GitHub の `main` を指しています — 下の生のインストール URL は常に最新のビルドです。
 
@@ -174,6 +174,7 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 ヘッダーには読み込み済みのコメント数が表示され、更新と設定のコントロールがあります。**さらに読み込む**は YouTube にさらにコメントを要求します。**設定 → コメント → コメントの取得元**でコメントの取得先を選べます。**自動**は YouTube のコメント API を使い、失敗時はページのリストに切り替えます。**ページのリスト**はこれまで通りページをスクロールして読み取ります。**YouTube API** は常に API を使います。
 
 パネルは既定でプレーヤーの高さに従います。サイズ変更ハンドルをドラッグするか、**設定 → コメント**で高さを選びます。ハンドルをダブルクリックするか、フォーカス中に Enter を押すと自動サイズに戻ります。右下の固定ボタンはパネルをプレーヤーの高さに固定し、サイズ変更ハンドルを隠します。固定を解除すると以前の高さの動作に戻ります。固定状態は記憶されます。同じ設定で開くときのタブと**既定で開く**を選べ、新規インストールでは有効です。パネルを閉じるとそのオプションはオフになり、開くと再びオンになり、選択は記憶されます。
+コメントパネルには独自の**テーマ**設定があります。**YouTube に合わせる**はページに従い、**ライト**または**ダーク**は YouTube が別のテーマでもパネル・プレーヤーカード・シークバーのプレビューを塗り直します。**Escape** でパネルを閉じられます。
 パネルとその開くボタンは全画面表示（F11 のウィンドウ全画面を含む）には入らず、全画面表示が終わると戻ります。
 
 開くと、パネルは 1,000 件に達するか YouTube にそれ以上ないところまで、バッチでコメントを読み込みます。読み込み中もページとパネルはその場に留まります。

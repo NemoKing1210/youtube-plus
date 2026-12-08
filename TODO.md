@@ -93,8 +93,6 @@ Copy this block into the appropriate section and fill every field.
 
 ## In progress
 
-Nothing in progress.
-
 ## Blocked
 
 ### YP-T-005 — Cover Shorts auto-scroll with tests, harness and docs
@@ -1040,6 +1038,69 @@ Nothing in progress.
   page open anyway).
 
 ## Done
+
+### YP-T-102 — Fix the Comment Kit audit findings
+
+- **Status:** Done (2026-12-08)
+- **Priority:** P1
+- **Area:** commentKit
+- **Depends on:** —
+- **Created:** 2026-12-08
+- **Goal:** Close the defects found by the module audit: the panel Theme
+  setting does not repaint (tokens live only on `:root`), the InnerTube loop
+  can spin on a repeated token, the timeline rebuild leaks translation
+  targets and drops keyboard focus, replies ignore “Include replies” on the
+  API source, a forced refresh can wipe a good list, and a set of smaller
+  correctness/performance issues.
+- **Plan:**
+  1. Theme: restore scoped `--yp-*` token blocks for
+     `.yp-comment-kit[data-yp-theme]` (panel, cards, marker preview) in
+     `tokens.css`; keep `tests/tokens.test.js` slicing by anchoring new
+     blocks after `:root:not([data-yp-theme])`. Add a CSS test that both
+     colocated copies of the dark/light palettes agree.
+  2. Cache: `put()` returns the payload write result and writes the index
+     only after a successful payload write; add a test for a rejected write.
+  3. InnerTube: cap requests per load, stop when a token repeats, expose an
+     explicit `exhausted` cursor, and stop re-starting a finished feed on
+     “Load more”; tests for a repeated token and the request cap.
+  4. Page: an empty extraction during a forced refresh keeps the current list
+     and cache; `destroy()` cancels in-flight replies through an abort signal;
+     do not rebuild the session when only the cache toggle changes; store the
+     reply-action availability in the row snapshot.
+  5. Timeline/view: `render()` releases replaced translation targets, keeps
+     focus on a rebuilt focused control, and “Include replies” filters both
+     views; both views re-render on `translateRevision`.
+  6. Smaller fixes: `likeCountLiked` in the API parser, parent id passed to
+     `parseReplies`, tighter timestamp neighbours (`-`, `.`, `+`), a
+     `seekTo` duration check that rejects a zero-duration match, heatmap
+     preview/marker reconciliation, `includesText` hoisting, the panel-height
+     aria clamp, a card click guard on player overlays, a reset for
+     `dismissed`, the settings-preview `source` sample, hiding a zero like
+     count, and a live theme for the settings preview.
+  7. Version 0.48.0 (feature-level behaviour changes), CHANGELOG, README and
+     ARCHITECTURE notes; rebuild artifacts.
+- **Acceptance criteria:**
+  - [x] The panel Theme setting repaints the panel and player cards in both
+        directions, independent of YouTube's theme.
+  - [x] A rejected cache write is reported and the index is not left ahead.
+  - [x] The API loop stops on a repeated token and on the request cap, and
+        “Load more” after the feed ends does not re-download it.
+  - [x] A forced refresh on an empty extraction keeps the loaded list.
+  - [x] Timeline rebuilds dispose translation targets and keep keyboard focus.
+  - [x] “Include replies” off hides reply timestamps on the API source too.
+  - [x] The player cards and marker previews do not seek on their own clicks.
+  - [x] `npm test && npm run ci` passes; artifacts rebuilt.
+- **Verification:** `npm test`; `npm run ci`; a muted (`--mute-audio`) manual
+  pass on a watch page: switch Theme to Light while YouTube is dark, open a
+  timeline row translation and change pages, uncheck Include replies with
+  replies loaded, click a player card and a seekbar marker.
+- **Notes:** Kept `parseReplies(json)` signature-compatible (parent argument
+  optional) and `mergeComments` first-wins semantics (the merge test pins
+  them). `tokens.test.js` slices by `indexOf`, so the new panel-theme blocks
+  follow the `:root` fallback block. The settings preview follows a theme
+  flip through a new `ctx.watchTheme` hook on `renderTab`; `dispose()`
+  detaches it with the draft watchers (covered by
+  `tests/settings-renderer.test.js`).
 
 ### YP-T-101 — Fill the window with the settings panel on narrow screens
 

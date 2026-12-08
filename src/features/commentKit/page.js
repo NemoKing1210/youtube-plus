@@ -29,9 +29,13 @@ import { createTranscriptView } from './transcript-view.js';
 import { nativeTranscriptButton, readTranscript, transcriptRoot } from '../../core/transcript.js';
 
 const WATCH = 'ytd-watch-flexy, ytd-watch-grid';
+// `ytd-browse` is already every channel page under the page manager; the
+// page-subtype attribute is kept because it names the intent even if a future
+// layout splits the renderer.
 const CHANNEL = 'ytd-browse[page-subtype="channels"], ytd-browse';
 const CHANNEL_PATH = /^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)(?:\/|$)/u;
-const COMMENT_HEADER = 'ytd-comments-header-renderer, yt-comments-header-renderer';
+const COMMENT_HEADER = 'ytd-comments-header-renderer, yt-comments-header-renderer, '
+  + 'yt-comments-header-view-model, comments-header-view-model';
 const COMMENT_SORT = '#sort-menu, ytd-sort-filter-sub-menu-renderer, yt-sort-filter-sub-menu-renderer';
 const WATCH_HEADER = 'ytd-watch-metadata, #above-the-fold';
 
@@ -92,6 +96,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
   let snapshotPending = false;
   let seeded = false;
   let translateRevision = 0;
+  // Replies opened under the API keep their own abort controller so a page
+  // teardown cancels the network request instead of letting it finish unread.
+  const replyController = new AbortController();
+  const replySignal = replyController.signal;
   // The active adapter: 'api' reads YouTube's comment API, 'native' drives the
   // page's own list. `apiFailures` is per session (one video page) and stops
   // repeated fallbacks from flickering between sources.
@@ -103,8 +111,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
   // the session, so a reply opened after the load ended still resolves.
   const apiReplyTokens = new Map();
   // The top-level cursor too: "Load more" resumes where the last load stopped
-  // instead of re-downloading every page it already has.
+  // instead of re-downloading every page it already has. `apiEnded` records
+  // that the feed itself was exhausted, so the button does not promise more.
   let apiCursor = null;
+  let apiEnded = false;
   // A fallback target that arrived before the native section existed.
   let heldTarget = 0;
   const repliesLoading = new Set();
@@ -118,7 +128,11 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
 
   function loadState() {
     const ready = sectionVisible;
-    const count = sourceKind === 'api' ? comments.filter((comment) => !comment.isReply).length : commentNodes.size;
+    // YouTube's own header count and the load target count top-level comments;
+    // replies would stop a batch early. The node map is only a fallback for a
+    // moment when extraction has produced no records yet.
+    const top = comments.filter((comment) => !comment.isReply).length;
+    const count = top || (sourceKind === 'native' ? commentNodes.size : 0);
     return { ready, count, targetNode: ready ? commentLoadNode(section, count > 0) : null };
   }
 
@@ -193,8 +207,11 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       filterAction: getFilterAction(), filterRevision: getFilterRevision(),
       filterActive: isFilterActive('panel'),
       translateRevision,
+      // A row's reply action is part of its markup; the snapshot reads this to
+      // rebuild an open thread whose token arrived after it was rendered.
+      replySource: context.replySource,
       video: watch ? page.querySelector(SEL.player)?.querySelector('video') : null,
-      commentsAvailable: Boolean(section), canLoadComments: sourceKind === 'api' || Boolean(state.targetNode),
+      commentsAvailable: Boolean(section), canLoadComments: sourceKind === 'api' ? !apiEnded : Boolean(state.targetNode),
       loading: loadingTarget > 0, loadingTarget: target, loadingCount: count, loadStalled, commentError,
     });
   }
@@ -218,6 +235,14 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       const previousError = commentError;
       const { comments: next, nodes } = extractComments(section, watch ? id : null, settings.includeReplies);
       commentError = false;
+      // A refresh click can land while YouTube is rebuilding the section: an
+      // empty extraction with a non-zero header total is a transient state, not
+      // a video whose comments were deleted. Keep the loaded list and cache.
+      if (!next.length && comments.length && commentTotal(section) > 0) {
+        releaseHeldTarget();
+        queueMicrotask(maybeAutoLoad);
+        return;
+      }
       // While the API owns the list, the native section is only a source of
       // nodes for reply controls and translation: comparing its records with
       // API ones would be meaningless (and shorter lists would compare past
@@ -349,6 +374,10 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       recordResult(apiFailures, true);
       if (page.total > 0) apiTotal = page.total;
       applyApiPages([page]);
+      // A reply token can arrive on a page whose comments are all duplicates:
+      // the list does not change, but an open thread gains its load action.
+      if (page.replyTokens.size) replyRevision += 1;
+      if (source.exhausted) apiEnded = true;
       apiCursor = { token: source.nextToken(), loaded: source.count };
     };
     try {
@@ -364,6 +393,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     } finally {
       if (apiSource === source) {
         apiSource = null;
+        apiEnded = source.exhausted;
         if (loadingTarget) finishLoading('target');
       }
     }
@@ -374,12 +404,13 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     repliesLoading.add(parentId);
     try {
       // A dedicated, already-finished source: replies need the token map, not
-      // a live page load.
+      // a live page load. It shares the session's abort signal so destroying
+      // the page cancels an in-flight reply request too.
       const page = await createInnerTubeSource({
         videoId: id,
         language: () => pageLanguage(document),
         tokens: apiReplyTokens,
-      }).reply(parentId);
+      }).reply(parentId, { signal: replySignal });
       if (page.malformed) return false;
       // More replies exist only while the "Show more" token keeps arriving;
       // hand the next page's tokens to the same map.
@@ -428,6 +459,9 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     if (loadingTarget || state.count >= target) return;
     // The API needs no native control; the page list does.
     if (sourceKind !== 'api' && !state.targetNode) return;
+    // A finished API feed has nothing left to fetch: report the end instead of
+    // starting a load that would immediately stop and look successful.
+    if (sourceKind === 'api' && apiEnded) return finishLoading('end');
     if (automatic) autoAttempted = true;
     loadStalled = false;
     loadingTarget = target;
@@ -743,6 +777,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
     destroy(persist = false) {
       heldTarget = 0;
       stopSource();
+      replyController.abort();
       loader.stop();
       bindPlayerHeight(null);
       window.removeEventListener('resize', resize);

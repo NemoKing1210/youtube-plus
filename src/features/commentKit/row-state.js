@@ -44,6 +44,9 @@ export function snapshotRowInputs(item, data, query, thread, mode = 'normal') {
     open: Boolean(thread?.open),
     failed: Boolean(thread?.failed),
     loading: Boolean(thread?.loader || thread?.pending),
+    // Whether the open thread has a reply control to load from: on the API a
+    // token can arrive (or be spent) without any record or node changing.
+    replyAction: Boolean(replySourceFor(data, item)),
     filterRevision: data.filterRevision ?? 0,
     translateRevision: data.translateRevision ?? 0,
     showFiltered: Boolean(data.showFiltered),
@@ -51,6 +54,15 @@ export function snapshotRowInputs(item, data, query, thread, mode = 'normal') {
     likeAccentMax: Number(data.likeAccentMax) || 0,
     mode,
   };
+}
+
+/**
+ * The controls a row offers are part of its markup, so a change in reply
+ * availability has to invalidate the snapshot. `replySource` is supplied by
+ * the page (`context.replySource`), and the caller passes it in `data`.
+ */
+function replySourceFor(data, item) {
+  return data.replySource?.(item) || null;
 }
 
 /**
@@ -69,6 +81,7 @@ export function rowInputsMatch(snapshot, item, data, query, thread, mode = 'norm
     && snapshot.open === Boolean(thread?.open)
     && snapshot.failed === Boolean(thread?.failed)
     && snapshot.loading === Boolean(thread?.loader || thread?.pending)
+    && snapshot.replyAction === Boolean(replySourceFor(data, item))
     && snapshot.filterRevision === (data.filterRevision ?? 0)
     && snapshot.translateRevision === (data.translateRevision ?? 0)
     // Reply rows are filtered inside their parent's branch, so a parent that is

@@ -13,7 +13,7 @@
 [![Site](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/version-0.48.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interface e adiciona algumas melhorias ao player — configurado num painel de
 configurações que se encaixa à direita e mostra cada alteração na página enquanto
 você a faz.
 
-> **Status:** `0.47.0`. Limpeza da interface com pré-visualização ao vivo e uma
+> **Status:** `0.48.0`. Limpeza da interface com pré-visualização ao vivo e uma
 > miniatura da página por grupo, controles de grade e de cartões de vídeo,
 > Aparência que repinta o próprio YouTube, ferramentas e atalhos do player,
 > rolagem automática dos Shorts, estimativas de não gostei, um painel de
@@ -364,6 +364,7 @@ anterior de altura. O estado fixado é lembrado. As mesmas configurações permi
 escolher a aba de abertura e **Abrir por padrão**, que vem ativado numa instalação
 nova. Fechar o painel desativa essa opção, abri-lo a reativa, e a escolha é
 lembrada.
+O painel de comentários tem seu próprio ajuste de **Tema**: **Igual ao YouTube** segue a página, enquanto **Claro** ou **Escuro** repinta o painel, os cartões do player e as prévias da barra de progresso mesmo quando o YouTube usa o outro tema. **Esc** fecha o painel.
 O painel e seu botão de abertura ficam fora da tela cheia, incluindo a tela cheia
 da janela com F11, e voltam quando ela termina.
 

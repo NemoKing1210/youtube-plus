@@ -76,7 +76,9 @@ registerFeature({
   apply(next) {
     const previous = settings;
     settings = next;
-    if (!settings.enabled || previous?.cache !== next.cache) release();
+    // A cache toggle only changes where snapshots go; tearing the session down
+    // would drop loaded comments, open threads and replies.
+    if (!settings.enabled) release();
     // An imported or edited "open by default" switch immediately reflects on
     // the live panel; the settings core owns the value, so this sync must not
     // persist it (a docked preview may be unsaved).

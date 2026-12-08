@@ -107,7 +107,7 @@ function authorUrl(entity) {
 }
 
 /** Normalize one paired entity/surface into the shared record shape. */
-function toRecord(entity, surface, { order, isReply }) {
+function toRecord(entity, surface, { order, isReply, parentId = '' }) {
   const properties = entity?.properties || {};
   const author = entity?.author || {};
   const toolbar = entity?.toolbar || {};
@@ -120,7 +120,7 @@ function toRecord(entity, surface, { order, isReply }) {
     avatarUrl: surfaceAvatar(surface) || author?.avatarThumbnailUrl,
     text,
     imageUrl: surfaceImage(surface),
-    likeText: toolbar?.likeCountNotliked,
+    likeText: toolbar?.likeCountLiked || toolbar?.likeCountNotliked,
     publishedText: properties?.publishedTime,
     replyCount: parseReplyCount(toolbar?.replyCount),
     permalink: surfacePermalink(surface),
@@ -128,7 +128,7 @@ function toRecord(entity, surface, { order, isReply }) {
       || Boolean(author?.innerBadgeA11y),
     hasLink: looksLikeLink(text),
     isReply,
-    parentId: replyParentId(commentId),
+    parentId: parentId || replyParentId(commentId),
     order,
   });
   // `normalizeComment` derives the id from the permalink when one exists; the
@@ -173,8 +173,12 @@ export function parsePage(json) {
   };
 }
 
-/** Parse a reply page: comment view models only, parent ids from the id prefix. */
-export function parseReplies(json) {
+/**
+ * Parse a reply page: comment view models, with the parent id supplied by the
+ * caller when the fetched token belongs to it. The dotted id prefix is the
+ * fallback; an id without a dot would otherwise lose its parent.
+ */
+export function parseReplies(json, parentId = '') {
   if (!json || (!json.onResponseReceivedEndpoints && !json.frameworkUpdates)) {
     return { comments: [], more: '', malformed: true };
   }
@@ -187,7 +191,7 @@ export function parseReplies(json) {
     if (!model?.commentKey) continue;
     const entity = payloads.get(model.commentKey)?.commentEntityPayload;
     const surface = payloads.get(model.commentSurfaceKey)?.commentSurfaceEntityPayload;
-    const record = toRecord(entity, surface, { order, isReply: true });
+    const record = toRecord(entity, surface, { order, isReply: true, parentId });
     if (record) {
       comments.push(record);
       order += 1;

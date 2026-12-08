@@ -4,6 +4,43 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.48.0] - 2026-12-08
+
+### Fixed
+
+- **Comments panel theme.** Choosing **Light** or **Dark** in the panel settings
+  now repaints the panel, the player cards and the seekbar previews even when
+  YouTube uses the other theme; before, only native form controls changed.
+- **API comment loading.** A feed that returns the same continuation again, or
+  returns a page that adds no comment and no reply thread, now stops instead of
+  requesting forever. **Load more** after the feed ended reports the end
+  instead of downloading the list from the top again, and the client version
+  is no longer cached from its fallback.
+- **Timeline rebuilds.** Every rebuild disposes the translation targets of the
+  rows it replaces, and keyboard focus stays on the control at the same
+  position.
+- **Include replies** now also hides reply timestamps on the Timeline when the
+  API source owns the list, not only in Search.
+- A refresh click that lands while YouTube is rebuilding the comment section
+  no longer wipes the loaded list and the cache.
+- Opening a reply thread loads its token-less reply count under the API, a
+  profile with a liked comment keeps its like count, and a reply whose id has
+  no dot keeps the parent that owns its token.
+- Timestamps glued into a larger token (`1-0:05`, `+0:05`, `v0:05`) stay plain
+  text; a dash or dot between words still separates timestamps.
+- Clicking a player card or a seekbar marker no longer toggles playback or
+  ignores a failed seek, and closing the cards hides only the set on screen.
+- The panel closes with **Escape**, its resize handle reports the clamped
+  height, and comments with no likes show no “0” counter.
+- The Comments settings preview follows a YouTube theme flip while it is
+  open, so **Match YouTube** no longer shows the previous palette until the
+  next edit.
+
+### Changed
+
+- The comment cache keeps the ten most recently used videos instead of twenty,
+  bounding storage near 10 MB.
+
 ## [0.47.0] - 2026-12-07
 
 ### Added

@@ -13,7 +13,7 @@
 [![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![版本](https://img.shields.io/badge/version-0.47.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.48.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 一款面向 [YouTube](https://www.youtube.com) 的用户脚本：清理界面上多余的元素，并为播放器增加一些改进——所有设置都在一个停靠在右侧的设置面板里完成，修改时页面上会立即显示效果。
 
-> **状态：** `0.47.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
+> **状态：** `0.48.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
 
 > 脚本的 `@updateURL` / `@downloadURL` 指向 GitHub 的 `main` 分支——下方的原始安装链接始终是最新构建。
 
@@ -174,6 +174,7 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 页眉显示已加载的评论数，并提供刷新和设置控件。**加载更多**会向 YouTube 请求更多评论。**设置 → 评论 → 评论来源**决定评论从哪里获取：**自动**读取 YouTube 评论 API，失败时改用页面自身的列表；**页面列表**像以前一样滚动并读取页面；**YouTube API** 始终使用 API。
 
 面板默认跟随播放器高度。拖动其调整大小的手柄，或在**设置 → 评论**中选择高度。双击手柄或在聚焦时按 Enter 可返回自动调整大小。右下角的固定按钮会将面板锁定到播放器高度并隐藏调整大小的手柄；取消固定可恢复之前的高度行为。固定状态会被记住。同一组设置允许你选择打开时的标签和**默认打开**，在新安装中为开启状态。关闭面板会关闭该选项，打开它会重新开启，选择会被记住。
+评论面板有自己的**主题**设置：**跟随 YouTube** 随页面变化，而**亮色**或**暗色**会在 YouTube 使用另一主题时重新绘制面板、播放器卡片和进度条预览。按 **Escape** 关闭面板。
 面板及其打开按钮不会进入全屏，包括 F11 窗口全屏，并在全屏结束时返回。
 
 打开时，面板会分批加载评论，直到达到 1,000 条或 YouTube 没有更多提供为止。加载会保持页面和面板位置不变。

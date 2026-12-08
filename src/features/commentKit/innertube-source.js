@@ -29,8 +29,9 @@ export function clientVersion(doc = document, { refresh = false } = {}) {
       return cachedClientVersion;
     }
   }
-  if (!cachedClientVersion) cachedClientVersion = FALLBACK_CLIENT_VERSION;
-  return cachedClientVersion;
+  // The fallback is returned, never cached: the page's own scripts can appear
+  // after the first call, and caching the guess would pin it for the session.
+  return cachedClientVersion || FALLBACK_CLIENT_VERSION;
 }
 
 /**
@@ -95,6 +96,11 @@ const aborted = () => {
   return error;
 };
 
+// A feed that hands out the same continuation twice is looping; a page that
+// grows the list by nothing but keeps a token is a stall. Both end the load
+// instead of spending requests forever. The absolute cap is a last resort.
+const MAX_PAGES = 100;
+
 /**
  * The API comment source. `start({ target })` walks continuation pages until
  * the target count, the end of the feed, or `stop()`. `onPage` receives each
@@ -107,10 +113,16 @@ export function createInnerTubeSource({
   // A resumed session starts at the continuation an earlier load stopped on,
   // so "Load more" fetches only the pages it does not already hold.
   let token = resume?.token || '';
+  // A cursor with records but no token is a feed that ended in an earlier
+  // load: continuing from the top would download it all again.
+  const resumedEnd = Boolean(resume) && !token && (resume.loaded || 0) > 0;
   let lastPage = null;
   let started = false;
   let done = false;
   let stopped = false;
+  // The server returned the last token it has: a later "Load more" must stop
+  // instead of downloading the feed from the top again.
+  let exhausted = resumedEnd;
   let loaded = resume?.loaded || 0;
   // Shared with the page session so a later load or a reply still finds the
   // token collected by an earlier page set.
@@ -123,17 +135,26 @@ export function createInnerTubeSource({
     if (signal?.aborted) throw aborted();
     return json;
   };
-
   source.start = async ({ target = Infinity } = {}) => {
     if (started) return;
     started = true;
+    if (exhausted) {
+      done = true;
+      return;
+    }
+    // A load starts (or resumes) with a cursor; the initial token is built
+    // only for a feed that has never been read.
+    token ||= continuationToken(videoId, sort);
     controller = new AbortController();
     const { signal } = controller;
-    // A fresh load starts at the top of the feed; a resumed one keeps the
-    // continuation the earlier load stopped on.
-    token ||= continuationToken(videoId, sort);
+    const seen = new Set();
+    let pages = 0;
     try {
-      while (token && loaded < target) {
+      while (token && loaded < target && pages < MAX_PAGES) {
+        // The same continuation twice would fetch the same page forever.
+        if (seen.has(token)) break;
+        seen.add(token);
+        const before = { comments: loaded, replies: replyTokens.size };
         let json;
         try {
           json = await call(token, signal);
@@ -142,6 +163,7 @@ export function createInnerTubeSource({
           throw cause;
         }
         if (stopped && !done) return;
+        pages += 1;
         const page = parsePage(json);
         if (page.malformed) throw new Error('malformed page');
         lastPage = page;
@@ -151,7 +173,14 @@ export function createInnerTubeSource({
         token = page.next;
         loaded += page.comments.filter((comment) => !comment.isReply).length;
         source.onPage(page);
+        // A page that neither grew the list nor added a reply thread but still
+        // hands out a token is the feed re-serving its tail: stop instead of
+        // asking again. The next "Load more" can still try once more.
+        if (token && loaded === before.comments && replyTokens.size === before.replies) break;
       }
+      // Running out of token is what makes the feed finished; a request cap or
+      // a detected loop leaves the cursor in place for a later load.
+      exhausted = !token;
       done = true;
     } finally {
       controller = null;
@@ -163,21 +192,23 @@ export function createInnerTubeSource({
     controller?.abort();
   };
 
-  source.reply = async (parentId) => {
+  source.reply = async (parentId, { signal } = {}) => {
     const replyToken = replyTokens.get(parentId);
     if (!replyToken) return { comments: [], more: '', malformed: false };
-    const json = await call(replyToken, null);
-    return parseReplies(json);
+    const json = await call(replyToken, signal);
+    return parseReplies(json, parentId);
   };
 
   source.page = () => lastPage;
   // Where the next load should continue: the token after the last fetched
-  // page, and the thread count already delivered.
+  // page, and the thread count already delivered. An empty token means the
+  // feed is finished; a later load must not restart it from the top.
   source.nextToken = () => token;
 
   Object.defineProperties(source, {
     started: { get: () => started },
     done: { get: () => done },
+    exhausted: { get: () => exhausted },
     replyTokens: { get: () => replyTokens },
     count: { get: () => loaded },
   });

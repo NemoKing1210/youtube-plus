@@ -154,6 +154,75 @@ test('the page language reaches the request as hl', async () => {
   assert.deepEqual(seen, ['ru']);
 });
 
+test('a feed that repeats a continuation stops instead of looping', async () => {
+  const calls = [];
+  const source = createInnerTubeSource({
+    videoId: 'v'.repeat(11), language: () => 'en',
+    request: async (token) => {
+      calls.push(token);
+      // Every page hands out the same "next" token and one new comment.
+      return pageJson([`c${calls.length}`], 'same-token');
+    },
+  });
+  await source.start({ target: 100 });
+  assert.equal(calls.length, 2, 'the repeated token is never requested');
+  assert.equal(source.done, true);
+  assert.equal(source.exhausted, false, 'the next load may still continue');
+});
+
+test('a finished feed starts no further request and reports exhaustion', async () => {
+  const calls = [];
+  const request = async (token) => {
+    calls.push(token);
+    return pageJson(['a', 'b']);
+  };
+  const first = createInnerTubeSource({ videoId: 'v'.repeat(11), language: () => 'en', request });
+  await first.start({ target: 10 });
+  assert.equal(calls.length, 1);
+  assert.equal(first.exhausted, true);
+  assert.equal(first.nextToken(), '');
+  // "Load more" after the feed ended must not download it from the top again.
+  const second = createInnerTubeSource({
+    videoId: 'v'.repeat(11), language: () => 'en', request,
+    resume: { token: first.nextToken(), loaded: first.count },
+  });
+  await second.start({ target: 20 });
+  assert.equal(calls.length, 1, 'the resume of an ended feed makes no request');
+  assert.equal(second.done, true);
+  assert.equal(second.exhausted, true);
+});
+
+test('a page that adds nothing but keeps a token does not spin', async () => {
+  let calls = 0;
+  const source = createInnerTubeSource({
+    videoId: 'v'.repeat(11), language: () => 'en',
+    request: async () => {
+      calls += 1;
+      return pageJson([], `token-${calls}`);
+    },
+  });
+  await source.start({ target: 50 });
+  assert.equal(calls, 1);
+  assert.equal(source.done, true);
+});
+
+test('a feed that never ends stops at the request cap', async () => {
+  let calls = 0;
+  const source = createInnerTubeSource({
+    videoId: 'v'.repeat(11), language: () => 'en',
+    request: async (token) => {
+      calls += 1;
+      // Every page adds one comment and a fresh token: only the cap can stop it.
+      return pageJson([`id${calls}`], `next-${calls}`);
+    },
+  });
+  await source.start({ target: Infinity });
+  assert.equal(calls, 100);
+  assert.equal(source.done, true);
+  assert.equal(source.exhausted, false, 'the capped feed may continue on the next load');
+  assert.equal(source.nextToken(), 'next-100');
+});
+
 test('reply pages are fetched through the stored token for the parent', async () => {
   const requests = [];
   const source = createInnerTubeSource({

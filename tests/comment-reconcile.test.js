@@ -187,6 +187,7 @@ test('rowInputsMatch detects every rendered dependency', () => {
     open: [item, current, query, { ...thread, open: true }],
     failed: [item, current, query, { ...thread, failed: true }],
     loading: [item, current, query, { ...thread, loader: { stop() {} } }],
+    replyAction: [item, { ...current, replySource: () => ({ api: true }) }, query, thread],
   };
   for (const [name, args] of Object.entries(cases)) {
     assert.equal(rowInputsMatch(snapshot, ...args), false, name);

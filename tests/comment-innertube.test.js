@@ -63,6 +63,47 @@ test('a replies page marks replies with the parent id and reports more pages', (
   assert.equal(page.more, 'more-token-39');
 });
 
+test('a reply page uses the parent that owns its token when the id has no dot', () => {
+  const page = parseReplies({
+    onResponseReceivedEndpoints: [{ appendContinuationItemsAction: { continuationItems: [
+      { commentViewModel: { commentViewModel: {
+        commentKey: 'r-e', commentSurfaceKey: 'r-s', commentId: 'PlainReply',
+      } } },
+    ] } }],
+    frameworkUpdates: { entityBatchUpdate: { mutations: [
+      { entityKey: 'r-e', payload: { commentEntityPayload: {
+        key: 'r-e',
+        properties: { commentId: 'PlainReply', content: { content: 'x' }, replyLevel: 1 },
+        author: { displayName: 'A' },
+        toolbar: {},
+      } } },
+      { entityKey: 'r-s', payload: { commentSurfaceEntityPayload: { key: 'r-s' } } },
+    ] } },
+  }, 'ParentId');
+  assert.equal(page.comments[0].parentId, 'ParentId');
+});
+
+test('a liked comment keeps its like count when YouTube reports it as liked', () => {
+  const page = parsePage({
+    onResponseReceivedEndpoints: [{ appendContinuationItemsAction: { continuationItems: [
+      { commentThreadRenderer: { commentViewModel: { commentViewModel: {
+        commentKey: 'l-e', commentSurfaceKey: 'l-s', commentId: 'liked',
+      } } } },
+    ] } }],
+    frameworkUpdates: { entityBatchUpdate: { mutations: [
+      { entityKey: 'l-e', payload: { commentEntityPayload: {
+        key: 'l-e',
+        properties: { commentId: 'liked', content: { content: 'x' }, replyLevel: 0 },
+        author: { displayName: 'A' },
+        toolbar: { likeCountLiked: '12' },
+      } } },
+      { entityKey: 'l-s', payload: { commentSurfaceEntityPayload: { key: 'l-s' } } },
+    ] } },
+  });
+  assert.equal(page.comments[0].likeText, '12');
+  assert.equal(page.comments[0].likeCount, 12);
+});
+
 test('an image-only comment with no text survives parsing', () => {
   const page = parsePage({
     onResponseReceivedEndpoints: [{ appendContinuationItemsAction: { continuationItems: [

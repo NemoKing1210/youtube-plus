@@ -93,9 +93,18 @@ export function createTimedView(context) {
 
   function render() {
     cancelScroll();
+    // A rebuild replaces every row: the translation targets they own must be
+    // disposed here, or each rebuild leaves one target per cached row in the
+    // translation controller's active set.
+    releaseEntries(timedRows);
     const size = data.settings.pageSize;
     const page = paginate(entries, size, activePage);
     activePage = page.page;
+    // A rebuild can happen while a row control has keyboard focus (a reply
+    // load, a node-map change). Remember where the focused node sat in the
+    // list and put focus back on the node at the same path afterwards.
+    const active = document.activeElement;
+    const focusPath = list.contains(active) ? nodePath(list, active) : null;
     markers.clear();
     timedRows = [];
     visibleThrough = visibilityLimit(data.video?.currentTime);
@@ -125,7 +134,29 @@ export function createTimedView(context) {
       fragment.append(group);
     }
     replaceCommentRows(list, fragment);
+    if (focusPath) nodeAtPath(list, focusPath)?.focus({ preventScroll: true });
     pagination.update(page.page, page.pages);
+  }
+
+  function nodePath(root, node) {
+    const path = [];
+    let current = node;
+    while (current && current !== root) {
+      const parent = current.parentElement;
+      if (!parent) return null;
+      path.push([...parent.children].indexOf(current));
+      current = parent;
+    }
+    return path.length ? path.reverse() : null;
+  }
+
+  function nodeAtPath(root, path) {
+    let current = root;
+    for (const index of path) {
+      current = current?.children[index];
+      if (!current) return null;
+    }
+    return current;
   }
 
   function markCurrent() {
@@ -235,17 +266,30 @@ export function createTimedView(context) {
       const changed = previous?.comments !== next.comments || previous?.duration !== next.duration
         || filterChanged
         || previous?.settings.timestampLimit !== next.settings.timestampLimit
-        || previous?.settings.timestampSort !== next.settings.timestampSort;
+        || previous?.settings.timestampSort !== next.settings.timestampSort
+        // The API source merges replies into one list whatever the setting is;
+        // the native extractor drops them itself. Filtering both views here
+        // keeps "Include replies" honest on either source.
+        || previous?.settings.includeReplies !== next.settings.includeReplies;
       if (changed) {
         releaseEntries(timedRows);
         entries = timedIndexFor(
-          visibleComments(next.comments, { showFiltered: next.showFiltered }), next.duration, next.settings,
+          visibleComments(
+            next.settings.includeReplies === false
+              ? next.comments.filter((comment) => !comment.isReply)
+              : next.comments,
+            { showFiltered: next.showFiltered },
+          ),
+          next.duration,
+          next.settings,
         );
         groups = groupTimedComments(entries);
         count.textContent = t('commentKit.timedCount', { count: groups.length });
       }
       if (changed || accentChanged || previous?.commentNodes !== next.commentNodes
-          || previous?.replyRevision !== next.replyRevision || previous?.settings.includeReplies !== next.settings.includeReplies
+          || previous?.replyRevision !== next.replyRevision
+          || previous?.settings.includeReplies !== next.settings.includeReplies
+          || previous?.translateRevision !== next.translateRevision
           || previous?.settings.pageSize !== next.settings.pageSize) render();
       showFiltered.label.hidden = !(next.filterActive && next.filterAction === 'hide');
       if (showFiltered.node.checked !== Boolean(next.showFiltered)) {

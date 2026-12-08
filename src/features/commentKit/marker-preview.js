@@ -71,8 +71,9 @@ export function createMarkerPreview() {
     for (const { comment, seconds } of entries.slice(0, MAX_COMMENTS)) {
       const row = el('li');
       const meta = el('div', 'yp-ck-meta');
-      meta.append(el('span', 'yp-ck-preview-time', timeLabel(seconds)),
-        el('strong', '', comment.author), commentLikes(comment, likes));
+      meta.append(el('span', 'yp-ck-preview-time', timeLabel(seconds)), el('strong', '', comment.author));
+      const counts = commentLikes(comment, likes);
+      if (counts) meta.append(counts);
       row.append(meta);
       if (comment.text) row.append(el('p', 'yp-ck-text', comment.text));
       const image = commentImage(comment, 'yp-ck-image-compact');

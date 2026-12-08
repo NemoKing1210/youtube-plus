@@ -29,10 +29,12 @@ export function createHeightControl(panel, save) {
   const value = () => clamp(panel.getBoundingClientRect().height);
 
   function paint(height) {
-    const size = Number.isFinite(height) && height > 0 ? `${Math.max(min, Math.round(height))}px` : '';
+    const size = Number.isFinite(height) && height > 0 ? `${clamp(height)}px` : '';
     if (panel.style.getPropertyValue('--yp-ck-height') !== size) {
       panel.style.setProperty('--yp-ck-height', size);
-      handle.setAttribute('aria-valuenow', String(value()));
+      // The handle reports the value it clamped to, not the browser's later
+      // measurement, so the two cannot disagree about the maximum.
+      handle.setAttribute('aria-valuenow', String(size ? clamp(height) : value()));
     }
   }
 

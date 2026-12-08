@@ -16,12 +16,18 @@ export function createReplyThreads(read, notify, { loadReplies } = {}) {
     notify();
     try {
       const ok = await loadReplies(id);
+      // A page teardown may have replaced the record state while the request
+      // was in flight; that stale result must not touch the new state.
+      if (states.get(id) !== thread) return;
       thread.failed = ok === false;
     } catch {
+      if (states.get(id) !== thread) return;
       thread.failed = true;
     } finally {
-      thread.pending = false;
-      notify();
+      if (states.get(id) === thread) {
+        thread.pending = false;
+        notify();
+      }
     }
   }
 

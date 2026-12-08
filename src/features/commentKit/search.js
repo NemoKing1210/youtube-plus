@@ -12,8 +12,8 @@ export function matchesText(pattern, ...fields) {
   return !pattern || fields.some((field) => pattern.test(String(field || '')));
 }
 
-export function includesText(value, search) {
-  return !search || String(value || '').toLowerCase().includes(search.trim().toLowerCase());
+export function includesText(value, search, needle = search) {
+  return !needle || String(value || '').toLowerCase().includes(String(needle).trim().toLowerCase());
 }
 
 export function filterComments(comments, query = {}) {
@@ -21,10 +21,12 @@ export function filterComments(comments, query = {}) {
   // nickname finds its comments too. Each field is matched on its own, which
   // keeps anchored patterns such as `^jo$` meaningful.
   const { pattern, error } = makeMatcher(query.text, query.regex);
+  // Normalize the author filter once, not once per comment.
+  const author = query.author ? String(query.author).trim().toLowerCase() : '';
   const items = comments.filter((item) =>
     (query.includeReplies !== false || !item.isReply)
     && matchesText(pattern, item.text, item.author)
-    && includesText(item.author, query.author)
+    && includesText(item.author, query.author, author)
     && (!query.minLikes || item.likeCount >= query.minLikes)
     && (!query.hasGif || item.hasGif)
     && (!query.hasLink || item.hasLink)
