@@ -13,7 +13,7 @@
 [![Sitio web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versión](https://img.shields.io/badge/version-0.49.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interfaz y añade algunas mejoras al reproductor — configurado desde un panel 
 ajustes que se acopla a la derecha y muestra cada cambio en la página mientras lo
 haces.
 
-> **Estado:** `0.49.0`. Limpieza de la interfaz con vista previa en vivo y una
+> **Estado:** `0.50.0`. Limpieza de la interfaz con vista previa en vivo y una
 > miniatura de la página por grupo, controles de cuadrícula y de tarjetas de
 > vídeo, Apariencia que repinta el propio YouTube, herramientas y atajos del
 > reproductor, desplazamiento automático de Shorts, estimaciones de «no me gusta»,
@@ -153,13 +153,14 @@ por entrada.
 
 #### Diseño
 
-- **Columnas por página** para Inicio, Suscripciones y Canal: `auto`, o de 3 a 8
-  columnas fijas. `auto` elige de 2 a 8 columnas según el ancho disponible y
+- **Columnas por página** para Inicio, Suscripciones y Canal: `auto`, o de 1 a 8
+  columnas fijas. `auto` elige de 1 a 8 columnas según el ancho disponible y
   sigue los cambios de tamaño de la ventana. Configura el número de columnas en
   el grupo de cada página.
-- **Ancho de tarjeta objetivo** para el modo `auto` (220–480 px, por defecto
+- **Ancho de la miniatura** para el modo `auto` (160–640 px, por defecto
   320 px), el **margen** de la rejilla (0–64 px) y el **espacio entre elementos**
-  (0–32 px).
+  (0–32 px). `auto` ajusta las tarjetas a ese ancho en vez de estirarlas por toda
+  la fila.
 
 Usa **Interfaz → Diseño** para la rejilla compartida. El diseño tiene su propio
 interruptor, independiente del de ocultación de elementos.

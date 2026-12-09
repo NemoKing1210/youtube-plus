@@ -159,11 +159,12 @@ check that the new effects are skipped and visibility stays correct.
    upcoming items hide.
 5. `?page=watch`: playlist panel, description, actions, transcript and the
    player pause overlay hide.
-6. Layout: pick 3/4/6/auto columns in the Home group and inspect
-   `--ytd-rich-grid-items-per-row` on `ytd-rich-grid-renderer` in DevTools;
-   resize to 360/768/1280/1920/3440 px and confirm auto columns follow. With
-   the default `targetWidth` 320 and item gap 8 the harness yields auto
-   columns of about 2 / 2 / 3 / 5 / 8 at those widths.
+6. Layout: pick 1/2/3/4/6/auto columns in the Home group and inspect
+   `--ytd-rich-grid-items-per-row` (and, for `auto`,
+   `--ytd-rich-grid-content-max-width`) on `ytd-rich-grid-renderer` in
+   DevTools; resize to 360/768/1280/1920/3440 px and confirm auto columns
+   follow. With the default `targetWidth` 320 and item gap 8 the harness
+   yields auto columns of about 1 / 2 / 3 / 5 / 8 at those widths.
 7. Video cards: on a fixture with cards that carry a resume overlay, switch
    the avatar, metadata, title, hover-preview and watched options and inspect
    `#yp-cards-style` in DevTools. Exercise every watched style (badge, dim,

@@ -13,7 +13,7 @@
 [![Сайт](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Установить юзерскрипт](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Лицензия: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Версия](https://img.shields.io/badge/version-0.49.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Версия](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@
 настроек, которая закрепляется справа и показывает каждое изменение на странице
 сразу по мере правки.
 
-> **Статус:** `0.49.0`. Чистка интерфейса с живым предпросмотром и миниатюрой
+> **Статус:** `0.50.0`. Чистка интерфейса с живым предпросмотром и миниатюрой
 > страницы для каждой группы, настройки сетки и карточек видео, «Оформление»,
 > которое перекрашивает сам YouTube, инструменты и горячие клавиши плеера,
 > автопрокрутка Shorts, оценки дизлайков, панель комментариев с фильтром спама и
@@ -150,11 +150,12 @@ GitHub через метаданные `@updateURL` / `@downloadURL` — пер�
 #### Макет
 
 - **Колонок на страницу** для «Главной», «Подписок» и «Канала»: `auto` или
-  фиксированные 3–8 колонок. `auto` подбирает 2–8 колонок по доступной ширине и
+  фиксированные 1–8 колонок. `auto` подбирает 1–8 колонок по доступной ширине и
   следует за изменением размера окна. Число колонок задаётся в группе каждой
   страницы.
-- **Целевая ширина карточки** для режима `auto` (220–480 px, по умолчанию
+- **Ширина миниатюры** для режима `auto` (160–640 px, по умолчанию
   320 px), **отступ сетки** (0–64 px) и **интервал между элементами** (0–32 px).
+  `auto` подгоняет карточки под эту ширину, а не растягивает их на весь ряд.
 
 Общая сетка настраивается в **Интерфейс → Макет**. У макета свой переключатель,
 независимый от переключателя скрытия элементов.

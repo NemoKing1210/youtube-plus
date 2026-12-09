@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.50.0] - 2026-12-09
+
+### Added
+
+- **Feed columns down to one.** Home, Subscriptions and Channel can now be set
+  to 1 or 2 fixed columns in addition to 3–8, and an **Auto** page can settle on
+  a single column on narrow screens.
+
+### Changed
+
+- **Exact thumbnail width.** **Thumbnail width** for Auto pages now spans
+  160–640 px (default 320 px) and fits the cards to that width instead of
+  letting them stretch to fill the row.
+
 ## [0.49.0] - 2026-12-09
 
 ### Added

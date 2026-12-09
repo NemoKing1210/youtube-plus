@@ -415,13 +415,16 @@ injection is possible.
 
 The layout feature emits one generated stylesheet (`#yp-layout-style`) and is
 rewritten on apply, scan, navigation and window resize (debounced). Per page
-(`home`, `subscriptions`, `channel`) the user picks `auto` or 3–8 columns.
-`auto` computes `floor((width + gap) / (targetWidth + gap))`, clamped to 2–8
+(`home`, `subscriptions`, `channel`) the user picks `auto` or 1–8 columns.
+`auto` computes `floor((width + gap) / (targetWidth + gap))`, clamped to 1–8
 columns, from the page's `ytd-rich-grid-renderer` width (falling back to
 `window.innerWidth`). The stylesheet sets `--ytd-rich-grid-items-per-row` on
 each page's renderer, `--ytd-rich-grid-gutter-margin` and
-`--ytd-rich-grid-item-margin`. Disabling the feature clears the stylesheet and
-removes the resize listener.
+`--ytd-rich-grid-item-margin`. An `auto` page also pins
+`--ytd-rich-grid-content-max-width` to `columns * (targetWidth + gap) - gap`, so
+YouTube sizes the cards to the requested width instead of stretching them to
+fill the row; fixed pages keep YouTube's own cap. Disabling the feature clears
+the stylesheet and removes the resize listener.
 
 ## Video cards feature
 

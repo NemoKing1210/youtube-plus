@@ -1,4 +1,4 @@
-export const MIN_COLUMNS = 2;
+export const MIN_COLUMNS = 1;
 export const MAX_COLUMNS = 8;
 export const PAGE_SELECTORS = {
   home: 'ytd-browse[page-subtype="home"] ytd-rich-grid-renderer',
@@ -30,11 +30,32 @@ export function computeColumns(cfg, widths) {
   };
 }
 
+/**
+ * The grid caps `#contents` at its content max width; pinning that cap to the
+ * requested card width is what makes `auto` exact. YouTube then sizes every
+ * card as `100% / columns - gap`, which equals `targetWidth` whenever the
+ * viewport is wide enough to reach the cap.
+ */
+export function contentMaxFor(columns, targetWidth, gap = 8) {
+  return columns * (targetWidth + gap) - gap;
+}
+
 export function buildLayoutCss(cfg, columns) {
   const { grid } = cfg;
   const base = `ytd-rich-grid-renderer{--ytd-rich-grid-item-margin: ${grid.itemGap}px !important;--ytd-rich-grid-gutter-margin: ${grid.gutter}px !important;}`;
   const pages = Object.entries(PAGE_SELECTORS)
-    .map(([page, selector]) => `${selector}{--ytd-rich-grid-items-per-row: ${columns[page]} !important;}`)
+    .map(([page, selector]) => {
+      const rule = [
+        `--ytd-rich-grid-items-per-row: ${columns[page]} !important;`,
+      ];
+      // Fixed counts fill the row up to YouTube's own card maximum; only an
+      // automatic page promises an exact width.
+      if (grid[page] === 'auto') {
+        const max = contentMaxFor(columns[page], grid.targetWidth, grid.itemGap);
+        rule.push(`--ytd-rich-grid-content-max-width: ${max}px !important;`);
+      }
+      return `${selector}{${rule.join('')}}`;
+    })
     .join('\n');
   return [base, pages].join('\n');
 }

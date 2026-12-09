@@ -13,7 +13,7 @@
 [![Site web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.49.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ de l'interface et ajoute quelques améliorations du lecteur — configuré depui
 panneau de réglages qui s'ancre à droite et montre chaque changement sur la page
 à mesure que vous le faites.
 
-> **Statut :** `0.49.0`. Interface nettoyée avec aperçu en direct et une
+> **Statut :** `0.50.0`. Interface nettoyée avec aperçu en direct et une
 > miniature de la page par groupe, contrôles de grille et de cartes vidéo,
 > Apparence qui repeint YouTube lui-même, outils et raccourcis du lecteur,
 > défilement automatique des Shorts, estimations de « je n'aime pas », un panneau
@@ -153,12 +153,13 @@ la barre latérale peut être masqué d'un coup ou entrée par entrée.
 #### Disposition
 
 - **Colonnes par page** pour l'Accueil, les Abonnements et la Chaîne : `auto`, ou
-  3 à 8 colonnes fixes. `auto` choisit 2 à 8 colonnes selon la largeur
+  1 à 8 colonnes fixes. `auto` choisit 1 à 8 colonnes selon la largeur
   disponible et suit les redimensionnements de la fenêtre. Réglez le nombre de
   colonnes dans le groupe de chaque page.
-- **Largeur cible des cartes** pour le mode `auto` (220–480 px, 320 px par
+- **Largeur de la miniature** pour le mode `auto` (160–640 px, 320 px par
   défaut), l'**espacement** de la grille (0–64 px) et l'**intervalle entre
-  éléments** (0–32 px).
+  éléments** (0–32 px). `auto` ajuste les cartes à cette largeur au lieu de les
+  étirer sur toute la ligne.
 
 Utilisez **Interface → Disposition** pour la grille commune. La disposition a son
 propre interrupteur, indépendant de celui du masquage des éléments.

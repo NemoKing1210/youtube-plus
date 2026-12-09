@@ -13,7 +13,7 @@
 [![Site](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.49.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interface e adiciona algumas melhorias ao player — configurado num painel de
 configurações que se encaixa à direita e mostra cada alteração na página enquanto
 você a faz.
 
-> **Status:** `0.49.0`. Limpeza da interface com pré-visualização ao vivo e uma
+> **Status:** `0.50.0`. Limpeza da interface com pré-visualização ao vivo e uma
 > miniatura da página por grupo, controles de grade e de cartões de vídeo,
 > Aparência que repinta o próprio YouTube, ferramentas e atalhos do player,
 > rolagem automática dos Shorts, estimativas de não gostei, um painel de
@@ -149,12 +149,13 @@ ocultado de uma vez ou entrada por entrada.
 
 #### Layout
 
-- **Colunas por página** para Início, Inscrições e Canal: `auto`, ou de 3 a 8
-  colunas fixas. `auto` escolhe de 2 a 8 colunas a partir da largura disponível e
+- **Colunas por página** para Início, Inscrições e Canal: `auto`, ou de 1 a 8
+  colunas fixas. `auto` escolhe de 1 a 8 colunas a partir da largura disponível e
   acompanha redimensionamentos da janela. Defina o número de colunas no grupo de
   cada página.
-- **Largura-alvo do cartão** para o modo `auto` (220–480 px, padrão 320 px), o
+- **Largura da miniatura** para o modo `auto` (160–640 px, padrão 320 px), o
   **espaçamento** da grade (0–64 px) e o **intervalo entre itens** (0–32 px).
+  `auto` ajusta os cartões a essa largura em vez de esticá-los pela linha toda.
 
 Use **Interface → Layout** para a grade compartilhada. O layout tem seu próprio
 interruptor, independente do interruptor de ocultação de elementos.

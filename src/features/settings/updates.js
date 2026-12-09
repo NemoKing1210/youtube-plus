@@ -12,6 +12,11 @@
  */
 export const RELEASES = [
   {
+    version: '0.50.0',
+    date: '2026-12-09',
+    items: ['updates.v0500.feedColumns'],
+  },
+  {
     version: '0.49.0',
     date: '2026-12-09',
     items: ['updates.v0490.pageSize'],

@@ -1,7 +1,10 @@
 import { field } from '../../core/schema.js';
 import { t } from '../../i18n/index.js';
 
-export const GRID_COLUMNS = ['auto', '3', '4', '5', '6', '7', '8'];
+export const GRID_COLUMNS = ['auto', '1', '2', '3', '4', '5', '6', '7', '8'];
+
+/** Target width bounds for the `auto` column count, in CSS pixels. */
+export const TARGET_WIDTH = { min: 160, max: 640, step: 1 };
 
 const PAGES = ['home', 'subscriptions', 'channel'];
 
@@ -23,7 +26,7 @@ export function layoutFields() {
       home: field.enum(GRID_COLUMNS, 'auto'),
       subscriptions: field.enum(GRID_COLUMNS, 'auto'),
       channel: field.enum(GRID_COLUMNS, 'auto'),
-      targetWidth: field.int(320, { min: 220, max: 480 }),
+      targetWidth: field.int(320, { min: TARGET_WIDTH.min, max: TARGET_WIDTH.max }),
       gutter: field.int(16, { min: 0, max: 64 }),
       itemGap: field.int(8, { min: 0, max: 32 }),
     }),
@@ -56,12 +59,14 @@ export function layoutSection() {
         hintKey: 'layout.enabledHint',
       },
       {
-        type: 'number',
+        type: 'range',
         path: 'grid.targetWidth',
         labelKey: 'layout.targetWidth',
         hintKey: 'layout.targetWidthHint',
-        min: 220,
-        max: 480,
+        min: TARGET_WIDTH.min,
+        max: TARGET_WIDTH.max,
+        step: TARGET_WIDTH.step,
+        suffix: 'px',
         showIf: (section) => showGrid(section) && hasAutoPage(section),
       },
       {

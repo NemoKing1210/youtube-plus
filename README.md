@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Install userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.49.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ the interface and adds a few player improvements — configured from a settings
 panel that docks on the right and shows every change on the page as you make
 it.
 
-> **Status:** `0.49.0`. Interface clean-up with live preview and a page
+> **Status:** `0.50.0`. Interface clean-up with live preview and a page
 > miniature per group, layout and video-card controls, Appearance that repaints
 > YouTube itself, player tools and shortcuts, Shorts auto-scroll, dislike
 > estimates, a Comments panel with a spam filter and translation, eight
@@ -147,10 +147,11 @@ be hidden at once or entry by entry.
 #### Layout
 
 - **Columns per page** for Home, Subscriptions and Channel: `auto`, or a fixed
-  3–8 columns. `auto` picks 2–8 columns from the available width and follows
+  1–8 columns. `auto` picks 1–8 columns from the available width and follows
   window resizes. Set the column count in each page's group.
-- **Target card width** for `auto` mode (220–480 px, default 320 px), the
-  grid **gutter** (0–64 px) and the **item gap** (0–32 px).
+- **Thumbnail width** for `auto` mode (160–640 px, default 320 px), the
+  grid **gutter** (0–64 px) and the **item gap** (0–32 px). `auto` fits the
+  cards to the target width instead of stretching them to fill the row.
 
 Use **Interface → Layout** for the shared grid. The layout has its own switch,
 independent of the element hiding switch.

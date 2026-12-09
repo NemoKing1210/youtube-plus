@@ -13,7 +13,7 @@
 [![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![版本](https://img.shields.io/badge/version-0.49.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 一款面向 [YouTube](https://www.youtube.com) 的用户脚本：清理界面上多余的元素，并为播放器增加一些改进——所有设置都在一个停靠在右侧的设置面板里完成，修改时页面上会立即显示效果。
 
-> **状态：** `0.49.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
+> **状态：** `0.50.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
 
 > 脚本的 `@updateURL` / `@downloadURL` 指向 GitHub 的 `main` 分支——下方的原始安装链接始终是最新构建。
 
@@ -102,8 +102,8 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 
 #### 布局
 
-- **每页列数**，用于首页、订阅和频道：`auto`，或固定 3–8 列。`auto` 会根据可用宽度选择 2–8 列，并跟随窗口大小变化。在每个页面的分组中设置列数。
-- **目标卡片宽度**（用于 `auto` 模式，220–480 px，默认 320 px）、网格**间距**（0–64 px）和**项目间隔**（0–32 px）。
+- **每页列数**，用于首页、订阅和频道：`auto`，或固定 1–8 列。`auto` 会根据可用宽度选择 1–8 列，并跟随窗口大小变化。在每个页面的分组中设置列数。
+- **缩略图宽度**（用于 `auto` 模式，160–640 px，默认 320 px）、网格**间距**（0–64 px）和**项目间隔**（0–32 px）。`auto` 会让卡片适合此宽度，而不是拉伸铺满整行。
 
 共享网格在 **界面 → 布局** 中设置。布局有自己的开关，与元素隐藏开关相互独立。
 

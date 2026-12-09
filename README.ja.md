@@ -13,7 +13,7 @@
 [![サイト](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![ユーザースクリプトをインストール](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![ライセンス: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![バージョン](https://img.shields.io/badge/version-0.49.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![バージョン](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 [YouTube](https://www.youtube.com) のインターフェースから不要な要素を取り除き、プレーヤーにいくつかの改善を加えるユーザースクリプトです。設定パネルは右側にドッキングし、変更するたびにページ上でその結果を即座に確認できます。
 
-> **状態:** `0.49.0`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、8 つのインターフェース言語、そしてセッション中だけ保持されるパンくず付きの診断ログ。
+> **状態:** `0.50.0`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、8 つのインターフェース言語、そしてセッション中だけ保持されるパンくず付きの診断ログ。
 
 > スクリプトの `@updateURL` / `@downloadURL` は GitHub の `main` を指しています — 下の生のインストール URL は常に最新のビルドです。
 
@@ -103,8 +103,8 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 
 #### レイアウト
 
-- **ページごとの列数**: ホーム、登録チャンネル、チャンネルで `auto`、または 3〜8 列の固定。`auto` は利用可能な幅から 2〜8 列を選び、ウィンドウのリサイズに追随します。列数は各ページのグループで設定します。
-- **目標カード幅**（`auto` モード用、220〜480 px、既定 320 px）、グリッドの**余白**（0〜64 px）、**項目間隔**（0〜32 px）。
+- **ページごとの列数**: ホーム、登録チャンネル、チャンネルで `auto`、または 1〜8 列の固定。`auto` は利用可能な幅から 1〜8 列を選び、ウィンドウのリサイズに追随します。列数は各ページのグループで設定します。
+- **サムネイル幅**（`auto` モード用、160〜640 px、既定 320 px）、グリッドの**余白**（0〜64 px）、**項目間隔**（0〜32 px）。`auto` はカードを行いっぱいに広げず、この幅に合わせます。
 
 共通グリッドは **インターフェース → レイアウト** で設定します。レイアウトには要素の非表示スイッチとは独立した専用のスイッチがあります。
 
