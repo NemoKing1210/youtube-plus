@@ -1,3 +1,62 @@
 [data-yp-hide] {
   display: none !important;
 }
+
+/* Watch-page quick toggles. They borrow the pill shape of YouTube's own
+   actions row so the row keeps one rhythm; the hidden state uses the accent
+   tint instead of a second palette. */
+.yp-watch-toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.yp-watch-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 18px;
+  background: var(--yp-surface-3, rgba(128, 128, 128, 0.16));
+  color: var(--yp-fg, currentColor);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background var(--yp-transition);
+}
+
+.yp-watch-toggle:hover {
+  background: var(--yp-hover, rgba(128, 128, 128, 0.24));
+}
+
+.yp-watch-toggle:focus-visible {
+  outline: 2px solid var(--yp-accent);
+  outline-offset: 2px;
+}
+
+.yp-watch-toggle.is-on {
+  background: var(--yp-accent-soft);
+  color: var(--yp-accent);
+}
+
+.yp-watch-toggle svg {
+  flex: none;
+}
+
+.yp-watch-toggles.is-below {
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .yp-watch-toggle {
+    padding: 0 10px;
+  }
+
+  .yp-watch-toggle__text {
+    display: none;
+  }
+}

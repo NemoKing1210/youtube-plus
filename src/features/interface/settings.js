@@ -1,6 +1,8 @@
 import { field } from '../../core/schema.js';
 import { videoCardSection } from '../cards/settings.js';
+import { feedSection } from '../feed/settings.js';
 import { layoutColumnsControl, layoutSection } from '../layout/settings.js';
+import { playlistsSection } from '../playlists/settings.js';
 import { shortsSection } from '../shorts/settings.js';
 import {
   NAV_GROUPS,
@@ -24,6 +26,14 @@ export function interfaceFields(rules = RULES) {
   for (const [group, groupFields] of Object.entries(groups)) {
     fields[group] = field.record(groupFields);
   }
+  fields.quick = field.record({
+    enabled: field.bool(false),
+    position: field.enum(['actions', 'below'], 'actions'),
+  });
+  fields.loading = field.record({
+    skipComments: field.bool(false),
+    skipRelatedPages: field.bool(false),
+  });
   fields.custom = field.record({
     enabled: field.bool(false),
     // Storage guard only. Keep over-long lines intact so the sanitizer can
@@ -36,6 +46,13 @@ export function interfaceFields(rules = RULES) {
 
 const showRules = (section) => section.enabled === true;
 const showRulesOrColumns = (section, draft) => showRules(section) || draft.layout?.enabled === true;
+const showQuickPosition = (section) => showRules(section) && section.quick?.enabled === true;
+
+/** Where the watch-page quick toggles sit relative to the video. */
+export const QUICK_POSITIONS = [
+  { value: 'actions', labelKey: 'interface.quick.actions' },
+  { value: 'below', labelKey: 'interface.quick.below' },
+];
 
 /** One switch bound to a rule, with its explicit or experimental hint. */
 function ruleSwitch(rule) {
@@ -161,7 +178,39 @@ export function interfaceTab(rules = RULES) {
       showIf: showRulesOrColumns,
       controls: [layoutColumnsControl('home', 'layout.home')],
     }),
-    page('watch', { groups: ['watch', 'chrome'] }),
+    feedSection(),
+    playlistsSection(),
+    page('watch', {
+      groups: ['watch', 'chrome'],
+      controls: [
+        {
+          type: 'switch',
+          path: 'quick.enabled',
+          labelKey: 'interface.quick.enabled',
+          hintKey: 'interface.quick.enabledHint',
+        },
+        {
+          type: 'select',
+          path: 'quick.position',
+          labelKey: 'interface.quick.position',
+          hintKey: 'interface.quick.positionHint',
+          options: () => QUICK_POSITIONS,
+          showIf: showQuickPosition,
+        },
+        {
+          type: 'switch',
+          path: 'loading.skipComments',
+          labelKey: 'interface.loading.skipComments',
+          hintKey: 'interface.loading.skipCommentsHint',
+        },
+        {
+          type: 'switch',
+          path: 'loading.skipRelatedPages',
+          labelKey: 'interface.loading.skipRelatedPages',
+          hintKey: 'interface.loading.skipRelatedPagesHint',
+        },
+      ],
+    }),
     shortsSection(),
     page('channel', {
       showIf: showRulesOrColumns,

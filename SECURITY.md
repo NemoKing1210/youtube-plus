@@ -36,6 +36,26 @@ Requests carry no cookies, YouTube credentials or browsing history. Translations
 are cached locally for 24 hours by default and can be cleared from the settings
 or turned off by setting the cache lifetime to 0.
 
+The group feed is disabled by default. When enabled and the user clicks Load, it
+requests `https://www.youtube.com/feeds/videos.xml?channel_id=…` and, only for a
+channel stored by handle, the public `https://www.youtube.com/@handle` page to
+resolve its id. Both are anonymous GET requests with no cookies; they carry only
+public channel ids or handles. Results are cached locally for the configured
+TTL and never enter the settings backup.
+
+Channel activity is off by default and runs only when the user turns it on and
+opens `youtube.com/feed/channels`. It uses the same public RSS URLs, anonymous
+requests and local caches, and adds no host, grant or endpoint. The derived
+statuses stay in the page's session memory. Unsubscribing is performed only
+through the card's own YouTube menu after a confirmation; the script never
+calls an internal endpoint.
+
+New-upload notifications are off by default and reuse the same anonymous RSS
+requests and caches. Enabling them adds the `GM_notification` grant, which the
+userscript manager asks the user to allow; the script sends nothing to any
+other service, and the stored state contains only video ids and timestamps.
+Checks run only while a YouTube tab is open and visible.
+
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities **privately**. Do not open a public

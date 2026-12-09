@@ -1,5 +1,5 @@
-import { WATCHED_KEY } from './constants.js';
 import { getValue, setValue } from './storage.js';
+import { MAX_WATCHED, TTL_MS, WATCHED_AT, WATCHED_KEY } from './watched-constants.js';
 
 /**
  * Local watched history.
@@ -10,12 +10,7 @@ import { getValue, setValue } from './storage.js';
  * intentionally not part of the settings backup.
  */
 
-export { WATCHED_KEY };
-export const MAX_WATCHED = 5000;
-/** Entries expire after 180 days, twice the resume-position window. */
-export const TTL_MS = 180 * 24 * 60 * 60 * 1000;
-/** A video counts as watched from 90% on; `ended` always counts. */
-export const WATCHED_AT = 0.9;
+export { MAX_WATCHED, TTL_MS, WATCHED_AT, WATCHED_KEY };
 
 /** Drop expired/malformed entries and keep only the newest `MAX_WATCHED`. */
 export function pruneWatched(map, now = Date.now()) {

@@ -4,6 +4,207 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.65.0] - 2026-12-09
+
+### Changed
+
+- **Settings navigation order.** The rail now puts the everyday tabs first —
+  General, Appearance, Interface, Dislikes, Player, Organize, Comment Kit,
+  Comment Filter and Translation — followed by Backup and Updates. The
+  maintenance tabs, Logging and Cache, and About move to the end.
+
+## [0.64.0] - 2026-12-09
+
+### Added
+
+- **New-upload notifications.** An opt-in periodic check of the selected
+  channels' public RSS feeds while a YouTube tab is open and visible, with a
+  15–120 minute interval, a per-check cap, quiet hours and a desktop
+  notification per new video (an in-page toast when the manager has no
+  notification support). Scope is the stored groups or the subscription
+  channels remembered from the Channels page. The first check seeds silently,
+  the per-channel state survives reloads, extra uploads wait in a pending
+  queue, and disabling clears the timer and the queue. Adds the
+  `GM_notification` grant; no host changes.
+
+## [0.63.0] - 2026-12-09
+
+### Added
+
+- **Channel activity on the subscriptions page.** An opt-in pass marks every
+  loaded channel **active**, **stale** or **unknown** from its public RSS feed, with
+  a configurable threshold (30–730 days, default 180), badge, last-upload
+  tooltip and All/Stale/Active filter. **Unsubscribe stale** confirms the count
+  and then clicks each stale card's own YouTube menu in turn; only channels
+  with a known id are touched, unknown is never treated as stale, and a
+  failure, navigation or settings change stops the run and reports the partial
+  result. Requests are anonymous and reuse the group-feed cache; nothing is
+  requested while the pass is off.
+
+## [0.62.0] - 2026-12-09
+
+### Added
+
+- **Multi-select on playlists.** An opt-in switch adds a checkbox to every row
+  of a playlist and of the watch-page queue, plus a bar with the selection
+  count, total duration, Clear, Invert, Remove and Add to queue. Shift-click
+  selects a range, Space toggles a focused checkbox and Escape clears. Both
+  actions click each row's own YouTube menu item in turn; removal is confirmed
+  with the count, and a navigation, a settings change or a failed row stops the
+  run and reports the partial result. Mixes get no checkboxes.
+
+## [0.61.0] - 2026-12-09
+
+### Added
+
+- **Group feed from channel RSS.** Settings → Organize can load the latest
+  public uploads of a group's channels from YouTube's RSS feed, one group at a
+  time. It is off by default; a click is required, requests are anonymous and
+  carry only public channel ids or handles, results are cached for the
+  configured TTL, and the age window and channel cap are configurable. RSS
+  returns the latest 15 uploads per channel and no view counts. Adds
+  `www.youtube.com` to `@connect`; no other host or grant changes.
+
+## [0.60.0] - 2026-12-09
+
+### Added
+
+- **Skip loading hidden comments and suggestions.** While a block is hidden,
+  YouTube's continuation marker is hidden too, so scrolling cannot request its
+  next page. Measured on the watch page, hiding both blocks removed every
+  `/next` request; the first suggestions page ships inside the watch document
+  and cannot be saved. Both switches are off by default and never touch the
+  page world.
+
+## [0.59.0] - 2026-12-09
+
+### Added
+
+- **Quick toggles on the watch page.** An optional pair of buttons beside the
+  like buttons, or under the video title, shows or hides the comments and the
+  suggestions column without opening Settings. They are a second view of the
+  existing Interface rules, so every click moves the matching switch. Off by
+  default; the Interface feature must be enabled.
+
+## [0.58.0] - 2026-12-09
+
+### Added
+
+- **Playlist folders.** The left guide can show local folders that link to the
+  playlists assigned to them. Create, rename and delete folders in
+  Settings → Organize and pick a folder for each playlist the guide or the
+  Playlists page shows; a playlist belongs to one folder. Folders expand and
+  collapse, keep their state across reloads and render even with one playlist.
+  An optional switch hides the native guide rows that belong to a folder with
+  CSS instead of removing them, and a playlist YouTube no longer returns stays
+  labelled "Unavailable" until it is removed.
+
+### Changed
+
+- A custom settings control may now set `featureId`, so the Organize tab can
+  edit the playlist-folder settings through the same draft as the rest of the
+  panel.
+
+## [0.57.0] - 2026-12-09
+
+### Added
+
+- **Subscription groups.** Settings → Groups creates, renames, recolours and
+  deletes named groups and assigns channels to them; one channel can belong to
+  several. On the subscriptions feed a selector shows only the chosen group's
+  cards with an "N of M" count, an honest empty notice, and **All** restores the
+  feed. A grid button on each card opens the same groups for assignment without
+  leaving the page. Groups are stored on this device, travel in the settings
+  backup and are never sent anywhere.
+- **Custom settings fields.** The schema accepts a `custom` field with its own
+  normalizer and a deep-cloned default, used by the group list.
+
+## [0.56.0] - 2026-12-09
+
+### Added
+
+- **Subscription export.** On `/feed/channels`, a bar above the list exports
+  the subscribed channels — name, handle, URL, channel id and subscriber count —
+  as a CSV or JSON file. **Export** clicks YouTube's own continuation until the
+  list is complete, shows the loaded count and a Stop button, and ends at a cap
+  chosen in Settings → Backup (100–5000, default 5000). The same action and the
+  format/cap controls live in the Backup tab. The file is written locally;
+  nothing is uploaded and no subscription is changed.
+
+### Changed
+
+- CSV quoting, the formula guard and the UTF-8 BOM now live in `core/csv.js`
+  and are shared by comment and subscription exports.
+
+## [0.55.0] - 2026-12-09
+
+### Added
+
+- **Playlist totals.** The playlist filter bar can show how many items are
+  loaded and their total duration, updating as more items arrive.
+- **Remove watched.** An opt-in button removes only finished items (the local
+  history or a resume bar at 90 %), always after a confirmation that names the
+  exact count, through YouTube's own "Remove from playlist" menu. A failure,
+  navigation or disabling stops the run and reports how many were removed.
+  Nothing is persisted and no internal API is called.
+
+## [0.54.0] - 2026-12-09
+
+### Added
+
+- **Mark watched by hand.** An opt-in check button on cards and playlist rows
+  marks or unmarks a video without playing it. It writes the same device-local
+  history as the automatic tracking, so the watched styles, the **Hide watched**
+  rules and the playlist filter react immediately. The button stays off ads,
+  Shorts and live cards, works with **Remember finished videos** disabled, and
+  clearing the history removes manual marks too.
+
+## [0.53.0] - 2026-12-09
+
+### Added
+
+- **Playlist filters.** A bar above any playlist — including Watch Later — and
+  above the watch-page queue narrows the loaded items by title, watched state
+  and length, shows a live "N of M" count, and reports when nothing matches.
+  Partially watched videos count as unwatched; only the 90 % mark or the local
+  history counts as finished. Nothing is re-ordered, removed or written back,
+  and mixes get no bar.
+
+### Changed
+
+- The Interface tab has a new **Playlists** section with the master switch, the
+  search-box switch and the watched filter a playlist opens with.
+
+## [0.52.0] - 2026-12-09
+
+### Added
+
+- **Feed filters.** Shorts, live streams, upcoming streams and premieres, cards
+  in a chosen length range (short, medium, long, or an exact seconds window) and
+  cards a rule matches can be hidden or dimmed. Filters also run on search
+  results, never remove a card from the page, and leave cards without a
+  duration badge alone.
+
+### Changed
+
+- The Interface **Feed** section now holds the filters alongside the sort
+  order.
+
+## [0.51.0] - 2026-12-09
+
+### Added
+
+- **Feed sorting.** Home, Subscriptions and a channel’s Videos tab can re-order
+  the cards YouTube has already loaded — longest, shortest or most viewed
+  first — from a compact selector above the grid. Ads, pinned cards and
+  continuation rows never move, and YouTube’s own order returns immediately
+  when sorting is set back to default.
+
+### Changed
+
+- The Interface tab has a new **Feed** section with the sort order and the
+  surfaces it applies to.
+
 ## [0.50.0] - 2026-12-09
 
 ### Added

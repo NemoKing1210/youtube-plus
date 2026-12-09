@@ -1,8 +1,11 @@
 import { getFeatureSettings } from '../../core/settings.js';
+import { videoIdFromHref } from '../../core/video.js';
 import { formatWatchedDate, shouldTrackWatched, watchedStore } from '../../core/watched.js';
 import { getLocale } from '../../i18n/index.js';
 import { el } from '../../utils/dom.js';
 import { CARD_ROOTS, THUMB_SELECTOR } from './css.js';
+
+export { videoIdFromHref };
 
 /**
  * Mark video cards from the local watched history.
@@ -21,29 +24,11 @@ const CARD_SELECTOR = CARD_ROOTS.join(', ');
 const CARD_LINK = 'a[href*="/watch"], a[href*="/shorts/"], a[href*="youtu.be/"]';
 const MAX_CARDS = 240;
 
-/** The video id a card link points at, or null for anything else. */
-export function videoIdFromHref(href) {
-  if (typeof href !== 'string' || !href) return null;
-  let url;
-  try {
-    url = new URL(href, 'https://www.youtube.com');
-  } catch {
-    return null;
-  }
-  const host = url.hostname.replace(/^www\./u, '');
-  if (host === 'youtu.be') {
-    const id = url.pathname.match(/^\/([A-Za-z0-9_-]{5,20})\/?$/u);
-    return id ? id[1] : null;
-  }
-  if (!['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(host)) return null;
-  if (url.pathname === '/watch') return url.searchParams.get('v') || null;
-  const shorts = url.pathname.match(/^\/shorts\/([A-Za-z0-9_-]{5,20})\/?$/u);
-  return shorts ? shorts[1] : null;
-}
-
 /** Whether this cards config wants a scan and a mark at all. */
 export function shouldScanWatched(cfg) {
-  return shouldTrackWatched(cfg);
+  // Manual marks live in the same store, so their style must render even when
+  // the automatic 90 % tracking is off.
+  return shouldTrackWatched(cfg) || (cfg?.enabled === true && cfg?.manualWatched === true);
 }
 
 function removeChip(card) {

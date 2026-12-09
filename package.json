@@ -1,6 +1,6 @@
 {
   "name": "youtube-plus",
-  "version": "0.50.0",
+  "version": "0.65.0",
   "private": true,
   "type": "module",
   "description": "Userscript that adds interface clean-up and player improvements to YouTube",
@@ -26,6 +26,7 @@
     "ci": "npm run check:i18n && npm run check:readmes && npm run build && npm run verify:artifacts",
     "preview": "vite preview",
     "screenshots": "node scripts/capture-screenshots.mjs",
+    "probe:loading": "node scripts/probe-hidden-load.mjs",
     "readmes": "node scripts/sync-readmes.mjs",
     "check:readmes": "node scripts/sync-readmes.mjs --check"
   },

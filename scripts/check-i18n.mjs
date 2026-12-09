@@ -24,6 +24,9 @@ import {
 } from '../src/features/commentFilter/rules.js';
 import { ACTIONS as PLAYER_ACTIONS } from '../src/features/player/keymap.js';
 import { FILTER_PRESET_IDS } from '../src/features/player/filters.js';
+import { SORT_MODES } from '../src/features/feed/sort.js';
+import { BUCKETS } from '../src/features/feed/classify.js';
+import { DURATION_MODES, WATCHED_MODES } from '../src/features/playlists/filter.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
@@ -42,6 +45,10 @@ const NAMESPACES = [
   'player',
   'layout',
   'cards',
+  'feed',
+  'playlists',
+  'channels',
+  'organize',
   'appearance',
   'shorts',
   'dislikes',
@@ -140,6 +147,13 @@ async function dynamicKeys() {
   for (const action of PLAYER_ACTIONS) keys.add(`player.hotkey.${action.id}`);
   // One label per picture preset (the select builds its options at runtime).
   for (const id of FILTER_PRESET_IDS) keys.add(`player.filterPreset.${id}`);
+  // One label per feed sort mode (the select builds its options at runtime).
+  for (const mode of SORT_MODES) keys.add(`feed.sort.${mode}`);
+  // One switch label per feed length bucket (built at runtime).
+  for (const bucket of BUCKETS) keys.add(`feed.filter.${bucket}`);
+  // One option label per playlist watched and duration mode (built at runtime).
+  for (const mode of WATCHED_MODES) keys.add(`playlists.watched.${mode}`);
+  for (const mode of DURATION_MODES) keys.add(`playlists.duration.${mode}`);
   return keys;
 }
 

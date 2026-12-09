@@ -1,0 +1,392 @@
+/* Subscription groups: the selector above the feed, the per-card button and
+   its popover, and the Organize settings tab. */
+
+.yp-group-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  color: var(--yp-fg);
+  font-family: var(--yp-font);
+  font-size: 13px;
+  background: var(--yp-surface-2);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius);
+}
+
+.yp-group-filter__select {
+  padding: 7px 8px;
+  color: var(--yp-fg);
+  font: inherit;
+  background: var(--yp-surface-3);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+}
+
+.yp-group-filter__count {
+  color: var(--yp-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.yp-group-empty {
+  padding: 28px 10px;
+  color: var(--yp-muted);
+  font-family: var(--yp-font);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Card button. The host class is added at injection time only while groups
+   exist, so cards without groups keep YouTube's own positioning. */
+
+.yp-group-host {
+  position: relative;
+}
+
+.yp-group-toggle {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+  background: rgb(15 15 15 / 78%);
+  border: 0;
+  border-radius: 50%;
+  opacity: 0;
+  transition:
+    opacity var(--yp-duration-fast) var(--yp-ease),
+    background var(--yp-duration-fast) var(--yp-ease);
+}
+
+.yp-group-host:hover .yp-group-toggle,
+.yp-group-toggle:focus-visible,
+.yp-group-toggle.is-on {
+  opacity: 1;
+}
+
+.yp-group-toggle:hover,
+.yp-group-toggle:focus-visible {
+  background: var(--yp-brand);
+  outline: 2px solid var(--yp-on-brand);
+  outline-offset: 1px;
+}
+
+.yp-group-toggle.is-on {
+  background: var(--yp-brand);
+}
+
+.yp-group-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* Popover */
+
+.yp-group-pop {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(260px, calc(100vw - 16px));
+  max-height: 320px;
+  padding: 10px;
+  overflow-y: auto;
+  color: var(--yp-fg);
+  font-family: var(--yp-font);
+  font-size: 13px;
+  background: var(--yp-surface-2);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius);
+  box-shadow: var(--yp-shadow-lg, 0 12px 32px rgb(0 0 0 / 35%));
+}
+
+.yp-group-pop__title {
+  margin: 0 0 4px;
+  color: var(--yp-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.yp-group-pop__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  cursor: pointer;
+  border-radius: var(--yp-radius-sm);
+}
+
+.yp-group-pop__row:hover {
+  background: var(--yp-surface-3);
+}
+
+.yp-group-pop__chip {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.yp-group-pop__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yp-group-pop__hint {
+  margin: 4px 0 0;
+  color: var(--yp-muted);
+}
+
+/* Settings → Organize */
+
+.yp-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.yp-groups__empty {
+  margin: 0;
+  color: var(--yp-muted);
+}
+
+.yp-groups__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.yp-groups__new {
+  display: flex;
+  gap: 8px;
+}
+
+.yp-groups__new-name {
+  flex: 1 1 auto;
+  min-width: 120px;
+  padding: 7px 10px;
+  color: var(--yp-fg);
+  font: inherit;
+  background: var(--yp-surface-3);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+}
+
+.yp-group-card {
+  padding: 10px 12px;
+  background: var(--yp-surface-2);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius);
+}
+
+.yp-group-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.yp-group-color {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--yp-border);
+  border-radius: 50%;
+}
+
+.yp-group-name {
+  flex: 1 1 140px;
+  min-width: 100px;
+  padding: 7px 10px;
+  color: var(--yp-fg);
+  font: inherit;
+  font-weight: 600;
+  background: var(--yp-surface-3);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+}
+
+.yp-group-card__count {
+  color: var(--yp-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.yp-group-card .yp-btn-ui--danger.is-armed {
+  color: var(--yp-on-brand);
+  background: var(--yp-danger);
+}
+
+.yp-group-channels {
+  margin-block-start: 8px;
+}
+
+.yp-group-channels__summary {
+  color: var(--yp-muted);
+  cursor: pointer;
+}
+
+.yp-group-search {
+  width: 100%;
+  margin-block: 8px 6px;
+  padding: 7px 10px;
+  color: var(--yp-fg);
+  font: inherit;
+  background: var(--yp-surface-3);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+}
+
+.yp-group-channel-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.yp-group-channel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 4px;
+  cursor: pointer;
+  border-radius: var(--yp-radius-sm);
+}
+
+.yp-group-channel:hover {
+  background: var(--yp-surface-3);
+}
+
+.yp-group-channel__name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yp-group-channel__id {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--yp-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yp-group-channel-empty {
+  margin: 4px 0;
+  color: var(--yp-muted);
+}
+
+/* Group feed (RSS): one card per group, one list per loaded group. */
+.yp-group-feed__groups {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.yp-group-feed__empty,
+.yp-group-feed__status {
+  margin: 0;
+  color: var(--yp-muted);
+  font-size: 13px;
+}
+
+.yp-group-feed__group {
+  padding: 12px;
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius);
+  background: var(--yp-surface-2);
+}
+
+.yp-group-feed__group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.yp-group-feed__name {
+  flex: 1 1 auto;
+  min-width: 120px;
+  font-weight: 600;
+}
+
+.yp-group-feed__count {
+  color: var(--yp-muted);
+  font-size: 12px;
+}
+
+.yp-group-feed__status[data-state='error'] {
+  color: var(--yp-danger, #ff4e45);
+}
+
+.yp-group-feed__results {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.yp-group-feed__item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px;
+  border-radius: var(--yp-radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.yp-group-feed__item:hover,
+.yp-group-feed__item:focus-visible {
+  background: var(--yp-hover, rgba(128, 128, 128, 0.16));
+}
+
+.yp-group-feed__thumb {
+  flex: none;
+  width: 96px;
+  height: 54px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--yp-surface-3);
+}
+
+.yp-group-feed__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.yp-group-feed__title {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yp-group-feed__meta {
+  overflow: hidden;
+  color: var(--yp-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -50,7 +50,7 @@ export const NAV_GROUPS = [
 export const navGroupTitleKey = (group) => `interface.nav.${group.key}`;
 export const navGroupDescKey = (group) => `interface.nav.${group.key}Desc`;
 
-/** Shorts shelves shared by feed rules (Task 8 wires them into `feed.shorts`). */
+/** Shorts shelves shared by feed rules (Task 8 wires them into the feed Shorts rule). */
 export const SHORTS_SELECTORS = [
   'ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])',
   'ytd-reel-shelf-renderer',

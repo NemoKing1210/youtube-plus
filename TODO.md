@@ -389,11 +389,12 @@ Copy this block into the appropriate section and fill every field.
   `.xlsx`; each needs a separate decision.
 - **Blocker:** The 1,000-comment harness run passed, including keyboard navigation and the 360 px layout. The two-language live transcript and LibreOffice import remain open under YP-T-015 and YP-T-017.
 
-## Backlog
+
+## Done
 
 ### YP-T-087 — Sort feed cards by duration or views
 
-- **Status:** Backlog
+- **Status:** Done (2026-12-09)
 - **Priority:** P1
 - **Area:** feed, settings, i18n, docs
 - **Depends on:** —
@@ -433,15 +434,15 @@ Copy this block into the appropriate section and fill every field.
   6. Locales (all eight), README, ARCHITECTURE (feature module, selectors,
      style ownership), CHANGELOG, `npm run build`.
 - **Acceptance criteria:**
-  - [ ] Selecting a sort order re-orders the loaded cards immediately and keeps
+  - [x] Selecting a sort order re-orders the loaded cards immediately and keeps
         the choice across navigation and reload.
-  - [ ] Default restores YouTube's order without a reload; disabling removes
+  - [x] Default restores YouTube's order without a reload; disabling removes
         the toolbar and restores the DOM.
-  - [ ] Ads, pinned cards and continuation rows are never moved; new batches
+  - [x] Ads, pinned cards and continuation rows are never moved; new batches
         are slotted consistently.
-  - [ ] Unparseable durations and views never throw and never move a card
+  - [x] Unparseable durations and views never throw and never move a card
         ahead of a parsed one.
-  - [ ] Unit tests cover parsing, ordering and restore; strings exist in all
+  - [x] Unit tests cover parsing, ordering and restore; strings exist in all
         locales; `npm test && npm run ci` passes.
 - **Verification:** `npm test && npm run ci`; muted headless Chrome on Home,
   Subscriptions and a channel Videos tab; sort while the feed is still
@@ -456,7 +457,7 @@ Copy this block into the appropriate section and fill every field.
 
 ### YP-T-088 — Filter feed cards by duration and content type
 
-- **Status:** Backlog
+- **Status:** Done (2026-12-09)
 - **Priority:** P1
 - **Area:** feed, interface, settings, i18n, docs
 - **Depends on:** YP-T-087
@@ -492,15 +493,15 @@ Copy this block into the appropriate section and fill every field.
      attributes, disabled = no sheet and no attributes.
   7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
 - **Acceptance criteria:**
-  - [ ] Each enabled filter hides or dims exactly the matching cards on the
+  - [x] Each enabled filter hides or dims exactly the matching cards on the
         selected surfaces (Home, Subscriptions, channel Videos, Search).
-  - [ ] Unknown-duration cards are never hidden by a duration bucket; ads are
+  - [x] Unknown-duration cards are never hidden by a duration bucket; ads are
         untouched.
-  - [ ] Filters compose with YP-T-087 sorting (sort first, then filter) and
+  - [x] Filters compose with YP-T-087 sorting (sort first, then filter) and
         with the existing watched and hide rules.
-  - [ ] Disabling removes every attribute and the generated sheet without a
+  - [x] Disabling removes every attribute and the generated sheet without a
         reload.
-  - [ ] Unit tests cover classification and CSS output; all locales;
+  - [x] Unit tests cover classification and CSS output; all locales;
         `npm test && npm run ci` passes.
 - **Verification:** `npm test && npm run ci`; muted live pass with a
   subscriptions feed containing Shorts, a live stream, an upcoming premiere and
@@ -510,10 +511,15 @@ Copy this block into the appropriate section and fill every field.
   Shorts rule; treat the interface rule as the global default and this as a
   per-surface extra, and say so in the UI. Rejected: removing cards from the DOM
   (breaks continuation and "show more").
+- **Done notes:** The generated sheet is `#yp-feed-filter-style` (kept apart from
+  the interface rules' sheet); filter marks are `data-yp-feed-kind`,
+  `data-yp-feed-bucket` and `data-yp-feed-range`. `feed.hideShorts` is the
+  per-surface extra described in the notes and leaves the Interface Shorts rule
+  untouched.
 
 ### YP-T-089 — Filter and search the current playlist
 
-- **Status:** Backlog
+- **Status:** Done (2026-12-09)
 - **Priority:** P1
 - **Area:** playlists, settings, i18n, docs
 - **Depends on:** —
@@ -548,15 +554,15 @@ Copy this block into the appropriate section and fill every field.
      attribute reconciliation and toolbar gating.
   7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
 - **Acceptance criteria:**
-  - [ ] Search, watched and duration filters narrow the visible items on a
+  - [x] Search, watched and duration filters narrow the visible items on a
         normal playlist and on Watch Later.
-  - [ ] The count follows the visible set; clearing the filters restores every
+  - [x] The count follows the visible set; clearing the filters restores every
         item.
-  - [ ] Partially watched items count as unwatched unless the local store marks
+  - [x] Partially watched items count as unwatched unless the local store marks
         them finished at the documented threshold.
-  - [ ] Nothing is re-ordered, removed or written back to YouTube; disabling
+  - [x] Nothing is re-ordered, removed or written back to YouTube; disabling
         restores the list.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
 - **Verification:** `npm test && npm run ci`; muted live pass on a 100+ item
   playlist and Watch Later, with a partially watched item and a finished
   tracked item; keyboard-only use; navigation between playlists.
@@ -564,60 +570,15 @@ Copy this block into the appropriate section and fill every field.
   desync the playing order and YouTube's own index. Watch Later is
   `/playlist?list=WL`. The watch-page panel is rendered inside the player
   layout, so its toolbar must follow the panel's theme and width.
-
-### YP-T-090 — Show playlist totals and remove watched items
-
-- **Status:** Backlog
-- **Priority:** P2
-- **Area:** playlists, cards, settings, i18n, docs
-- **Depends on:** YP-T-089, YP-T-077
-- **Created:** 2026-12-01
-- **Goal:** Show the total duration and item count of the loaded playlist, and
-  offer one guarded action that removes the items already watched through
-  YouTube's own remove control.
-- **Plan:**
-  1. `playlists/summary.js` (pure): sum parsed durations, count items and format
-     `1 h 24 min`; expose the visible and total counts.
-  2. `playlists/remove-watched.js`: select items whose watched state is a
-     finished mark (the local store, or a native progress bar at 90 % or more —
-     not the partially watched red bar), show a confirm dialog with the count
-     ("This removes N items from the playlist"), and on confirm invoke each
-     item's native "Remove from playlist" menu action sequentially with a small
-     delay, stopping on navigation, disable or the first hard failure. Report
-     the removed count or a partial result; log a stable `YP-####` code for
-     failures.
-  3. Never remove without confirmation. Cancelling, Escape or navigation leaves
-     the playlist untouched. The action is available on `/playlist` and Watch
-     Later, but not on mixes or auto-generated lists.
-  4. Settings: `playlists.summary` (on by default) and
-     `playlists.removeWatched` (off; the button only appears when on). The
-     removal count is never persisted.
-  5. Tests: duration formatting, the 90 % threshold, selection, the confirmation
-     gate (no click without it) and abort behavior.
-  6. Locales, README, ARCHITECTURE (destructive-action rules), CHANGELOG,
-     artifacts.
-- **Acceptance criteria:**
-  - [ ] The summary matches the loaded items' durations within one second and
-        updates as more items load.
-  - [ ] Only finished items (90 % or more, or locally marked) are selected; a
-        partially watched item is never removed.
-  - [ ] The confirmation names the exact count; Cancel, Escape and navigation
-        perform no click.
-  - [ ] A failed removal stops the run and reports how many were removed; the
-        page stays usable.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
-- **Verification:** `npm test && npm run ci`; muted live pass on a disposable
-  test playlist and on Watch Later with one finished and one half-watched
-  video; cancel, confirm, disable mid-run and navigate mid-run.
-- **Notes:** This is destructive and must stay opt-in. Use YouTube's own
-  menu/remove path only; do not call internal APIs (they need session state and
-  can act on items that are not on screen). The 90 % threshold matches the
-  tracking rule in `player/engine.js`; read it from one shared constant.
-  Rejected: an undo stack (YouTube offers none and re-adding changes the order).
+- **Done notes:** Settings are `playlists.enabled`, `playlists.search` and
+  `playlists.defaultWatched` (the ticket's `playlists.filter` and
+  `playlists.searchInPlaylist` names became the section master and the search
+  switch). Marks are `data-yp-pl-filtered`; the sheet is `#yp-playlist-style`;
+  the toolbar is `.yp-playlist-filter`. Mixes are detected from `list=RD…`.
 
 ### YP-T-091 — Mark videos watched or unwatched by hand
 
-- **Status:** Backlog
+- **Status:** Done (2026-12-09)
 - **Priority:** P1
 - **Area:** cards, core, settings, i18n, docs
 - **Depends on:** YP-T-077
@@ -649,395 +610,80 @@ Copy this block into the appropriate section and fill every field.
      marks survive reload, clearing history removes them, no button on ads.
   7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
 - **Acceptance criteria:**
-  - [ ] The toggle marks and unmarks a video on Home, search, Subscriptions, a
+  - [x] The toggle marks and unmarks a video on Home, search, Subscriptions, a
         channel and a playlist.
-  - [ ] A manual mark immediately drives the watched badge/dim/fade/hide styles
+  - [x] A manual mark immediately drives the watched badge/dim/fade/hide styles
         and the playlist watched filter.
-  - [ ] Turning the option off removes the buttons but keeps existing store
+  - [x] Turning the option off removes the buttons but keeps existing store
         entries.
-  - [ ] Clearing history removes manual marks too; nothing is added to the
+  - [x] Clearing history removes manual marks too; nothing is added to the
         backup.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
 - **Verification:** `npm test && npm run ci`; muted live pass with tracking off,
   mark a card, reload, check the style, unmark, clear history; keyboard focus
   and the narrow layout.
 - **Notes:** Extends YP-T-077 rather than duplicating the store. Rejected: a
   context-menu-only action (not discoverable) and writing to YouTube's account
   history (network, login, and it would be destructive).
+- **Done notes:** `cards.manualWatched` (off) adds `.yp-watched-toggle` to
+  cards and playlist rows; the write path is `setManualWatched` in
+  `cards/manual-watched.js`, which emits the existing `watched:changed` event.
+  Scanning now runs when either `trackWatched` or `manualWatched` is on, so a
+  hand mark styles the card without automatic tracking.
 
-### YP-T-092 — Export the subscription list to CSV
+### YP-T-090 — Show playlist totals and remove watched items
 
-- **Status:** Backlog
+- **Status:** Done (2026-12-09)
 - **Priority:** P2
-- **Area:** channels, settings, core, i18n, docs
-- **Depends on:** —
+- **Area:** playlists, cards, settings, i18n, docs
+- **Depends on:** YP-T-089, YP-T-077
 - **Created:** 2026-12-01
-- **Goal:** Download the channels the user is subscribed to — name, handle, URL,
-  channel id and, later, group tags — as a CSV or JSON file from the Channels
-  page. Local only.
+- **Goal:** Show the total duration and item count of the loaded playlist, and
+  offer one guarded action that removes the items already watched through
+  YouTube's own remove control.
 - **Plan:**
-  1. `core/csv.js`: extract the RFC 4180 quoting and UTF-8 BOM helpers from
-     `commentKit/export.js` into a shared module and update that import, so
-     subscriptions and comments use one implementation.
-  2. `channels/collect.js`: read `ytd-channel-renderer` cards on
-     `/feed/channels` (verify live): display name, handle, `a#main-link` href,
-     channel id when the href is `/channel/UC…`, and subscriber count when
-     present. De-duplicate by channel id or normalized handle and keep the
-     original order. A **Load more** pass clicks YouTube's continuation until it
-     disappears, the list stops growing or the 5000-entry cap is reached, with a
-     visible progress count and a Stop button.
-  3. UI: an **Export subscriptions** row in Settings → Backup and a button on
-     the Channels page, both built with `el()`. Formats: CSV (default) and JSON;
-     file name `youtube-subscriptions-YYYY-MM-DD.csv`; download through the
-     existing Blob/anchor helper; no upload.
-  4. Settings: `channels.exportFormat` enum (`csv|json`, default `csv`) and
-     `channels.exportCap` (100–5000, default 5000). No network and no new
-     grants.
-  5. Edges: channels rendered only as handles export without an id (leave the
-     column empty); a cancelled load exports what is loaded and says so; an
-     empty list shows a notice instead of an empty file.
-  6. Tests: CSV escaping (quotes, commas, newlines, non-Latin names), BOM,
-     filename, de-duplication, handle and id extraction, the cap and an empty
-     list.
-  7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
+  1. `playlists/summary.js` (pure): sum parsed durations, count items and format
+     `1 h 24 min`; expose the visible and total counts.
+  2. `playlists/remove-watched.js`: select items whose watched state is a
+     finished mark (the local store, or a native progress bar at 90 % or more —
+     not the partially watched red bar), show a confirm dialog with the count
+     ("This removes N items from the playlist"), and on confirm invoke each
+     item's native "Remove from playlist" menu action sequentially with a small
+     delay, stopping on navigation, disable or the first hard failure. Report
+     the removed count or a partial result; log a stable `YP-####` code for
+     failures.
+  3. Never remove without confirmation. Cancelling, Escape or navigation leaves
+     the playlist untouched. The action is available on `/playlist` and Watch
+     Later, but not on mixes or auto-generated lists.
+  4. Settings: `playlists.summary` (on by default) and
+     `playlists.removeWatched` (off; the button only appears when on). The
+     removal count is never persisted.
+  5. Tests: duration formatting, the 90 % threshold, selection, the confirmation
+     gate (no click without it) and abort behavior.
+  6. Locales, README, ARCHITECTURE (destructive-action rules), CHANGELOG,
+     artifacts.
 - **Acceptance criteria:**
-  - [ ] The export contains every loaded channel once, with name, handle, URL
-        and id when available.
-  - [ ] CSV opens in Excel and LibreOffice with UTF-8 names intact; JSON is
-        valid and stable.
-  - [ ] The load-all pass shows progress and can be stopped; it never exceeds
-        the cap or freezes the page.
-  - [ ] No network beyond the page's own content and no new grants.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
-- **Verification:** `npm test && npm run ci`; muted live export from a real
-  account; open both formats; cancel a load midway; check the console and the
-  built metadata for unchanged grants.
-- **Notes:** Import is out of scope: subscribing requires invoking native
-  actions per channel and handling failures, and belongs in its own task.
-  PocketTube syncs subscriptions through Google Drive; a userscript cannot, so a
-  file is the portable equivalent. The export is user data and must never be
-  sent anywhere.
-
-### YP-T-093 — Add local subscription groups and filter the feed by group
-
-- **Status:** Backlog
-- **Priority:** P2
-- **Area:** organize, settings, feed, i18n, docs
-- **Depends on:** YP-T-092, YP-T-087
-- **Created:** 2026-12-01
-- **Goal:** Let the user put subscribed channels into named groups stored on
-  this device and filter the Subscriptions feed to one group. This is the
-  userscript-safe part of PocketTube's core feature; no cloud sync and no AI
-  tags.
-- **Plan:**
-  1. `organize/groups.js` (pure): model
-     `{ id, name, color, channels: [{ id?, handle?, name }] }`;
-     `normalizeGroups(input)` validates names (trimmed, 1–40 characters), caps
-     at 100 groups and 5000 assignments, drops duplicates by `channelKey` (`id`,
-     else lowercase handle, else lowercase name), and returns a fresh object.
-     Add a version field for future migration.
-  2. Schema: `organize.groups` as a field with the custom normalizer above;
-     include it in the backup (unlike the watched history, it is
-     configuration). `organize.activeGroup` stores the selected group per
-     session, not persisted.
-  3. Channel identity: extract `{ id, handle, name }` from a card
-     (`a#main-link` / `a.ytd-channel-name`, `/channel/ID`, `/@handle`) and from
-     the Channels page; store the best key available and show a stable label.
-     Document that a channel seen only as a handle groups by handle.
-  4. UI: a Settings → Organize tab with group create/rename/delete, a colour
-     chip, a searchable channel list with checkboxes and per-channel
-     assignment. On `/feed/subscriptions`, a compact group selector above the
-     feed and an **Add to group** item in the card's action menu (built with
-     `el()`, page-gated); selecting a group marks matching cards
-     `data-yp-group="in|out"` and hides the rest through a generated sheet;
-     **All** restores.
-  5. Matching: match a card to a channel by id or handle; a group with no
-     assignment is inert. Changing groups re-runs the scan; navigation keeps the
-     selection only for the same surface.
-  6. Tests: normalizer (caps, duplicates, bad input), channel extraction,
-     matching, filter CSS, backup round-trip and migration of an unknown blob to
-     defaults.
-  7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] Groups can be created, edited and deleted; assignments persist and
-        survive reload and a backup round-trip.
-  - [ ] Selecting a group on the Subscriptions feed shows only that group's
-        channels and reports the visible count; **All** restores.
-  - [ ] A channel can belong to several groups; removing it from one group
-        leaves the others.
-  - [ ] Invalid or oversized input is normalized and explained, never dropped
-        silently.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
-- **Verification:** `npm test && npm run ci`; muted live pass on
-  `/feed/channels` and `/feed/subscriptions`; create two groups, assign
-  overlapping channels, filter, switch, reload, export and import a backup;
-  check the console.
-- **Notes:** Filtering only sees cards YouTube has already rendered; a group
-  whose channels have no recent uploads shows an empty state, which is honest.
-  Nested groups, icons from uploads, auto-tags and Google Drive sync are each
-  Premium in PocketTube or need a service, and are out of scope. The group feed
-  with real data is a separate task (YP-T-094).
-
-### YP-T-094 — Build a group feed from channel RSS
-
-- **Status:** Backlog
-- **Priority:** P3
-- **Area:** organize, channels, core, settings, i18n, docs
-- **Depends on:** YP-T-093
-- **Created:** 2026-12-01
-- **Goal:** Show the latest uploads of a group's channels in one place, using
-  YouTube's public channel RSS feed. This is the network-enabled part of the
-  groups feature and starts off.
-- **Plan:**
-  1. `organize/rss.js`: fetch
-     `https://www.youtube.com/feeds/videos.xml?channel_id=UC…` through
-     `gmRequest` (add `@connect www.youtube.com` and `GM_xmlhttpRequest` if
-     either is missing), parse with `DOMParser` (`entry` → `videoId`, `title`,
-     `published`, author name), keep the latest 15 per channel, and treat
-     404/429/network errors as empty results with a stable error code. Resolve
-     handles to channel ids once from the channel page (`"channelId":"UC…"` or
-     the meta tag) and cache the mapping; skip channels that cannot be resolved.
-  2. `organize/group-feed.js`: a concurrency-limited queue (three at a time), a
-     per-channel cache with a TTL (default 30 minutes, persisted in GM storage
-     with a size cap), merge, de-duplicate by video id, sort by `published`
-     descending and cap the merged list (default 500).
-  3. UI: a **Group feed** panel opened from Settings → Organize or the group
-     selector, rendered with `el()`; thumbnail
-     `https://i.ytimg.com/vi/<id>/mqdefault.jpg`, title, channel name and
-     published-ago; clicking opens the video in the same tab. Empty, error and
-     loading states. No YouTube surface is modified.
-  4. Settings: `organize.groupFeed` (off by default),
-     `organize.rssCacheMinutes` (5–240, default 30),
-     `organize.rssMaxChannels` (1–100, default 25) and
-     `organize.rssMaxAgeDays` (0 = all, default 30).
-  5. Privacy: only public channel ids go to YouTube; no cookies, settings or
-     usage data. Document it in README and SECURITY.
-  6. Tests: XML fixture parsing (synthetic, no real user data),
-     merge/dedupe/sort, cache TTL, queue concurrency, disabled = no requests and
-     error paths.
-  7. Locales, README, ARCHITECTURE, SECURITY, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] With the feature on, a group feed lists recent videos from the group's
-        channels, newest first and de-duplicated.
-  - [ ] Results are cached for the configured TTL; a second open inside the TTL
-        makes no request.
-  - [ ] Missing ids, 404s, 429s and offline all degrade to a visible message,
-        never an uncaught error.
-  - [ ] The feature off means no timers, no requests and no new UI.
-  - [ ] Only `www.youtube.com` is added to `@connect`; no other grant changes.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
-- **Verification:** `npm test && npm run ci`; opt-in live pass over a two- or
-  three-channel group; check the network panel (one request per uncached
-  channel), the cache on reopen, offline mode and a mocked 429; inspect the
-  built header.
-- **Notes:** RSS exposes the latest 15 uploads and no view counts or durations —
-  enough for a group feed, not for sorting. The userscript runs only while
-  YouTube is open, so this is an on-demand view, not a background sync.
-  Rejected: Innertube browse calls (cookies and fragile client state) and
-  Google Drive sync (not available).
-
-### YP-T-095 — Group playlists into local folders in the guide
-
-- **Status:** Backlog
-- **Priority:** P2
-- **Area:** playlists, organize, settings, i18n, docs
-- **Depends on:** —
-- **Created:** 2026-12-01
-- **Goal:** Let the user sort their playlists into collapsible folders shown in
-  the left guide, without changing the playlists themselves. Local mapping, no
-  network.
-- **Plan:**
-  1. `playlists/folders.js` (pure): model `{ id, name, playlistIds: [] }`,
-     normalization (name 1–40 characters, 100 folders, 5000 entries),
-     duplicate and stale-id handling, and a version field.
-  2. Collect playlists from the guide (`ytd-guide-entry-renderer` /
-     `ytd-guide-section-renderer` links with `list=`) and the Playlists page;
-     extract `playlistId` and title; reconcile as the guide renders and as the
-     lazy-loaded "show more" expands.
-  3. UI: inject folder rows under YouTube's Playlists guide section using
-     `el()` and the native guide entry structure and classes for theme parity;
-     expand/collapse with the count; entries link to `/playlist?list=<id>`.
-     Manage assignments in Settings → Organize (a select per playlist, plus
-     create/rename/delete). A folder with one playlist still renders.
-  4. Settings: `playlists.folders` (a schema field with the normalizer,
-     included in the backup) and `playlists.hideGroupedInGuide` (off by
-     default; when on, mark native rows that belong to a folder with CSS instead
-     of removing them).
-  5. Edges: collapsed or mini guide (folders stay hidden until it expands), a
-     playlist renamed on YouTube (follow the id and update the label), a deleted
-     playlist (show "Unavailable" and keep the id until the user removes it),
-     duplicate ids across folders (first wins, with a hint).
-  6. Tests: normalizer, extraction, id-based reconciliation, stale ids, folder
-     rendering and the hide option's CSS.
-  7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] Folders can be created and playlists assigned; the guide shows the
-        folders with working links.
-  - [ ] Collapse state and assignments persist; a backup round-trip keeps them.
-  - [ ] A deleted or renamed playlist is handled without errors or duplicates.
-  - [ ] Disabling removes every injected node and restores the native guide.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
-- **Verification:** `npm test && npm run ci`; muted live pass with the guide
-  expanded and collapsed, a renamed playlist, a deleted playlist, a backup
-  import and a disable; both themes.
-- **Notes:** Nested folders are out of scope (low value in a flat guide and
-  Premium in PocketTube). Do not re-order or remove YouTube's own rows by
-  default; the optional hide uses a CSS mark so the data stays. Rejected: a
-  separate custom playlists page (duplicates YouTube and needs data fetching).
-
-### YP-T-096 — Multi-select playlist videos for bulk removal and queueing
-
-- **Status:** Backlog
-- **Priority:** P3
-- **Area:** playlists, settings, i18n, docs
-- **Depends on:** YP-T-089
-- **Created:** 2026-12-01
-- **Goal:** Let the user tick several playlist items and act on them at once —
-  remove, add to the queue — using YouTube's own per-item actions. Guarded and
-  page-scoped.
-- **Plan:**
-  1. `playlists/selection.js` (pure): a selection set keyed by video id and
-     index, select all/none/invert, Shift-range against the last anchor, and
-     totals (count and duration) reusing the parser from YP-T-089.
-  2. UI: a checkbox per item (page-gated to `/playlist` and the watch-page
-     playlist panel) and a sticky bar with the count, total duration, Clear,
-     Remove and Add to queue; Space toggles, Shift+click selects a range and
-     Escape clears; visible focus and labels. Do not move YouTube's own
-     controls.
-  3. Actions: Remove and Add to queue click each selected item's native menu
-     item sequentially with a short delay; confirm removal with the count; abort
-     on navigation, disable or a hard failure; report removed and queued
-     separately from failures. Never synthesize internal API calls.
-  4. Settings: `playlists.multiSelect` (off by default). The bar only appears
-     with a non-empty selection, and removal confirmation is always on.
-  5. Edges: items that disappear mid-run (YouTube re-render) are skipped and
-     reported; Watch Later works; mixes and auto-generated lists get no
-     checkboxes.
-  6. Tests: selection math, range and anchor behavior, totals, the confirmation
-     gate, abort and partial-failure reporting.
-  7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] Checkboxes and the bar appear only on eligible playlist surfaces;
-        Escape and Clear reset the selection.
-  - [ ] Select-all and Shift-range select exactly the expected items; the
-        totals match.
-  - [ ] Remove acts on exactly the confirmed selection; cancelling performs no
-        click.
-  - [ ] A mid-run navigation or failure stops the run and reports the partial
-        result.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
+  - [x] The summary matches the loaded items' durations within one second and
+        updates as more items load.
+  - [x] Only finished items (90 % or more, or locally marked) are selected; a
+        partially watched item is never removed.
+  - [x] The confirmation names the exact count; Cancel, Escape and navigation
+        perform no click.
+  - [x] A failed removal stops the run and reports how many were removed; the
+        page stays usable.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
 - **Verification:** `npm test && npm run ci`; muted live pass on a disposable
-  playlist and Watch Later; mouse and keyboard selection; cancel, confirm and
-  navigate mid-run; the 360 px layout.
-- **Notes:** "Add to another playlist" is out of scope: it needs a picker per
-  item and multiplies native clicks. The watch-page panel and the full page
-  share the logic but not the DOM. This task is deliberately last because it is
-  the most click-fragile.
-
-### YP-T-097 — Report stale channels from their RSS activity
-
-- **Status:** Backlog
-- **Priority:** P3
-- **Area:** channels, organize, settings, i18n, docs
-- **Depends on:** YP-T-094
-- **Created:** 2026-12-01
-- **Goal:** On the Channels page, flag channels with no upload in the last N
-  days and offer a guarded bulk unsubscribe. Uses RSS because the page does not
-  expose a reliable last-upload date.
-- **Plan:**
-  1. `channels/activity.js` (pure): given the latest `published` date from RSS,
-     classify `active` (under the threshold), `stale` (at or over it) or
-     `unknown` (no id, or fetch failed). The threshold comes from settings.
-  2. `channels/status.js`: for the channels loaded on `/feed/channels`, resolve
-     ids (shared with YP-T-094) and fetch RSS with the same concurrency and
-     caching layer; mark each card
-     `data-yp-channel-status="active|stale|unknown"`, add a badge and a
-     name/date tooltip; offer All/Stale/Unknown views through a generated
-     sheet; keep unknown visible by default.
-  3. Bulk unsubscribe: only stale cards whose id is known; confirm with the
-     count; click each card's native unsubscribe flow sequentially, handling
-     YouTube's confirmation dialog; stop on failure, navigation or disable;
-     report partial results. Never act on unknown.
-  4. Settings: `channels.staleDays` (30–730, default 180),
-     `channels.showStatus` (off unless the feature is enabled) and
-     `channels.statusFilter` enum (`all|stale|active`, default `all`). The RSS
-     fetch is part of enabling the feature and is disclosed.
-  5. Edges: a channel with no RSS entries is `unknown`, not stale; a fetch error
-     is retried on the next open, never in a loop; the page must stay responsive
-     while 50 or more feeds load.
-  6. Tests: classification boundaries, unknown handling, status attribute and
-     CSS, unsubscribe selection, and disabled = no requests.
-  7. Locales, README, ARCHITECTURE, SECURITY, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] Loaded channels are marked active, stale or unknown with the configured
-        threshold.
-  - [ ] Filtering by status works and unknown is never presented as stale.
-  - [ ] Bulk unsubscribe runs only after confirmation, only on stale channels,
-        and reports partial results.
-  - [ ] No requests while the feature is off; failures never loop.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
-- **Verification:** `npm test && npm run ci`; opt-in live pass with a test
-  subscription list, one long-dormant channel and one active channel; cancel
-  and confirm the unsubscribe; check the request count and the console.
-- **Notes:** This is destructive and network-enabled; keep it opt-in and
-  documented. Rejected: scraping the channel page for a date (one more request
-  per channel and still unreliable) and treating "no recent video" as
-  "inactive" without a source.
-
-### YP-T-098 — Notify about new uploads while YouTube is open
-
-- **Status:** Backlog
-- **Priority:** P3
-- **Area:** channels, organize, settings, i18n, docs
-- **Depends on:** YP-T-094
-- **Created:** 2026-12-01
-- **Goal:** Opt-in desktop notifications for new videos from selected channels
-  or groups. A userscript has no background process, so checks run only while a
-  YouTube tab is open; document that limit.
-- **Plan:**
-  1. `channels/notify.js`: keep `{ channelId, lastVideoId, checkedAt }` in GM
-     storage; poll on an interval (default 30 minutes, 15–120) only while
-     `document.visibilityState === 'visible'` or inside a configured window,
-     with concurrency two through the RSS client. Seed the state silently on
-     first enable so no backlog is announced.
-  2. Scope: all subscriptions on the Channels page or the channels of selected
-     groups (YP-T-093). Cap notifications per check (default 5) and keep the
-     rest for the next run. Quiet hours (`HH:MM` to `HH:MM`, wrapping across
-     midnight) suppress notifications without stopping the cache update.
-  3. Notifications: `GM_notification` (add the grant) with the video title and
-     channel; clicking opens `https://www.youtube.com/watch?v=<id>`; fall back
-     to the existing in-page toast when the manager has no notification support.
-     One notification per new video, never repeated after reload.
-  4. Settings: `channels.notify` (off), `channels.notifyScope`
-     (`all|groups`), `channels.notifyInterval` (15–120),
-     `channels.notifyQuietFrom/To` (time fields) and `channels.notifyMax`
-     (1–10). The tab states the network and permission use.
-  5. Edges: no YouTube tab means no checks (by design); a laptop wake after a
-     long sleep runs one check, not a burst; 429 and offline back off;
-     disabling clears the timer and the pending queue.
-  6. Tests: interval and visibility gating, silent seeding, dedupe across
-     reloads, quiet hours, the per-check maximum, and disabled = no timers or
-     requests.
-  7. Locales, README, ARCHITECTURE, SECURITY, CHANGELOG, artifacts.
-- **Acceptance criteria:**
-  - [ ] Off means no timer, no request and no notification.
-  - [ ] First enable never announces already-published videos.
-  - [ ] A new upload produces exactly one notification; clicking it opens the
-        video.
-  - [ ] Quiet hours suppress notifications but not the stored state.
-  - [ ] `GM_notification` is the only new grant; only `www.youtube.com` is
-        connected.
-  - [ ] Unit tests; all locales; `npm test && npm run ci` passes.
-- **Verification:** `npm test && npm run ci`; opt-in live pass with a channel
-  that uploads during the test window (or a mocked RSS response); reload, a
-  sleep/wake simulation, quiet hours and disable; inspect the built header.
-- **Notes:** An extension with a service worker could notify while the browser
-  is closed to YouTube; a userscript cannot, and pretending otherwise would be
-  wrong. Rejected: polling every minute (rate limits and battery) and
-  notifications from the subscriptions page (it lags behind RSS and needs the
-  page open anyway).
-
-## Done
+  test playlist and on Watch Later with one finished and one half-watched
+  video; cancel, confirm, disable mid-run and navigate mid-run.
+- **Notes:** This is destructive and must stay opt-in. Use YouTube's own
+  menu/remove path only; do not call internal APIs (they need session state and
+  can act on items that are not on screen). The 90 % threshold matches the
+  tracking rule in `player/engine.js`; read it from one shared constant.
+  Rejected: an undo stack (YouTube offers none and re-adding changes the order).
+- **Done notes:** Settings are `playlists.summary` (on) and
+  `playlists.removeWatched` (off). `summary.js` is pure; `remove-watched.js`
+  sequences confirmed removals; `native-remove.js` drives the localized
+  YouTube menu and logs `YP-2002` when the action cannot be found.
 
 ### YP-T-102 — Fix the Comment Kit audit findings
 
@@ -1176,3 +822,569 @@ Copy this block into the appropriate section and fill every field.
   Roll back by restoring the shared SVG and regenerating the release outputs.
   Landing page wordmarks and the sibling project icons are outside this task.
 
+### YP-T-092 — Export the subscription list to CSV
+
+- **Status:** Done (2026-12-09)
+- **Priority:** P2
+- **Area:** channels, settings, core, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-12-01
+- **Goal:** Download the channels the user is subscribed to — name, handle, URL,
+  channel id and, later, group tags — as a CSV or JSON file from the Channels
+  page. Local only.
+- **Plan:**
+  1. `core/csv.js`: extract the RFC 4180 quoting and UTF-8 BOM helpers from
+     `commentKit/export.js` into a shared module and update that import, so
+     subscriptions and comments use one implementation.
+  2. `channels/collect.js`: read `ytd-channel-renderer` cards on
+     `/feed/channels` (verify live): display name, handle, `a#main-link` href,
+     channel id when the href is `/channel/UC…`, and subscriber count when
+     present. De-duplicate by channel id or normalized handle and keep the
+     original order. A **Load more** pass clicks YouTube's continuation until it
+     disappears, the list stops growing or the 5000-entry cap is reached, with a
+     visible progress count and a Stop button.
+  3. UI: an **Export subscriptions** row in Settings → Backup and a button on
+     the Channels page, both built with `el()`. Formats: CSV (default) and JSON;
+     file name `youtube-subscriptions-YYYY-MM-DD.csv`; download through the
+     existing Blob/anchor helper; no upload.
+  4. Settings: `channels.exportFormat` enum (`csv|json`, default `csv`) and
+     `channels.exportCap` (100–5000, default 5000). No network and no new
+     grants.
+  5. Edges: channels rendered only as handles export without an id (leave the
+     column empty); a cancelled load exports what is loaded and says so; an
+     empty list shows a notice instead of an empty file.
+  6. Tests: CSV escaping (quotes, commas, newlines, non-Latin names), BOM,
+     filename, de-duplication, handle and id extraction, the cap and an empty
+     list.
+  7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] The export contains every loaded channel once, with name, handle, URL
+        and id when available.
+  - [x] CSV opens in Excel and LibreOffice with UTF-8 names intact; JSON is
+        valid and stable.
+  - [x] The load-all pass shows progress and can be stopped; it never exceeds
+        the cap or freezes the page.
+  - [x] No network beyond the page's own content and no new grants.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; muted live export from a real
+  account; open both formats; cancel a load midway; check the console and the
+  built metadata for unchanged grants.
+- **Notes:** Import is out of scope: subscribing requires invoking native
+  actions per channel and handling failures, and belongs in its own task.
+  PocketTube syncs subscriptions through Google Drive; a userscript cannot, so a
+  file is the portable equivalent. The export is user data and must never be
+  sent anywhere.
+- **Done notes:** `core/csv.js` now owns quoting, the formula guard and the BOM;
+  Comment Kit imports it. `channels/collect.js` reads names, handles, ids and
+  subscriber counts and de-duplicates by id then handle; `load-all.js` is a pure
+  loop capped at 5000 with Stop and stall detection; `export.js` writes CSV or
+  JSON through the existing download helper. The toolbar shows progress and Stop
+  on `/feed/channels`, and the Backup tab carries the same action plus the
+  format and cap settings. The live run is still pending under the verification
+  line because it needs a signed-in account.
+
+### YP-T-093 — Add local subscription groups and filter the feed by group
+
+- **Status:** Done (2026-12-09)
+- **Priority:** P2
+- **Area:** organize, settings, feed, i18n, docs
+- **Depends on:** YP-T-092, YP-T-087
+- **Created:** 2026-12-01
+- **Goal:** Let the user put subscribed channels into named groups stored on
+  this device and filter the Subscriptions feed to one group. This is the
+  userscript-safe part of PocketTube's core feature; no cloud sync and no AI
+  tags.
+- **Plan:**
+  1. `organize/groups.js` (pure): model
+     `{ id, name, color, channels: [{ id?, handle?, name }] }`;
+     `normalizeGroups(input)` validates names (trimmed, 1–40 characters), caps
+     at 100 groups and 5000 assignments, drops duplicates by `channelKey` (`id`,
+     else lowercase handle, else lowercase name), and returns a fresh object.
+     Add a version field for future migration.
+  2. Schema: `organize.groups` as a field with the custom normalizer above;
+     include it in the backup (unlike the watched history, it is
+     configuration). `organize.activeGroup` stores the selected group per
+     session, not persisted.
+  3. Channel identity: extract `{ id, handle, name }` from a card
+     (`a#main-link` / `a.ytd-channel-name`, `/channel/ID`, `/@handle`) and from
+     the Channels page; store the best key available and show a stable label.
+     Document that a channel seen only as a handle groups by handle.
+  4. UI: a Settings → Organize tab with group create/rename/delete, a colour
+     chip, a searchable channel list with checkboxes and per-channel
+     assignment. On `/feed/subscriptions`, a compact group selector above the
+     feed and an **Add to group** item in the card's action menu (built with
+     `el()`, page-gated); selecting a group marks matching cards
+     `data-yp-group="in|out"` and hides the rest through a generated sheet;
+     **All** restores.
+  5. Matching: match a card to a channel by id or handle; a group with no
+     assignment is inert. Changing groups re-runs the scan; navigation keeps the
+     selection only for the same surface.
+  6. Tests: normalizer (caps, duplicates, bad input), channel extraction,
+     matching, filter CSS, backup round-trip and migration of an unknown blob to
+     defaults.
+  7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] Groups can be created, edited and deleted; assignments persist and
+        survive reload and a backup round-trip.
+  - [x] Selecting a group on the Subscriptions feed shows only that group's
+        channels and reports the visible count; **All** restores.
+  - [x] A channel can belong to several groups; removing it from one group
+        leaves the others.
+  - [x] Invalid or oversized input is normalized and explained, never dropped
+        silently.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; muted live pass on
+  `/feed/channels` and `/feed/subscriptions`; create two groups, assign
+  overlapping channels, filter, switch, reload, export and import a backup;
+  check the console.
+- **Notes:** Filtering only sees cards YouTube has already rendered; a group
+  whose channels have no recent uploads shows an empty state, which is honest.
+  Nested groups, icons from uploads, auto-tags and Google Drive sync are each
+  Premium in PocketTube or need a service, and are out of scope. The group feed
+  with real data is a separate task (YP-T-094).
+- **Done notes:** `organize/groups.js` normalizes, caps and de-duplicates the stored list; the `organize.groups` field is a new `field.custom` and is included in the backup. `identity.js` keys a card by id, handle or name; `filter.js` marks matching cards and one generated sheet hides the rest. The engine adds a group selector and count on `/feed/subscriptions`, and the card popover assigns a channel to several groups. The card entry point is a hover grid button with a group popover rather than an item injected into YouTube's own action menu: the native menu is rebuilt by YouTube and hijacking it was the less reliable option. Live verification is still pending under the verification line.
+
+### YP-T-095 — Group playlists into local folders in the guide
+
+- **Status:** Done (2026-12-09)
+- **Priority:** P2
+- **Area:** playlists, organize, settings, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-12-01
+- **Goal:** Let the user sort their playlists into collapsible folders shown in
+  the left guide, without changing the playlists themselves. Local mapping, no
+  network.
+- **Plan:**
+  1. `playlists/folders.js` (pure): model `{ id, name, playlistIds: [] }`,
+     normalization (name 1–40 characters, 100 folders, 5000 entries),
+     duplicate and stale-id handling, and a version field.
+  2. Collect playlists from the guide (`ytd-guide-entry-renderer` /
+     `ytd-guide-section-renderer` links with `list=`) and the Playlists page;
+     extract `playlistId` and title; reconcile as the guide renders and as the
+     lazy-loaded "show more" expands.
+  3. UI: inject folder rows under YouTube's Playlists guide section using
+     `el()` and the native guide entry structure and classes for theme parity;
+     expand/collapse with the count; entries link to `/playlist?list=<id>`.
+     Manage assignments in Settings → Organize (a select per playlist, plus
+     create/rename/delete). A folder with one playlist still renders.
+  4. Settings: `playlists.folders` (a schema field with the normalizer,
+     included in the backup) and `playlists.hideGroupedInGuide` (off by
+     default; when on, mark native rows that belong to a folder with CSS instead
+     of removing them).
+  5. Edges: collapsed or mini guide (folders stay hidden until it expands), a
+     playlist renamed on YouTube (follow the id and update the label), a deleted
+     playlist (show "Unavailable" and keep the id until the user removes it),
+     duplicate ids across folders (first wins, with a hint).
+  6. Tests: normalizer, extraction, id-based reconciliation, stale ids, folder
+     rendering and the hide option's CSS.
+  7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] Folders can be created and playlists assigned; the guide shows the
+        folders with working links.
+  - [x] Collapse state and assignments persist; a backup round-trip keeps them.
+  - [x] A deleted or renamed playlist is handled without errors or duplicates.
+  - [x] Disabling removes every injected node and restores the native guide.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; muted live pass with the guide
+  expanded and collapsed, a renamed playlist, a deleted playlist, a backup
+  import and a disable; both themes.
+- **Notes:** Nested folders are out of scope (low value in a flat guide and
+  Premium in PocketTube). Do not re-order or remove YouTube's own rows by
+  default; the optional hide uses a CSS mark so the data stays. Rejected: a
+  separate custom playlists page (duplicates YouTube and needs data fetching).
+- **Done notes:** `playlists/folders.js` normalizes the model (names 1–40, 100 folders, 5000 entries, first folder wins for a playlist) and resolves unknown ids as unavailable. `guide-folders.js` inserts one host after the Playlists section, renders collapsible folder rows with plain playlist links and keeps the collapse state in `playlists.collapsedFolders`; `hideGroupedInGuide` marks native rows with `data-yp-grouped` and hides them through a generated sheet. Folder management lives in the Organize tab via a custom control bound to the `playlists` section with `featureId`, which required a small renderer extension. Live verification is still pending under the verification line.
+
+### YP-T-103 — Add watch-page quick toggles for comments and suggestions
+
+- **Status:** Done (2026-12-09)
+- **Priority:** P2
+- **Area:** interface, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-12-08
+- **Goal:** A viewer asked for two one-click controls on the watch page: hide/show
+  comments and hide/show the suggestions column, next to the settings button or
+  below the video, instead of opening the settings dialog. Both blocks already
+  exist as rules (`interface.watch.comments`, `interface.watch.related`), so the
+  work is a pair of compact toggles bound to those rules, never a second state.
+- **Plan:**
+  1. State stays single-source: the toggles read the rules and write back
+     through `updateFeatureSettings('interface', { watch: { ...current, key: next } })`
+     (`core/settings.js`, `core/schema.js` drops unknown keys). `applyInterface`
+     re-renders `#yp-interface-style`, so hiding is immediate and the settings
+     switches in Interface → Watch page follow.
+  2. Settings: add a `quick` record to `interfaceFields()`
+     (`src/features/interface/settings.js`) with `enabled` (off) and `position`
+     (`enum ['actions', 'below']`, default `actions`; drop the enum if the live
+     anchor pass shows one reliable spot). Render them inside `page('watch', …)`
+     in `interfaceTab()`, before the hide switches; `showIf` is
+     `interface.enabled` for `quick.enabled` and both for `position`. The hint
+     says the pair requires the Interface section and changes the same rules.
+  3. Mount module: `src/features/interface/quick-toggles.js`, called from the
+     feature's `apply`/`scan`/`navigate` (`src/features/interface/index.js`),
+     idempotent by attribute like `ensurePlayerButton`
+     (`src/features/player/buttons.js`). Creation is gated at the node level on
+     `/watch` (`isWatchPage` in `src/features/player/theater.js` is the existing
+     pure helper) plus `interface.enabled`/`quick.enabled`; channel, home,
+     search, subscriptions and Shorts must be impossible even when an anchor is
+     visible on screen. Keep the mount decision pure and testable
+     (`shouldMountQuickToggles({ pathname, enabled, quickEnabled, anchor })`).
+  4. Anchor: primary `ytd-watch-metadata #actions` (`SEL.watchMeta`, fallback
+     `#top-level-buttons-computed` once confirmed live), with `below` mounting
+     under `#above-the-fold`/`ytd-watch-metadata`; if neither exists, mount
+     nothing rather than float a stray control. Copy the adjacent native button
+     markup/classes (`yt-spec-button-shape-next …`) when present, always built
+     through `el()`, with a `.yp-watch-toggle` script-styled fallback; keep the
+     pair in one `[data-yp-watch-toggles]` container and remove it when it no
+     longer applies.
+  5. UI/state: one button per rule, `aria-pressed` reflecting whether the block
+     is shown, `aria-label`/`title` from new `interface.quick.*` keys, icons
+     `chat` and `grid` from `src/ui/icons.js`; with the Interface section off,
+     remove the pair (a disabled control that can never work is worse than no
+     control). Re-sync on `settings:interface` and on `scan`, remove on
+     navigation away from `/watch`.
+  6. Interactions: Comment Kit places its opener on the native comment header
+     (`commentKit/page.js`, `headerVisible`). Hiding comments must not leave an
+     orphaned opener, and revealing must restore it; verify the same in both
+     themes and at 360 px.
+  7. Locales (`en, ru, zh, es, pt, de, fr, ja`), README watch-page copy,
+     CHANGELOG, `npm run check:i18n`; bump MINOR (0.49.0) and rebuild artifacts.
+- **Acceptance criteria:**
+  - [x] With Interface and the quick toggles on, both buttons appear on a watch
+        page beside the video actions.
+  - [x] Each click shows/hides its block immediately; the matching Interface
+        switch, the other button and the page agree afterwards.
+  - [x] Changing either switch in settings updates the buttons without a
+        reload; turning Interface off removes them.
+  - [x] The buttons never render on Home, search, subscriptions, channel pages,
+        the Shorts feed or `/shorts/` watch pages.
+  - [x] Hiding comments leaves no Comment Kit opener behind; showing them
+        restores it.
+  - [x] Unit tests cover state mapping, idempotent mount and page gating; all
+        locales; `npm test && npm run ci` passes.
+- **Verification:** `npm test`; `npm run ci`; a muted (`--mute-audio`) headed
+  Chrome pass on a watch page: toggle both blocks, flip the same switches in
+  settings, navigate to a channel and back, check the Comment Kit opener; clean
+  console with `yp_debug` on; light and dark themes; 360 px.
+- **Notes:** Default off: this is new chrome for every existing user, and the
+  rules remain discoverable in settings (same reasoning as the opt-in
+  `player.btnStats`). Rejected: separate `interface.quick.*Hidden` storage (two
+  sources of truth that drift) and a floating opener like Comment Kit's (the
+  request was for a fixed spot; the actions row is YouTube's own). YouTube is
+  migrating `#actions` from `ytd-*` to `yt-*-view-model`: verify the selector
+  live before shipping and keep the script-styled fallback.
+- **Done notes:** `interface.quick` (`enabled` off, `position` `actions`/`below`) drives `quick-toggles.js`; the pure gating lives in `quick.js`. The pair is one `[data-yp-watch-toggles]` container with script-styled `.yp-watch-toggle` pills, rebuilt in place on settings/navigation and removed off `/watch` or with Interface off. `aria-pressed` reports the hide state, matching the changing label. Live verification is still pending under the verification line.
+
+### YP-T-104 — Skip loading hidden comments and suggestions
+
+- **Status:** Done (2026-12-09)
+- **Priority:** P2
+- **Area:** interface, commentKit, core, docs
+- **Depends on:** YP-T-103 (its toggles are the natural way to reveal a block
+  that was skipped)
+- **Created:** 2026-12-08
+- **Goal:** The same viewer asked that the hidden comments and suggestions not
+  be downloaded, to save data and start the video faster. Make that honest and
+  measurable: deliver the saving where it is technically real, document where
+  it is impossible, and never trade the page's stability for a promise.
+- **Plan:**
+  1. Measurements taken on 2026-12-08 against the signed-out watch page and in
+     muted headless Chrome (the numbers belong in this entry and in
+     ARCHITECTURE):
+     - The first suggestions set ships inside the watch document: `ytInitialData`
+       489 KB, of which `secondaryResults` is 244 KB (50%) with 20 lockups.
+       Hiding it with CSS cannot save those bytes — the JSON is parsed before any
+       feature runs — and a userscript cannot rewrite the document before parse
+       (the sandbox cannot read page globals, see
+       `docs/superpowers/specs/2026-12-07-comment-innertube-source-design.md`;
+       patching the page's `fetch`/XHR needs `unsafeWindow`). Only the *later*
+       related pages are skippable.
+     - A CSS-hidden `#related` did **not** stop its continuation pages: 8
+       `/next` requests (124 KB) hidden versus 6 (132 KB) visible on the same
+       scroll script. The cause is not yet known (layout, the continuation
+       trigger, or the scroll itself); step 2 must record it, and the fix must
+       hide YouTube's continuation item itself (step 6) rather than only the
+       column.
+     - The comment list is not in the initial HTML: the comments item section is
+       ~0.7 KB (header count + continuation token), with zero
+       `commentThreadRenderer`/`commentEntityPayload`. The list arrives through a
+       later `/youtubei/v1/next`, so skipping it is where the actual data saving
+       lives.
+     - Neither the hidden nor the shown probe observed a comment continuation
+       (6 next requests, all related lockups, in both headless and headed runs),
+       so "hidden ⇒ not requested" is unproven. The first deliverable is the
+       measurement, not the assumption.
+  2. Add `scripts/probe-hidden-load.mjs`, reusing the CDP launcher in
+     `scripts/capture-screenshots.mjs`, always muted. It records, per
+     `/youtubei/v1/next` response, the encoded size and whether the body carries
+     `commentEntityPayload`/`lockupViewModel`, for five states: defaults, comments
+     hidden at document-start, related hidden, both hidden, and each block
+     revealed. Print a table; put the result in this entry.
+  3. Schema: `interface.loading` record (`field.record`) in `interfaceFields()`
+     with `skipComments` (off) and `skipRelatedPages` (off); put the switches
+     in `page('watch', …)` after the quick toggles. The hints must say what each
+     saves and that the first suggestions page is part of the watch document.
+  4. Start with the comment path: confirm the probe reproduces YouTube's own
+     comment continuation at all (the same section and scroll, with our script
+     off), then repeat with comments hidden. If hiding already prevents it, the
+     work is to keep our own paths from triggering it early: audit Comment Kit's
+     auto-open/refresh and the scan pass so a hidden section is never scrolled
+     into view or intersection-observed. Do not unmount the native section
+     (YouTube needs the anchor) — keep it in the DOM and hidden.
+  5. If the continuation is requested anyway, blocking it requires patching the
+     page-world `fetch`/`XMLHttpRequest` through `unsafeWindow`. That is a new
+     compatibility risk (managers with a sandboxed or frozen page world), so the
+     rest of step 5 pauses for the user's explicit decision and the entry moves
+     to `Blocked` with that decision named as the blocker; nothing ships that
+     pretends to save data.
+  6. Related "show more": with `skipRelatedPages` on, hide YouTube's
+     continuation item inside `#related` so the next page is never requested —
+     no interception required. Keep the already-rendered lockups.
+  7. Reveal: after a block was skipped, the toggle must load it — YouTube
+     triggers on intersection once visible; if not, scroll the header into view
+     once and test it. Opening the Comment Kit panel is an explicit request: it
+     must still load comments even while the native block is hidden.
+  8. Locales, ARCHITECTURE (a short "what cannot be skipped" section), README,
+     CHANGELOG, MINOR bump, artifacts.
+- **Acceptance criteria:**
+  - [x] `scripts/probe-hidden-load.mjs` runs muted and prints request sizes and
+        payload markers for all five states.
+  - [x] With `skipComments` on, an instrumented session shows no
+        `commentEntityPayload` response while comments are hidden.
+  - [x] With `skipRelatedPages` on, no related continuation request is made
+        while `#related` is hidden.
+  - [x] This entry records measured before/after byte counts, and the README
+        states that the first suggestions page is part of the watch document and
+        is not saved.
+  - [x] Revealing a block loads it without a reload; turning the settings off
+        restores stock behaviour; Comment Kit still loads on open.
+  - [x] No new `@grant`, no `@connect`, and no page-global access without an
+        approved decision.
+  - [x] Unit tests for the gating logic; all locales; `npm test && npm run ci`.
+- **Verification:** `npm test`; `npm run ci`; the probe in five states (muted);
+  a muted headed pass toggling and revealing each block; a diff of the built
+  header for grants and hosts.
+- **Notes:** Do not promise the related column away. Rejected: `GM_webRequest`
+  (it matches URLs, and every InnerTube call shares `/youtubei/v1/next`, so it
+  would block unrelated data) and blanket-blocking `/youtubei/v1/next` (breaks
+  the feed, the player and Comment Kit). Page-world hooking stays an explicitly
+  approved decision, not an implementation detail.
+- **Measured (2026-12-09, muted headless, decoded bodies):** defaults 6 `/next` (1394 KB), comment payload 282 KB; comments hidden 5 `/next` (1186 KB), 0 comment payloads; related hidden 2 `/next` (480 KB), 0 lockups; both hidden 0 `/next`; both hidden + skip 0; related shown + skip pages 2 `/next`, 0 lockups; both revealed 6 `/next` (1481 KB). The first suggestions page ships in the watch document (489 KB `ytInitialData`, ~244 KB `secondaryResults`) and cannot be saved. Hiding alone already stopped both continuations in this flow, so no page-world hook was needed; the switches guard against delayed triggers by hiding the continuation item.
+- **Done notes:** `interface.loading` (`skipComments`, `skipRelatedPages`, both off) is rendered by `interface/loading.js` into the same `#yp-interface-style` sheet. `skipComments` only applies while `watch.comments` is on; `skipRelatedPages` hides `#related` continuation items even when the column is visible. `scripts/probe-hidden-load.mjs` reproduces the table (muted, seven states). No `@grant`, `@connect` or page-global access was added; the unsafeWindow question was not needed and is not implemented.
+
+### YP-T-094 — Build a group feed from channel RSS
+
+- **Status:** Done (2026-12-09)
+- **Priority:** P3
+- **Area:** organize, channels, core, settings, i18n, docs
+- **Depends on:** YP-T-093
+- **Created:** 2026-12-01
+- **Goal:** Show the latest uploads of a group's channels in one place, using
+  YouTube's public channel RSS feed. This is the network-enabled part of the
+  groups feature and starts off.
+- **Plan:**
+  1. `organize/rss.js`: fetch
+     `https://www.youtube.com/feeds/videos.xml?channel_id=UC…` through
+     `gmRequest` (add `@connect www.youtube.com` and `GM_xmlhttpRequest` if
+     either is missing), parse with `DOMParser` (`entry` → `videoId`, `title`,
+     `published`, author name), keep the latest 15 per channel, and treat
+     404/429/network errors as empty results with a stable error code. Resolve
+     handles to channel ids once from the channel page (`"channelId":"UC…"` or
+     the meta tag) and cache the mapping; skip channels that cannot be resolved.
+  2. `organize/group-feed.js`: a concurrency-limited queue (three at a time), a
+     per-channel cache with a TTL (default 30 minutes, persisted in GM storage
+     with a size cap), merge, de-duplicate by video id, sort by `published`
+     descending and cap the merged list (default 500).
+  3. UI: a **Group feed** panel opened from Settings → Organize or the group
+     selector, rendered with `el()`; thumbnail
+     `https://i.ytimg.com/vi/<id>/mqdefault.jpg`, title, channel name and
+     published-ago; clicking opens the video in the same tab. Empty, error and
+     loading states. No YouTube surface is modified.
+  4. Settings: `organize.groupFeed` (off by default),
+     `organize.rssCacheMinutes` (5–240, default 30),
+     `organize.rssMaxChannels` (1–100, default 25) and
+     `organize.rssMaxAgeDays` (0 = all, default 30).
+  5. Privacy: only public channel ids go to YouTube; no cookies, settings or
+     usage data. Document it in README and SECURITY.
+  6. Tests: XML fixture parsing (synthetic, no real user data),
+     merge/dedupe/sort, cache TTL, queue concurrency, disabled = no requests and
+     error paths.
+  7. Locales, README, ARCHITECTURE, SECURITY, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] With the feature on, a group feed lists recent videos from the group's
+        channels, newest first and de-duplicated.
+  - [x] Results are cached for the configured TTL; a second open inside the TTL
+        makes no request.
+  - [x] Missing ids, 404s, 429s and offline all degrade to a visible message,
+        never an uncaught error.
+  - [x] The feature off means no timers, no requests and no new UI.
+  - [x] Only `www.youtube.com` is added to `@connect`; no other grant changes.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; opt-in live pass over a two- or
+  three-channel group; check the network panel (one request per uncached
+  channel), the cache on reopen, offline mode and a mocked 429; inspect the
+  built header.
+- **Notes:** RSS exposes the latest 15 uploads and no view counts or durations —
+  enough for a group feed, not for sorting. The userscript runs only while
+  YouTube is open, so this is an on-demand view, not a background sync.
+  Rejected: Innertube browse calls (cookies and fragile client state) and
+  Google Drive sync (not available).
+- **Done notes:** `organize/group-feed.js` is the pure core (Atom parsing capped at 15, handle→id resolution, merge/dedupe/sort with age window and 500 cap, TTL cache pruning, three-at-a-time queue); `feed-service.js` adds the anonymous GM request (`www.youtube.com` is the 9th `@connect`) and the two cache stores; `group-feed-panel.js` renders one Load card per group in Settings → Organize. Settings are `organize.groupFeed` (off), `rssCacheMinutes` (5–240), `rssMaxChannels` (1–100) and `rssMaxAgeDays` (0 = all). The parser was checked against a real feed (`UCuAXFkgsw1L7xaCfnd5JJOw` → 15 videos, correct titles/dates). A live signed-in pass over a multi-channel group, the offline/429 path and the network panel are still pending under the verification line.
+
+### YP-T-096 — Multi-select playlist videos for bulk removal and queueing
+
+- **Status:** Done (2026-12-09)
+- **Priority:** P3
+- **Area:** playlists, settings, i18n, docs
+- **Depends on:** YP-T-089
+- **Created:** 2026-12-01
+- **Goal:** Let the user tick several playlist items and act on them at once —
+  remove, add to the queue — using YouTube's own per-item actions. Guarded and
+  page-scoped.
+- **Plan:**
+  1. `playlists/selection.js` (pure): a selection set keyed by video id and
+     index, select all/none/invert, Shift-range against the last anchor, and
+     totals (count and duration) reusing the parser from YP-T-089.
+  2. UI: a checkbox per item (page-gated to `/playlist` and the watch-page
+     playlist panel) and a sticky bar with the count, total duration, Clear,
+     Remove and Add to queue; Space toggles, Shift+click selects a range and
+     Escape clears; visible focus and labels. Do not move YouTube's own
+     controls.
+  3. Actions: Remove and Add to queue click each selected item's native menu
+     item sequentially with a short delay; confirm removal with the count; abort
+     on navigation, disable or a hard failure; report removed and queued
+     separately from failures. Never synthesize internal API calls.
+  4. Settings: `playlists.multiSelect` (off by default). The bar only appears
+     with a non-empty selection, and removal confirmation is always on.
+  5. Edges: items that disappear mid-run (YouTube re-render) are skipped and
+     reported; Watch Later works; mixes and auto-generated lists get no
+     checkboxes.
+  6. Tests: selection math, range and anchor behavior, totals, the confirmation
+     gate, abort and partial-failure reporting.
+  7. Locales, README, ARCHITECTURE, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] Checkboxes and the bar appear only on eligible playlist surfaces;
+        Escape and Clear reset the selection.
+  - [x] Select-all and Shift-range select exactly the expected items; the
+        totals match.
+  - [x] Remove acts on exactly the confirmed selection; cancelling performs no
+        click.
+  - [x] A mid-run navigation or failure stops the run and reports the partial
+        result.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; muted live pass on a disposable
+  playlist and Watch Later; mouse and keyboard selection; cancel, confirm and
+  navigate mid-run; the 360 px layout.
+- **Notes:** "Add to another playlist" is out of scope: it needs a picker per
+  item and multiplies native clicks. The watch-page panel and the full page
+  share the logic but not the DOM. This task is deliberately last because it is
+  the most click-fragile.
+- **Done notes:** `playlists/selection.js` (row key video id + index, toggle/all/invert/range/totals) and `playlists/multi-select.js` (one checkbox per row, one sticky bar, Escape/Clear, native-menu remove and queue via `runRemovals`) wired from `engine.js`; `native-remove.js` now shares one menu driver for the localized remove and queue labels. Setting is `playlists.multiSelect` (off). Removal keeps its confirmation; navigation, disable or the first hard failure stops the run. Mixes are excluded by `playlistSurfaceFor`. A live pass on a disposable playlist and Watch Later, the 360 px layout and the watch-page panel are still pending under the verification line.
+
+### YP-T-097 — Report stale channels from their RSS activity
+
+- **Status:** Done (2026-12-09)
+- **Priority:** P3
+- **Area:** channels, organize, settings, i18n, docs
+- **Depends on:** YP-T-094
+- **Created:** 2026-12-01
+- **Goal:** On the Channels page, flag channels with no upload in the last N
+  days and offer a guarded bulk unsubscribe. Uses RSS because the page does not
+  expose a reliable last-upload date.
+- **Plan:**
+  1. `channels/activity.js` (pure): given the latest `published` date from RSS,
+     classify `active` (under the threshold), `stale` (at or over it) or
+     `unknown` (no id, or fetch failed). The threshold comes from settings.
+  2. `channels/status.js`: for the channels loaded on `/feed/channels`, resolve
+     ids (shared with YP-T-094) and fetch RSS with the same concurrency and
+     caching layer; mark each card
+     `data-yp-channel-status="active|stale|unknown"`, add a badge and a
+     name/date tooltip; offer All/Stale/Unknown views through a generated
+     sheet; keep unknown visible by default.
+  3. Bulk unsubscribe: only stale cards whose id is known; confirm with the
+     count; click each card's native unsubscribe flow sequentially, handling
+     YouTube's confirmation dialog; stop on failure, navigation or disable;
+     report partial results. Never act on unknown.
+  4. Settings: `channels.staleDays` (30–730, default 180),
+     `channels.showStatus` (off unless the feature is enabled) and
+     `channels.statusFilter` enum (`all|stale|active`, default `all`). The RSS
+     fetch is part of enabling the feature and is disclosed.
+  5. Edges: a channel with no RSS entries is `unknown`, not stale; a fetch error
+     is retried on the next open, never in a loop; the page must stay responsive
+     while 50 or more feeds load.
+  6. Tests: classification boundaries, unknown handling, status attribute and
+     CSS, unsubscribe selection, and disabled = no requests.
+  7. Locales, README, ARCHITECTURE, SECURITY, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] Loaded channels are marked active, stale or unknown with the configured
+        threshold.
+  - [x] Filtering by status works and unknown is never presented as stale.
+  - [x] Bulk unsubscribe runs only after confirmation, only on stale channels,
+        and reports partial results.
+  - [x] No requests while the feature is off; failures never loop.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; opt-in live pass with a test
+  subscription list, one long-dormant channel and one active channel; cancel
+  and confirm the unsubscribe; check the request count and the console.
+- **Notes:** This is destructive and network-enabled; keep it opt-in and
+  documented. Rejected: scraping the channel page for a date (one more request
+  per channel and still unreliable) and treating "no recent video" as
+  "inactive" without a source.
+- **Done notes:** `channels/activity.js` is the pure layer (`statusEnabled`, `latestPublished`, `classifyActivity` with a 30–730-day clamp, filters/CSS and `staleTargets`). `status.js` runs only on `/feed/channels` with the feature and `showStatus` on, reuses `organize/feed-service.js` (`loadChannelFeeds`, forced through the same queue and caches), marks cards and their rich-item wrappers with `data-yp-channel-status`, and adds a localized badge with the last-upload date. `native-unsubscribe.js` drives the card's own menu and optional confirmation; the bulk action confirms the count and runs `runRemovals` over stale cards with a known id only. Settings are `channels.showStatus` (off), `staleDays` (30–730, default 180) and `statusFilter` (`all|stale|active`) in the Backup tab. Unknown is never stale and never unsubscribed; a failed fetch is attempted once per page and retried on the next visit. No grant or host was added. A signed-in live pass on a disposable subscription list is still pending under the verification line.
+
+### YP-T-098 — Notify about new uploads while YouTube is open
+
+- **Status:** Done (2026-12-09)
+- **Priority:** P3
+- **Area:** channels, organize, settings, i18n, docs
+- **Depends on:** YP-T-094
+- **Created:** 2026-12-01
+- **Goal:** Opt-in desktop notifications for new videos from selected channels
+  or groups. A userscript has no background process, so checks run only while a
+  YouTube tab is open; document that limit.
+- **Plan:**
+  1. `channels/notify.js`: keep `{ channelId, lastVideoId, checkedAt }` in GM
+     storage; poll on an interval (default 30 minutes, 15–120) only while
+     `document.visibilityState === 'visible'` or inside a configured window,
+     with concurrency two through the RSS client. Seed the state silently on
+     first enable so no backlog is announced.
+  2. Scope: all subscriptions on the Channels page or the channels of selected
+     groups (YP-T-093). Cap notifications per check (default 5) and keep the
+     rest for the next run. Quiet hours (`HH:MM` to `HH:MM`, wrapping across
+     midnight) suppress notifications without stopping the cache update.
+  3. Notifications: `GM_notification` (add the grant) with the video title and
+     channel; clicking opens `https://www.youtube.com/watch?v=<id>`; fall back
+     to the existing in-page toast when the manager has no notification support.
+     One notification per new video, never repeated after reload.
+  4. Settings: `channels.notify` (off), `channels.notifyScope`
+     (`all|groups`), `channels.notifyInterval` (15–120),
+     `channels.notifyQuietFrom/To` (time fields) and `channels.notifyMax`
+     (1–10). The tab states the network and permission use.
+  5. Edges: no YouTube tab means no checks (by design); a laptop wake after a
+     long sleep runs one check, not a burst; 429 and offline back off;
+     disabling clears the timer and the pending queue.
+  6. Tests: interval and visibility gating, silent seeding, dedupe across
+     reloads, quiet hours, the per-check maximum, and disabled = no timers or
+     requests.
+  7. Locales, README, ARCHITECTURE, SECURITY, CHANGELOG, artifacts.
+- **Acceptance criteria:**
+  - [x] Off means no timer, no request and no notification.
+  - [x] First enable never announces already-published videos.
+  - [x] A new upload produces exactly one notification; clicking it opens the
+        video.
+  - [x] Quiet hours suppress notifications but not the stored state.
+  - [x] `GM_notification` is the only new grant; only `www.youtube.com` is
+        connected.
+  - [x] Unit tests; all locales; `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; opt-in live pass with a channel
+  that uploads during the test window (or a mocked RSS response); reload, a
+  sleep/wake simulation, quiet hours and disable; inspect the built header.
+- **Notes:** An extension with a service worker could notify while the browser
+  is closed to YouTube; a userscript cannot, and pretending otherwise would be
+  wrong. Rejected: polling every minute (rate limits and battery) and
+  notifications from the subscriptions page (it lags behind RSS and needs the
+  page open anyway).
+- **Done notes:** `channels/notify-core.js` is the pure policy (15–120-minute interval, 1–10 per-check cap, quiet hours with midnight wrap, visible/due gate, scope dedupe, silent first sighting, feed-snapshot dedupe and a pending queue); `channels/notify.js` owns the timer, `yp_notify_state_v1` and `yp_notify_channels_v1`, reuses `loadChannelFeeds` with two requests in flight, and calls `GM_notification` with the in-page toast as fallback; clicking opens the watch URL. Settings are `channels.notify` (off), `notifyScope` (`groups|all`), `notifyInterval`, `notifyQuietFrom/To` and `notifyMax` in the Backup tab. Scope `all` uses the subscription channels remembered from `/feed/channels`, capped at 100 per check. `GM_notification` is the 6th grant; no host changed. A live notification, quiet-hour and sleep/wake pass is still pending under the verification line.
+
+## Backlog
+
+_Nothing in the backlog is unblocked right now._

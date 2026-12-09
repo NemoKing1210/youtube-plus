@@ -1,3 +1,4 @@
+import { toCsv } from '../../core/csv.js';
 import { t } from '../../i18n/index.js';
 import { downloadText } from '../../utils/download.js';
 import { timeLabel } from '../../core/parse.js';
@@ -8,17 +9,10 @@ const FIELDS = {
 };
 const FORMATS = new Set(['csv', 'json', 'txt']);
 
-function csvCell(value) {
-  let cell = String(value ?? '');
-  if (typeof value === 'string' && /^[\t\r\n]|^\s*[=+\-@]/u.test(cell)) cell = `'${cell}`;
-  return /[",\r\n]/u.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell;
-}
-
 export function toCSV(items, source) {
   if (!items.length) return '';
   const fields = FIELDS[source];
-  const rows = items.map((item) => fields.map((key) => csvCell(item[key])).join(','));
-  return `\ufeff${fields.join(',')}\r\n${rows.join('\r\n')}\r\n`;
+  return toCsv([fields, ...items.map((item) => fields.map((key) => item[key]))]);
 }
 
 export function toJSON(items, source) {

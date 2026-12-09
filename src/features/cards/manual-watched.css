@@ -1,0 +1,52 @@
+/* Manual watched toggle (cards/manual-watched.js). The card gets the host
+   class at injection time so the button can sit in its top-right corner
+   without touching YouTube's own positioning. */
+
+.yp-watched-host {
+  position: relative;
+}
+
+.yp-watched-toggle {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+  background: rgb(15 15 15 / 78%);
+  border: 0;
+  border-radius: 50%;
+  opacity: 0;
+  transition:
+    opacity var(--yp-duration-fast) var(--yp-ease),
+    background var(--yp-duration-fast) var(--yp-ease);
+}
+
+.yp-watched-host:hover .yp-watched-toggle,
+.yp-watched-toggle:focus-visible,
+.yp-watched-toggle.is-on {
+  opacity: 1;
+}
+
+.yp-watched-toggle:hover,
+.yp-watched-toggle:focus-visible {
+  background: var(--yp-brand);
+  outline: 2px solid var(--yp-on-brand);
+  outline-offset: 1px;
+}
+
+.yp-watched-toggle.is-on {
+  background: var(--yp-brand);
+}
+
+.yp-watched-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}

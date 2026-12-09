@@ -2,6 +2,7 @@ import { emit, on } from '../../core/bus.js';
 import { registerFeature } from '../../core/features.js';
 import { getFeatureSettings } from '../../core/settings.js';
 import { applyCards, relocalizeCards } from './engine.js';
+import { syncManualToggles } from './manual-watched.js';
 import {
   disableAnimatedThumbnails,
   restoreAnimatedThumbnails,
@@ -26,7 +27,9 @@ import { scanWatched } from './watched-scan.js';
 
 /** Scan and tell the interface pass when a mark changed. */
 function refreshWatched(root = document) {
-  if (scanWatched(root).changed) emit('watched:marks');
+  const watched = scanWatched(root);
+  const manual = syncManualToggles(root);
+  if (watched.changed || manual.changed) emit('watched:marks');
 }
 
 registerFeature({
@@ -64,6 +67,7 @@ registerFeature({
       !prev ||
       prev.enabled !== next.enabled ||
       prev.trackWatched !== next.trackWatched ||
+      prev.manualWatched !== next.manualWatched ||
       prev.lastWatched !== next.lastWatched;
     if (rescan) refreshWatched();
   },

@@ -1,0 +1,188 @@
+/* Playlist folders: the injected guide block and the Settings → Organize
+   editor. Guide colours prefer YouTube's own spec variables so both themes
+   match, with the script's tokens as a fallback on pages that lack them. */
+
+.yp-guide-folders {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  font-family: var(--yp-font);
+}
+
+.yp-guide-folder__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px 8px 16px;
+  color: var(--yt-spec-text-primary, var(--yp-fg));
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+}
+
+.yp-guide-folder__toggle:hover,
+.yp-guide-folder__toggle:focus-visible {
+  background: var(--yt-spec-10-percent-layer, var(--yp-surface-3));
+  outline: none;
+}
+
+.yp-guide-folder__chevron {
+  display: inline-flex;
+  color: var(--yt-spec-text-secondary, var(--yp-muted));
+  transition: transform var(--yp-duration-fast, 150ms) var(--yp-ease, ease);
+}
+
+.yp-guide-folder__toggle[aria-expanded="true"] .yp-guide-folder__chevron {
+  transform: rotate(90deg);
+}
+
+.yp-guide-folder__name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yp-guide-folder__count {
+  flex: none;
+  color: var(--yt-spec-text-secondary, var(--yp-muted));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.yp-guide-folder__list {
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: 28px;
+}
+
+.yp-guide-folder__link {
+  display: block;
+  padding: 6px 12px;
+  overflow: hidden;
+  color: var(--yt-spec-text-primary, var(--yp-fg));
+  font-size: 13px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+
+.yp-guide-folder__link:hover,
+.yp-guide-folder__link:focus-visible {
+  background: var(--yt-spec-10-percent-layer, var(--yp-surface-3));
+  outline: none;
+}
+
+.yp-guide-folder__link.is-unavailable {
+  color: var(--yt-spec-text-disabled, var(--yp-muted));
+  font-style: italic;
+}
+
+/* Settings → Organize → Playlist folders */
+
+.yp-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.yp-folders__empty {
+  margin: 0;
+  color: var(--yp-muted);
+}
+
+.yp-folders__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.yp-folders__new {
+  display: flex;
+  gap: 8px;
+}
+
+.yp-folders__new-name {
+  flex: 1 1 auto;
+  min-width: 120px;
+  padding: 7px 10px;
+  color: var(--yp-fg);
+  font: inherit;
+  background: var(--yp-surface-3);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+}
+
+.yp-folder-card {
+  padding: 10px 12px;
+  background: var(--yp-surface-2);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius);
+}
+
+.yp-folder-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.yp-folder-name {
+  flex: 1 1 140px;
+  min-width: 100px;
+  padding: 7px 10px;
+  color: var(--yp-fg);
+  font: inherit;
+  font-weight: 600;
+  background: var(--yp-surface-3);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+}
+
+.yp-folder-card__count {
+  color: var(--yp-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.yp-folder-card .yp-btn-ui--danger.is-armed {
+  color: var(--yp-on-brand);
+  background: var(--yp-danger);
+}
+
+.yp-folders__assignments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.yp-folder-assign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.yp-folder-assign__title {
+  flex: 1 1 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yp-folder-assign__select {
+  flex: none;
+  max-width: 200px;
+  padding: 6px 8px;
+  color: var(--yp-fg);
+  font: inherit;
+  background: var(--yp-surface-3);
+  border: 1px solid var(--yp-border);
+  border-radius: var(--yp-radius-sm);
+}

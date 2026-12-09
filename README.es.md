@@ -13,7 +13,7 @@
 [![Sitio web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versión](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/version-0.65.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interfaz y añade algunas mejoras al reproductor — configurado desde un panel 
 ajustes que se acopla a la derecha y muestra cada cambio en la página mientras lo
 haces.
 
-> **Estado:** `0.50.0`. Limpieza de la interfaz con vista previa en vivo y una
+> **Estado:** `0.65.0`. Limpieza de la interfaz con vista previa en vivo y una
 > miniatura de la página por grupo, controles de cuadrícula y de tarjetas de
 > vídeo, Apariencia que repinta el propio YouTube, herramientas y atajos del
 > reproductor, desplazamiento automático de Shorts, estimaciones de «no me gusta»,
@@ -135,6 +135,15 @@ conserva y **Cancelar** restaura los ajustes guardados.
   artículos y productos, el panel de la lista de reproducción, descripción,
   acciones, transcripción, sugerencias de pantalla final, tarjetas de
   información y la superposición de pausa.
+- **Alternadores rápidos en la página de vídeo** (opcionales): botones junto a
+  los botones de Me gusta, o bajo el título del vídeo, que muestran u ocultan
+  los comentarios y la columna de sugerencias sin abrir los ajustes. Desactivados
+  por defecto.
+- **No cargar lo oculto**: mientras un bloque está oculto, también se oculta su
+  marcador de continuación de YouTube, así que al desplazarse no se pide la
+  página siguiente. Medido en la página de vídeo, ocultar ambos bloques eliminó
+  todas las peticiones `/next`; la primera página de sugerencias viene dentro del
+  documento del vídeo y no se puede ahorrar.
 - **Página de canal**: la pestaña Shorts (experimental), publicaciones, el
   tráiler y elementos en directo o próximos.
 
@@ -205,6 +214,11 @@ desactivada:
   vídeos se recuerdan y borra el historial; las entradas caducan a los 180 días,
   la lista se limita a 5000 identificadores y permanece en este dispositivo (no
   forma parte de la copia de seguridad de los ajustes).
+- **Marcar visto a mano** (opcional): un botón de marca en las tarjetas y filas
+  de listas marca o desmarca un vídeo sin reproducirlo. Escribe el mismo
+  historial local, así que los estilos de visto, la regla **Ocultar vistos** y
+  el filtro de listas reaccionan al instante; funciona con **Recordar los
+  vídeos terminados** desactivado y no aparece en anuncios, Shorts ni directos.
 
 El bloque se abre con una miniatura que sigue tus ediciones, y al pasar el cursor
 por un interruptor se perfila en el ejemplo la parte que cambia.
@@ -252,6 +266,95 @@ El texto, los bordes y los controles se derivan de la superficie real, así que 
 fondo claro personalizado sigue siendo legible y los controles nativos siguen su
 esquema de color. Cada opción tiene una descripción de una línea, y al pasar el
 cursor se resalta la parte de la miniatura que cambia.
+
+### Feed
+
+Reordena las tarjetas ya cargadas en Inicio, Suscripciones y la pestaña
+Vídeos de un canal —más largas, más cortas o más vistas primero— con el
+selector sobre la cuadrícula o en **Ajustes → Interfaz → Feed**. Los anuncios,
+las tarjetas fijadas y los lotes nuevos conservan su sitio; no se descarga nada
+y el orden de YouTube vuelve al desactivar la ordenación.
+
+Los filtros sobre la misma cuadrícula ocultan o atenúan Shorts, directos y
+próximos estrenos, tarjetas en un rango de duración elegido o tarjetas sin
+duración, y también se aplican a los resultados de búsqueda.
+
+### Listas de reproducción
+
+Una barra de filtros sobre cualquier lista —incluida Ver más tarde— y sobre la
+cola de la página de reproducción acota los elementos ya cargados por título,
+estado de visualización y duración, con un contador «N de M mostrados». Los
+vídeos vistos en parte cuentan como no vistos; solo la marca del 90 % o el
+historial local cuentan como terminados. Nada se reordena, se elimina ni se
+escribe de vuelta, y las mezclas no tienen barra.
+
+La barra también puede mostrar el número de elementos cargados y la duración
+total, y un botón opcional quita los elementos terminados mediante el menú de
+YouTube tras una confirmación que indica la cantidad exacta.
+
+Una selección múltiple opcional añade una casilla a cada fila y una barra fija
+con la cantidad, la duración total, Limpiar, Invertir, Quitar y Añadir a la cola.
+Shift+clic selecciona un rango, Espacio alterna la casilla enfocada y Escape
+limpia. Ambas acciones pulsan por turnos el menú propio de YouTube de cada fila;
+la retirada se confirma con la cantidad, y una navegación, un cambio de ajustes o
+una fila fallida detienen la ejecución e informan del resultado parcial. Las
+mezclas no tienen casillas.
+
+### Carpetas de listas
+
+Las carpetas de la guía izquierda agrupan tus listas sin modificarlas: crea,
+cambia el nombre y elimina carpetas en **Ajustes → Grupos**, y luego elige una
+carpeta para cada lista que muestren la guía o la página de listas. Una carpeta
+se abre en enlaces normales, recuerda su estado plegado y se muestra aunque tenga
+una sola lista. Un interruptor opcional marca las filas nativas que pertenecen a
+una carpeta y las oculta con CSS, así que las filas siguen en la página; una
+lista que YouTube ya no devuelve se etiqueta como **No disponible** hasta que la
+quites.
+
+### Canales
+
+En **youtube.com/feed/channels**, una barra sobre la lista exporta los canales a
+los que estás suscrito — nombre, handle, URL, id del canal y número de
+suscriptores — como un archivo CSV o JSON. **Exportar** pulsa la continuación
+propia de YouTube hasta completar la lista, muestra la cantidad cargada y un
+botón Detener, y se detiene en el límite elegido (100–5000, 5000 por defecto) en
+**Ajustes → Copia de seguridad**. El archivo se escribe localmente; no se sube
+nada ni se cambia ninguna suscripción.
+
+**Actividad de los canales** (desactivada por defecto) marca cada tarjeta como
+**activa**, **inactiva** o **desconocida** a partir del RSS público del canal y
+permite filtrar la lista por ese estado. El umbral predeterminado es de 180 días.
+**Darse de baja de los inactivos** actúa solo sobre canales inactivos con id
+conocido, confirma la cantidad y pulsa el menú de cada tarjeta; los canales
+desconocidos nunca se tocan. Las peticiones son anónimas y solo llevan ids o
+handles públicos.
+
+**Notificaciones de nuevas subidas** (desactivadas por defecto) comprueban los
+canales elegidos cada 15–120 minutos mientras una pestaña de YouTube está abierta
+y visible, guardan el vídeo más reciente de cada canal y muestran una notificación
+de escritorio por subida nueva. La primera comprobación solo recuerda los vídeos
+actuales, las horas tranquilas ocultan el mensaje sin perder el estado y el límite
+por comprobación deja el resto para después. Añade el permiso
+`GM_notification`; sin él, el mensaje aparece como aviso en la página. Las
+peticiones son las mismas llamadas RSS anónimas.
+
+### Grupos de suscripciones
+
+**Ajustes → Grupos** organiza los canales a los que estás suscrito en grupos con
+nombre y color; un canal puede estar en varios. En
+**youtube.com/feed/subscriptions**, un selector sobre el feed deja solo las
+tarjetas del grupo elegido, indica cuántas se muestran y avisa cuando el grupo no
+tiene subidas cargadas; **Todos** restaura el feed. Un botón de cuadrícula en
+cada tarjeta abre los mismos grupos, así que puedes asignar un canal sin salir de
+la página. Los grupos se guardan en este dispositivo, viajan en la copia de
+seguridad y nunca salen de ella.
+
+**Feed de grupos** (desactivado por defecto) carga las últimas subidas públicas
+de los canales de un grupo desde el RSS de YouTube en **Ajustes → Organizar**, de
+un grupo a la vez. Hace falta un clic, las peticiones son anónimas y solo llevan
+ids o nombres públicos de canales, y los resultados se cachean el tiempo
+configurado. RSS devuelve las últimas 15 subidas por canal y no incluye
+reproducciones.
 
 ### Reproductor
 

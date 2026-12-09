@@ -446,8 +446,25 @@ export function renderTab(tab, ctx) {
         group.append(items);
         return group;
       }
-      case 'custom':
-        return spec.render(ctx);
+      case 'custom': {
+        // A custom control may edit another feature's section, the same way a
+        // declarative control uses `featureId`. Without this, a tab could only
+        // edit its own feature from a render() callback.
+        if (!spec.featureId || spec.featureId === ctx.featureId) return spec.render(ctx);
+        const sectionOf = () => {
+          if (!ctx.draft[spec.featureId]) ctx.draft[spec.featureId] = {};
+          return ctx.draft[spec.featureId];
+        };
+        return spec.render({
+          ...ctx,
+          section: sectionOf(),
+          setPath: (path, value) => {
+            setPath(sectionOf(), path, value);
+            refresh();
+            ctx.onChange?.();
+          },
+        });
+      }
       default:
         return null;
     }

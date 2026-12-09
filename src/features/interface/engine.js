@@ -3,6 +3,7 @@ import { SEL } from '../../core/constants.js';
 import { ensureStyle } from '../../utils/style.js';
 import { buildInterfaceCss } from './css.js';
 import { sanitizeSelectors } from './custom.js';
+import { buildLoadingCss } from './loading.js';
 import { RULES, ruleId } from './rules.js';
 
 /**
@@ -71,7 +72,8 @@ function render() {
     hoveredId,
     customSelectors: customSelectors(),
   });
-  ensureStyle(STYLE_ID).textContent = css;
+  const loading = buildLoadingCss(config);
+  ensureStyle(STYLE_ID).textContent = loading ? `${css}\n${loading}` : css;
 
   const strokes = previewSelectors.map((selector) => `${selector}{${OUTLINE}}`);
   const hoveredFind = RULES.find(

@@ -65,6 +65,9 @@ export function cardsFields() {
     // Device-local watched history (see core/watched.js). Off by default: it
     // needs a scan pass, and the mark already follows YouTube's resume marker.
     trackWatched: field.bool(false),
+    // Hand-set marks use the same device-local history but never need the
+    // automatic tracking, so this is a separate switch.
+    manualWatched: field.bool(false),
     lastWatched: field.bool(false),
     watched: field.record({
       style: field.enum(WATCHED_STYLES, 'off'),
@@ -155,6 +158,13 @@ export function videoCardSection() {
             path: 'trackWatched',
             labelKey: 'cards.watched.track',
             hintKey: 'cards.watched.trackHint',
+            showIf: showCards,
+          }),
+          control({
+            type: 'switch',
+            path: 'manualWatched',
+            labelKey: 'cards.manualWatched',
+            hintKey: 'cards.manualWatchedHint',
             showIf: showCards,
           }),
           control({

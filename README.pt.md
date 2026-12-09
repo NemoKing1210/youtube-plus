@@ -13,7 +13,7 @@
 [![Site](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/version-0.65.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interface e adiciona algumas melhorias ao player — configurado num painel de
 configurações que se encaixa à direita e mostra cada alteração na página enquanto
 você a faz.
 
-> **Status:** `0.50.0`. Limpeza da interface com pré-visualização ao vivo e uma
+> **Status:** `0.65.0`. Limpeza da interface com pré-visualização ao vivo e uma
 > miniatura da página por grupo, controles de grade e de cartões de vídeo,
 > Aparência que repinta o próprio YouTube, ferramentas e atalhos do player,
 > rolagem automática dos Shorts, estimativas de não gostei, um painel de
@@ -132,6 +132,15 @@ ocultar. As alterações são pré-visualizadas na página enquanto você as faz
 - **Página de vídeo**: vídeos relacionados, comentários, chat ao vivo,
   mercadorias e produtos, o painel da playlist, descrição, ações, transcrição,
   sugestões de tela final, cartões informativos e a sobreposição de pausa.
+- **Alternadores rápidos na página de vídeo** (opcionais): botões junto aos
+  botões de Gostei, ou abaixo do título do vídeo, que mostram ou ocultam os
+  comentários e a coluna de sugestões sem abrir as configurações. Desativados
+  por padrão.
+- **Não carregar o que está oculto**: enquanto um bloco está oculto, o marcador
+  de continuação do YouTube também é ocultado, então a rolagem não pede a
+  próxima página. Medido na página de vídeo, ocultar os dois blocos removeu
+  todas as requisições `/next`; a primeira página de sugestões vem dentro do
+  documento do vídeo e não pode ser economizada.
 - **Página de canal**: a aba Shorts (experimental), posts, o trailer e itens ao
   vivo ou próximos.
 
@@ -199,6 +208,11 @@ desligada:
   vídeos são lembrados e limpa o histórico; as entradas expiram após 180 dias, a
   lista é limitada a 5000 ids e permanece neste dispositivo (não faz parte de um
   backup das configurações).
+- **Marcar visto à mão** (opcional): um botão de marca nos cartões e nas linhas
+  das listas marca ou desmarca um vídeo sem o reproduzir. Escreve o mesmo
+  histórico local, por isso os estilos de visto, a regra **Ocultar vistos** e o
+  filtro das listas reagem de imediato; funciona com **Guardar vídeos
+  terminados** desligado e não aparece em anúncios, Shorts nem diretos.
 
 O bloco abre com uma miniatura que acompanha suas edições, e passar o cursor
 sobre um interruptor contorna no exemplo a parte que ele muda.
@@ -245,6 +259,94 @@ O texto, as bordas e os controles são derivados da superfície real, então um 
 claro personalizado continua legível e os controles nativos seguem seu esquema de
 cores. Cada opção tem uma descrição de uma linha, e passar o cursor sobre ela
 destaca a parte da miniatura que ela muda.
+
+### Feed
+
+Reordena os cartões já carregados em Início, Inscrições e na aba Vídeos de um
+canal — mais longos, mais curtos ou mais vistos primeiro — pelo seletor acima
+da grade ou em **Configurações → Interface → Feed**. Anúncios, cartões fixados
+e novos lotes mantêm o lugar; nada é baixado e a ordem do YouTube volta assim
+que a ordenação é desativada.
+
+Os filtros sobre a mesma grelha ocultam ou esbatem Shorts, diretos e próximos
+cartões, cartões num intervalo de duração escolhido ou cartões sem duração, e
+também se aplicam aos resultados de pesquisa.
+
+### Listas de reprodução
+
+Uma barra de filtros sobre qualquer lista — incluindo Ver mais tarde — e sobre
+a fila da página de reprodução restringe os itens já carregados por título,
+estado de visualização e duração, com um contador «N de M visíveis». Vídeos
+vistos em parte contam como não vistos; só a marca de 90 % ou o histórico local
+contam como terminados. Nada é reordenado, removido ou escrito de volta, e as
+misturas não têm barra.
+
+A barra também pode mostrar o número de itens carregados e a duração total, e
+um botão opcional remove os itens terminados através do menu do YouTube após
+uma confirmação que indica a quantidade exata.
+
+Uma seleção múltipla opcional adiciona uma caixa a cada linha e uma barra fixa
+com a quantidade, a duração total, Limpar, Inverter, Remover e Adicionar à fila.
+Shift+clique seleciona um intervalo, Espaço alterna a caixa em foco e Escape
+limpa. As duas ações clicam, por vez, o menu próprio do YouTube de cada linha; a
+remoção é confirmada com a quantidade, e uma navegação, uma mudança de
+configurações ou uma linha com falha param a execução e informam o resultado
+parcial. Misturas não têm caixas.
+
+### Pastas de playlists
+
+As pastas no guia à esquerda agrupam suas playlists sem alterá-las: crie,
+renomeie e exclua pastas em **Configurações → Grupos** e depois escolha uma pasta
+para cada playlist que o guia ou a página de playlists mostrar. A pasta abre em
+links normais, lembra o estado recolhido e aparece mesmo com uma única playlist.
+Um interruptor opcional marca as linhas nativas que pertencem a uma pasta e as
+oculta com CSS, então as linhas continuam na página; uma playlist que o YouTube
+não retorna mais é rotulada como **Indisponível** até você removê-la.
+
+### Canais
+
+Em **youtube.com/feed/channels**, uma barra acima da lista exporta os canais em
+que você está inscrito — nome, handle, URL, id do canal e número de inscritos —
+como um arquivo CSV ou JSON. **Exportar** clica na continuação do próprio
+YouTube até a lista ficar completa, mostra a quantidade carregada e um botão
+Parar, e para no limite escolhido (100–5000, 5000 por padrão) em
+**Configurações → Backup**. O arquivo é gravado localmente; nada é enviado e
+nenhuma inscrição é alterada.
+
+**Atividade dos canais** (desativada por padrão) marca cada cartão como
+**ativo**, **inativo** ou **desconhecido** a partir do RSS público do canal e
+permite filtrar a lista por esse estado. O limite padrão é de 180 dias.
+**Cancelar inscrição nos inativos** age apenas em canais inativos com id
+conhecido, confirma a quantidade e clica no menu de cada cartão; canais
+desconhecidos nunca são tocados. Os pedidos são anónimos e levam apenas ids ou
+handles públicos.
+
+**Notificações de novas publicações** (desativadas por padrão) verificam os
+canais escolhidos a cada 15–120 minutos enquanto um separador do YouTube está
+aberto e visível, guardam o vídeo mais recente de cada canal e mostram uma
+notificação de ambiente por publicação nova. A primeira verificação apenas
+memoriza os vídeos atuais, as horas de silêncio escondem a mensagem sem perder o
+estado e o limite por verificação deixa o resto para depois. Acrescenta a
+permissão `GM_notification`; sem ela, a mensagem aparece como aviso na página.
+Os pedidos são as mesmas chamadas RSS anónimas.
+
+### Grupos de inscrições
+
+**Configurações → Grupos** organiza os canais em que você está inscrito em
+grupos com nome e cor; um canal pode estar em vários. Em
+**youtube.com/feed/subscriptions**, um seletor acima do feed deixa apenas os
+cartões do grupo escolhido, informa quantos estão visíveis e avisa quando o grupo
+não tem envios carregados; **Todos** restaura o feed. Um botão de grade em cada
+cartão abre os mesmos grupos, então você pode atribuir um canal sem sair da
+página. Os grupos ficam neste dispositivo, vão no backup das configurações e
+nunca saem dele.
+
+**Feed de grupos** (desativado por padrão) carrega os envios públicos mais
+recentes dos canais de um grupo pelo RSS do YouTube em **Configurações →
+Organizar**, um grupo por vez. É preciso clicar, as requisições são anônimas e
+levam apenas ids ou nomes públicos de canais, e os resultados ficam em cache pelo
+tempo configurado. O RSS retorna os últimos 15 envios por canal e não inclui
+visualizações.
 
 ### Player
 

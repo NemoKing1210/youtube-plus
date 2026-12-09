@@ -27,6 +27,7 @@ import {
   dockOffset,
   isFullDock,
 } from './dock.js';
+import { orderTabs } from './nav-order.js';
 import { renderTab } from './renderer.js';
 import { buildIndex, highlight, searchIndex, tokenize } from './search.js';
 
@@ -252,13 +253,13 @@ function applyWidth(width, { persist = false } = {}) {
 /* Tabs                                                                */
 /* ------------------------------------------------------------------ */
 
-/** Tabs contributed by every registered feature, in feature order. */
+/** Tabs contributed by every registered feature, ranked for the rail (nav-order.js). */
 function collectTabs() {
   const tabs = [];
   for (const feature of getFeatures()) {
     for (const tab of feature.tabs || []) tabs.push({ ...tab, featureId: feature.id });
   }
-  return tabs;
+  return orderTabs(tabs);
 }
 
 function tabButton(tab, active) {

@@ -1,6 +1,7 @@
 import { on } from '../../core/bus.js';
 import { registerFeature } from '../../core/features.js';
 import { applyInterface, previewRule, runFind } from './engine.js';
+import { applyQuickToggles, quickTogglesNavigate, quickTogglesScan } from './quick-toggles.js';
 import { interfaceFields, interfaceTab } from './settings.js';
 
 /**
@@ -23,13 +24,16 @@ registerFeature({
 
   apply(cfg) {
     applyInterface(cfg);
+    applyQuickToggles(cfg);
   },
 
   scan(root) {
     runFind(root);
+    quickTogglesScan(root);
   },
 
   navigate() {
     runFind(document);
+    quickTogglesNavigate();
   },
 });

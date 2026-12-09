@@ -13,7 +13,7 @@
 [![Site web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.65.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ de l'interface et ajoute quelques améliorations du lecteur — configuré depui
 panneau de réglages qui s'ancre à droite et montre chaque changement sur la page
 à mesure que vous le faites.
 
-> **Statut :** `0.50.0`. Interface nettoyée avec aperçu en direct et une
+> **Statut :** `0.65.0`. Interface nettoyée avec aperçu en direct et une
 > miniature de la page par groupe, contrôles de grille et de cartes vidéo,
 > Apparence qui repeint YouTube lui-même, outils et raccourcis du lecteur,
 > défilement automatique des Shorts, estimations de « je n'aime pas », un panneau
@@ -135,6 +135,15 @@ enregistrés.
   les articles et produits, le panneau de playlist, la description, les actions,
   la transcription, les suggestions de fin de vidéo, les cartes d'information et
   l'overlay de pause.
+- **Boutons rapides sur la page de vidéo** (facultatifs) : des boutons à côté des
+  boutons J’aime, ou sous le titre de la vidéo, pour afficher ou masquer les
+  commentaires et la colonne de suggestions sans ouvrir les réglages. Désactivés
+  par défaut.
+- **Ne pas charger le contenu masqué** : tant qu’un bloc est masqué, le marqueur
+  de continuation de YouTube l’est aussi, donc le défilement ne demande pas la
+  page suivante. Mesuré sur la page de vidéo, masquer les deux blocs a supprimé
+  toutes les requêtes `/next` ; la première page de suggestions fait partie du
+  document de la vidéo et ne peut pas être économisée.
 - **Page de chaîne** : l'onglet Shorts (expérimental), les publications, la bande
   annonce et les éléments en direct ou à venir.
 
@@ -203,6 +212,12 @@ activée ou non :
   montre combien de vidéos sont mémorisées et efface l'historique ; les entrées
   expirent au bout de 180 jours, la liste est limitée à 5 000 identifiants et
   reste sur cet appareil (elle ne fait pas partie d'une sauvegarde des réglages).
+- **Marquer vu à la main** (facultatif) : un bouton de coche sur les cartes et
+  les lignes de playlist marque ou démarque une vidéo sans la lire. Il écrit le
+  même historique local, donc les styles « vu », la règle **Masquer les vues**
+  et le filtre des playlists réagissent aussitôt ; il fonctionne sans
+  **Mémoriser les vidéos terminées** et n’apparaît pas sur les publicités, les
+  Shorts ni les directs.
 
 Le bloc s'ouvre sur une miniature qui suit vos modifications, et survoler un
 interrupteur entoure dans l'exemple la partie qu'il change.
@@ -250,6 +265,97 @@ Le texte, les bordures et les contrôles sont dérivés de la surface réelle, s
 bien qu'un fond clair personnalisé reste lisible et que les contrôles natifs
 suivent son jeu de couleurs. Chaque option a une description d'une ligne, et la
 survoler met en évidence la partie de la miniature qu'elle change.
+
+### Fil
+
+Réordonne les cartes déjà chargées sur l'accueil, les abonnements et l'onglet
+Vidéos d'une chaîne — les plus longues, les plus courtes ou les plus vues
+d'abord — avec le sélecteur au-dessus de la grille ou dans **Paramètres →
+Interface → Fil**. Les publicités, les cartes épinglées et les nouveaux lots
+gardent leur place ; rien n'est téléchargé et l'ordre de YouTube revient dès
+que le tri est désactivé.
+
+Les filtres sur la même grille masquent ou atténuent les Shorts, les directs
+et les cartes à venir, les cartes d’une plage de durée choisie ou les cartes
+sans badge de durée ; ils s’appliquent aussi aux résultats de recherche.
+
+### Playlists
+
+Une barre de filtres au-dessus de toute playlist — y compris Regarder plus
+tard — et de la file de la page de lecture restreint les éléments déjà chargés
+par titre, état de visionnage et durée, avec un compteur « N sur M affichées ».
+Les vidéos partiellement vues comptent comme non vues ; seul le repère à 90 %
+ou l’historique local compte comme terminé. Rien n’est réordonné, supprimé ni
+réécrit, et les mixes n’ont pas de barre.
+
+La barre peut aussi afficher le nombre d’éléments chargés et la durée totale,
+et un bouton facultatif retire les éléments terminés via le menu de YouTube
+après une confirmation qui indique le nombre exact.
+
+Une sélection multiple facultative ajoute une case à chaque ligne et une barre
+fixe avec le nombre, la durée totale, Effacer, Inverser, Retirer et Ajouter à la
+file d’attente. Maj+clic sélectionne une plage, Espace bascule la case au focus
+et Échap efface. Les deux actions cliquent tour à tour le menu propre à YouTube
+de chaque ligne ; le retrait est confirmé avec le nombre, et une navigation, un
+changement de réglages ou une ligne en échec arrêtent l’exécution et signalent le
+résultat partiel. Les mixes n’ont pas de cases.
+
+### Dossiers de playlists
+
+Les dossiers du guide de gauche regroupent vos playlists sans les modifier :
+créez, renommez et supprimez des dossiers dans **Paramètres → Groupes**, puis
+choisissez un dossier pour chaque playlist affichée par le guide ou la page
+Playlists. Un dossier s’ouvre en liens simples, retient son état replié et
+s’affiche même avec une seule playlist. Un interrupteur optionnel marque les
+lignes natives qui appartiennent à un dossier et les masque en CSS ; les lignes
+restent donc dans la page. Une playlist que YouTube ne renvoie plus est marquée
+**Indisponible** jusqu’à ce que vous la retiriez.
+
+### Chaînes
+
+Sur **youtube.com/feed/channels**, une barre au-dessus de la liste exporte les
+chaînes auxquelles vous êtes abonné — nom, handle, URL, identifiant de chaîne et
+nombre d’abonnés — dans un fichier CSV ou JSON. **Exporter** clique sur la
+continuation de YouTube jusqu’à ce que la liste soit complète, affiche le nombre
+chargé et un bouton Arrêter, et s’arrête à la limite choisie (100–5000, 5000 par
+défaut) dans **Paramètres → Sauvegarde**. Le fichier est écrit localement ; rien
+n’est envoyé et aucun abonnement n’est modifié.
+
+**Activité des chaînes** (désactivée par défaut) marque chaque carte comme
+**active**, **inactive** ou **inconnue** à partir du flux RSS public de la
+chaîne et filtre la liste selon ce statut. Le seuil est de 180 jours par défaut.
+**Se désabonner des inactives** n’agit que sur les chaînes inactives dont
+l’identifiant est connu, confirme le nombre et clique le menu de chaque carte ;
+les chaînes inconnues ne sont jamais touchées. Les requêtes sont anonymes et ne
+contiennent que des identifiants ou handles publics.
+
+**Notifications de nouvelles publications** (désactivées par défaut) vérifient
+les chaînes choisies toutes les 15–120 minutes tant qu’un onglet YouTube est
+ouvert et visible, mémorisent la vidéo la plus récente de chaque chaîne et
+affichent une notification de bureau par nouvelle publication. La première
+vérification ne fait que mémoriser les vidéos actuelles, les heures calmes
+masquent le message sans perdre l’état, et la limite par vérification garde le
+reste pour plus tard. Cela ajoute l’autorisation `GM_notification` ; sans elle,
+le message apparaît comme un avis dans la page. Les requêtes sont les mêmes
+appels RSS anonymes.
+
+### Groupes d’abonnements
+
+**Paramètres → Groupes** classe les chaînes auxquelles vous êtes abonné dans des
+groupes nommés et colorés ; une chaîne peut appartenir à plusieurs. Sur
+**youtube.com/feed/subscriptions**, un sélecteur au-dessus du fil ne garde que
+les cartes du groupe choisi, indique combien sont affichées et le signale quand
+le groupe n’a aucune vidéo chargée ; **Tous** rétablit le fil. Un bouton en
+grille sur chaque carte ouvre les mêmes groupes, pour affecter une chaîne sans
+quitter la page. Les groupes restent sur cet appareil, voyagent dans la
+sauvegarde des paramètres et n’en sortent jamais.
+
+**Flux de groupes** (désactivé par défaut) charge les dernières publications
+publiques des chaînes d’un groupe via le RSS de YouTube dans **Paramètres →
+Organiser**, un groupe à la fois. Un clic est nécessaire, les requêtes sont
+anonymes et ne portent que des identifiants ou noms publics de chaînes, et les
+résultats sont mis en cache le temps configuré. Le RSS renvoie les 15 dernières
+publications par chaîne, sans nombres de vues.
 
 ### Lecteur
 

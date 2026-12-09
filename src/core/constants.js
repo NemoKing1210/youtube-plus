@@ -80,4 +80,10 @@ export const SEL = Object.freeze({
   shortsActionBar: 'reel-action-bar-view-model',
   watchLike: 'ytd-watch-metadata #actions like-button-view-model',
   watchDislike: 'ytd-watch-metadata #actions dislike-button-view-model',
+  feedRichGrid: 'ytd-rich-grid-renderer',
+  feedSectionList: 'ytd-section-list-renderer',
+  feedContents: '#contents',
+  feedCard: 'ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer',
+  feedAd: 'ytd-ad-slot-renderer, ytd-in-feed-ad-layout-renderer, ad-slot-renderer',
+  feedContinuation: 'ytd-continuation-item-renderer',
 });

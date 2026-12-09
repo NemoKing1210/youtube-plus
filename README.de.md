@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Userscript installieren](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.65.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ Ballast befreit und einige Player-Verbesserungen hinzufügt — konfiguriert in
 einem Einstellungsfenster, das rechts andockt und jede Änderung sofort auf der
 Seite zeigt.
 
-> **Status:** `0.50.0`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
+> **Status:** `0.65.0`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
 > Seitenminiatur pro Gruppe, Raster und Videokarten, Darstellung, die YouTube
 > selbst neu einfärbt, Player-Werkzeuge und Tastenkürzel, automatisches
 > Shorts-Scrollen, Dislike-Schätzungen, ein Kommentarfenster mit Spamfilter und
@@ -134,6 +134,14 @@ Einstellungen wieder her.
 - **Videoseite**: ähnliche Videos, Kommentare, Live-Chat, Artikel und Produkte,
   das Playlist-Fenster, Beschreibung, Aktionen, Transkript, Vorschläge am
   Videoende, Info-Karten und das Pausen-Overlay.
+- **Schnellumschalter auf der Videoseite** (optional): Schaltflächen neben den
+  „Gefällt mir“-Schaltflächen oder unter dem Videotitel, die Kommentare und die
+  Vorschlagsspalte ohne Einstellungen ein- oder ausblenden. Standardmäßig aus.
+- **Ausgeblendetes nicht laden**: Solange ein Bereich ausgeblendet ist, wird
+  auch YouTubes Fortsetzungsmarker versteckt, sodass Scrollen nicht die nächste
+  Seite anfordert. Auf der Videoseite gemessen: Beide Bereiche auszublenden
+  entfernte alle `/next`-Anfragen; die erste Vorschlagsseite steckt im
+  Wiedergabedokument und lässt sich nicht einsparen.
 - **Kanalseite**: den Shorts-Tab (experimentell), Posts, den Trailer sowie Live-
   oder anstehende Einträge.
 
@@ -204,6 +212,12 @@ Raster:
   Verlauf; Einträge verfallen nach 180 Tagen, die Liste ist auf 5000 IDs
   begrenzt und bleibt auf diesem Gerät (sie ist nicht Teil eines
   Einstellungs-Backups).
+- **Gesehen manuell markieren** (optional): eine Häkchen-Schaltfläche auf
+  Karten und Playlist-Zeilen markiert ein Video als gesehen oder ungesehen,
+  ohne es abzuspielen. Sie schreibt denselben lokalen Verlauf, sodass die
+  Gesehen-Stile, die Regel **Gesehene ausblenden** und der Playlist-Filter
+  sofort reagieren; sie funktioniert auch ohne **Fertige Videos merken** und
+  fehlt bei Anzeigen, Shorts und Livestreams.
 
 Der Block öffnet mit einer Miniatur, die deinen Änderungen folgt, und das
 Überfahren eines Schalters umrandet im Beispiel den Teil, den er verändert.
@@ -251,6 +265,96 @@ Text, Ränder und Bedienelemente werden aus der tatsächlichen Fläche abgeleite
 sodass ein eigener heller Hintergrund lesbar bleibt und native Bedienelemente
 seinem Farbschema folgen. Jede Option hat eine einzeilige Beschreibung, und das
 Überfahren hebt den Teil der Miniatur hervor, den sie verändert.
+
+### Feed
+
+Sortiert die bereits geladenen Karten auf Startseite, Abos und dem Videos-Tab
+eines Kanals — längste, kürzeste oder meistgesehene zuerst — über die Auswahl
+über dem Raster oder unter **Einstellungen → Oberfläche → Feed**. Anzeigen,
+angeheftete Karten und neue Stapel bleiben an ihrem Platz; es wird nichts
+geladen, und die YouTube-Reihenfolge kehrt beim Ausschalten sofort zurück.
+
+Filter über demselben Raster blenden Shorts, Live- und anstehende Karten,
+Karten in einem gewählten Längenbereich oder Karten ohne Längenabzeichen aus
+oder dunkeln sie ab; sie gelten auch für Suchergebnisse.
+
+### Playlists
+
+Eine Filterleiste über jeder Playlist — auch „Später ansehen“ — und über der
+Warteschlange der Wiedergabeseite grenzt die bereits geladenen Einträge nach
+Titel, Gesehen-Status und Länge ein und zeigt „N von M sichtbar“. Teilweise
+gesehene Videos gelten als ungesehen; nur die 90-%-Marke oder der lokale
+Verlauf gelten als fertig. Nichts wird umsortiert, entfernt oder
+zurückgeschrieben; Mixes bekommen keine Leiste.
+
+Die Leiste kann außerdem die Anzahl der geladenen Einträge und die Gesamtdauer
+anzeigen; eine optionale Schaltfläche entfernt fertige Einträge nach einer
+Bestätigung mit genauer Anzahl über das YouTube-Menü.
+
+Eine optionale Mehrfachauswahl fügt jeder Zeile ein Kästchen und eine feste
+Leiste mit Anzahl, Gesamtdauer, Aufheben, Umkehren, Entfernen und Zur
+Warteschlange hinzufügen hinzu. Shift+Klick wählt einen Bereich, Leertaste
+schaltet das fokussierte Kästchen um, Escape hebt die Auswahl auf. Beide
+Aktionen klicken nacheinander den eigenen YouTube-Menüeintrag jeder Zeile an;
+Entfernen wird mit der Anzahl bestätigt, und Navigation, eine Einstellungsänderung
+oder eine fehlgeschlagene Zeile stoppen den Lauf und melden das Teilergebnis.
+Mixes bekommen keine Kästchen.
+
+### Playlist-Ordner
+
+Ordner in der linken Leiste gruppieren Ihre Playlists, ohne sie zu verändern:
+Erstellen, benennen und löschen Sie Ordner unter **Einstellungen → Gruppen** und
+wählen Sie dann für jede Playlist, die die Leiste oder die Playlist-Seite zeigt,
+einen Ordner. Ein Ordner öffnet sich als normale Links, merkt sich den
+eingeklappten Zustand und erscheint auch mit nur einer Playlist. Ein optionaler
+Schalter markiert die nativen Leistenzeilen, die zu einem Ordner gehören, und
+blendet sie per CSS aus, sodass die Zeilen auf der Seite bleiben; eine Playlist,
+die YouTube nicht mehr liefert, heißt **Nicht verfügbar**, bis Sie sie entfernen.
+
+### Kanäle
+
+Auf **youtube.com/feed/channels** exportiert eine Leiste über der Liste die
+abonnierten Kanäle — Name, Handle, URL, Kanal-ID und Abonnentenzahl — als CSV-
+oder JSON-Datei. **Exportieren** klickt YouTubes eigene Fortsetzung, bis die
+Liste vollständig ist, zeigt die geladene Anzahl und einen Stopp-Knopf und endet
+beim gewählten Limit (100–5000, Standard 5000) unter
+**Einstellungen → Backup**. Die Datei wird lokal geschrieben; nichts wird
+hochgeladen und kein Abonnement geändert.
+
+**Kanalaktivität** (standardmäßig aus) markiert jede Karte anhand des
+öffentlichen RSS-Feeds als **aktiv**, **inaktiv** oder **unbekannt** und filtert
+die Liste nach diesem Status. Die Schwelle liegt standardmäßig bei 180 Tagen.
+**Inaktive abbestellen** wirkt nur auf inaktive Kanäle mit bekannter ID,
+bestätigt die Anzahl und klickt das Menü jeder Karte; Kanäle mit unbekannter
+Aktivität bleiben unberührt. Die Anfragen sind anonym und enthalten nur
+öffentliche Kanal-IDs oder Handles.
+
+**Benachrichtigungen bei neuen Uploads** (standardmäßig aus) prüfen die gewählten
+Kanäle alle 15–120 Minuten, solange ein YouTube-Tab offen und sichtbar ist,
+merken sich das neueste Video jedes Kanals und zeigen eine Desktop-Benachrichtigung
+pro neuem Upload. Die erste Prüfung merkt sich nur die aktuellen Videos, Ruhezeiten
+unterdrücken die Meldung ohne den Zustand zu verlieren, und das Limit pro Prüfung
+hebt den Rest für später auf. Das ergänzt die Berechtigung `GM_notification`;
+ohne sie erscheint die Meldung als Hinweis auf der Seite. Die Anfragen sind
+dieselben anonymen RSS-Aufrufe.
+
+### Abonnement-Gruppen
+
+**Einstellungen → Gruppen** ordnet abonnierte Kanäle in benannte, farbige
+Gruppen; ein Kanal kann in mehreren sein. Auf
+**youtube.com/feed/subscriptions** lässt ein Selektor über dem Feed nur die
+Karten der gewählten Gruppe übrig, zeigt die sichtbare Anzahl und meldet, wenn
+die Gruppe keine geladenen Uploads hat; **Alle** stellt den Feed wieder her. Ein
+Raster-Knopf auf jeder Karte öffnet dieselben Gruppen, sodass ein Kanal ohne
+Seitenwechsel zugeordnet werden kann. Gruppen bleiben auf diesem Gerät, wandern
+in die Einstellungssicherung und verlassen sie nie.
+
+**Gruppen-Feed** (standardmäßig aus) lädt die neuesten öffentlichen Uploads der
+Kanäle einer Gruppe über YouTubes RSS unter **Einstellungen → Organisieren**, eine
+Gruppe nach der anderen. Ein Klick ist nötig, Anfragen sind anonym und enthalten
+nur öffentliche Kanal-IDs oder -Namen, und Ergebnisse werden für die eingestellte
+Zeit zwischengespeichert. RSS liefert die letzten 15 Uploads pro Kanal und keine
+Aufrufzahlen.
 
 ### Player
 

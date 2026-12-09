@@ -21,6 +21,7 @@ src/
 │   ├── storage.js           # Safe GM_getValue / GM_setValue
 │   ├── watched.js           # Local watched history: store, TTL, 90% rule
 │   ├── parse.js             # Pure timestamp/count helpers shared with Comment Kit
+│   ├── csv.js               # RFC 4180 quoting, formula guard and UTF-8 BOM
 │   ├── transcript.js        # Shared transcript DOM parser (Comment Kit + player)
 │   ├── http.js              # GM_xmlhttpRequest wrapper
 │   ├── http-log.js          # HTTP breadcrumbs: method, host, path, status, ms
@@ -34,7 +35,11 @@ src/
 │   ├── general/             # UI language, channel landing tab, guide row, hotkey, toasts
 │   ├── interface/           # rules.js, finders.js, custom.js, css.js, engine.js
 │   ├── layout/              # grid.js, engine.js, derived settings
-│   ├── cards/               # card CSS, preview/thumbnail helpers, watched styles, history scan, live miniature
+│   ├── cards/               # card CSS, preview/thumbnail helpers, watched styles, history scan and manual toggle, live miniature
+│   ├── feed/                # card sorting and feed filters: label parsers, stable order, container engine
+│   ├── playlists/           # playlist rows, filter rules, toolbar, local guide folders
+│   ├── channels/            # subscription collection, activity pass, load-all and CSV/JSON export
+│   ├── organize/            # subscription groups, feed filter, card assignment and the RSS group feed
 │   ├── appearance/          # color palette, generated sheet, theme/accent/font settings, night overlay
 │   ├── dislikes/            # votes, session cache and rating presentation
 │   ├── player/              # engine, speed, quality, volume, loop, positions, resume, pip, buttons, actions, buttons-spec, extra-buttons, screenshot, filters, filter-style, theater, cinema, fit, keymap
@@ -216,7 +221,11 @@ Declared tabs appear in the settings panel.
 - Closing removes `is-open`, resets the dock variable to `0px`, then removes
   the root after 280 ms (`CLOSE_MS`, immediately under reduced motion). A
   reopen during that animation cancels it, so roots never stack.
-- Tabs come from the registry (feature order, then declaration order) and may
+- Tabs come from the registry and are then ranked for the rail by
+  `NAV_ORDER` (`settings/nav-order.js`): the everyday pages first, the
+  maintenance tabs (Backup, Updates, Logging, Cache) after the features and
+  About last. A tab missing from the list keeps its registration order at the
+  end, so a new tab id belongs there. Each tab may
   carry an `icon`, a `badge(draft)` and a `navBadge(draft)`. The badge is shown
   in the tab head and in the rail pill (set `railBadge: false` to keep a narrow
   rail label intact); the nav badge is a dot on the icon with the badge text in
@@ -343,6 +352,41 @@ The tab groups controls by page and includes settings owned by `layout`,
 original draft section. For example, Watch includes the player overlay rules
 stored under `interface.chrome`.
 
+The same tab owns the optional watch-page quick toggles (`interface.quick`,
+off by default). `quick.js` holds the pure rules; `quick-toggles.js` mounts two
+buttons beside the actions row or under the video title, gated by the watch
+path **at creation**, and writes the existing `interface.watch.comments` /
+`interface.watch.related` rules through `updateFeatureSettings`. The buttons
+keep no state of their own, so the switches and the buttons cannot drift.
+
+### What cannot be skipped
+
+`interface.loading` adds two guards on top of the hiding rules: while a block
+is hidden, `loading.js` also hides YouTube's continuation item, the node whose
+visibility starts the next `/youtubei/v1/next` call. Nothing is removed, and
+nothing touches `unsafeWindow`; revealing the block restores the item and
+YouTube loads it on the next intersection.
+
+The first suggestions page is part of the watch document (`ytInitialData`), so
+no CSS or setting can save it — the JSON is parsed before any feature runs.
+Measurements from `node scripts/probe-hidden-load.mjs` (muted headless Chrome,
+2026-12-09, `watch?v=dQw4w9WgXcQ`, decoded bodies):
+
+| State | `/next` | comment payloads | lockups |
+| --- | --- | --- | --- |
+| Defaults | 6 (1394 KB) | 1 (282 KB) | 5 (1112 KB) |
+| Comments hidden | 5 (1186 KB) | 0 | 5 (1186 KB) |
+| Related hidden | 2 (480 KB) | 2 (480 KB) | 0 |
+| Both hidden | 0 | 0 | 0 |
+| Both hidden + skip switches | 0 | 0 | 0 |
+| Related shown + skip pages | 2 (480 KB) | 2 (480 KB) | 0 |
+| Both revealed | 6 (1481 KB) | 1 (282 KB) | 5 (1199 KB) |
+
+The comment list is not in the initial document (~0.7 KB section with a token);
+the probe measured hiding it removes the comment payload without any page-world
+hook. `skipComments` therefore only has an effect while `watch.comments` is on,
+and `skipRelatedPages` hides the continuation even when the column is visible.
+
 - `css` is a selector or a list, hidden with `display: none !important`.
 - `find(root)` handles targets that cannot be expressed as CSS selectors
   (localized titles, overlay-derived state). It returns elements; the engine
@@ -425,6 +469,174 @@ each page's renderer, `--ytd-rich-grid-gutter-margin` and
 YouTube sizes the cards to the requested width instead of stretching them to
 fill the row; fixed pages keep YouTube's own cap. Disabling the feature clears
 the stylesheet and removes the resize listener.
+
+## Feed feature
+
+`features/feed/engine.js` sorts the cards YouTube has already rendered on
+Home, Subscriptions and a channel's Videos tab (`feedSurfaceFor`). It records
+the order YouTube rendered once per container in a `WeakMap`, then re-orders
+only the card nodes into the positions they already occupy: ads, pinned cards
+and continuation rows are never moved. Every pass restores the recorded order
+first, so equal durations keep YouTube's order and a recycled card cannot drift
+between passes. `parse.js` reads `H:MM:SS` / `M:SS` and localized view labels;
+`sort.js` is the pure ordering decision. A sort of `default`, a disabled
+feature or a navigation restores the DOM and removes the toolbar. The compact
+selector is mounted above the grid and writes `feed.sortFeed` through
+`updateFeatureSettings`. Settings live in the Interface tab's **Feed** section.
+
+`classify.js` decides a card's kind (live, upcoming, premiere, Shorts, video)
+and length bucket (short under a minute, medium up to 20 minutes, long above)
+from the badge, link and duration parsers. `filter.js` turns the settings into
+`data-yp-feed-*` attributes on every matching card and one generated sheet
+(`#yp-feed-filter-style`) that hides or dims them; cards are never removed, and
+a card with no duration badge is never matched by a bucket or range rule. The
+engine sorts first, then marks cards on the whole page — so filters also run on
+search results — and clears the marks and the sheet when filters are off, on
+navigation, or on a surface where they do not apply.
+
+## Playlist feature
+
+`features/playlists/items.js` normalizes one row from either the full playlist
+page (`ytd-playlist-video-renderer`) or the watch-page queue
+(`ytd-playlist-panel-video-renderer`) into `{ key, videoId, title, seconds,
+watched }`. A row counts as watched when the local history has the video or
+its resume bar is at the shared 90 % threshold; partial progress is unwatched.
+`filter.js` holds the pure matching rules (`playlistSurfaceFor`, `matchesItem`)
+and the reconciliation pass that sets or clears `data-yp-pl-filtered`; a
+generated `#yp-playlist-style` sheet hides the marked rows, so nothing is
+removed and YouTube's index and playback order stay intact. `engine.js` mounts
+one toolbar (title search, watched select, length select, live count) above the
+list host and inserts the "no items match" row when nothing is visible. The
+toolbar appears only on `/playlist` and on a `/watch` page with a real list
+parameter; mixes (`list=RD…`) are read-only and get none. The filter state is
+kept while moving inside the same list and reset when the list changes.
+Settings live in the Interface tab's **Playlists** section.
+
+`summary.js` is pure: it sums the durations it could read and formats them,
+and it never guesses a missing length. The destructive action is deliberately
+split and opt-in (`playlists.removeWatched`, off): `remove-watched.js` only
+sequences calls — it selects rows marked finished (`watched` at the shared 90 %
+threshold or in the local history), asks a `confirm` that must resolve true
+before anything is clicked, and stops on cancellation or the first failure.
+`native-remove.js` drives YouTube's own row menu and localized "Remove from
+playlist" label; a missing menu or label throws, the run stops and logs
+`YP-2002`, and the toast reports the partial count. Navigation, a settings
+change or disabling the feature invalidates the run token, so a removal started
+on one playlist can never continue on another. The removal count is never
+persisted.
+
+Multi-select (`playlists.multiSelect`, off) keeps its state in `selection.js`:
+a row key is `<video id>-<index>`, so a duplicate video stays two rows and a
+re-render that keeps the order keeps the selection; Shift-range follows page
+order and totals reuse the duration parser. `multi-select.js` inserts one
+checkbox per row through `el()` and one sticky bar above the list, and leaves
+YouTube's rows and menus untouched. Remove and Add to queue reuse the same
+native-menu driver and `runRemovals` sequencing as remove-watched, one row at a
+time; removal keeps its confirmation with the exact count, Escape/Clear reset
+the selection, and navigation, disable or the first hard failure stops the run
+and reports the partial result (`YP-2002` / `YP-2004`). Mixes never get
+checkboxes because `playlistSurfaceFor` returns null for them.
+
+## Channels feature
+
+`features/channels/` exports the subscription list as a local file. `collect.js`
+reads `ytd-channel-renderer` cards on `/feed/channels` into
+`{ name, handle, url, id, subscribers }`: the id comes from a `/channel/UC…`
+href, the handle from `/@name`, and a handle-only card simply leaves the id
+column empty. De-duplication is by channel id first, then by case-insensitive
+handle, and keeps the first occurrence in page order. `load-all.js` is a pure
+orchestration loop: click YouTube's own continuation, re-collect, stop when the
+continuation disappears, the list stops growing for a few rounds, the user
+presses Stop or the configured cap (default 5000) is reached. It clicks at most
+one continuation per round and yields in between, so the page stays responsive;
+it never removes or reorders anything.
+
+`export.js` writes a BOM-prefixed CSV (RFC 4180 quoting, handles exempt from the
+formula guard because they are read from the URL) or pretty-printed JSON through
+the shared `core/csv.js` and the existing Blob/anchor helper. The toolbar above
+the list shows the loaded count and a Stop button; the Backup tab carries the
+same action plus the format and cap settings. The file is written locally —
+there is no upload, no new grant and no YouTube action beyond the page's own
+continuation. A failure to read the list or start the download logs `YP-2101`.
+
+`activity.js` is the pure activity layer: `classifyActivity` turns the newest
+RSS `published` date into `active`, `stale` or `unknown`, clamping the threshold
+to 30–730 days; a missing id, a failed fetch, an empty feed and a bad date are
+all `unknown`, never stale. `status.js` runs only on `/feed/channels` and only
+when both the feature and `showStatus` are on. It collects the cards, asks
+`organize/feed-service.js` for the unseen channels in one bounded pass (the same
+queue, anonymous request and `yp_rss_cache_v1` / `yp_rss_ids_v1` caches as the
+group feed), marks each card and its rich-item wrapper with
+`data-yp-channel-status`, and adds a badge plus a last-upload tooltip. Statuses
+live in a session map keyed by id and handle; a failed channel is remembered as
+attempted for this page only, so it is retried on the next visit and never in a
+loop. One generated sheet hides the statuses the All/Stale/Active filter does
+not keep. `native-unsubscribe.js` drives the card's own menu and YouTube's
+confirmation dialog with localized label matching; the bulk action confirms the
+count, runs `runRemovals` over stale cards with a known id only, and stops on a
+failure, navigation or disable. Unknown cards are never offered.
+
+`notify-core.js` is the pure notification policy: interval (15–120 minutes) and
+per-check cap (1–10), scope selection, quiet-hour parsing with midnight wrap,
+the visible/due gate, and `planCheck`, which seeds a channel the first time it
+is seen, keeps only ids absent from the previous feed snapshot (so a late RSS
+entry is not lost to clock skew), merges a deduped pending queue and leaves the
+over-cap uploads for the next run. Quiet hours still record the state. `notify.js` owns the timer, the stored
+`yp_notify_state_v1` state and the `yp_notify_channels_v1` cache of channels
+seen on the Channels page; checks reuse `loadChannelFeeds` with two requests in
+flight and stay off unless the page is visible. A notification comes from
+`GM_notification` when the manager supports it and otherwise from the in-page
+toast; clicking it opens `/watch?v=<id>`. Disabling stops the timer and clears
+the pending queue. The userscript cannot check while no YouTube tab is open,
+which the settings card states.
+
+`folders.js` is the pure model for guide folders: names are trimmed to 40
+characters, folders cap at 100 and entries at 5000, a playlist belongs to one
+folder (first folder wins), and `resolveFolders` keeps an id YouTube no longer
+returns with `available: false` so the guide can label it "Unavailable".
+`guide-folders.js` inserts one host block right after YouTube's Playlists
+section, never inside it: each folder expands to plain `/playlist?list=<id>`
+links, the collapsed state lives in `playlists.collapsedFolders`, and the
+optional `hideGroupedInGuide` marks native rows with `data-yp-grouped` and
+hides them through one generated sheet, so the rows stay in the page. The
+folders themselves are edited in the Organize tab through a custom control
+bound to the `playlists` section with `featureId`.
+
+## Organize feature
+
+`features/organize/` owns local subscription groups. `groups.js` is pure:
+`normalizeGroups` is the only path a stored or imported blob takes, so names are
+trimmed to 40 characters, groups are capped at 100, assignments at 5000, ids and
+channels are de-duplicated, and every value is freshly allocated. A channel is
+keyed by id, then case-insensitive handle, then name; `sameChannel` compares by
+the best identity both sides share, which is how a handle-only card still
+matches a channel stored with an id. The `organize.groups` field uses
+`field.custom`, so the list normalizes on load, save and import and still lives
+in the settings backup. The selected group is session-only and never persisted.
+
+`identity.js` reads a card's channel from `a#avatar-link` or `ytd-channel-name`,
+and `filter.js` marks cards `data-yp-group="in|out"`; a generated
+`#yp-organize-style` sheet hides the "out" cards, so YouTube's continuation and
+order are untouched. `engine.js` mounts one selector above the subscriptions
+grid on `/feed/subscriptions`, reports "N of M shown", shows an honest empty
+notice, and clears the marks on **All**, navigation or when the last group is
+deleted. `card-groups.js` adds the per-card grid button and its popover; both
+write assignments through `updateFeatureSettings`, so the filter, the popover
+and the Organize tab stay in step. The tab edits the same draft as the rest of
+the settings panel and discovers channels from the groups, the channels page and
+the subscriptions feed — no request is made.
+
+The optional group feed is the one network path of this feature and is off by
+default. `group-feed.js` is pure: it parses YouTube's Atom response (latest 15
+entries per channel, malformed entries dropped), resolves a handle to a channel
+id from the public channel page, merges by video id into a newest-first list
+with an age window and a 500-video cap, prunes a TTL cache, and runs at most
+three requests at a time. `feed-service.js` wires that core to anonymous
+`GM_xmlhttpRequest` calls (`www.youtube.com` is the only new `@connect`) and to
+the `yp_rss_cache_v1` / `yp_rss_ids_v1` stores, which are caches, never settings
+and never part of a backup. `group-feed-panel.js` renders the Organize-tab card;
+a request happens only on its Load button, and a second click inside
+`rssCacheMinutes` makes none.
 
 ## Video cards feature
 
@@ -516,7 +728,14 @@ blur/collapse/hide path, and `interface/finders.js` counts a marked card as
 watched for the hide rules. Because the interface feature runs before cards,
 the scan emits `watched:marks` when a mark changed and the interface re-runs its
 finders; clearing the history from settings writes immediately and takes the
-same path. The **Cache** tab (`features/cache/`) reads `watchedStore` and the
+same path. `features/cards/manual-watched.js` adds the opt-in hand toggle: a
+check button on cards and playlist rows writes `watchedStore` and emits
+`watched:changed`; the same scan paints the button from the store, so manual
+marks drive the watched styles, the hide rules and the playlist filter without
+playing the video. `shouldOfferToggle` keeps the button off ads, Shorts and
+live/upcoming cards. Because manual marks share the store, scanning is enabled
+by `trackWatched` or `manualWatched`, and clearing the history removes them
+too. The **Cache** tab (`features/cache/`) reads `watchedStore` and the
 translation cache directly and clears either one — or both — from there.
 
 ## Cache feature
@@ -530,8 +749,8 @@ cache's byte usage from `translate/cache.js` and the watched count against
 `MAX_WATCHED` — and the tab draws one coloured lane per entity with a legend
 below. Clearing writes immediately: `clearCache()` and `watchedStore.clear()`
 persist on the spot, `watched:changed` reconciles the cards on screen, and the
-tab repaints through `ctx.refresh()`. The feature registers at order 55, right
-after Translation.
+tab repaints through `ctx.refresh()`. The feature registers at order 55;
+`NAV_ORDER` shelves its tab with the maintenance pages at the end of the rail.
 
 ## Appearance feature
 
@@ -1107,6 +1326,16 @@ switch still wins.
 | `YP-1801` | translation provider request failed |
 | `YP-1802` | translation cache read/write failed |
 | `YP-1803` | translation UI injection failed |
+| `YP-1901` | feed sorting failed |
+| `YP-1902` | feed filter pass failed |
+| `YP-2001` | playlist filter pass failed |
+| `YP-2002` | playlist removal through the native menu failed |
+| `YP-2003` | playlist folders in the guide failed to render |
+| `YP-2101` | reading the channel list or starting the subscription download failed |
+| `YP-2102` | loading channel activity feeds failed |
+| `YP-2103` | a native unsubscribe through YouTube's menu failed |
+| `YP-2104` | a new-upload notification check or notification failed |
+| `YP-2201` | the subscription-group filter pass failed |
 
 Verbose traces: `localStorage.setItem('yp_debug', '1')` or
 `window.__YP_DEBUG__ = true`. Both only force `logInfo`/`logDebug` to the

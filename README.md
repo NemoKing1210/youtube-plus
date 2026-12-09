@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Install userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.50.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.65.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ the interface and adds a few player improvements — configured from a settings
 panel that docks on the right and shows every change on the page as you make
 it.
 
-> **Status:** `0.50.0`. Interface clean-up with live preview and a page
+> **Status:** `0.65.0`. Interface clean-up with live preview and a page
 > miniature per group, layout and video-card controls, Appearance that repaints
 > YouTube itself, player tools and shortcuts, Shorts auto-scroll, dislike
 > estimates, a Comments panel with a spam filter and translation, eight
@@ -130,6 +130,13 @@ Changes preview on the page as you make them; **Save** keeps them and
 - **Watch**: related videos, comments, live chat, merch and products, the
   playlist panel, description, actions, transcript, end-screen suggestions,
   info cards and the pause overlay.
+- **Watch quick toggles**: optional buttons next to the like buttons, or under
+  the video title, that show or hide the comments and the suggestions column
+  without opening Settings. Off by default.
+- **Skip hidden loading**: while a block is hidden, also hide YouTube's
+  continuation marker so scrolling cannot request its next page. Measured on
+  the watch page, hiding both blocks removed every `/next` request; the first
+  suggestions page ships inside the watch document and cannot be saved.
 - **Channel**: the Shorts tab (experimental), posts, the trailer and live or
   upcoming items.
 
@@ -190,6 +197,11 @@ switch, so it works with the grid on or off:
   **Cache** tab shows how many videos are remembered and clears the history;
   entries expire after 180 days, the list is capped at 5000 ids, and it stays
   on this device (it is not part of a settings backup).
+- **Mark watched by hand** (opt-in): a check button on cards and playlist rows
+  marks or unmarks a video without playing it. It writes the same device-local
+  history, so the watched styles, the **Hide watched** rules and the playlist
+  watched filter react at once; it works with **Remember finished videos** off
+  and is skipped on ads, Shorts and live cards.
 
 The block opens with a miniature that follows your edits, and hovering a
 switch outlines the part it changes in the example.
@@ -234,6 +246,87 @@ Text, borders and controls are derived from the actual surface, so a custom
 light background stays readable and native controls follow its colour scheme.
 Every option has a one-line description, and hovering it highlights the part of
 the miniature it changes.
+
+### Feed
+
+Sort the cards YouTube has already loaded on Home, Subscriptions and a
+channel's Videos tab — longest, shortest or most viewed first — with the
+selector above the grid or in **Settings → Interface → Feed**. Ads, pinned
+cards and newly loaded batches keep their place; nothing is fetched and
+YouTube's own order returns immediately when sorting is off.
+
+Filters on the same grid hide or dim Shorts, live and upcoming cards, cards in
+a chosen length range, or cards without a duration badge; they also apply to
+search results.
+
+### Playlists
+
+A filter bar above any playlist — including Watch Later — and above the
+watch-page queue narrows the items YouTube has already loaded by title, watched
+state and length, with a live "N of M shown" count. Partially watched videos
+count as unwatched; only the 90 % mark or the local history counts as finished.
+Nothing is re-ordered, removed or written back, and mixes get no bar.
+
+The bar can also show the loaded item count and total duration, and an opt-in
+button removes finished items through YouTube's own menu after a confirmation
+that names the exact count.
+
+An opt-in multi-select adds a checkbox to each row and a sticky bar with the
+count, total duration, Clear, Invert, Remove and Add to queue. Shift-click
+selects a range, Space toggles a focused checkbox and Escape clears. Both
+actions click each row's own YouTube menu item in turn; removal is confirmed
+with the count, and a navigation, a settings change or a failed row stops the
+run and reports the partial result. Mixes get no checkboxes.
+
+### Playlist folders
+
+Folders in the left guide group your playlists without changing them: create,
+rename and delete folders in **Settings → Groups**, then pick a folder for each
+playlist the guide or the Playlists page shows. A folder expands to plain
+links, keeps its collapsed state and still renders with one playlist. An
+optional switch marks the native rows that belong to a folder and hides them
+with CSS, so the rows stay in the page; a playlist YouTube no longer returns is
+labelled **Unavailable** until you remove it.
+
+### Channels
+
+On **youtube.com/feed/channels**, a bar above the list exports the channels you
+are subscribed to — name, handle, URL, channel id and subscriber count — as a
+CSV or JSON file. **Export** clicks YouTube's own continuation until the list is
+complete, shows the loaded count and a Stop button, and ends at the cap you
+choose (100–5000, default 5000) in **Settings → Backup**. The file is written
+locally; nothing is uploaded and no subscription is changed.
+
+**Channel activity** (off by default) marks each card **active**, **stale** or
+**unknown** from the channel's public RSS feed, and can filter the list by that
+status. The threshold defaults to 180 days. **Unsubscribe stale** acts only on
+stale channels with a known id, confirms the count and clicks each card's own
+menu; unknown channels are never touched. Requests are anonymous and carry only
+public channel ids or handles.
+
+**New-upload notifications** (off by default) check the chosen channels every
+15–120 minutes while a YouTube tab is open and visible, store the newest video
+per channel, and show one desktop notification per new upload. The first check
+only remembers current videos, quiet hours suppress the message without losing
+the state, and the per-check cap keeps the rest for later. This adds the
+`GM_notification` permission; without it the message appears as an in-page
+toast. Requests are the same anonymous RSS calls.
+
+### Subscription groups
+
+**Settings → Groups** puts subscribed channels into named, coloured groups; a
+channel can belong to several. On **youtube.com/feed/subscriptions**, a selector
+above the feed leaves only the chosen group's cards, reports how many are shown
+and says so when the group has no loaded uploads; **All** restores the feed. A
+grid button on each card opens the same groups, so a channel can be assigned
+without leaving the page. Groups are stored on this device, travel in the
+settings backup, and never leave it.
+
+**Group feed** (off by default) loads the latest public uploads of a group's
+channels from YouTube's RSS feed in **Settings → Organize**, one group at a
+time. A click is required, requests are anonymous and carry only public channel
+ids or handles, and results are cached for the configured time. RSS returns the
+latest 15 uploads per channel and no view counts.
 
 ### Player
 

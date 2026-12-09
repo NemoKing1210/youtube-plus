@@ -38,11 +38,17 @@ theme, storage, http, debug) runs independent **features**
 `registerFeature({ id, fields, tabs, init, apply, scan, navigate })`; its
 `fields` (declarative schema) define defaults, normalization and the settings
 UI, `tabs` are rendered by the shared spec renderer. The current features are
-`general` (language, guide row, hotkey), `interface` (hiding rules),
+`general` (language, guide row, hotkey), `interface` (hiding rules and the
+optional watch-page quick toggles),
 `layout` (rich-grid columns), `cards` (video-card appearance and watched
-marks), `appearance` (theme, accent, background, font and effects for the
-script's own UI), `dislikes`, `player`, `shorts`, `commentKit`, `commentFilter`,
-`translate` and `settings`. The Comments feature reads content
+marks), `feed` (card sorting and feed filters), `playlists` (playlist filters,
+removal and guide folders), `channels` (subscription export, the optional RSS
+activity pass with its guarded unsubscribe, and new-upload notifications),
+`organize`
+(subscription groups and the optional RSS group feed), `appearance` (theme,
+accent,
+background, font and effects for the script's own UI), `dislikes`, `player`,
+`shorts`, `commentKit`, `commentFilter`, `translate` and `settings`. The Comments feature reads content
 loaded by YouTube locally and displays avatars from YouTube's image hosts
 without extra grants or `@connect` entries. Dislikes is opt-in and uses only
 `returnyoutubedislikeapi.com` for its anonymous requests. Translation sends

@@ -35,6 +35,7 @@ const base = () => ({
   squareThumbnails: false,
   blurThumbnails: 0,
   trackWatched: false,
+  manualWatched: false,
   lastWatched: false,
   watched: { style: 'off', strength: 55, blur: 8 },
 });
@@ -54,6 +55,7 @@ test('cards defaults and normalization', () => {
     squareThumbnails: false,
     blurThumbnails: 0,
     trackWatched: false,
+    manualWatched: false,
     lastWatched: false,
     watched: { style: 'off', strength: 55, blur: 8 },
   });
@@ -273,12 +275,16 @@ test('the last-watched chip is styled but never eats the click', () => {
 
 test('the tracked switches default to off and gate the date overlay', () => {
   assert.equal(normalizeFields(cardsFields(), {}).trackWatched, false);
+  assert.equal(normalizeFields(cardsFields(), {}).manualWatched, false);
   assert.equal(normalizeFields(cardsFields(), {}).lastWatched, false);
   assert.equal(normalizeFields(cardsFields(), { trackWatched: 'yes' }).trackWatched, false);
   const controls = flatten(videoCardSection().controls).filter((control) => control.path);
   const track = controls.find((control) => control.path === 'trackWatched');
+  const manual = controls.find((control) => control.path === 'manualWatched');
   const last = controls.find((control) => control.path === 'lastWatched');
   assert.equal(track.type, 'switch');
+  assert.equal(manual.type, 'switch');
+  assert.equal(manual.showIf({ enabled: true, trackWatched: false }), true);
   assert.equal(last.showIf({ enabled: true, trackWatched: true }), true);
   assert.equal(last.showIf({ enabled: true, trackWatched: false }), false);
   assert.equal(last.showIf({ enabled: false, trackWatched: true }), false);

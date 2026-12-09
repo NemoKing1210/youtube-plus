@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { field, defaultsOf, normalizeField, normalizeFields, getPath, setPath } from '../src/core/schema.js';
+import { field, defaultOf, defaultsOf, normalizeField, normalizeFields, getPath, setPath } from '../src/core/schema.js';
 
 test('bool rejects non-boolean values', () => {
   assert.equal(normalizeField(field.bool(true), 'yes'), true);
@@ -89,4 +89,14 @@ test('getPath and setPath handle dotted paths', () => {
   assert.equal(getPath(object, 'a.z'), undefined);
   setPath(object, 'a.c.d', 2);
   assert.equal(object.a.c.d, 2);
+});
+
+test('custom fields normalize through their own function and clone defaults', () => {
+  const spec = field.custom((raw) => ({ value: Number(raw?.value) || 0 }), { value: 7 });
+  assert.deepEqual(defaultOf(spec), { value: 7 });
+  const first = defaultOf(spec);
+  first.value = 1;
+  assert.deepEqual(defaultOf(spec), { value: 7 });
+  assert.deepEqual(normalizeField(spec, { value: '3' }), { value: 3 });
+  assert.deepEqual(normalizeField(spec, null), { value: 0 });
 });

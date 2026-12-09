@@ -12,6 +12,11 @@ import { el } from '../../../utils/dom.js';
 import { downloadText } from '../../../utils/download.js';
 import { createButton, createButtonRow } from '../controls.js';
 import { createSection } from '../renderer.js';
+import {
+  channelActivityCard,
+  channelNotifyCard,
+  subscriptionsExportCard,
+} from '../../channels/backup-card.js';
 
 /**
  * Backup tab: move the saved settings between browsers as text or a file.
@@ -393,6 +398,9 @@ export const backupTab = {
     root.append(
       summary(saved, ctx.draft),
       exportCard(saved),
+      subscriptionsExportCard(),
+      channelActivityCard(),
+      channelNotifyCard(),
       importCard(ctx, root),
       resetCard(ctx),
     );

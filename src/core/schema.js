@@ -58,6 +58,12 @@ export const field = {
 
   /** Nested object with its own field map. */
   record: (fields) => ({ type: 'record', fields }),
+
+  /**
+   * A value with a non-declarative shape. `normalize(raw)` must return a fresh
+   * object and is the only path a stored or imported value takes.
+   */
+  custom: (normalize, def) => ({ type: 'custom', normalize, default: def }),
 };
 
 function enumValues(spec) {
@@ -68,6 +74,7 @@ function enumValues(spec) {
 export function defaultOf(spec) {
   if (spec.type === 'record') return defaultsOf(spec.fields);
   if (spec.type === 'list') return [];
+  if (spec.type === 'custom') return JSON.parse(JSON.stringify(spec.default));
   return Array.isArray(spec.default) ? [...spec.default] : spec.default;
 }
 
@@ -114,6 +121,8 @@ export function normalizeField(spec, raw) {
     }
     case 'record':
       return normalizeFields(spec.fields, raw);
+    case 'custom':
+      return spec.normalize(raw);
     default:
       return raw;
   }

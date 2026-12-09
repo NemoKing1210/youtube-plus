@@ -51,6 +51,28 @@ export const Codes = {
   TRANSLATE_CACHE: 'YP-1802',
   /** Injecting or updating translation UI failed. */
   TRANSLATE_RENDER: 'YP-1803',
+  /** The feed feature failed to apply its sort. */
+  FEED_APPLY: 'YP-1901',
+  /** The feed filter pass failed. */
+  FEED_FILTER: 'YP-1902',
+  /** The playlist filter pass failed. */
+  PLAYLIST_FILTER: 'YP-2001',
+  /** One playlist removal through YouTube's menu failed. */
+  PLAYLIST_REMOVE: 'YP-2002',
+  /** Playlist folders in the guide failed to render. */
+  PLAYLIST_FOLDERS: 'YP-2003',
+  PLAYLIST_QUEUE: 'YP-2004',
+  /** Reading the channel list or starting the subscription download failed. */
+  CHANNELS_EXPORT: 'YP-2101',
+  /** Loading channel activity feeds failed. */
+  CHANNELS_STATUS: 'YP-2102',
+  /** One native unsubscribe through YouTube's menu failed. */
+  CHANNELS_UNSUBSCRIBE: 'YP-2103',
+  /** A new-upload notification check or notification failed. */
+  CHANNELS_NOTIFY: 'YP-2104',
+  /** The subscription-group filter pass failed. */
+  ORGANIZE_FILTER: 'YP-2201',
+  ORGANIZE_RSS: 'YP-2202',
 };
 
 const BADGE_STYLE =
@@ -77,6 +99,10 @@ export function areaForCode(code) {
   if (value >= 1600 && value <= 1699) return 'commentKit';
   if (value >= 1700 && value <= 1799) return 'commentFilter';
   if (value >= 1800 && value <= 1899) return 'translate';
+  if (value >= 1900 && value <= 1999) return 'feed';
+  if (value >= 2000 && value <= 2099) return 'playlists';
+  if (value >= 2100 && value <= 2199) return 'channels';
+  if (value >= 2200 && value <= 2299) return 'organize';
   return 'core';
 }
 

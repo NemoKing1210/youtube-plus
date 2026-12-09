@@ -47,8 +47,9 @@ export default defineConfig({
         license: 'MIT',
         icon: `${RAW_BASE}/site/src/assets/favicon.svg`,
         match: ['https://www.youtube.com/*', 'https://youtube.com/*'],
-        grant: ['GM_getValue', 'GM_setValue', 'GM_registerMenuCommand', 'GM_xmlhttpRequest', 'GM_info'],
+        grant: ['GM_getValue', 'GM_setValue', 'GM_registerMenuCommand', 'GM_xmlhttpRequest', 'GM_info', 'GM_notification'],
         connect: [
+          'www.youtube.com',
           'returnyoutubedislikeapi.com',
           'translate.googleapis.com',
           'api-free.deepl.com',

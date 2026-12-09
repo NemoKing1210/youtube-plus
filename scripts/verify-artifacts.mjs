@@ -25,7 +25,7 @@ for (const name of ARTIFACT_FILES) {
   console.log(`ok  dist ↔ root  ${name}`);
 }
 
-const EXPECTED_GRANTS = ['GM_getValue', 'GM_info', 'GM_registerMenuCommand', 'GM_setValue', 'GM_xmlhttpRequest'];
+const EXPECTED_GRANTS = ['GM_getValue', 'GM_info', 'GM_notification', 'GM_registerMenuCommand', 'GM_setValue', 'GM_xmlhttpRequest'];
 const EXPECTED_CONNECT = [
   'api-free.deepl.com',
   'api.cognitive.microsofttranslator.com',
@@ -35,6 +35,7 @@ const EXPECTED_CONNECT = [
   'returnyoutubedislikeapi.com',
   'translate.api.cloud.yandex.net',
   'translate.googleapis.com',
+  'www.youtube.com',
 ];
 const meta = readFileSync(join(root, 'youtube-plus.meta.js'), 'utf8');
 

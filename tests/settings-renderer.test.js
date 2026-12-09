@@ -95,3 +95,22 @@ test('the comment kit preview follows YouTube theme flips through watchTheme', a
   assert.equal(board.dataset.theme, 'dark');
   view.dispose();
 });
+
+test('a custom control can edit another feature section through featureId', () => {
+  const tab = preview();
+  let scoped = null;
+  tab.sections[0].controls[0] = {
+    type: 'custom',
+    featureId: 'other',
+    render: (ctx) => {
+      scoped = ctx;
+      return null;
+    },
+  };
+  const draft = { probe: {} };
+  renderTab(tab, { draft, featureId: 'probe' });
+  assert.deepEqual(scoped.section, {});
+  scoped.setPath('value', 2);
+  assert.equal(draft.other.value, 2);
+  assert.equal(scoped.section.value, 2);
+});
