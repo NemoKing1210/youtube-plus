@@ -41,11 +41,11 @@ test('the release list is newest first and every entry is dated', () => {
     assert.ok(release.items.length, release.version);
   }
   assert.equal(newestVersion(), RELEASES[0].version);
-  assert.equal(newestVersion(), '0.50.0');
+  assert.equal(newestVersion(), '0.65.0');
   const latest = RELEASES[0];
-  assert.equal(latest.version, '0.50.0');
+  assert.equal(latest.version, '0.65.0');
   assert.equal(latest.date, '2026-12-09');
-  assert.deepEqual(latest.items, ['updates.v0500.feedColumns']);
+  assert.deepEqual(latest.items, ['updates.v0650.settingsOrder']);
 });
 
 test('upcoming releases are skipped by the newest-version helpers', () => {

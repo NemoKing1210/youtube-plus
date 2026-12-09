@@ -12,6 +12,81 @@
  */
 export const RELEASES = [
   {
+    version: '0.65.0',
+    date: '2026-12-09',
+    items: ['updates.v0650.settingsOrder'],
+  },
+  {
+    version: '0.64.0',
+    date: '2026-12-09',
+    items: ['updates.v0640.notifications'],
+  },
+  {
+    version: '0.63.0',
+    date: '2026-12-09',
+    items: ['updates.v0630.channelActivity'],
+  },
+  {
+    version: '0.62.0',
+    date: '2026-12-09',
+    items: ['updates.v0620.playlistSelection'],
+  },
+  {
+    version: '0.61.0',
+    date: '2026-12-09',
+    items: ['updates.v0610.groupFeed'],
+  },
+  {
+    version: '0.60.0',
+    date: '2026-12-09',
+    items: ['updates.v0600.skipHidden'],
+  },
+  {
+    version: '0.59.0',
+    date: '2026-12-09',
+    items: ['updates.v0590.quickToggles'],
+  },
+  {
+    version: '0.58.0',
+    date: '2026-12-09',
+    items: ['updates.v0580.playlistFolders'],
+  },
+  {
+    version: '0.57.0',
+    date: '2026-12-09',
+    items: ['updates.v0570.groups'],
+  },
+  {
+    version: '0.56.0',
+    date: '2026-12-09',
+    items: ['updates.v0560.subscriptionExport'],
+  },
+  {
+    version: '0.55.0',
+    date: '2026-12-09',
+    items: ['updates.v0550.playlistTotals', 'updates.v0550.removeWatched'],
+  },
+  {
+    version: '0.54.0',
+    date: '2026-12-09',
+    items: ['updates.v0540.manualWatched'],
+  },
+  {
+    version: '0.53.0',
+    date: '2026-12-09',
+    items: ['updates.v0530.playlistFilters'],
+  },
+  {
+    version: '0.52.0',
+    date: '2026-12-09',
+    items: ['updates.v0520.feedFilters'],
+  },
+  {
+    version: '0.51.0',
+    date: '2026-12-09',
+    items: ['updates.v0510.feedSort'],
+  },
+  {
     version: '0.50.0',
     date: '2026-12-09',
     items: ['updates.v0500.feedColumns'],

@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.65.1] - 2026-12-10
+
+### Changed
+
+- **Updates page.** Settings → Updates now covers every release through 0.65.0:
+  feed sorting and filters, playlist filters, multi-select and folders, watched
+  marks, subscription groups and export, the RSS group feed and channel
+  activity, new-upload notifications, and the reordered settings rail. The
+  website's Updates page reads the same list.
+
+### Fixed
+
+- **Website docs build.** The docs section map now knows the Feed, Playlists,
+  Playlist folders, Channels, Subscription groups and Logging headings, so the
+  site builds again and its documentation and Updates pages match the current
+  READMEs.
+
 ## [0.65.0] - 2026-12-09
 
 ### Changed
