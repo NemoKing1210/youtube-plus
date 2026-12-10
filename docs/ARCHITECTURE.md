@@ -359,6 +359,12 @@ path **at creation**, and writes the existing `interface.watch.comments` /
 `interface.watch.related` rules through `updateFeatureSettings`. The buttons
 keep no state of their own, so the switches and the buttons cannot drift.
 
+`interface.watch.invertColumns` (off by default) is the one watch-page option
+that does not hide anything: `css.js` appends a flex `order` rule that moves
+`#secondary` before `#primary` and carries the page margin to its start edge, so
+the column gap and the native margins survive. YouTube hides the secondary
+column on narrow pages, where the rule has nothing to move.
+
 ### What cannot be skipped
 
 `interface.loading` adds two guards on top of the hiding rules: while a block

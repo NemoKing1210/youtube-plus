@@ -2,6 +2,14 @@ import { ruleId } from './rules.js';
 import { sanitizeSelectors } from './custom.js';
 
 /**
+ * The watch page's secondary column starts at the page edge because `#primary`
+ * owns the horizontal page margin. Moving it first has to carry that margin to
+ * its start edge; the gap between the columns stays `#primary`'s own margin.
+ */
+export const WATCH_SECONDARY = ':is(ytd-watch-flexy, ytd-watch-grid) #columns > #secondary';
+export const WATCH_INVERT_CSS = `${WATCH_SECONDARY}{order:-1!important;margin-inline-start:var(--ytd-watch-flexy-horizontal-page-margin, 16px)!important;}`;
+
+/**
  * Build the hiding stylesheet for the enabled rules. A previewed rule is
  * excluded and its selectors returned so the engine can outline them instead.
  * Custom selectors are sanitized here as well as at the settings boundary
@@ -33,6 +41,10 @@ export function buildInterfaceCss(rules, cfg, { hoveredId = null, customSelector
   for (const selector of sanitizeSelectors(customSelectors)) {
     chunks.push(`${selector}{display:none!important}`);
   }
+
+  // The watch column order is the one watch-page option that is not a hiding
+  // rule; it shares the same switch gate and stylesheet.
+  if (cfg.watch?.invertColumns === true) chunks.push(WATCH_INVERT_CSS);
 
   return { css: chunks.join('\n'), previewSelectors };
 }

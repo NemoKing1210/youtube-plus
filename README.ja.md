@@ -13,7 +13,7 @@
 [![サイト](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![ユーザースクリプトをインストール](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![ライセンス: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![バージョン](https://img.shields.io/badge/version-0.67.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![バージョン](https://img.shields.io/badge/version-0.68.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 [YouTube](https://www.youtube.com) のインターフェースから不要な要素を取り除き、プレーヤーにいくつかの改善を加えるユーザースクリプトです。設定パネルは右側にドッキングし、変更するたびにページ上でその結果を即座に確認できます。
 
-> **状態:** `0.67.0`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、8 つのインターフェース言語、そしてセッション中だけ保持されるパンくず付きの診断ログ。
+> **状態:** `0.68.0`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、8 つのインターフェース言語、そしてセッション中だけ保持されるパンくず付きの診断ログ。
 
 > スクリプトの `@updateURL` / `@downloadURL` は GitHub の `main` を指しています — 下の生のインストール URL は常に最新のビルドです。
 
@@ -97,6 +97,7 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 - **登録チャンネル**: 「関連性の高い順」の棚（実験的）、視聴済み動画、ライブ、公開予定、ミックス。
 - **検索**: 棚、視聴済み動画、ライブ、公開予定の結果。
 - **動画ページ**: 関連動画、コメント、ライブチャット、商品と製品、再生リストパネル、説明、アクション、文字起こし、終了画面の候補、情報カード、一時停止オーバーレイ。
+- **動画ページの列**: セカンド列（おすすめ、チャット、プレイリスト）をプレーヤーとコメントの前に配置します。既定ではオフです。
 - **動画ページのクイック切り替え**（任意）: 高評価ボタンの横、または動画タイトルの下に表示されるボタンで、設定を開かずにコメントとおすすめの列を表示または非表示にします。既定ではオフです。
 - **非表示の読み込みを省略**: ブロックが非表示の間は YouTube の継続マーカーも隠すため、スクロールしても次のページを要求しません。動画ページでの計測では、両方のブロックを隠すと `/next` リクエストがすべてなくなりました。最初のおすすめページは視聴ページのドキュメントに含まれるため節約できません。
 - **チャンネルページ**: ショートタブ（実験的）、投稿、トレーラー、ライブまたは公開予定の項目。

@@ -13,7 +13,7 @@
 [![Site web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.67.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.68.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ de l'interface et ajoute quelques améliorations du lecteur — configuré depui
 panneau de réglages qui s'ancre à droite et montre chaque changement sur la page
 à mesure que vous le faites.
 
-> **Statut :** `0.67.0`. Interface nettoyée avec aperçu en direct et une
+> **Statut :** `0.68.0`. Interface nettoyée avec aperçu en direct et une
 > miniature de la page par groupe, contrôles de grille et de cartes vidéo,
 > Apparence qui repeint YouTube lui-même, outils et raccourcis du lecteur,
 > défilement automatique des Shorts, estimations de « je n'aime pas », un panneau
@@ -135,6 +135,8 @@ enregistrés.
   les articles et produits, le panneau de playlist, la description, les actions,
   la transcription, les suggestions de fin de vidéo, les cartes d'information et
   l'overlay de pause.
+- **Colonnes de la page vidéo** : place la colonne secondaire (suggestions,
+  chat, playlist) avant le lecteur et les commentaires. Désactivé par défaut.
 - **Boutons rapides sur la page de vidéo** (facultatifs) : des boutons à côté des
   boutons J’aime, ou sous le titre de la vidéo, pour afficher ou masquer les
   commentaires et la colonne de suggestions sans ouvrir les réglages. Désactivés

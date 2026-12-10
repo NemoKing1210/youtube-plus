@@ -13,7 +13,7 @@
 [![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![版本](https://img.shields.io/badge/version-0.67.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.68.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 一款面向 [YouTube](https://www.youtube.com) 的用户脚本：清理界面上多余的元素，并为播放器增加一些改进——所有设置都在一个停靠在右侧的设置面板里完成，修改时页面上会立即显示效果。
 
-> **状态：** `0.67.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
+> **状态：** `0.68.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
 
 > 脚本的 `@updateURL` / `@downloadURL` 指向 GitHub 的 `main` 分支——下方的原始安装链接始终是最新构建。
 
@@ -96,6 +96,7 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 - **订阅**：「最相关」货架（实验性）、看过的视频、直播、即将播出和混剪。
 - **搜索**：货架、看过的视频、直播和即将播出的结果。
 - **观看页**：相关视频、评论、直播聊天、周边商品和产品、播放列表面板、描述、操作栏、转录文本、片尾推荐、信息卡片和暂停遮罩。
+- **观看页栏位**：将次要栏位（推荐、聊天、播放列表）放在播放器和评论之前。默认关闭。
 - **观看页快捷开关**（可选）：点赞按钮旁或视频标题下方的按钮，无需打开设置即可显示或隐藏评论和推荐栏。默认关闭。
 - **不加载已隐藏内容**：内容隐藏时同时隐藏 YouTube 的继续标记，滚动时不会请求下一页。在观看页实测中，同时隐藏两个区块后所有 `/next` 请求都消失了；第一页推荐随观看页文档一起下载，无法节省。
 - **频道页**：Shorts 标签（实验性）、帖子、预告片以及直播或即将播出的条目。

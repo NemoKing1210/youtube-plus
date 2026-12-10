@@ -65,3 +65,15 @@ test('the watch page exposes the quick switches and their position', () => {
   assert.ok(paths.includes('quick.enabled'));
   assert.ok(paths.includes('quick.position'));
 });
+
+test('the watch page exposes the column inversion, off by default', () => {
+  const normalized = normalizeFields(interfaceFields(), {});
+  assert.equal(normalized.watch.invertColumns, false);
+
+  const inverted = normalizeFields(interfaceFields(), { watch: { invertColumns: true } });
+  assert.equal(inverted.watch.invertColumns, true);
+
+  const tab = interfaceTab();
+  const section = tab.sections.find((entry) => entry.titleKey === 'interface.group.watch');
+  assert.ok(section.controls.some((control) => control.path === 'watch.invertColumns'));
+});

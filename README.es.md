@@ -13,7 +13,7 @@
 [![Sitio web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versión](https://img.shields.io/badge/version-0.67.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/version-0.68.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interfaz y añade algunas mejoras al reproductor — configurado desde un panel 
 ajustes que se acopla a la derecha y muestra cada cambio en la página mientras lo
 haces.
 
-> **Estado:** `0.67.0`. Limpieza de la interfaz con vista previa en vivo y una
+> **Estado:** `0.68.0`. Limpieza de la interfaz con vista previa en vivo y una
 > miniatura de la página por grupo, controles de cuadrícula y de tarjetas de
 > vídeo, Apariencia que repinta el propio YouTube, herramientas y atajos del
 > reproductor, desplazamiento automático de Shorts, estimaciones de «no me gusta»,
@@ -135,6 +135,9 @@ conserva y **Cancelar** restaura los ajustes guardados.
   artículos y productos, el panel de la lista de reproducción, descripción,
   acciones, transcripción, sugerencias de pantalla final, tarjetas de
   información y la superposición de pausa.
+- **Columnas de la página de vídeo**: coloca la columna secundaria
+  (sugerencias, chat, lista de reproducción) antes del reproductor y los
+  comentarios. Desactivado por defecto.
 - **Alternadores rápidos en la página de vídeo** (opcionales): botones junto a
   los botones de Me gusta, o bajo el título del vídeo, que muestran u ocultan
   los comentarios y la columna de sugerencias sin abrir los ajustes. Desactivados

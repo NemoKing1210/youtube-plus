@@ -12,6 +12,11 @@
  */
 export const RELEASES = [
   {
+    version: '0.68.0',
+    date: '2026-12-10',
+    items: ['updates.v0680.watchColumns'],
+  },
+  {
     version: '0.65.0',
     date: '2026-12-09',
     items: ['updates.v0650.settingsOrder'],

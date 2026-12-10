@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Install userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.67.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.68.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ the interface and adds a few player improvements — configured from a settings
 panel that docks on the right and shows every change on the page as you make
 it.
 
-> **Status:** `0.67.0`. Interface clean-up with live preview and a page
+> **Status:** `0.68.0`. Interface clean-up with live preview and a page
 > miniature per group, layout and video-card controls, Appearance that repaints
 > YouTube itself, player tools and shortcuts, Shorts auto-scroll, dislike
 > estimates, a Comments panel with a spam filter and translation, eight
@@ -130,6 +130,8 @@ Changes preview on the page as you make them; **Save** keeps them and
 - **Watch**: related videos, comments, live chat, merch and products, the
   playlist panel, description, actions, transcript, end-screen suggestions,
   info cards and the pause overlay.
+- **Watch columns**: put the secondary column (suggestions, chat, playlist)
+  before the player and comments. Off by default.
 - **Watch quick toggles**: optional buttons next to the like buttons, or under
   the video title, that show or hide the comments and the suggestions column
   without opening Settings. Off by default.

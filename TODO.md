@@ -392,6 +392,55 @@ Copy this block into the appropriate section and fill every field.
 
 ## Done
 
+### YP-T-105 — Invert the watch-page columns
+
+- **Status:** Done (2026-12-10)
+- **Priority:** P2
+- **Area:** interface, i18n, docs
+- **Depends on:** —
+- **Created:** 2026-12-10
+- **Goal:** On the watch page, let the user put the secondary column
+  (suggestions, chat, playlist) before the primary column (player, metadata,
+  comments). Off by default, so the native order stays unless asked for.
+- **Plan:**
+  1. Verify the live layout: `ytd-watch-flexy #columns` is `display: flex;
+     flex-direction: row`; `#primary` carries the 16 px page margin as
+     `margin-left`, `#secondary` has none, and below ~1000 px YouTube hides
+     the secondary column. Reordering with flex `order` is therefore the
+     least invasive change; `row-reverse` would move the same margins.
+  2. `src/features/interface/css.js`: add the watch inversion rule
+     (`#secondary { order: -1; margin-inline-start: var(
+     --ytd-watch-flexy-horizontal-page-margin, 16px) }`, scoped to
+     `:is(ytd-watch-flexy, ytd-watch-grid) #columns`) and append it to the
+     generated Interface stylesheet when the new setting is on.
+  3. `src/features/interface/settings.js`: add
+     `watch.invertColumns: field.bool(false)` and a switch in the **Watch
+     page** group, next to the quick toggles. The Interface master switch
+     gates it, like every other watch-page option.
+  4. Add `interface.watch.invertColumns` / `InvertColumnsHint` to all eight
+     locales, extend the unit tests, update the READMEs and CHANGELOG, bump
+     the version, rebuild the artifacts.
+- **Acceptance criteria:**
+  - [x] With the switch on, the secondary column is drawn to the left of the
+    primary column on a wide watch page; the page margins and the gap between
+    the columns stay visually unchanged.
+  - [x] With the switch off (default), the watch page layout is untouched.
+  - [x] Narrow watch pages, where YouTube hides the secondary column, do not
+    change.
+  - [x] Unit tests cover the generated CSS and the default/normalization.
+  - [x] New strings exist in all locales; `npm test && npm run ci` passes.
+- **Verification:** `npm test && npm run ci`; live check on
+  `https://www.youtube.com/watch?v=dQw4w9WgXcQ` in headless Chrome
+  (`--mute-audio`) comparing `#primary`/`#secondary` rects with the switch off
+  and on, at 1440 px and 1000 px.
+- **Notes:** The switch lives in the **Watch page** group
+  (`interface.watch.invertColumns`), because Interface groups mirror pages and
+  key blocks; it is hidden and inert with the Interface master switch, like the
+  rest of that group. Live result at 1424 px: on, `#secondary` is at 16–415 px
+  and `#primary` at 431–1409 px (16 px margins and gap); off, the native
+  16–1010 / 1010–1409 order is unchanged; at 1000 px the secondary column
+  stays `display: none`.
+
 ### YP-T-087 — Sort feed cards by duration or views
 
 - **Status:** Done (2026-12-09)

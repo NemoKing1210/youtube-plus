@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.68.0] - 2026-12-10
+
+### Added
+
+- **Watch page column order.** **Settings → Interface → Watch page** can put
+  the secondary column (suggestions, chat, playlist) before the player and
+  comments. Off by default; narrow pages, where YouTube hides that column, are
+  unchanged.
+
 ## [0.67.0] - 2026-12-10
 
 ### Changed

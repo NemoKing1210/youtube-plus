@@ -21,6 +21,9 @@ export function interfaceFields(rules = RULES) {
     if (!groups[rule.group]) groups[rule.group] = {};
     groups[rule.group][rule.key] = field.bool(rule.on === true);
   }
+  // The watch page's column order is not a hiding rule, but it belongs to the
+  // same page block and is gated by the same Interface switch.
+  if (groups.watch) groups.watch.invertColumns = field.bool(false);
 
   const fields = { enabled: field.bool(true) };
   for (const [group, groupFields] of Object.entries(groups)) {
@@ -196,6 +199,12 @@ export function interfaceTab(rules = RULES) {
           hintKey: 'interface.quick.positionHint',
           options: () => QUICK_POSITIONS,
           showIf: showQuickPosition,
+        },
+        {
+          type: 'switch',
+          path: 'watch.invertColumns',
+          labelKey: 'interface.watch.invertColumns',
+          hintKey: 'interface.watch.invertColumnsHint',
         },
         {
           type: 'switch',

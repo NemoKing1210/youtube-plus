@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RULES, SHORTS_SELECTORS, ruleId } from '../src/features/interface/rules.js';
-import { buildInterfaceCss } from '../src/features/interface/css.js';
+import { buildInterfaceCss, WATCH_SECONDARY } from '../src/features/interface/css.js';
 
 const config = (overrides = {}) => ({
   enabled: true,
@@ -55,6 +55,23 @@ test('feed.shorts uses the shared Shorts selectors', () => {
 test('the master switch disables everything', () => {
   const { css } = buildInterfaceCss(RULES, config({ enabled: false }));
   assert.equal(css, '');
+});
+
+test('the watch column inversion joins the watch-page stylesheet only when on', () => {
+  assert.equal(buildInterfaceCss(RULES, config()).css.includes(WATCH_SECONDARY), false);
+
+  const on = buildInterfaceCss(
+    RULES,
+    config({ watch: { related: false, comments: false, chat: false, merch: false, invertColumns: true } }),
+  ).css;
+  assert.ok(on.includes(`${WATCH_SECONDARY}{order:-1!important;`));
+  assert.match(on, /margin-inline-start:var\(--ytd-watch-flexy-horizontal-page-margin, 16px\)!important/);
+
+  const disabled = buildInterfaceCss(
+    RULES,
+    config({ enabled: false, watch: { invertColumns: true } }),
+  ).css;
+  assert.equal(disabled, '');
 });
 
 test('a previewed rule is excluded and its selectors returned', () => {
