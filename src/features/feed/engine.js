@@ -18,7 +18,7 @@ import {
   feedSurfaceFor,
   isSurfaceEnabled,
   mergeOriginalOrder,
-  sortItems,
+  planOrder,
 } from './sort.js';
 
 /**
@@ -124,26 +124,39 @@ function clearFilterUi() {
   clearFilterAttributes(document);
 }
 
+function buildToolbar() {
+  const root = el('div', TOOLBAR_CLASS);
+  root.setAttribute('role', 'group');
+  root.setAttribute('aria-label', t('feed.sort.label'));
+
+  const field = el('label', 'yp-feed-sort__field');
+  field.append(el('span', 'yp-feed-sort__label', t('feed.sort.label')));
+
+  const control = el('span', 'yp-feed-sort__control');
+  const select = el('select', 'yp-feed-sort__select');
+  select.id = TOOLBAR_SELECT_ID;
+  for (const mode of SORT_MODES) {
+    const option = el('option', '', t(`feed.sort.${mode}`));
+    option.value = mode;
+    option.selected = mode === currentMode();
+    select.append(option);
+  }
+  select.addEventListener('change', () => {
+    updateFeatureSettings('feed', { sortFeed: select.value });
+  });
+
+  const chevron = el('span', 'yp-feed-sort__chevron');
+  chevron.setAttribute('aria-hidden', 'true');
+  control.append(select, chevron);
+  field.append(control);
+  root.append(field);
+  return root;
+}
+
 function ensureToolbar(grid, before) {
   let root = grid.querySelector(`:scope > .${TOOLBAR_CLASS}`);
   if (!root) {
-    root = el('div', TOOLBAR_CLASS);
-    root.setAttribute('role', 'group');
-    root.setAttribute('aria-label', t('feed.sort.label'));
-
-    const select = el('select', 'yp-feed-sort__select');
-    select.id = TOOLBAR_SELECT_ID;
-    select.setAttribute('aria-label', t('feed.sort.label'));
-    for (const mode of SORT_MODES) {
-      const option = el('option', '', t(`feed.sort.${mode}`));
-      option.value = mode;
-      option.selected = mode === currentMode();
-      select.append(option);
-    }
-    select.addEventListener('change', () => {
-      updateFeatureSettings('feed', { sortFeed: select.value });
-    });
-    root.append(select);
+    root = buildToolbar();
     grid.insertBefore(root, before || grid.firstChild);
   }
   const select = root.querySelector('select');
@@ -188,21 +201,18 @@ function runNow() {
     try {
       ensureToolbar(found.grid, found.container);
       const original = savedOrder(found.container);
-      // Start from YouTube's order every pass so equal keys keep their original
-      // order and a recycled card cannot drift between passes.
-      applyOrder(found.container, original);
-      if (currentMode() !== 'default') {
-        const items = original.map((node, index) => ({
-          node,
+      // Apply the target in one step. Restoring YouTube's order in between
+      // would mutate the grid on every pass, and the scan that reacts to those
+      // mutations would schedule the next pass, re-ordering the cards forever.
+      // `planOrder` derives the target from the recorded order alone, so an
+      // already-sorted grid is a no-op and the loop stops.
+      applyOrder(
+        found.container,
+        planOrder(original, currentMode(), (node) => ({
           seconds: durationOf(node),
           views: viewsOf(node),
-          index,
-        }));
-        applyOrder(
-          found.container,
-          sortItems(items, currentMode()).map((item) => item.node),
-        );
-      }
+        })),
+      );
     } catch (error) {
       logError(Codes.FEED_APPLY, 'feed sorting failed', { error });
     }

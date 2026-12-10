@@ -13,7 +13,7 @@
 [![サイト](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![ユーザースクリプトをインストール](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![ライセンス: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![バージョン](https://img.shields.io/badge/version-0.65.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![バージョン](https://img.shields.io/badge/version-0.67.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 [YouTube](https://www.youtube.com) のインターフェースから不要な要素を取り除き、プレーヤーにいくつかの改善を加えるユーザースクリプトです。設定パネルは右側にドッキングし、変更するたびにページ上でその結果を即座に確認できます。
 
-> **状態:** `0.65.1`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、8 つのインターフェース言語、そしてセッション中だけ保持されるパンくず付きの診断ログ。
+> **状態:** `0.67.0`。リアルタイムプレビューとグループごとのページミニチュアを備えたインターフェース整理、グリッドと動画カードの設定、YouTube 自体を塗り替える「外観」、プレーヤーのツールとショートカット、ショートの自動スクロール、低評価の推定、スパムフィルターと翻訳を備えたコメントパネル、8 つのインターフェース言語、そしてセッション中だけ保持されるパンくず付きの診断ログ。
 
 > スクリプトの `@updateURL` / `@downloadURL` は GitHub の `main` を指しています — 下の生のインストール URL は常に最新のビルドです。
 
@@ -143,6 +143,8 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 ホーム、登録チャンネル、チャンネルの「動画」タブで、読み込み済みのカードを長い順・短い順・再生回数順に並べ替えます。グリッド上の選択肢、または**設定 → インターフェース → フィード**から操作できます。広告、ピン留めされたカード、新しく読み込まれたバッチはそのままの位置を保ち、通信は行いません。並べ替えをオフにすると YouTube の順序にすぐ戻ります。
 
 同じグリッドのフィルターで、ショート、ライブ、予定のカード、選んだ長さの範囲のカード、長さバッジのないカードを非表示または薄暗くできます。検索結果にも適用されます。
+
+フィードツールは既定でオフです。並べ替えとフィルターを使うには、**設定 → インターフェース → フィード**で「フィードツール」をオンにしてください。
 
 ### プレイリスト
 

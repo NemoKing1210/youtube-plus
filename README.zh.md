@@ -13,7 +13,7 @@
 [![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![版本](https://img.shields.io/badge/version-0.65.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.67.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -26,7 +26,7 @@
 
 一款面向 [YouTube](https://www.youtube.com) 的用户脚本：清理界面上多余的元素，并为播放器增加一些改进——所有设置都在一个停靠在右侧的设置面板里完成，修改时页面上会立即显示效果。
 
-> **状态：** `0.65.1`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
+> **状态：** `0.67.0`。带实时预览和分组页面缩略图的界面清理、网格与视频卡片设置、重绘 YouTube 本身的「外观」、播放器工具与快捷键、Shorts 自动滚动、点踩估算、带垃圾评论过滤和翻译的评论面板、八种界面语言，以及仅在当前会话中保留、带面包屑的诊断日志。
 
 > 脚本的 `@updateURL` / `@downloadURL` 指向 GitHub 的 `main` 分支——下方的原始安装链接始终是最新构建。
 
@@ -142,6 +142,8 @@ https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.us
 在首页、订阅和频道的“视频”标签页中，按最长、最短或观看最多重新排列已加载的卡片。可使用网格上方的选择器，或前往**设置 → 界面 → 信息流**。广告、置顶卡片和新加载的批次保持原位；不会发起请求，关闭排序后立即恢复 YouTube 的顺序。
 
 同一网格上方的筛选可隐藏或淡化 Shorts、直播和即将开始的卡片、所选时长范围内的卡片，以及没有时长标记的卡片，并且同样适用于搜索结果。
+
+信息流工具默认关闭：请在**设置 → 界面 → 信息流**中开启「信息流工具」后使用排序和筛选。
 
 ### 播放列表
 

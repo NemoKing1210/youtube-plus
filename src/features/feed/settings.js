@@ -23,7 +23,8 @@ export const FILTER_ACTION_OPTIONS = [
 
 export function feedFields() {
   return {
-    enabled: field.bool(true),
+    // Opt-in: sorting and filters must not change the feed until asked for.
+    enabled: field.bool(false),
     sortFeed: field.enum(SORT_MODES, 'default'),
     // A record, not a list: the schema has no list defaults, and this shape
     // gives "all three surfaces" by default while still allowing any subset.

@@ -12,6 +12,7 @@ import './features/playlists/filter.css';
 import './features/playlists/folders.css';
 import './features/channels/channels.css';
 import './features/organize/organize.css';
+import './features/feed/feed.css';
 import './features/cards/manual-watched.css';
 import './features/logging/logs.css';
 import './features/translate/translate.css';

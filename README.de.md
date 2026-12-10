@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Userscript installieren](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.65.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.67.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ Ballast befreit und einige Player-Verbesserungen hinzufügt — konfiguriert in
 einem Einstellungsfenster, das rechts andockt und jede Änderung sofort auf der
 Seite zeigt.
 
-> **Status:** `0.65.1`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
+> **Status:** `0.67.0`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
 > Seitenminiatur pro Gruppe, Raster und Videokarten, Darstellung, die YouTube
 > selbst neu einfärbt, Player-Werkzeuge und Tastenkürzel, automatisches
 > Shorts-Scrollen, Dislike-Schätzungen, ein Kommentarfenster mit Spamfilter und
@@ -277,6 +277,9 @@ geladen, und die YouTube-Reihenfolge kehrt beim Ausschalten sofort zurück.
 Filter über demselben Raster blenden Shorts, Live- und anstehende Karten,
 Karten in einem gewählten Längenbereich oder Karten ohne Längenabzeichen aus
 oder dunkeln sie ab; sie gelten auch für Suchergebnisse.
+
+Die Feed-Werkzeuge sind standardmäßig aus: Aktiviere **Feed-Werkzeuge** unter
+**Einstellungen → Oberfläche → Feed**, um Sortierung und Filter zu nutzen.
 
 ### Playlists
 

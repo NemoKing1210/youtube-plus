@@ -16,7 +16,14 @@ const DURATION_SELECTOR = [
   'span.ytd-thumbnail-overlay-time-status-renderer',
   'yt-thumbnail-overlay-time-status-renderer',
   'ytd-thumbnail-overlay-time-status-renderer',
+  // Current lockups: the badge is a `badge-shape` inside the thumbnail badge
+  // wrapper. The duration regex rejects any other badge text, so the generic
+  // `badge-shape` fallback is safe when YouTube renames the wrapper classes.
+  'yt-thumbnail-badge-view-model badge-shape',
+  'badge-shape.ytBadgeShapeThumbnailBadge',
+  'badge-shape.ytBadgeShapeThumbnailDefault',
   'badge-shape.yt-badge-shape--thumbnail',
+  'badge-shape',
 ].join(', ');
 
 const VIEWS_SELECTOR = [

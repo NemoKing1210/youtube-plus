@@ -52,6 +52,21 @@ export function mergeOriginalOrder(saved, current) {
 }
 
 /**
+ * The order to put on screen for one mode, derived only from the recorded
+ * YouTube order. Applying it is idempotent: an already-sorted grid produces
+ * the same target, so a scan cannot keep re-ordering the page.
+ * @param {unknown[]} original
+ * @param {string} mode
+ * @param {(node: unknown) => { seconds: number|null, views: number|null }} read
+ */
+export function planOrder(original, mode, read) {
+  const list = [...original];
+  if (!SORT_MODES.includes(mode) || mode === 'default') return list;
+  const items = list.map((node, index) => ({ node, ...read(node), index }));
+  return sortItems(items, mode).map((item) => item.node);
+}
+
+/**
  * Sort items for one mode. The input array is not mutated. An unparsed value
  * always sorts after a parsed one; equal values keep their DOM order.
  *

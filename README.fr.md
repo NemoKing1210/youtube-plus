@@ -13,7 +13,7 @@
 [![Site web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.65.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.67.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ de l'interface et ajoute quelques améliorations du lecteur — configuré depui
 panneau de réglages qui s'ancre à droite et montre chaque changement sur la page
 à mesure que vous le faites.
 
-> **Statut :** `0.65.1`. Interface nettoyée avec aperçu en direct et une
+> **Statut :** `0.67.0`. Interface nettoyée avec aperçu en direct et une
 > miniature de la page par groupe, contrôles de grille et de cartes vidéo,
 > Apparence qui repeint YouTube lui-même, outils et raccourcis du lecteur,
 > défilement automatique des Shorts, estimations de « je n'aime pas », un panneau
@@ -278,6 +278,9 @@ que le tri est désactivé.
 Les filtres sur la même grille masquent ou atténuent les Shorts, les directs
 et les cartes à venir, les cartes d’une plage de durée choisie ou les cartes
 sans badge de durée ; ils s’appliquent aussi aux résultats de recherche.
+
+Les outils du fil sont désactivés par défaut : activez **Outils du fil** dans
+**Paramètres → Interface → Fil** pour utiliser le tri et les filtres.
 
 ### Playlists
 

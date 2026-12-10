@@ -476,13 +476,21 @@ the stylesheet and removes the resize listener.
 Home, Subscriptions and a channel's Videos tab (`feedSurfaceFor`). It records
 the order YouTube rendered once per container in a `WeakMap`, then re-orders
 only the card nodes into the positions they already occupy: ads, pinned cards
-and continuation rows are never moved. Every pass restores the recorded order
-first, so equal durations keep YouTube's order and a recycled card cannot drift
-between passes. `parse.js` reads `H:MM:SS` / `M:SS` and localized view labels;
-`sort.js` is the pure ordering decision. A sort of `default`, a disabled
-feature or a navigation restores the DOM and removes the toolbar. The compact
-selector is mounted above the grid and writes `feed.sortFeed` through
-`updateFeatureSettings`. Settings live in the Interface tab's **Feed** section.
+and continuation rows are never moved. Every pass derives the target from the
+recorded order and applies it in one step (it never restores the old order
+first), so equal durations keep YouTube's order, a recycled card cannot drift
+between passes, and a scan reacting to the engine's own moves finds nothing
+left to change. `parse.js` reads `H:MM:SS` / `M:SS` from the thumbnail badge
+(the current lockups use `yt-thumbnail-badge-view-model badge-shape`; the older
+overlay selectors remain as fallbacks) and localized view labels; `sort.js` is
+the pure ordering decision. A sort of `default`, a disabled feature or a
+navigation restores the DOM and removes the toolbar. The compact selector is
+mounted above the grid, styled by `feed/feed.css` from the shared `--yp-*`
+tokens so it follows YouTube's light and dark palettes, and writes
+`feed.sortFeed` through `updateFeatureSettings`. Settings live in the Interface
+tab's **Feed** section. The feature is opt-in: `feed.enabled` defaults to
+`false`, so a fresh install renders no toolbar and writes no filter rules until
+the user turns **Feed tools** on.
 
 `classify.js` decides a card's kind (live, upcoming, premiere, Shorts, video)
 and length bucket (short under a minute, medium up to 20 minutes, long above)

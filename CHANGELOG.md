@@ -4,6 +4,44 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.67.0] - 2026-12-10
+
+### Changed
+
+- **Feed tools are opt-in.** Feed sorting and filters are off on a fresh
+  install: enable **Feed tools** in **Settings → Interface → Feed** to use them.
+  A choice already saved in the settings is kept.
+
+## [0.66.2] - 2026-12-10
+
+### Fixed
+
+- **Feed sorting flicker.** Choosing any order but YouTube's no longer makes the
+  cards blink: the engine applies the planned order in one step instead of
+  restoring YouTube's order first, which mutated the grid on every scan and kept
+  re-triggering itself.
+
+## [0.66.1] - 2026-12-10
+
+### Fixed
+
+- **Feed sort control spacing.** The order picker above the video grids now has
+  a top gap, so it no longer sticks to the heading or chip row above it.
+
+## [0.66.0] - 2026-12-10
+
+### Changed
+
+- **Feed sort control.** The order picker above the Home, Subscriptions and
+  channel video grids is now a compact, themed pill with a visible label and a
+  chevron, aligned to the grid's right edge, instead of a bare native select.
+
+### Fixed
+
+- **Sorting by duration.** Longest-first and shortest-first read the duration
+  badge YouTube renders today (`yt-thumbnail-badge-view-model badge-shape`), so
+  both options re-order the cards again, alongside most-viewed.
+
 ## [0.65.1] - 2026-12-10
 
 ### Changed

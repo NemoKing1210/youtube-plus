@@ -4,6 +4,7 @@ import {
   feedSurfaceFor,
   isSurfaceEnabled,
   mergeOriginalOrder,
+  planOrder,
   sortItems,
 } from '../src/features/feed/sort.js';
 
@@ -79,4 +80,21 @@ test('restore keeps YouTube order and appends cards loaded since', () => {
   assert.deepEqual(mergeOriginalOrder([a, b, c], [a, c]), [a, c]);
   assert.deepEqual(mergeOriginalOrder(null, [b, a]), [b, a]);
   assert.deepEqual(mergeOriginalOrder([], [b, a]), [b, a]);
+});
+
+test('the planned order comes from the recorded order, never from the DOM', () => {
+  const [a, b, c] = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  const read = (node) => ({ seconds: { a: 30, b: 60, c: 10 }[node.id], views: 0 });
+  const names = (nodes) => nodes.map((node) => node.id);
+  // Planning twice after an apply must not move anything: the result is a
+  // function of the recorded order alone, so an already-sorted grid is a no-op.
+  assert.deepEqual(names(planOrder([a, b, c], 'longest', read)), ['b', 'a', 'c']);
+  assert.deepEqual(names(planOrder([a, b, c], 'longest', read)), ['b', 'a', 'c']);
+  assert.deepEqual(names(planOrder([a, b, c], 'shortest', read)), ['c', 'a', 'b']);
+  // Default keeps YouTube's recorded order as-is.
+  assert.deepEqual(names(planOrder([a, b, c], 'default', read)), ['a', 'b', 'c']);
+  // The returned list is independent, so callers cannot mutate the record.
+  const planned = planOrder([a, b, c], 'default', read);
+  planned.reverse();
+  assert.deepEqual(names(planOrder([a, b, c], 'default', read)), ['a', 'b', 'c']);
 });

@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDurationText, parseViewText } from '../src/features/feed/parse.js';
+import { durationOf, parseDurationText, parseViewText } from '../src/features/feed/parse.js';
+
+/** A card stub whose querySelectorAll answers the selector parts it is given. */
+function cardWith(nodes) {
+  return {
+    querySelectorAll(selector) {
+      return String(selector).split(',').flatMap((part) => nodes[part.trim()] || []);
+    },
+  };
+}
 
 test('duration labels parse to seconds', () => {
   for (const [text, seconds] of [
@@ -39,4 +48,11 @@ test('a view label with no digits is null', () => {
   for (const text of ['No views', '', null, undefined, 'views']) {
     assert.equal(parseViewText(text), null, String(text));
   }
+});
+
+test('duration is read from the current thumbnail badge markup', () => {
+  const card = cardWith({
+    'yt-thumbnail-badge-view-model badge-shape': [{ textContent: '4:37' }],
+  });
+  assert.equal(durationOf(card), 277);
 });
