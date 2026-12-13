@@ -45,6 +45,7 @@ jobs:
           name: youtube-plus-${{ github.sha }}
           path: |
             dist/youtube-plus.user.js
+            dist/youtube-plus.user.min.js
             dist/youtube-plus.meta.js
           if-no-files-found: ignore
           retention-days: 14

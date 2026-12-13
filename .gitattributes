@@ -3,6 +3,7 @@
 * text=auto eol=lf
 
 *.user.js text eol=lf linguist-language=JavaScript
+*.user.min.js text eol=lf linguist-language=JavaScript linguist-generated=true
 *.meta.js text eol=lf linguist-language=JavaScript
 
 *.js text eol=lf

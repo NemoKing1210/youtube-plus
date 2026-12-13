@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.68.1] - 2026-12-14
+
+### Changed
+
+- **Readable builds.** The committed `youtube-plus.user.js` is no longer
+  minified, so Greasy Fork's code review sees readable source. A minified
+  `youtube-plus.user.min.js` is built alongside it for smaller installs and
+  updates itself from its own raw URL.
+
 ## [0.68.0] - 2026-12-10
 
 ### Added

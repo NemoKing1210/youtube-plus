@@ -12,7 +12,9 @@ managers. The sibling `x-plus` project is the architectural reference.
 - Source entry point: `src/main.js`
 - Version source of truth: `package.json`
 - Generated install artifacts (committed): `youtube-plus.user.js`,
-  `youtube-plus.meta.js` — produced only by `npm run build`; never hand-edit
+  `youtube-plus.user.min.js`, `youtube-plus.meta.js` — produced only by
+  `npm run build`; never hand-edit. The readable build is the one published to
+  Greasy Fork; the minified build is an optional install.
 - Project website sources: `site/` (Eleventy). It builds the GitHub Pages
   site — `/{locale}/` landing, `/{locale}/docs/` generated from the localized
   READMEs and `/{locale}/updates/` from the settings release list — with
@@ -277,7 +279,8 @@ outline and switcher drift.
 
 ## Do not
 
-- Hand-edit `youtube-plus.user.js` / `youtube-plus.meta.js`.
+- Hand-edit `youtube-plus.user.js`, `youtube-plus.user.min.js` or
+  `youtube-plus.meta.js`.
 - Add a frontend framework or TypeScript unless explicitly requested.
 - Bypass the schema (unvalidated settings) or create UI outside `el()`.
 - Add a network feature without adding its grants and `@connect` entries in

@@ -12,11 +12,16 @@
 npm install
 npm run dev          # Vite serve; install the generated dev script (prefix "dev:")
 npm test             # node:test unit tests
-npm run build        # dist/ + copies artifacts to the repository root
+npm run build        # readable + minified builds → dist/ and the repository root
 npm run check:i18n   # missing / unused locale keys
 npm run verify:artifacts
 npm run ci           # check:i18n + build + verify:artifacts
 ```
+
+`npm run build` runs Vite twice: the first pass writes the readable
+`youtube-plus.user.js` (the artifact published to Greasy Fork), the second
+writes `youtube-plus.user.min.js`. Keep the readable build unminified; Greasy
+Fork rejects minified code.
 
 ## Local harness
 
