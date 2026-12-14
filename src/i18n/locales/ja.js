@@ -454,6 +454,7 @@ export default {
   'commentKit.poll': '完全一致する回答を集計',
   'commentKit.pollOptions': '選択肢を半角カンマで区切る',
   'commentKit.previous': '前へ',
+  'commentKit.previewing': '{time} をプレビュー中',
   'commentKit.random': 'コメントをランダムに選ぶ',
   'commentKit.refresh': '更新',
   'commentKit.regex': '正規表現',

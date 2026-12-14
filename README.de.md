@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Userscript installieren](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.68.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.69.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ Ballast befreit und einige Player-Verbesserungen hinzufügt — konfiguriert in
 einem Einstellungsfenster, das rechts andockt und jede Änderung sofort auf der
 Seite zeigt.
 
-> **Status:** `0.68.1`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
+> **Status:** `0.69.0`. Aufgeräumte Oberfläche mit Live-Vorschau und einer
 > Seitenminiatur pro Gruppe, Raster und Videokarten, Darstellung, die YouTube
 > selbst neu einfärbt, Player-Werkzeuge und Tastenkürzel, automatisches
 > Shorts-Scrollen, Dislike-Schätzungen, ein Kommentarfenster mit Spamfilter und
@@ -464,7 +464,7 @@ Verhalten in **Einstellungen → Kommentare** aus. Die Suche legt **Filter** und
 **Aktionen** unter das Suchfeld. Filter, Aktionen, Herunterladen und die
 Drei-Punkte-Schaltfläche öffnen Menüs über der Liste. Suche und Zeitleiste zeigen
 den YouTube-Avatar des Autors, wenn verfügbar. Kommentare mit einem angehängten Bild oder GIF zeigen eine Miniatur unter dem
-Text; wähle sie, um das Bild in voller Größe zu öffnen. Zeitstempel im Kommentar sind hervorgehoben und anklickbar: Wähle einen, um im Player dorthin zu springen.
+Text; wähle sie, um das Bild in voller Größe zu öffnen. Zeitstempel im Kommentar sind hervorgehoben und anklickbar: Wähle einen, um im Player dorthin zu springen, oder halte ihn gedrückt, um ab dort bis zum Loslassen eine Vorschau anzusehen.
 Nutze die Antwortenzahl unter einem Kommentar, um seinen Thread aufzuklappen und
 weitere Antworten zu laden. Während Antworten laden, zeigt der Thread eine
 schimmernde Platzhalterzeile pro noch unterwegs befindlicher Antwort (bis zu

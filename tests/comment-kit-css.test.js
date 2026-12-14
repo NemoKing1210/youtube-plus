@@ -9,6 +9,9 @@ const row = readFileSync(join(root, 'src', 'features', 'commentKit', 'comment-ro
 const css = readFileSync(join(root, 'src', 'features', 'commentKit', 'panel.css'), 'utf8');
 const timed = readFileSync(join(root, 'src', 'features', 'commentKit', 'timed-overlay.js'), 'utf8');
 const preview = readFileSync(join(root, 'src', 'features', 'commentKit', 'marker-preview.js'), 'utf8');
+const timedView = readFileSync(join(root, 'src', 'features', 'commentKit', 'timed-view.js'), 'utf8');
+const overlays = readFileSync(join(root, 'src', 'features', 'commentKit', 'player-overlays.js'), 'utf8');
+const timecode = readFileSync(join(root, 'src', 'features', 'commentKit', 'timecode-preview.js'), 'utf8');
 
 test('comment panel checkboxes render as the shared switch', () => {
   assert.match(ui, /if \(type === 'checkbox'\) return switchInput\(key, options\);/);
@@ -58,4 +61,54 @@ test('comment timestamps render inline and clickable in the row text', () => {
   assert.match(row, /renderCommentText\(text, item, \{/);
   assert.match(css, /\.yp-comment-kit \.yp-ck-text \.yp-ck-inline-time\s*\{[^}]*display:\s*inline/);
   assert.match(css, /\.yp-ck-text \.yp-ck-inline-time\b[^{]*\{[^}]*font:\s*inherit/);
+});
+
+test('holding a timestamp previews in the player and marks it visually', () => {
+  assert.match(ui, /bindTimecodeControl\(node, page, seconds/);
+  assert.match(ui, /bindTimecodeControl\(anchor, page, segment\.seconds/);
+  assert.match(css, /\.yp-ck-preview-frame\s*\{[^}]*border:\s*2px solid var\(--yp-primary\)/);
+  assert.match(css, /\.yp-ck-preview-frame\s*\{[^}]*box-shadow:/);
+  assert.match(css, /@keyframes yp-ck-preview-frame-pulse/);
+  assert.match(css, /\.yp-ck-preview-badge\s*\{[^}]*position:\s*absolute/);
+  assert.match(css, /\.yp-ck-preview-dot\s*\{[^}]*background:\s*var\(--yp-primary\)/);
+  assert.match(css, /\.yp-comment-kit \.yp-ck-time\.yp-ck-time-active:hover\s*\{[^}]*background:\s*var\(--yp-primary\)/);
+});
+
+test('a held timestamp repeats the badge dot on its right side', () => {
+  assert.match(timecode, /'yp-ck-preview-dot yp-ck-time-dot'/);
+  assert.match(timecode, /trigger\.append\(dot\)/);
+  assert.match(timecode, /classList\.add\('yp-ck-time-active'\)/);
+  assert.match(css, /\.yp-comment-kit \.yp-ck-time\.yp-ck-time-active:hover\s*\{[^}]*display:\s*inline-flex[^}]*align-items:\s*center[^}]*gap:\s*4px/);
+  assert.match(css, /\.yp-ck-time-active \.yp-ck-preview-dot\s*\{[^}]*background:\s*currentColor/);
+  assert.match(css, /\.yp-ck-preview-dot\s*\{[^}]*animation:\s*yp-ck-preview-pulse/);
+  assert.match(css, /@keyframes yp-ck-preview-pulse/);
+});
+
+test('a held timestamp keeps its accent fill while the pointer hovers it', () => {
+  assert.match(css, /\.yp-ck-time:enabled:hover:not\(\.yp-ck-time-active\)/);
+  assert.match(css, /\.yp-ck-time\.yp-ck-time-active:hover/);
+});
+
+test('the player preview frame pulses instead of scanning', () => {
+  assert.match(css, /\.yp-ck-preview-frame\s*\{[^}]*animation:\s*yp-ck-preview-frame-pulse/);
+  assert.match(css, /@keyframes yp-ck-preview-frame-pulse\s*\{[\s\S]*?opacity:\s*\.55/);
+  assert.doesNotMatch(css, /yp-ck-preview-frame-spin/);
+  assert.doesNotMatch(css, /yp-ck-frame-angle/);
+});
+
+test('a held preview freezes playback-following comment UI until release', () => {
+  // The Timeline must keep revealing/hiding comments and following playback
+  // from the position the press started at, not from the temporary seek.
+  assert.match(timedView, /const anchor = timecodePreviewAnchor\(\);/);
+  assert.match(timedView, /visibilityLimit\(playbackTime\(\)\)/);
+  assert.match(timedView, /timedGroupAt\(groups, playbackTime\(\)\)/);
+  // Player cards must not swap or dismiss themselves during the preview.
+  assert.match(overlays, /if \(isTimecodePreviewActive\(\)\) return;/);
+});
+
+test('a previewed timestamp opens its own timeline group', () => {
+  assert.match(timecode, /export function timecodePreviewTarget\(\)/);
+  assert.match(timedView, /timecodePreviewTarget\(\)/);
+  assert.match(timedView, /entry\.seconds === previewSeconds/);
+  assert.match(timedView, /updateVisibility\(visibilityLimit\(group\?\.seconds\), previewChanged\)/);
 });

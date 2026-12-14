@@ -454,6 +454,7 @@ export default {
   'commentKit.poll': 'Contar respuestas exactas',
   'commentKit.pollOptions': 'Opciones separadas por comas',
   'commentKit.previous': 'Anterior',
+  'commentKit.previewing': 'Vista previa de {time}',
   'commentKit.random': 'Elegir un comentario al azar',
   'commentKit.refresh': 'Actualizar',
   'commentKit.regex': 'Expresión regular',

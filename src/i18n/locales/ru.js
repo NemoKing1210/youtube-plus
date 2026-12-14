@@ -454,6 +454,7 @@ export default {
   'commentKit.poll': 'Подсчёт точных ответов',
   'commentKit.pollOptions': 'Варианты через запятую',
   'commentKit.previous': 'Назад',
+  'commentKit.previewing': 'Просмотр {time}',
   'commentKit.random': 'Случайный комментарий',
   'commentKit.refresh': 'Обновить',
   'commentKit.regex': 'Регулярное выражение',

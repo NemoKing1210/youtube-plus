@@ -26,6 +26,7 @@ import { reuseCommentRecords } from './row-state.js';
 import { DEFAULT_LOAD_TARGET } from './settings.js';
 import { createTimedView } from './timed-view.js';
 import { createTranscriptView } from './transcript-view.js';
+import { releaseTimecodePreview } from './timecode-preview.js';
 import { nativeTranscriptButton, readTranscript, transcriptRoot } from '../../core/transcript.js';
 
 const WATCH = 'ytd-watch-flexy, ytd-watch-grid';
@@ -792,6 +793,7 @@ export function createCommentPage({ page, id, watch }, panelState, cache, transc
       transcriptObserver?.disconnect();
       transcript?.removeEventListener('change', scanTranscript);
       overlays?.destroy();
+      releaseTimecodePreview();
       offTranslate();
       dropPanelTranslations();
       panel?.destroy();

@@ -6,6 +6,7 @@ import { downloadExport } from './export.js';
 import { likeAccentLevel } from './like-accent.js';
 import { timeLabel } from '../../core/parse.js';
 import { seekTo, timestampSegments } from './timestamps.js';
+import { bindTimecodeControl } from './timecode-preview.js';
 import { highlightText } from './highlight.js';
 
 export function button(key, action, className = '') {
@@ -263,7 +264,9 @@ export function seekButton(page, seconds, label = timeLabel(seconds)) {
   const node = el('button', 'yp-ck-time', label);
   node.type = 'button';
   node.setAttribute('aria-label', t('commentKit.seek', { time: label }));
-  node.addEventListener('click', () => {
+  // Click seeks; holding previews from the timestamp until the pointer is
+  // released, then puts playback back where it was.
+  bindTimecodeControl(node, page, seconds, () => {
     if (!seekTo(page, seconds)) showToast(t('commentKit.seekFailed'), { type: 'error' });
   });
   return node;
@@ -290,7 +293,7 @@ export function renderCommentText(node, item, { page, watch, duration, query } =
     anchor.type = 'button';
     anchor.title = t('commentKit.seek', { time: segment.text });
     anchor.setAttribute('aria-label', anchor.title);
-    anchor.addEventListener('click', () => {
+    bindTimecodeControl(anchor, page, segment.seconds, () => {
       if (!seekTo(page, segment.seconds)) showToast(t('commentKit.seekFailed'), { type: 'error' });
     });
     node.append(anchor);

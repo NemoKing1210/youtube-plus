@@ -8,6 +8,7 @@ import { createMarkerPreview } from './marker-preview.js';
 import { timeLabel } from '../../core/parse.js';
 import { timedCardHeld, timedCardsVisible, timedOverlayEnabled } from './settings.js';
 import { createTimedOverlay } from './timed-overlay.js';
+import { isTimecodePreviewActive } from './timecode-preview.js';
 import { findTimedComments, heatmapBuckets, heatmapSlots, seekTo, timedIndexFor } from './timestamps.js';
 
 const PROGRESS = '.ytp-progress-bar-container';
@@ -43,6 +44,10 @@ export function createPlayerOverlays(page, onDuration) {
   }
 
   function updateTimed(force = false) {
+    // A held timestamp seeks and plays elsewhere for a moment. Its playback
+    // must not swap or dismiss the cards; they refresh from the restored
+    // position once the preview ends.
+    if (isTimecodePreviewActive()) return;
     const fullscreen = settings?.timedHideFullscreen === true && isPlayerFullscreen({ player, video });
     if (!video || !Number.isFinite(duration) || !timedCardsVisible(settings, fullscreen)) {
       removeTimed();

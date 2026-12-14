@@ -454,6 +454,7 @@ export default {
   'commentKit.poll': 'Tally exact responses',
   'commentKit.pollOptions': 'Options separated by commas',
   'commentKit.previous': 'Previous',
+  'commentKit.previewing': 'Previewing {time}',
   'commentKit.random': 'Pick a random comment',
   'commentKit.refresh': 'Refresh',
   'commentKit.regex': 'Regular expression',

@@ -604,7 +604,9 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   font-weight: 600;
 }
 
-.yp-comment-kit .yp-ck-time:enabled:hover { background: var(--yp-hover); }
+/* The held timestamp is accent-filled for as long as it previews; a hover
+   must not repaint it with the neutral hover surface. */
+.yp-comment-kit .yp-ck-time:enabled:hover:not(.yp-ck-time-active) { background: var(--yp-hover); }
 
 /* A timestamp inside a comment reads as part of the sentence: inline, compact
    and accent-tinted, so the text keeps its flow while the time stays a seek
@@ -627,6 +629,84 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 .yp-comment-kit .yp-ck-text .yp-ck-inline-time:enabled:hover {
   background: var(--yp-primary);
   color: var(--yp-on-primary);
+}
+
+/* A held timestamp previews in the player; the control stays accent-filled
+   and becomes a flex row so the badge dot after the time is vertically centred
+   on both standalone and inline timestamps. */
+.yp-comment-kit .yp-ck-time.yp-ck-time-active,
+.yp-comment-kit .yp-ck-time.yp-ck-time-active:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--yp-primary);
+  color: var(--yp-on-primary);
+}
+
+/* The dot reuses the badge's shape and animation; only its colour follows the
+   button's ink so it stays visible on the accent fill. */
+.yp-ck-time-active .yp-ck-preview-dot {
+  flex: none;
+  background: currentColor;
+}
+
+/* Mark the player while a timestamp preview is playing: a softly pulsing
+   accent ring and glow, plus a small badge that names the time being previewed.
+   Both are visual only. */
+.yp-ck-preview-frame {
+  position: absolute;
+  z-index: 60;
+  inset: 0;
+  border: 2px solid var(--yp-primary);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 22px var(--yp-primary-soft),
+    0 0 16px var(--yp-primary-soft);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .yp-ck-preview-frame { animation: yp-ck-preview-frame-pulse 1.6s ease-in-out infinite; }
+}
+
+@keyframes yp-ck-preview-frame-pulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+
+.yp-ck-preview-badge {
+  position: absolute;
+  z-index: 70;
+  inset-block-start: 12px;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 999px;
+  background: var(--yp-media-scrim);
+  color: #fff;
+  font: 600 12px/1.3 var(--yp-font);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  box-shadow: var(--yp-shadow);
+}
+
+.yp-ck-preview-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--yp-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .yp-ck-preview-dot { animation: yp-ck-preview-pulse 1.1s ease-in-out infinite; }
+}
+
+@keyframes yp-ck-preview-pulse {
+  50% { opacity: .35; scale: .75; }
 }
 
 .yp-ck-timeline {

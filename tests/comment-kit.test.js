@@ -22,6 +22,10 @@ import {
 } from '../src/features/commentKit/timestamps.js';
 import { createTranscriptCache, normalizeSegment } from '../src/core/transcript.js';
 import { exportFilename, toCSV, toJSON, toTXT } from '../src/features/commentKit/export.js';
+import {
+  capturePlayback, HOLD_PREVIEW_MS, isTimecodePreviewActive, seekPlayer, settlePlayback,
+  timecodePreviewAnchor, timecodePreviewTarget,
+} from '../src/features/commentKit/timecode-preview.js';
 
 const fresh = { author: '林', text: 'Sunrise at 0:05', order: 0 };
 const reply = { author: 'Jo', text: 'Sunrise', order: 1, isReply: true, parentId: 'abc', likeText: '12', hasGif: true };
@@ -681,6 +685,66 @@ test('pagination clamps to the available pages, treats 0 as one page, and polls 
     { label: 'Sunrise', count: 1 }, { label: 'sunset', count: 1 },
   ]);
   assert.deepEqual(actionsFor(comments[0], null), { copy: true, permalink: false, author: false, translate: false });
+});
+
+test('a held timestamp previews from the timecode and then restores playback', () => {
+  const calls = [];
+  const video = {
+    currentTime: 42,
+    paused: false,
+    play() { calls.push('play'); this.paused = false; },
+    pause() { calls.push('pause'); this.paused = true; },
+  };
+  const player = { seekTo(seconds, allowSeekAhead) { calls.push(`seek:${seconds}:${allowSeekAhead}`); } };
+  const saved = capturePlayback(video);
+  assert.deepEqual(saved, { time: 42, paused: false });
+  assert.equal(seekPlayer(player, video, 10), true);
+  settlePlayback(player, video, saved, false);
+  assert.deepEqual(calls, ['seek:10:true', 'seek:42:true', 'play'],
+    'the preview seeks forward, returns to the saved position and resumes playing');
+});
+
+test('a preview of a paused video pauses again at the position it left', () => {
+  const calls = [];
+  const video = {
+    currentTime: 17,
+    paused: true,
+    play() { calls.push('play'); this.paused = false; },
+    pause() { calls.push('pause'); this.paused = true; },
+  };
+  const player = { seekTo(seconds) { calls.push(`seek:${seconds}`); } };
+  const saved = capturePlayback(video);
+  assert.equal(saved.paused, true);
+  video.paused = false;
+  settlePlayback(player, video, saved, false);
+  assert.deepEqual(calls, ['seek:17', 'pause']);
+  assert.equal(video.paused, true);
+});
+
+test('a short press keeps the timestamp and only restores the pause state', () => {
+  const calls = [];
+  const video = {
+    currentTime: 90,
+    paused: true,
+    play() { calls.push('play'); },
+    pause() { calls.push('pause'); },
+  };
+  const player = { seekTo(seconds) { calls.push(`seek:${seconds}`); } };
+  settlePlayback(player, video, capturePlayback(video), true);
+  assert.deepEqual(calls, ['pause'], 'a tap never jumps back and pauses a paused video');
+});
+
+test('a preview seek falls back to the video element when the player API is hidden', () => {
+  const video = { currentTime: 0 };
+  assert.equal(seekPlayer(null, video, 12.5), true);
+  assert.equal(video.currentTime, 12.5);
+  assert.equal(seekPlayer(null, video, -1), false);
+  assert.equal(seekPlayer(null, null, 5), false);
+  assert.equal(capturePlayback(null), null);
+  assert.ok(HOLD_PREVIEW_MS > 0);
+  assert.equal(isTimecodePreviewActive(), false);
+  assert.equal(timecodePreviewAnchor(), null, 'no preview means no frozen playhead');
+  assert.equal(timecodePreviewTarget(), null, 'no preview means no timestamp to reveal');
 });
 
 test('timestamps ignore URLs and malformed values, dedupe and honor duration', () => {

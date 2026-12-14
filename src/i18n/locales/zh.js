@@ -454,6 +454,7 @@ export default {
   'commentKit.poll': '统计完全匹配的回答',
   'commentKit.pollOptions': '用逗号分隔选项',
   'commentKit.previous': '上一页',
+  'commentKit.previewing': '正在预览 {time}',
   'commentKit.random': '随机选一条评论',
   'commentKit.refresh': '刷新',
   'commentKit.regex': '正则表达式',

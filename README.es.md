@@ -13,7 +13,7 @@
 [![Sitio web](https://img.shields.io/badge/website-nemoking1210.github.io-1f6feb?style=for-the-badge&labelColor=0d1117)](https://nemoking1210.github.io/youtube-plus/)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-1f6feb?style=for-the-badge&labelColor=0d1117)](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/LICENSE)
-[![Versión](https://img.shields.io/badge/version-0.68.1-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/version-0.69.0-green?style=for-the-badge)](https://github.com/NemoKing1210/youtube-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -29,7 +29,7 @@ interfaz y añade algunas mejoras al reproductor — configurado desde un panel 
 ajustes que se acopla a la derecha y muestra cada cambio en la página mientras lo
 haces.
 
-> **Estado:** `0.68.1`. Limpieza de la interfaz con vista previa en vivo y una
+> **Estado:** `0.69.0`. Limpieza de la interfaz con vista previa en vivo y una
 > miniatura de la página por grupo, controles de cuadrícula y de tarjetas de
 > vídeo, Apariencia que repinta el propio YouTube, herramientas y atajos del
 > reproductor, desplazamiento automático de Shorts, estimaciones de «no me gusta»,
@@ -464,7 +464,7 @@ comportamiento en **Ajustes → Comentarios**. La búsqueda pone **Filtros** y
 **Acciones** bajo el campo de búsqueda. Filtros, Acciones, Descargar y el botón de
 tres puntos abren menús sobre la lista. La búsqueda y la cronología muestran el
 avatar de YouTube del autor cuando está disponible. Los comentarios con una imagen o GIF adjunto muestran una miniatura bajo el
-texto; selecciónala para abrir la imagen completa. Las marcas de tiempo de un comentario se resaltan y son clicables: selecciona una para saltar a ese punto.
+texto; selecciónala para abrir la imagen completa. Las marcas de tiempo de un comentario se resaltan y son clicables: selecciona una para saltar a ese punto o mantenla pulsada para previsualizar desde ese momento hasta que sueltes el ratón.
 Usa el recuento de respuestas bajo un comentario para expandir su hilo y cargar
 más respuestas. Mientras se cargan las respuestas, el hilo muestra una fila de
 marcador brillante por cada respuesta en camino (hasta ocho), y una vez que un

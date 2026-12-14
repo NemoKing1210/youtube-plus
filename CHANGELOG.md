@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.69.0] - 2026-12-14
+
+### Added
+
+- **Hold to preview a timestamp.** Press and hold a timestamp in a comment (or
+  a timecode in the Timeline and Transcript) and the player seeks there and
+  plays until you release it, then returns to where playback was. A short click
+  still seeks normally. While previewing, the held timecode shows the same
+  pulsing dot as the player badge on its right, a softly pulsing accent ring
+  and glow mark the player edge next to a badge naming the time, and the
+  Timeline and player comment cards stay on the moment the press started from,
+  so comments do not open, close or scroll until playback is restored. The
+  Timeline still opens the group whose timestamp is being previewed, even when
+  it sits ahead of the playhead and its comments would otherwise stay hidden,
+  and hides it again on release.
+
 ## [0.68.1] - 2026-12-14
 
 ### Changed

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name               YouTube Plus
 // @namespace          https://github.com/NemoKing1210/youtube-plus
-// @version            0.68.1
+// @version            0.69.0
 // @author             NemoKing1210
 // @description        Interface clean-up, layout controls and player improvements for YouTube
 // @description:ru     Чистка интерфейса, настройка сетки и улучшения плеера для YouTube
@@ -6416,7 +6416,9 @@ ytd-comments :has(> .yp-ck-toggle-sort),
   font-weight: 600;
 }
 
-.yp-comment-kit .yp-ck-time:enabled:hover { background: var(--yp-hover); }
+/* The held timestamp is accent-filled for as long as it previews; a hover
+   must not repaint it with the neutral hover surface. */
+.yp-comment-kit .yp-ck-time:enabled:hover:not(.yp-ck-time-active) { background: var(--yp-hover); }
 
 /* A timestamp inside a comment reads as part of the sentence: inline, compact
    and accent-tinted, so the text keeps its flow while the time stays a seek
@@ -6439,6 +6441,84 @@ ytd-comments :has(> .yp-ck-toggle-sort),
 .yp-comment-kit .yp-ck-text .yp-ck-inline-time:enabled:hover {
   background: var(--yp-primary);
   color: var(--yp-on-primary);
+}
+
+/* A held timestamp previews in the player; the control stays accent-filled
+   and becomes a flex row so the badge dot after the time is vertically centred
+   on both standalone and inline timestamps. */
+.yp-comment-kit .yp-ck-time.yp-ck-time-active,
+.yp-comment-kit .yp-ck-time.yp-ck-time-active:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--yp-primary);
+  color: var(--yp-on-primary);
+}
+
+/* The dot reuses the badge's shape and animation; only its colour follows the
+   button's ink so it stays visible on the accent fill. */
+.yp-ck-time-active .yp-ck-preview-dot {
+  flex: none;
+  background: currentColor;
+}
+
+/* Mark the player while a timestamp preview is playing: a softly pulsing
+   accent ring and glow, plus a small badge that names the time being previewed.
+   Both are visual only. */
+.yp-ck-preview-frame {
+  position: absolute;
+  z-index: 60;
+  inset: 0;
+  border: 2px solid var(--yp-primary);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 22px var(--yp-primary-soft),
+    0 0 16px var(--yp-primary-soft);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .yp-ck-preview-frame { animation: yp-ck-preview-frame-pulse 1.6s ease-in-out infinite; }
+}
+
+@keyframes yp-ck-preview-frame-pulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+
+.yp-ck-preview-badge {
+  position: absolute;
+  z-index: 70;
+  inset-block-start: 12px;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 999px;
+  background: var(--yp-media-scrim);
+  color: #fff;
+  font: 600 12px/1.3 var(--yp-font);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  box-shadow: var(--yp-shadow);
+}
+
+.yp-ck-preview-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--yp-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .yp-ck-preview-dot { animation: yp-ck-preview-pulse 1.1s ease-in-out infinite; }
+}
+
+@keyframes yp-ck-preview-pulse {
+  50% { opacity: .35; scale: .75; }
 }
 
 .yp-ck-timeline {
@@ -9443,7 +9523,7 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
       }
     });
   }
-  const version = "0.68.1";
+  const version = "0.69.0";
   const pkg = {
     version
   };
@@ -10711,6 +10791,7 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
     "commentKit.poll": "Exakte Antworten zählen",
     "commentKit.pollOptions": "Optionen durch Kommas getrennt",
     "commentKit.previous": "Zurück",
+    "commentKit.previewing": "Vorschau: {time}",
     "commentKit.random": "Zufälligen Kommentar auswählen",
     "commentKit.refresh": "Aktualisieren",
     "commentKit.regex": "Regulärer Ausdruck",
@@ -12010,6 +12091,7 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
     "commentKit.poll": "Tally exact responses",
     "commentKit.pollOptions": "Options separated by commas",
     "commentKit.previous": "Previous",
+    "commentKit.previewing": "Previewing {time}",
     "commentKit.random": "Pick a random comment",
     "commentKit.refresh": "Refresh",
     "commentKit.regex": "Regular expression",
@@ -13309,6 +13391,7 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
     "commentKit.poll": "Contar respuestas exactas",
     "commentKit.pollOptions": "Opciones separadas por comas",
     "commentKit.previous": "Anterior",
+    "commentKit.previewing": "Vista previa de {time}",
     "commentKit.random": "Elegir un comentario al azar",
     "commentKit.refresh": "Actualizar",
     "commentKit.regex": "Expresión regular",
@@ -14608,6 +14691,7 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
     "commentKit.poll": "Compter les réponses exactes",
     "commentKit.pollOptions": "Options séparées par des virgules",
     "commentKit.previous": "Précédent",
+    "commentKit.previewing": "Aperçu de {time}",
     "commentKit.random": "Choisir un commentaire au hasard",
     "commentKit.refresh": "Actualiser",
     "commentKit.regex": "Expression régulière",
@@ -15907,6 +15991,7 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
     "commentKit.poll": "完全一致する回答を集計",
     "commentKit.pollOptions": "選択肢を半角カンマで区切る",
     "commentKit.previous": "前へ",
+    "commentKit.previewing": "{time} をプレビュー中",
     "commentKit.random": "コメントをランダムに選ぶ",
     "commentKit.refresh": "更新",
     "commentKit.regex": "正規表現",
@@ -17206,6 +17291,7 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
     "commentKit.poll": "Contar respostas exatas",
     "commentKit.pollOptions": "Opções separadas por vírgulas",
     "commentKit.previous": "Anterior",
+    "commentKit.previewing": "Prévia de {time}",
     "commentKit.random": "Escolher comentário aleatório",
     "commentKit.refresh": "Atualizar",
     "commentKit.regex": "Expressão regular",
@@ -18505,6 +18591,7 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
     "commentKit.poll": "Подсчёт точных ответов",
     "commentKit.pollOptions": "Варианты через запятую",
     "commentKit.previous": "Назад",
+    "commentKit.previewing": "Просмотр {time}",
     "commentKit.random": "Случайный комментарий",
     "commentKit.refresh": "Обновить",
     "commentKit.regex": "Регулярное выражение",
@@ -19804,6 +19891,7 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
     "commentKit.poll": "统计完全匹配的回答",
     "commentKit.pollOptions": "用逗号分隔选项",
     "commentKit.previous": "上一页",
+    "commentKit.previewing": "正在预览 {time}",
     "commentKit.random": "随机选一条评论",
     "commentKit.refresh": "刷新",
     "commentKit.regex": "正则表达式",
@@ -21565,9 +21653,9 @@ ytd-comment-view-model #action-menu > .yp-tr-button--comment {
     function paint2() {
       native2.value = current2;
       for (const { button: button2, value: presetHex } of buttons) {
-        const active = presetHex === current2;
-        button2.classList.toggle("is-active", active);
-        button2.setAttribute("aria-pressed", active ? "true" : "false");
+        const active2 = presetHex === current2;
+        button2.classList.toggle("is-active", active2);
+        button2.setAttribute("aria-pressed", active2 ? "true" : "false");
       }
     }
     function commit2(next, syncText) {
@@ -23521,11 +23609,11 @@ ${body.join("\n")}
     card.append(cardTitle, line, lineShort, row, button2);
     const video2 = el("div", "yp-appearance-demo__video");
     const thumb = el("span", "yp-appearance-demo__thumb");
-    const play = el("span", "yp-appearance-demo__play");
+    const play2 = el("span", "yp-appearance-demo__play");
     const progress = el("span", "yp-appearance-demo__progress");
     const progressFill = el("span");
     progress.append(progressFill);
-    thumb.append(play, progress);
+    thumb.append(play2, progress);
     const videoTitle = el("span", "yp-appearance-demo__video-title");
     const videoMeta = el("span", "yp-appearance-demo__video-meta");
     video2.append(thumb, videoTitle, videoMeta);
@@ -23574,7 +23662,7 @@ ${body.join("\n")}
       board.classList.toggle("is-still", cfg2.reduceMotion === true);
       off2.hidden = enabled2;
       const schedule2 = cfg2.nightSchedule === "system" || cfg2.nightSchedule === "fixed" ? cfg2.nightSchedule : "off";
-      const active = enabled2 && (schedule2 === "off" || nightActive({
+      const active2 = enabled2 && (schedule2 === "off" || nightActive({
         schedule: schedule2,
         from: cfg2.nightFrom,
         to: cfg2.nightTo,
@@ -23582,7 +23670,7 @@ ${body.join("\n")}
         systemDark: theme === "dark"
       }));
       const layers = nightLayers(cfg2);
-      const nightOn = active && Boolean(layers.dim || layers.blueLight);
+      const nightOn = active2 && Boolean(layers.dim || layers.blueLight);
       board.classList.toggle("is-night", nightOn);
       applyLayer(nightDim, layers.dim);
       applyLayer(nightBlue, layers.blueLight);
@@ -23643,7 +23731,7 @@ ${body.join("\n")}
     const cfg2 = draft?.appearance;
     if (!cfg2) return "";
     if (!cfg2.enabled) return t("common.off");
-    const active = [
+    const active2 = [
       cfg2.theme !== "auto",
       cfg2.accent !== DEFAULT_ACCENT,
       cfg2.background !== "theme",
@@ -23654,7 +23742,7 @@ ${body.join("\n")}
       cfg2.blueLight > 0,
       cfg2.nightSchedule !== "off"
     ].filter(Boolean).length;
-    return active ? String(active) : "";
+    return active2 ? String(active2) : "";
   }
   const accentPresets = ACCENT_PRESETS.map((preset) => ({
     value: preset.color,
@@ -24736,10 +24824,10 @@ ${loading}` : css;
     if (isPreviewVideo(event.target)) mutePreviewVideo(event.target);
   }
   function syncPreviewMode(mode) {
-    const active = mode === "mute";
-    if (active === bound$3) return;
-    bound$3 = active;
-    const method = active ? "addEventListener" : "removeEventListener";
+    const active2 = mode === "mute";
+    if (active2 === bound$3) return;
+    bound$3 = active2;
+    const method = active2 ? "addEventListener" : "removeEventListener";
     document[method]("pointerover", onPointerOver, true);
     document[method]("focusin", onPointerOver, true);
     document[method]("play", onPlay, true);
@@ -25700,14 +25788,14 @@ ${loading}` : css;
   }
   function applyFilters(root, filters, { isWatched: isWatched2 = () => false } = {}) {
     const nodes = [...root?.querySelectorAll?.(PLAYLIST_ITEM_SELECTOR) || []];
-    const active = filtersActive(filters);
+    const active2 = filtersActive(filters);
     const items = nodes.map((node, index) => readPlaylistItem(node, { index, isWatched: isWatched2 }));
     let visible2 = 0;
     let changed = false;
     nodes.forEach((node, index) => {
       const match = matchesItem(items[index], filters);
       if (match) visible2 += 1;
-      changed = setFlag(node, active && !match) || changed;
+      changed = setFlag(node, active2 && !match) || changed;
     });
     return { total: nodes.length, visible: visible2, changed, items };
   }
@@ -27131,7 +27219,7 @@ ${loading}` : css;
     }
   }
   function gmRequest(options) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       const started = Date.now();
       const type = options.responseType || "json";
       const request = {
@@ -27144,7 +27232,7 @@ ${loading}` : css;
           const outcome = options.allow404 && res.status === 404 ? "expected" : res.status >= 200 && res.status < 300 ? "ok" : "http-error";
           logHttp({ method: request.method, url: options.url, status: res.status, started, outcome });
           if (options.allow404 && res.status === 404) {
-            resolve(null);
+            resolve2(null);
             return;
           }
           if (res.status < 200 || res.status >= 300) {
@@ -27155,25 +27243,25 @@ ${loading}` : css;
             return;
           }
           if (type === "text") {
-            resolve(
+            resolve2(
               res.responseText != null && res.responseText !== "" ? res.responseText : res.response
             );
           } else if (type === "json") {
             if (res.response != null && typeof res.response === "object") {
-              resolve(res.response);
+              resolve2(res.response);
               return;
             }
             const raw = res.responseText;
             if (typeof raw === "string" && raw.trim()) {
               try {
-                resolve(JSON.parse(raw));
+                resolve2(JSON.parse(raw));
                 return;
               } catch {
               }
             }
-            resolve(res.response);
+            resolve2(res.response);
           } else {
-            resolve(res.response);
+            resolve2(res.response);
           }
         },
         onerror: () => {
@@ -28268,7 +28356,7 @@ ${dislikes}`;
     showToast
   }, Symbol.toStringTag, { value: "Module" }));
   function confirmDialog({ title, message, confirmLabel, danger = false }) {
-    return new Promise((resolve) => {
+    return new Promise((resolve2) => {
       const previousFocus2 = document.activeElement;
       const overlay2 = el("div", "yp-confirm-overlay");
       overlay2.setAttribute("role", "presentation");
@@ -28295,7 +28383,7 @@ ${dislikes}`;
         document.removeEventListener("keydown", onKey, true);
         overlay2.remove();
         if (previousFocus2?.isConnected) previousFocus2.focus({ preventScroll: true });
-        resolve(value);
+        resolve2(value);
       };
       const onKey = (event) => {
         if (event.key === "Escape") {
@@ -28320,7 +28408,7 @@ ${dislikes}`;
   const MENU_ITEM$1 = "ytd-menu-service-item-renderer, tp-yt-paper-item, ytd-menu-navigation-item-renderer";
   const MENU_BUTTON$1 = "#menu ytd-menu-renderer #button, #menu button, ytd-menu-renderer #button";
   const POPUP = "ytd-menu-popup-renderer";
-  const defaultSleep$2 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const defaultSleep$2 = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
   function isRemoveLabel(text) {
     return REMOVE_TEXT.test(String(text || ""));
   }
@@ -28352,7 +28440,7 @@ ${dislikes}`;
   function queueRow(row, options = {}) {
     return clickMenuAction(row, isQueueLabel, options);
   }
-  const defaultSleep$1 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const defaultSleep$1 = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
   async function runRemovals(targets, {
     confirm,
     removeOne,
@@ -28776,9 +28864,9 @@ ${dislikes}`;
       toolbar2.after(node);
     }
   }
-  function renderSheet$2(active) {
+  function renderSheet$2(active2) {
     const existing = document.getElementById(PLAYLIST_FILTER_STYLE_ID);
-    if (!active) {
+    if (!active2) {
       existing?.remove();
       return;
     }
@@ -28927,9 +29015,9 @@ ${dislikes}`;
     state$5.host = null;
     state$5.signature = "";
   }
-  function renderSheet$1(active) {
+  function renderSheet$1(active2) {
     const sheet = document.getElementById(STYLE_ID);
-    if (!active) {
+    if (!active2) {
       sheet?.remove();
       return;
     }
@@ -29175,7 +29263,7 @@ ${dislikes}`;
   function serializeSubscriptions(channels, format = "csv") {
     return format === "json" ? toSubscriptionsJson(channels) : toSubscriptionsCsv(channels);
   }
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const wait = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
   async function loadAllChannels({
     collect,
     findMore,
@@ -29981,10 +30069,10 @@ ${dislikes}`;
   function canRunStatusCheck({
     running: running2 = false,
     unsubscribing: unsubscribing2 = false,
-    active = false,
+    active: active2 = false,
     onPage = false
   } = {}) {
-    return !running2 && !unsubscribing2 && active === true && onPage === true;
+    return !running2 && !unsubscribing2 && active2 === true && onPage === true;
   }
   function latestPublished(videos) {
     let latest2 = 0;
@@ -30019,7 +30107,7 @@ ${dislikes}`;
   const CONFIRM_SCOPE = "ytd-confirm-dialog-renderer, ytd-popup-container ytd-confirm-dialog-renderer, ytd-popup-container tp-yt-paper-dialog";
   const CONFIRM_BUTTON = "yt-button-renderer, button, tp-yt-paper-button";
   const SNACKBAR = "yt-notification-action-renderer, ytd-notification-action-renderer, tp-yt-paper-toast";
-  const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const defaultSleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
   function isUnsubscribeLabel(text) {
     return UNSUBSCRIBE_TEXT.test(String(text || ""));
   }
@@ -30958,9 +31046,9 @@ ${dislikes}`;
     state$2.refs = refs2;
     return refs2;
   }
-  function paintEmpty(active, visible2) {
+  function paintEmpty(active2, visible2) {
     const existing = document.querySelector(`.${EMPTY_CLASS}`);
-    if (!active || visible2 > 0) {
+    if (!active2 || visible2 > 0) {
       existing?.remove();
       return;
     }
@@ -30969,9 +31057,9 @@ ${dislikes}`;
     node.textContent = t("organize.empty");
     state$2.toolbar?.after(node);
   }
-  function renderSheet(active) {
+  function renderSheet(active2) {
     const existing = document.getElementById(GROUP_STYLE_ID);
-    if (!active) {
+    if (!active2) {
       existing?.remove();
       return;
     }
@@ -31007,19 +31095,19 @@ ${dislikes}`;
       syncOptions(refs2);
       if (state$2.activeId !== ALL && !activeGroup()) state$2.activeId = ALL;
       refs2.select.value = state$2.activeId;
-      const active = activeGroup();
+      const active2 = activeGroup();
       syncGroupButtons(document, cfg$3);
-      if (!active) {
+      if (!active2) {
         refs2.count.textContent = "";
         clearGroupMarks(document);
         renderSheet(false);
         paintEmpty(null, 0);
         return;
       }
-      const { total, visible: visible2 } = syncGroupMarks(document, active, readCardChannel);
-      refs2.count.textContent = groupFilterActive(active) ? t("organize.count", { visible: visible2, total }) : "";
-      renderSheet(groupFilterActive(active));
-      paintEmpty(groupFilterActive(active), visible2);
+      const { total, visible: visible2 } = syncGroupMarks(document, active2, readCardChannel);
+      refs2.count.textContent = groupFilterActive(active2) ? t("organize.count", { visible: visible2, total }) : "";
+      renderSheet(groupFilterActive(active2));
+      paintEmpty(groupFilterActive(active2), visible2);
     } catch (error) {
       logError(Codes.ORGANIZE_FILTER, "group filtering failed", { error });
     }
@@ -31817,7 +31905,7 @@ ${dislikes}`;
     return player?.getVideoData?.()?.video_id || new URL(location.href).searchParams.get("v") || "";
   }
   function poll(read, timeout) {
-    return new Promise((resolve) => {
+    return new Promise((resolve2) => {
       const started = Date.now();
       const tick2 = () => {
         let value = null;
@@ -31826,8 +31914,8 @@ ${dislikes}`;
         } catch {
           value = null;
         }
-        if (value) resolve(value);
-        else if (Date.now() - started >= timeout) resolve(null);
+        if (value) resolve2(value);
+        else if (Date.now() - started >= timeout) resolve2(null);
         else setTimeout(tick2, TRANSCRIPT_POLL_MS);
       };
       tick2();
@@ -32177,7 +32265,7 @@ ${dislikes}`;
     return SAVE_MODES.includes(value) ? value : "file";
   }
   function captureFrame(video2) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       const width = Number(video2?.videoWidth);
       const height = Number(video2?.videoHeight);
       if (!(width > 0) || !(height > 0)) {
@@ -32202,7 +32290,7 @@ ${dislikes}`;
         try {
           const encoded = canvas.toDataURL("image/png").split(",")[1];
           const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
-          resolve(new Blob([bytes], { type: "image/png" }));
+          resolve2(new Blob([bytes], { type: "image/png" }));
         } catch (error) {
           reject(error);
         }
@@ -32210,7 +32298,7 @@ ${dislikes}`;
       }
       try {
         canvas.toBlob((blob) => {
-          if (blob) resolve(blob);
+          if (blob) resolve2(blob);
           else reject(new Error("The frame could not be encoded"));
         }, "image/png");
       } catch (error) {
@@ -32952,8 +33040,8 @@ ${dislikes}`;
     const off2 = el("span", "yp-player-demo__off", t("player.previewOff"));
     frame.append(off2);
     const controls = el("div", "yp-player-demo__controls");
-    const play = el("span", "yp-player-demo__play");
-    play.append(iconNode("play", 12));
+    const play2 = el("span", "yp-player-demo__play");
+    play2.append(iconNode("play", 12));
     const clock = el("span", "yp-player-demo__time", "4:12 / 12:08");
     const track = el("span", "yp-player-demo__track");
     const fill = el("span", "yp-player-demo__fill");
@@ -32985,7 +33073,7 @@ ${dislikes}`;
     const fitIcon = el("span", "yp-player-demo__icon");
     fitIcon.title = t("player.fitToWindow");
     fitIcon.append(iconNode("expand", 13));
-    controls.append(play, clock, track, loopIcon, volume, filterIcon, shotIcon, fitIcon, pipIcon);
+    controls.append(play2, clock, track, loopIcon, volume, filterIcon, shotIcon, fitIcon, pipIcon);
     frame.append(controls);
     board.append(frame);
     const keys = el("div", "yp-player-demo__keys");
@@ -33489,13 +33577,13 @@ ${dislikes}`;
     }
     function current2() {
       if (!item || !running2() || item.url !== location.href) return null;
-      const active = locate();
-      if (!active || active.reel !== item.reel || active.video !== item.video) return null;
+      const active2 = locate();
+      if (!active2 || active2.reel !== item.reel || active2.video !== item.video) return null;
       const expectedId = location.pathname.split("/")[2];
-      const loadedId = active.player?.getVideoData?.()?.video_id;
-      if (expectedId && loadedId) return expectedId === loadedId ? active : null;
-      if (item.waitingForMetadata && item.source === active.video.currentSrc) return null;
-      return active;
+      const loadedId = active2.player?.getVideoData?.()?.video_id;
+      if (expectedId && loadedId) return expectedId === loadedId ? active2 : null;
+      if (item.waitingForMetadata && item.source === active2.video.currentSrc) return null;
+      return active2;
     }
     function cancelPending() {
       if (!pending) return;
@@ -33535,9 +33623,9 @@ ${dislikes}`;
       if (duration > 0) return duration;
       return player?.getDuration?.();
     }
-    function eligibleToSkip(active) {
+    function eligibleToSkip(active2) {
       if (!config2.skipLong) return false;
-      const duration = durationOf2(active);
+      const duration = durationOf2(active2);
       if (!(duration > 0) && !item.loggedUnknownDuration) {
         item.loggedUnknownDuration = true;
         logInfo("shorts", "duration unavailable for the active Short");
@@ -33559,18 +33647,18 @@ ${dislikes}`;
     }, "replay");
     const retryAdvance = protect((request) => {
       request.item.advanceRetry = null;
-      const active = current2();
-      if (active && item === request.item && behaviorEnabled(request.reason)) scrollToNextReel(active);
+      const active2 = current2();
+      if (active2 && item === request.item && behaviorEnabled(request.reason)) scrollToNextReel(active2);
     }, "advance");
     function cancelAdvanceRetry() {
       if (!item?.advanceRetry) return;
       clearTimeout(item.advanceRetry.timer);
       item.advanceRetry = null;
     }
-    function advance(active, request) {
-      const button2 = active.root.querySelector(SEL.shortsNext);
+    function advance(active2, request) {
+      const button2 = active2.root.querySelector(SEL.shortsNext);
       if (!button2 || button2.disabled || button2.closest?.('[hidden], [aria-disabled="true"]') || button2.getAttribute("aria-disabled") === "true") {
-        scrollToNextReel(active);
+        scrollToNextReel(active2);
         return;
       }
       button2.click();
@@ -33582,18 +33670,18 @@ ${dislikes}`;
     const fire = protect((request) => {
       if (pending !== request) return;
       cancelPending();
-      const active = current2();
-      if (!active || item !== request.item || !behaviorEnabled(request.reason)) return;
+      const active2 = current2();
+      if (!active2 || item !== request.item || !behaviorEnabled(request.reason)) return;
       const { video: video2 } = item;
       if (request.reason === "skip") {
-        if (!eligibleToSkip(active)) return;
+        if (!eligibleToSkip(active2)) return;
         if (video2.paused) {
           item.waitingToPlay = true;
           return;
         }
       }
       item.handled = true;
-      advance(active, request);
+      advance(active2, request);
     }, "advance");
     function holdForCountdown() {
       if (pending?.countdown?.replayed) return;
@@ -33612,35 +33700,35 @@ ${dislikes}`;
         if (pending === request && request.item === item) replay(request);
       }, 0);
     }, "replay");
-    function arm(reason, active = current2()) {
+    function arm(reason, active2 = current2()) {
       if (!canArmAdvance({
         enabled: Boolean(config2 && behaviorEnabled(reason)),
-        current: Boolean(active),
+        current: Boolean(active2),
         handled: item?.handled,
         pending
       })) return;
       const delay = config2.scrollDelay * 1e3;
       const request = { item, reason, timer: 0 };
       if (reason === "end" && delay > 0) {
-        request.countdown = showCountdown(active.player ?? active.reel, delay, () => replay(request));
+        request.countdown = showCountdown(active2.player ?? active2.reel, delay, () => replay(request));
       }
       request.timer = setTimeout(() => fire(request), delay);
       pending = request;
       holdForCountdown();
     }
-    function finish2(active) {
-      if (!active) return;
+    function finish2(active2) {
+      if (!active2) return;
       if (pending?.reason === "skip") cancelPending();
-      arm("end", active);
+      arm("end", active2);
     }
     function checkSkip() {
       if (!item || item.handled) return;
-      const active = current2();
-      if (!active || !eligibleToSkip(active)) {
+      const active2 = current2();
+      if (!active2 || !eligibleToSkip(active2)) {
         if (pending?.reason === "skip") cancelPending();
         item.waitingToPlay = false;
       } else if (!item.waitingToPlay) {
-        arm("skip", active);
+        arm("skip", active2);
       }
     }
     const mediaListeners = {
@@ -33693,8 +33781,8 @@ ${dislikes}`;
         teardown2();
         return;
       }
-      const active = locate();
-      if (!active) {
+      const active2 = locate();
+      if (!active2) {
         teardown2();
         return;
       }
@@ -33705,7 +33793,7 @@ ${dislikes}`;
         window.addEventListener("click", replayClick, true);
         watching = true;
       }
-      const { reel, video: video2 } = active;
+      const { reel, video: video2 } = active2;
       const { href, pathname } = location;
       const reused = item?.reel === reel && item.video === video2;
       if (reused && item.pathname === pathname) {
@@ -33723,7 +33811,7 @@ ${dislikes}`;
       item = {
         reel,
         video: video2,
-        player: active.player ?? reel,
+        player: active2.player ?? reel,
         pathname,
         url: href,
         source: video2.currentSrc,
@@ -34601,8 +34689,8 @@ ${text || imageUrl}`)}-${order}`,
   function onDraftChange() {
     if (state) {
       state.draftRevision += 1;
-      const active = state.rendered.get(state.active);
-      if (active) active.revision = state.draftRevision;
+      const active2 = state.rendered.get(state.active);
+      if (active2) active2.revision = state.draftRevision;
     }
     schedulePreview();
     updateBadges();
@@ -34652,14 +34740,14 @@ ${text || imageUrl}`)}-${order}`,
     }
     return orderTabs(tabs);
   }
-  function tabButton(tab, active) {
-    const button2 = el("button", `yp-settings__tab${active ? " is-active" : ""}`);
+  function tabButton(tab, active2) {
+    const button2 = el("button", `yp-settings__tab${active2 ? " is-active" : ""}`);
     button2.type = "button";
     button2.id = `yp-tab-${tab.id}`;
     button2.dataset.ypTab = tab.id;
-    if (active) button2.setAttribute("aria-current", "true");
+    if (active2) button2.setAttribute("aria-current", "true");
     button2.setAttribute("aria-controls", `yp-panel-${tab.id}`);
-    button2.tabIndex = active ? 0 : -1;
+    button2.tabIndex = active2 ? 0 : -1;
     const glyph = el("span", "yp-settings__tab-icon");
     glyph.append(iconNode(tab.icon || "settings", 20));
     button2.append(glyph, el("span", "yp-settings__tab-label", t(tab.titleKey)));
@@ -34767,11 +34855,11 @@ ${text || imageUrl}`)}-${order}`,
     entry.panel.hidden = false;
     entry.view.onShow?.();
   }
-  function moveInk({ force = false, active = null } = {}) {
+  function moveInk({ force = false, active: active2 = null } = {}) {
     if (!state?.ink) return;
     const key = `${state.active}|${state.compact ? "compact" : "wide"}`;
     if (!force && state.inkKey === key) return;
-    const button2 = active || state.strip.querySelector(".yp-settings__tab.is-active");
+    const button2 = active2 || state.strip.querySelector(".yp-settings__tab.is-active");
     if (!button2) return;
     state.inkKey = key;
     state.ink.style.height = `${button2.offsetHeight}px`;
@@ -35154,7 +35242,7 @@ ${text || imageUrl}`)}-${order}`,
       applyWidth(width, { persist: true });
     });
   }
-  function buildPanel(tabs, active) {
+  function buildPanel(tabs, active2) {
     const root = el("div", "yp-settings-dock");
     root.id = ROOT_ID;
     const rail = el("div", "yp-settings");
@@ -35182,7 +35270,7 @@ ${text || imageUrl}`)}-${order}`,
     ink.setAttribute("aria-hidden", "true");
     ink.style.transition = "none";
     strip.appendChild(ink);
-    for (const tab of tabs) strip.appendChild(tabButton(tab, tab.id === active));
+    for (const tab of tabs) strip.appendChild(tabButton(tab, tab.id === active2));
     const content = el("div", "yp-settings__content");
     const contentHead = el("div", "yp-settings__content-head");
     const tabTitle = el("h3", "yp-settings__tab-title");
@@ -35300,10 +35388,10 @@ ${text || imageUrl}`)}-${order}`,
     cancelClosing();
     const tabs = collectTabs();
     if (!tabs.length) return;
-    const active = resolveActiveTab(tabs, wanted, getValue(SETTINGS_TAB_KEY, ""));
-    if (!active) return;
-    setValue(SETTINGS_TAB_KEY, active);
-    const ui = buildPanel(tabs, active);
+    const active2 = resolveActiveTab(tabs, wanted, getValue(SETTINGS_TAB_KEY, ""));
+    if (!active2) return;
+    setValue(SETTINGS_TAB_KEY, active2);
+    const ui = buildPanel(tabs, active2);
     const remembered = clampDockWidth(getValue(SETTINGS_DOCK_KEY, DOCK_DEFAULT), layoutWidth());
     const baseline = snapshotSettings();
     state = {
@@ -35312,7 +35400,7 @@ ${text || imageUrl}`)}-${order}`,
       baseline,
       saving: false,
       tabs,
-      active,
+      active: active2,
       rendered: /* @__PURE__ */ new Map(),
       /** Bumped by every edit; see `ensurePanel`. */
       draftRevision: 0,
@@ -35333,7 +35421,7 @@ ${text || imageUrl}`)}-${order}`,
     (document.body || document.documentElement).appendChild(state.root);
     syncDockMode();
     setVar("--yp-settings-dock", "0px");
-    activateTab(active);
+    activateTab(active2);
     updateBadges();
     requestAnimationFrame(() => {
       if (!state) return;
@@ -36945,6 +37033,173 @@ ${text || imageUrl}`)}-${order}`,
     else video2.currentTime = seconds;
     return true;
   }
+  const HOLD_PREVIEW_MS = 220;
+  let active = null;
+  function capturePlayback(video2) {
+    if (!video2) return null;
+    return { time: Number(video2.currentTime) || 0, paused: video2.paused === true };
+  }
+  function seekPlayer(player, video2, seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return false;
+    if (typeof player?.seekTo === "function") {
+      try {
+        player.seekTo(seconds, true);
+        return true;
+      } catch {
+      }
+    }
+    if (!video2) return false;
+    try {
+      video2.currentTime = seconds;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function play(video2) {
+    try {
+      const result = video2.play();
+      if (result && typeof result.catch === "function") result.catch(() => {
+      });
+    } catch {
+    }
+  }
+  function settlePlayback(player, video2, saved, keepTime) {
+    if (!video2 || !saved) return;
+    if (!keepTime) seekPlayer(player, video2, saved.time);
+    if (saved.paused) video2.pause();
+    else play(video2);
+  }
+  function resolve(page) {
+    const player = page?.querySelector?.(SEL.player) || null;
+    const video2 = player?.querySelector?.("video") || null;
+    return { player, video: video2 };
+  }
+  function markTrigger(trigger) {
+    if (!trigger?.isConnected) return;
+    trigger.classList.add("yp-ck-time-active");
+    if (trigger.querySelector(".yp-ck-time-dot")) return;
+    const dot = el("span", "yp-ck-preview-dot yp-ck-time-dot");
+    dot.setAttribute("aria-hidden", "true");
+    trigger.append(dot);
+  }
+  function unmarkTrigger(trigger) {
+    trigger?.classList.remove("yp-ck-time-active");
+    trigger?.querySelector(".yp-ck-time-dot")?.remove();
+  }
+  function markStart(state2) {
+    const { player, trigger, seconds } = state2;
+    if (!player) return;
+    player.classList.add("yp-ck-previewing");
+    markTrigger(trigger);
+    const frame = el("div", "yp-ck-preview-frame");
+    frame.setAttribute("aria-hidden", "true");
+    player.append(frame);
+    state2.frame = frame;
+    const badge = el("div", "yp-ck-preview-badge");
+    badge.setAttribute("aria-hidden", "true");
+    badge.append(
+      el("span", "yp-ck-preview-dot"),
+      el("span", "", t("commentKit.previewing", { time: timeLabel(seconds) }))
+    );
+    player.append(badge);
+    state2.badge = badge;
+  }
+  function markEnd(state2) {
+    state2.player?.classList.remove("yp-ck-previewing");
+    unmarkTrigger(state2.trigger);
+    state2.frame?.remove();
+    state2.frame = null;
+    state2.badge?.remove();
+    state2.badge = null;
+  }
+  function beginTimecodePreview(page, seconds, trigger = null) {
+    endTimecodePreview({ keep: false });
+    const { player, video: video2 } = resolve(page);
+    const duration = video2?.duration;
+    if (!video2 || !Number.isFinite(duration) || duration <= 0) return false;
+    if (!Number.isFinite(seconds) || seconds < 0 || seconds > duration) return false;
+    const saved = capturePlayback(video2);
+    if (!seekPlayer(player, video2, seconds)) return false;
+    const state2 = { page, player, video: video2, trigger, seconds, saved, badge: null, frame: null };
+    active = state2;
+    markStart(state2);
+    play(video2);
+    return true;
+  }
+  function endTimecodePreview({ keep = true } = {}) {
+    if (!active) return;
+    const state2 = active;
+    active = null;
+    settlePlayback(state2.player, state2.video, state2.saved, keep);
+    markEnd(state2);
+  }
+  function releaseTimecodePreview() {
+    endTimecodePreview({ keep: false });
+  }
+  function isTimecodePreviewActive() {
+    return Boolean(active);
+  }
+  function timecodePreviewAnchor() {
+    return active ? active.saved.time : null;
+  }
+  function timecodePreviewTarget() {
+    return active ? active.seconds : null;
+  }
+  function bindTimecodeControl(node, page, seconds, commit2) {
+    let pointerId = null;
+    let startedAt2 = 0;
+    let previewing = false;
+    let suppressClickUntil = 0;
+    function detach() {
+      window.removeEventListener("pointerup", release2, true);
+      window.removeEventListener("pointercancel", cancel, true);
+      window.removeEventListener("blur", cancel);
+    }
+    function release2(event) {
+      if (!previewing) return;
+      if (pointerId !== null && event?.pointerId !== void 0 && event.pointerId !== pointerId) return;
+      previewing = false;
+      pointerId = null;
+      detach();
+      const held = performance.now() - startedAt2 >= HOLD_PREVIEW_MS;
+      endTimecodePreview({ keep: !held });
+      suppressClickUntil = performance.now() + 400;
+    }
+    function cancel() {
+      if (!previewing) return;
+      previewing = false;
+      pointerId = null;
+      detach();
+      endTimecodePreview({ keep: false });
+      suppressClickUntil = performance.now() + 400;
+    }
+    function press(event) {
+      if (event.isPrimary === false) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (previewing) return;
+      pointerId = event.pointerId ?? null;
+      startedAt2 = performance.now();
+      previewing = beginTimecodePreview(page, seconds, node);
+      if (!previewing) {
+        pointerId = null;
+        return;
+      }
+      window.addEventListener("pointerup", release2, true);
+      window.addEventListener("pointercancel", cancel, true);
+      window.addEventListener("blur", cancel);
+    }
+    node.addEventListener("pointerdown", press);
+    node.addEventListener("click", (event) => {
+      if (performance.now() < suppressClickUntil) {
+        suppressClickUntil = 0;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      commit2();
+    });
+  }
   function button(key, action2, className = "") {
     const node = el("button", className, t(key));
     node.type = "button";
@@ -37162,7 +37417,7 @@ ${text || imageUrl}`)}-${order}`,
     const node = el("button", "yp-ck-time", label2);
     node.type = "button";
     node.setAttribute("aria-label", t("commentKit.seek", { time: label2 }));
-    node.addEventListener("click", () => {
+    bindTimecodeControl(node, page, seconds, () => {
       if (!seekTo(page, seconds)) showToast(t("commentKit.seekFailed"), { type: "error" });
     });
     return node;
@@ -37180,7 +37435,7 @@ ${text || imageUrl}`)}-${order}`,
       anchor2.type = "button";
       anchor2.title = t("commentKit.seek", { time: segment.text });
       anchor2.setAttribute("aria-label", anchor2.title);
-      anchor2.addEventListener("click", () => {
+      bindTimecodeControl(anchor2, page, segment.seconds, () => {
         if (!seekTo(page, segment.seconds)) showToast(t("commentKit.seekFailed"), { type: "error" });
       });
       node.append(anchor2);
@@ -37225,8 +37480,8 @@ ${text || imageUrl}`)}-${order}`,
     }
   }
   function replaceCommentRows(list, fragment) {
-    const active = document.activeElement;
-    const threadId = list.contains(active) && active.dataset.ypReplyThread;
+    const active2 = document.activeElement;
+    const threadId = list.contains(active2) && active2.dataset.ypReplyThread;
     list.replaceChildren(fragment);
     if (threadId) {
       [...list.querySelectorAll("[data-yp-reply-thread]")].find((control2) => control2.dataset.ypReplyThread === threadId)?.focus({ preventScroll: true });
@@ -37237,10 +37492,10 @@ ${text || imageUrl}`)}-${order}`,
     for (const child of list.children) {
       if (child.dataset.ypKey) previous.set(child.dataset.ypKey, child);
     }
-    const active = document.activeElement;
-    const owned = active !== null && list.contains(active);
-    const focusedKey = owned ? active.closest("[data-yp-key]")?.dataset.ypKey : null;
-    const focusedThread = owned ? active.dataset.ypReplyThread : null;
+    const active2 = document.activeElement;
+    const owned = active2 !== null && list.contains(active2);
+    const focusedKey = owned ? active2.closest("[data-yp-key]")?.dataset.ypKey : null;
+    const focusedThread = owned ? active2.dataset.ypReplyThread : null;
     const rows = /* @__PURE__ */ new Map();
     const ordered = [];
     let enterIndex = 0;
@@ -37271,9 +37526,9 @@ ${text || imageUrl}`)}-${order}`,
       if (!kept.has(row)) releaseRowTranslation(row);
     }
     reconcileChildren(list, ordered);
-    if (focusedKey && document.activeElement !== active) {
+    if (focusedKey && document.activeElement !== active2) {
       const row = rows.get(focusedKey);
-      const target2 = focusedThread && row ? row.querySelector(`[data-yp-reply-thread="${CSS.escape(focusedThread)}"]`) : active.isConnected ? active : row;
+      const target2 = focusedThread && row ? row.querySelector(`[data-yp-reply-thread="${CSS.escape(focusedThread)}"]`) : active2.isConnected ? active2 : row;
       target2?.focus({ preventScroll: true });
     }
     return rows;
@@ -38074,10 +38329,10 @@ ${text || imageUrl}`)}-${order}`,
     return state2;
   }
   function createNativeSource({ read, request, onEnd, observe }) {
-    let active = false;
+    let active2 = false;
     let unsubscribe = null;
     const loader = createCommentLoader(read, request, (reason) => {
-      active = false;
+      active2 = false;
       unsubscribe?.();
       unsubscribe = null;
       onEnd?.(reason);
@@ -38092,21 +38347,21 @@ ${text || imageUrl}`)}-${order}`,
     };
     return {
       load(target2) {
-        if (active) return false;
-        active = true;
+        if (active2) return false;
+        active2 = true;
         const started = loader.start(target2);
-        if (!started) active = false;
-        else if (active) startObserving();
+        if (!started) active2 = false;
+        else if (active2) startObserving();
         return started;
       },
       stop() {
-        if (!active) return;
-        active = false;
+        if (!active2) return;
+        active2 = false;
         stopObserving();
         loader.stop();
       },
       get active() {
-        return active;
+        return active2;
       }
     };
   }
@@ -38147,8 +38402,8 @@ ${text || imageUrl}`)}-${order}`,
     const cards = el("div", "yp-ck-demo__cards");
     player.append(cards);
     const controls = el("div", "yp-ck-demo__controls");
-    const play = el("span", "yp-ck-demo__play");
-    play.append(iconNode("play", 12));
+    const play2 = el("span", "yp-ck-demo__play");
+    play2.append(iconNode("play", 12));
     const track = el("span", "yp-ck-demo__track");
     const fill = el("span", "yp-ck-demo__fill");
     fill.style.inlineSize = "42%";
@@ -38162,7 +38417,7 @@ ${text || imageUrl}`)}-${order}`,
     knob.style.insetInlineStart = "42%";
     track.append(fill, markers, knob);
     const clock = el("span", "yp-ck-demo__time", "2:14 / 12:08");
-    controls.append(play, track, clock);
+    controls.append(play2, track, clock);
     player.append(controls);
     const panel = el("div", "yp-ck-demo__panel");
     const head = el("div", "yp-ck-demo__panel-head");
@@ -38293,15 +38548,15 @@ ${text || imageUrl}`)}-${order}`,
       panel.style.height = height;
       cacheChip.classList.toggle("is-dim", settings2.cache !== true);
       const requested = settings2.defaultTab || "comments";
-      const active = requested === "transcript" && settings2.transcripts !== true ? "comments" : requested;
+      const active2 = requested === "transcript" && settings2.transcripts !== true ? "comments" : requested;
       for (const [id, tab] of tabNodes) {
-        tab.classList.toggle("is-active", id === active);
+        tab.classList.toggle("is-active", id === active2);
         if (id === "transcript") tab.hidden = settings2.transcripts !== true;
       }
-      search.hidden = active !== "comments";
+      search.hidden = active2 !== "comments";
       footStatus.textContent = Number(settings2.loadTarget) > 0 ? t("commentKit.loadedCount", { count: settings2.loadTarget }) : t("commentKit.previewManual");
-      if (active === "timed") list.replaceChildren(...timedRows(rows, settings2.hideFutureTimedComments === true));
-      else if (active === "transcript") list.replaceChildren(...transcriptRows(rows));
+      if (active2 === "timed") list.replaceChildren(...timedRows(rows, settings2.hideFutureTimedComments === true));
+      else if (active2 === "transcript") list.replaceChildren(...transcriptRows(rows));
       else list.replaceChildren(...commentRows(rows, settings2.includeReplies === true));
     }
     const targets = {
@@ -39220,6 +39475,7 @@ ${text || imageUrl}`)}-${order}`,
       shown = [];
     }
     function updateTimed(force = false) {
+      if (isTimecodePreviewActive()) return;
       const fullscreen = settings2?.timedHideFullscreen === true && isPlayerFullscreen({ player, video: video2 });
       if (!video2 || !Number.isFinite(duration) || !timedCardsVisible(settings2, fullscreen)) {
         removeTimed();
@@ -39507,9 +39763,10 @@ ${text || imageUrl}`)}-${order}`,
     const manuallyOpened = /* @__PURE__ */ new Set();
     let timedRows = [];
     let visibleThrough;
+    let previewSeconds = null;
     let marked2;
     let revealed;
-    let active = false;
+    let active2 = false;
     let video2;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     function releaseEntries(list2) {
@@ -39521,12 +39778,19 @@ ${text || imageUrl}`)}-${order}`,
         entry.row = null;
       }
     }
+    function playbackTime() {
+      const anchor2 = timecodePreviewAnchor();
+      return anchor2 ?? data?.video?.currentTime;
+    }
     function visibilityLimit(at) {
       if (!data.settings.hideFutureTimedComments) return Infinity;
       return Number.isFinite(at) ? at : -Infinity;
     }
     function rowFor(entry, through) {
-      if (entry.seconds > through && !manuallyOpened.has(entry.comment.id)) return entry.placeholder;
+      const previewing = entry.seconds === previewSeconds;
+      if (!previewing && entry.seconds > through && !manuallyOpened.has(entry.comment.id)) {
+        return entry.placeholder;
+      }
       if (!entry.content) {
         const mode = filterMode(entry.comment, { action: data.filterAction, showFiltered: data.showFiltered });
         entry.content = commentRow(context, data, entry.comment, void 0, mode);
@@ -39553,11 +39817,12 @@ ${text || imageUrl}`)}-${order}`,
       activePage = page.page;
       const start2 = size > 0 ? page.page * size : 0;
       const end = size > 0 ? start2 + size : entries.length;
-      const active2 = document.activeElement;
-      const focusPath = list.contains(active2) ? nodePath(list, active2) : null;
+      const active3 = document.activeElement;
+      const focusPath = list.contains(active3) ? nodePath(list, active3) : null;
       markers.clear();
       timedRows = [];
-      visibleThrough = visibilityLimit(data.video?.currentTime);
+      previewSeconds = timecodePreviewTarget();
+      visibleThrough = visibilityLimit(playbackTime());
       marked2 = null;
       revealed = void 0;
       const fragment = document.createDocumentFragment();
@@ -39607,7 +39872,10 @@ ${text || imageUrl}`)}-${order}`,
       return current2;
     }
     function markCurrent() {
-      const index = timedGroupAt(groups, video2?.currentTime);
+      const target2 = timecodePreviewTarget();
+      const previewChanged = target2 !== previewSeconds;
+      previewSeconds = target2;
+      const index = timedGroupAt(groups, playbackTime());
       const group = groups[index];
       const page = group ? pageForIndex(group.offset, data.settings.pageSize) : 0;
       const focus = document.activeElement;
@@ -39617,7 +39885,7 @@ ${text || imageUrl}`)}-${order}`,
         activePage = page;
         render2();
       }
-      updateVisibility(visibilityLimit(group?.seconds));
+      updateVisibility(visibilityLimit(group?.seconds), previewChanged);
       const next = markers.get(group?.seconds) || null;
       if (marked2 !== next) {
         marked2?.removeAttribute("aria-current");
@@ -39659,7 +39927,7 @@ ${text || imageUrl}`)}-${order}`,
     });
     list.addEventListener("focusin", cancelScroll);
     node.addEventListener("focusout", () => queueMicrotask(() => {
-      if (active) markCurrent();
+      if (active2) markCurrent();
     }));
     const onTime = () => markCurrent();
     follow.node.addEventListener("change", () => {
@@ -39672,7 +39940,7 @@ ${text || imageUrl}`)}-${order}`,
       data?.setShowFiltered?.(showFiltered.node.checked);
     });
     function bindVideo2() {
-      const next = active ? data.video : null;
+      const next = active2 ? data.video : null;
       if (next === video2) return;
       for (const event of ["timeupdate", "seeked"]) video2?.removeEventListener(event, onTime);
       video2 = next;
@@ -39682,13 +39950,13 @@ ${text || imageUrl}`)}-${order}`,
     return {
       node,
       setActive(value) {
-        active = value;
+        active2 = value;
         bindVideo2();
-        if (active) markCurrent();
+        if (active2) markCurrent();
         else cancelScroll();
       },
       destroy() {
-        active = false;
+        active2 = false;
         bindVideo2();
         cancelScroll();
         releaseEntries(timedRows);
@@ -39732,7 +40000,7 @@ ${text || imageUrl}`)}-${order}`,
         if (notice.textContent !== text) notice.textContent = text;
         follow.node.disabled = !groups.length || !next.video;
         bindVideo2();
-        if (active) markCurrent();
+        if (active2) markCurrent();
       }
     };
   }
@@ -40329,10 +40597,10 @@ ${text || imageUrl}`)}-${order}`,
       const host = dock ? column : page;
       panel.node.classList.toggle("yp-ck-fixed", !dock);
       if (panel.node.parentElement !== host) {
-        const active = document.activeElement;
-        const hadFocus = panel.node.contains(active);
+        const active2 = document.activeElement;
+        const hadFocus = panel.node.contains(active2);
         host.prepend(panel.node);
-        if (hadFocus) active.focus({ preventScroll: true });
+        if (hadFocus) active2.focus({ preventScroll: true });
       }
     }
     function dropPanelTranslations() {
@@ -40455,6 +40723,7 @@ ${text || imageUrl}`)}-${order}`,
         transcriptObserver?.disconnect();
         transcript?.removeEventListener("change", scanTranscript);
         overlays?.destroy();
+        releaseTimecodePreview();
         offTranslate();
         dropPanelTranslations();
         panel?.destroy();

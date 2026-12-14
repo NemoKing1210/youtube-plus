@@ -5,6 +5,7 @@ import { filterMode, filteredCount, visibleComments } from '../commentFilter/fil
 import { commentRow, releaseRowTranslation, replaceCommentRows } from './comment-row.js';
 import { paginate, pageForIndex } from './results.js';
 import { groupTimedComments, timedGroupAt, timedIndexFor } from './timestamps.js';
+import { timecodePreviewAnchor, timecodePreviewTarget } from './timecode-preview.js';
 import { button, input, pager, seekButton } from './ui.js';
 
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
@@ -47,6 +48,9 @@ export function createTimedView(context) {
   const manuallyOpened = new Set();
   let timedRows = [];
   let visibleThrough;
+  // While a held timestamp previews, its own group opens even when it sits in
+  // the future; every other group stays exactly where the press found it.
+  let previewSeconds = null;
   let marked;
   let revealed;
   let active = false;
@@ -64,13 +68,27 @@ export function createTimedView(context) {
     }
   }
 
+  /**
+   * The playhead the Timeline follows. A held timestamp previews elsewhere in
+   * the video, but revealing or hiding comments and following playback must
+   * stay on the moment the press started from; the real position returns when
+   * the preview ends.
+   */
+  function playbackTime() {
+    const anchor = timecodePreviewAnchor();
+    return anchor ?? data?.video?.currentTime;
+  }
+
   function visibilityLimit(at) {
     if (!data.settings.hideFutureTimedComments) return Infinity;
     return Number.isFinite(at) ? at : -Infinity;
   }
 
   function rowFor(entry, through) {
-    if (entry.seconds > through && !manuallyOpened.has(entry.comment.id)) return entry.placeholder;
+    const previewing = entry.seconds === previewSeconds;
+    if (!previewing && entry.seconds > through && !manuallyOpened.has(entry.comment.id)) {
+      return entry.placeholder;
+    }
     if (!entry.content) {
       const mode = filterMode(entry.comment, { action: data.filterAction, showFiltered: data.showFiltered });
       entry.content = commentRow(context, data, entry.comment, undefined, mode);
@@ -110,7 +128,8 @@ export function createTimedView(context) {
     const focusPath = list.contains(active) ? nodePath(list, active) : null;
     markers.clear();
     timedRows = [];
-    visibleThrough = visibilityLimit(data.video?.currentTime);
+    previewSeconds = timecodePreviewTarget();
+    visibleThrough = visibilityLimit(playbackTime());
     marked = null;
     revealed = undefined;
     const fragment = document.createDocumentFragment();
@@ -163,7 +182,10 @@ export function createTimedView(context) {
   }
 
   function markCurrent() {
-    const index = timedGroupAt(groups, video?.currentTime);
+    const target = timecodePreviewTarget();
+    const previewChanged = target !== previewSeconds;
+    previewSeconds = target;
+    const index = timedGroupAt(groups, playbackTime());
     const group = groups[index];
     const page = group ? pageForIndex(group.offset, data.settings.pageSize) : 0;
     const focus = document.activeElement;
@@ -174,7 +196,7 @@ export function createTimedView(context) {
       activePage = page;
       render();
     }
-    updateVisibility(visibilityLimit(group?.seconds));
+    updateVisibility(visibilityLimit(group?.seconds), previewChanged);
     const next = markers.get(group?.seconds) || null;
     if (marked !== next) {
       marked?.removeAttribute('aria-current');
